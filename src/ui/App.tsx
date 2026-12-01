@@ -171,6 +171,7 @@ export default function App() {
   const ready = shown.units.filter((unit) => isAvailable(shown, unit.id)).length;
   const shownUnit = selected ?? shown.units.find((unit) => unit.id === event?.actions[0]?.unitId);
   const columns = { gridTemplateColumns: `repeat(${shown.width}, 1fr)` };
+  const showsDeployment = !frozen && (setup || definition?.effect.type === "deploy");
   const cardMessage = proposal?.message ?? definition?.description;
   const cardStatus = definition && (
     proposal ? "Card preview" : definition.cost > ownResources.actions ? "Not enough Actions"
@@ -204,17 +205,20 @@ export default function App() {
           <h1 className="wordmark">BLOODZONE</h1>
           <p className="brand-tagline">PRIME TIME. NO MERCY.</p>
         </div>
-        <button className="menu-toggle" aria-label="Game menu" aria-haspopup="dialog"
-          onClick={() => setOverlay("menu")}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-        </button>
+        <div className="header-tools">
+          <span className="live-bug"><i aria-hidden="true" /> LIVE</span>
+          <button className="menu-toggle" aria-label="Game menu" aria-haspopup="dialog"
+            onClick={() => setOverlay("menu")}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
       </header>
       <div className="game-layout">
         <section className="battle-section" aria-label="Arena"
           style={{ "--arena-ratio": shown.width / shown.height } as React.CSSProperties}>
-          <MatchSide opponent team={opponent} actions={opponentResources.actions} count={opponentResources.hand.length}
+          <MatchSide opponent onTurn={!setup && !battle.winner && shown.activeTeam === opponent} team={opponent} actions={opponentResources.actions} count={opponentResources.hand.length}
             unit={shownUnit?.player === opponent ? shownUnit : undefined} />
           <div className="arena-slot">
             <div className="map-frame">
@@ -227,6 +231,8 @@ export default function App() {
                     const p = { x: i % shown.width, y: Math.floor(i / shown.width) };
                     const unit = shown.units.find((u) => same(p, u));
                     const obstacle = obstacles.has(key(p));
+                    const deployment = showsDeployment && !obstacle &&
+                      (viewer === "blue" ? p.y >= shown.height - 2 : p.y < 2);
                     const move = movement?.has(key(p));
                     const attack = stage === "attack" && unit && targets.has(unit.id);
                     const targetNow = stage === "move" && unit && targets.has(unit.id);
@@ -240,7 +246,7 @@ export default function App() {
                     const completed = unit && shown.completed.includes(unit.id);
                     return (
                       <button key={i} type="button"
-                        className={`tile ${(p.x + p.y) % 2 ? "alternate" : ""} ${obstacle ? "obstacle" : ""} ${move ? "legal move" : attack ? "legal attack" : ""} ${active ? "selected" : ""} ${cardTile ? "card-target" : ""} ${cardPreviewTile ? "card-preview" : ""} ${targetNow || previewHit ? "shot-in-range" : targetLater ? "shot-after-move" : ""}`}
+                        className={`tile ${(p.x + p.y) % 2 ? "alternate" : ""} ${obstacle ? "obstacle" : ""} ${deployment ? `deployment-zone ${viewer}` : ""} ${move ? "legal move" : attack ? "legal attack" : ""} ${active ? "selected" : ""} ${cardTile ? "card-target" : ""} ${cardPreviewTile ? "card-preview" : ""} ${targetNow || previewHit ? "shot-in-range" : targetLater ? "shot-after-move" : ""}`}
                         disabled={frozen || (cardDraft ? !cardTile : !(move || attack || (available && (stage === "move" || !stage))))}
                         aria-label={`${coordinate(p)}${obstacle ? ", solid obstacle" : ""}${unit ? `, ${teamName(unit.player)} ${D[unit.kind].name}, Defence ${unit.defence}` : ""}${move ? ", move available" : attack ? ", attack available" : previewHit ? `, proposed attack, ${shot?.amount} damage` : targetNow ? ", in range from here" : targetLater ? ", attack possible after moving" : active ? ", active" : completed ? ", completed" : available ? ", available" : waiting ? ", ready next turn" : ""}${cardTile ? ", legal card target" : ""}`}
                         onClick={() => {
@@ -300,6 +306,12 @@ export default function App() {
                     ))}
                   </div>
                 )}
+                {battle.winner && (
+                  <div className={`match-result ${battle.winner}`} aria-hidden="true">
+                    <span>FINAL RESULT</span>
+                    <strong>{teamName(battle.winner)} wins</strong>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -309,7 +321,7 @@ export default function App() {
             {stage === "move" && [...potentialTargets].some((id) => !targets.has(id)) && <span className="vision-later">In range after a move</span>}
             {ghost && <span className="ghost-label">Starting tile</span>}
           </div>
-          <MatchSide team={viewer} actions={ownResources.actions} count={ownResources.hand.length}
+          <MatchSide onTurn={!setup && !battle.winner && shown.activeTeam === viewer} team={viewer} actions={ownResources.actions} count={ownResources.hand.length}
             hand={handover ? undefined : ownResources.hand} selectedCard={selectedCard}
             unit={proposal?.unit ?? (shownUnit?.player === viewer ? shownUnit : undefined)}
             locked={frozen || !!draft}
@@ -321,8 +333,11 @@ export default function App() {
       </div>
       <footer className="turn-dock">
         <div className="dock-inner">
-          <strong className="dock-status">
-            {resolving ? (event?.kind === "setup" ? "Openings revealed" : "Resolving")
+          <div className="dock-status">
+            <span className="broadcast-round">
+              {setup ? "OPENING SETUP" : <>ROUND {shown.turn} <b className={shown.activeTeam}>{teamName(shown.activeTeam)}</b></>}
+            </span>
+            <strong>{resolving ? (event?.kind === "setup" ? "Openings revealed" : "Resolving")
               : handover ? `Pass to ${teamName(handover)}`
               : aiTurn && setup ? "Opponent planning"
               : cardStatus ? cardStatus
@@ -330,8 +345,8 @@ export default function App() {
               : battle.winner ? `${teamName(battle.winner)} wins`
               : aiTurn ? "Opponent turn"
               : selected ? (stage === "review" ? "Preview" : stage === "move" ? "Movement" : "Attack")
-              : `${ready} available`}
-          </strong>
+              : `${ready} available`}</strong>
+          </div>
           {!resolving && handover ? (
             <button className="resolve-button" onClick={() => setHandover(null)}>Ready</button>
           ) : !frozen && cardDraft ? (
@@ -380,13 +395,19 @@ export default function App() {
       {overlay && (
         <dialog className="game-dialog" ref={dialogRef} aria-labelledby="overlay-title" onClose={() => setOverlay(null)}>
           <div className="dialog-heading">
-            <h2 id="overlay-title" className={overlay === "menu" ? "wordmark" : undefined}>
+            <h2 id="overlay-title" className={overlay === "menu" ? (__HAS_BLOODZONE_LOGO__ ? "sr-only" : "wordmark") : undefined}>
               {overlay === "menu" ? "BLOODZONE" : overlay === "help" ? "How to play" : "Match lab"}
             </h2>
             <form method="dialog"><button aria-label="Close dialog">Close</button></form>
           </div>
           {overlay === "menu" ? (
             <div className="game-menu">
+              <div className="menu-brand">
+                {__HAS_BLOODZONE_LOGO__ && (
+                  <img className="menu-logo" src={`${import.meta.env.BASE_URL}assets/bloodzone-logo.png`} alt="BLOODZONE official logo" />
+                )}
+                <p className="brand-tagline">PRIME TIME. NO MERCY.</p>
+              </div>
               <button onClick={() => setOverlay("lab")}>Match lab</button>
               <button onClick={() => setOverlay("help")}>How to play</button>
               <div className="build-info" aria-label="Build information">

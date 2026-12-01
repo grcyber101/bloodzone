@@ -18,6 +18,7 @@ type MatchSideProps = {
   onCard?: (cardId: string) => void;
   locked?: boolean;
   opponent?: boolean;
+  onTurn?: boolean;
 };
 
 const cardNames: Record<CardDefinitionId, string> = {
@@ -25,14 +26,20 @@ const cardNames: Record<CardDefinitionId, string> = {
   barricade: "Wall", armour: "Armour", firepower: "Power",
 };
 
-export function MatchSide({ team, unit, actions, count, hand, selectedCard, onCard, locked, opponent }: MatchSideProps) {
+export function MatchSide({ team, unit, actions, count, hand, selectedCard, onCard, locked, opponent, onTurn }: MatchSideProps) {
   const selected = selectedCard && CARDS[selectedCard.definitionId];
   const attributes = unit ?? (selected?.effect.type === "deploy" ? selected.effect.attributes : undefined);
   const kind = unit?.kind ?? (selected?.effect.type === "deploy" ? selected.effect.kind : undefined);
   return (
-    <div className={`match-side ${team}${opponent ? " opponent-side" : ""}`}>
+    <div className={`match-side ${team}${opponent ? " opponent-side" : ""}${onTurn ? " on-turn" : ""}`}>
       <section className={`unit-slot${unit || selected ? " occupied" : ""}`} aria-label={`${teamName(team)} match details`}>
-        <div className="resource-label"><strong>{actions}</strong> Actions{!hand && <> · {count} cards</>}</div>
+        <div className="team-strip">
+          <b>{teamName(team)}</b>
+          <span className="action-meter" aria-label={`${actions} Actions`} title={`${actions} Actions`}>
+            <strong>{actions}</strong> ACT
+          </span>
+        </div>
+        {!hand && <span className="hand-count">{count} cards</span>}
         {(unit || selected) && (
           <div className="unit-identity">
             {kind && <Symbol kind={kind} />}
