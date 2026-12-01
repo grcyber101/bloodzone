@@ -1,49 +1,84 @@
+import { CARDS } from "../engine/cardDefinitions";
 import { coordinate, teamName, UNIT_DEFINITIONS as D } from "../engine/config";
-import type { Player, Unit, UnitKind } from "../engine/types";
+import type { CardDefinitionId, CardInstance, Player, Unit } from "../engine/types";
 import { Symbol } from "./Symbol";
 
-// Preview the hand layout until the game has a card system.
-const sampleFaces: UnitKind[] = ["brawler", "runner", "gunner", "brawler"];
 const stats = [
-  ["movement", "Movement", "Mov"],
-  ["range", "Range", "Rng"],
-  ["attack", "Attack", "Atk"],
-  ["defence", "Defence", "Def"],
+  ["movement", "Movement", "Mov"], ["range", "Range", "Rng"],
+  ["attack", "Attack", "Atk"], ["defence", "Defence", "Def"],
 ] as const;
 
-export function MatchSide({ team, unit }: { team: Player; unit?: Unit }) {
-  const opponent = team === "red";
+type MatchSideProps = {
+  team: Player;
+  unit?: Unit;
+  actions: number;
+  count: number;
+  hand?: CardInstance[];
+  selectedCard?: CardInstance;
+  onCard?: (cardId: string) => void;
+  locked?: boolean;
+  opponent?: boolean;
+};
+
+const cardNames: Record<CardDefinitionId, string> = {
+  runner: "Runner", brawler: "Brawl", gunner: "Gun", enforcer: "Enf",
+  barricade: "Wall", armour: "Armour", firepower: "Power",
+};
+
+export function MatchSide({ team, unit, actions, count, hand, selectedCard, onCard, locked, opponent }: MatchSideProps) {
+  const selected = selectedCard && CARDS[selectedCard.definitionId];
+  const attributes = unit ?? (selected?.effect.type === "deploy" ? selected.effect.attributes : undefined);
+  const kind = unit?.kind ?? (selected?.effect.type === "deploy" ? selected.effect.kind : undefined);
   return (
     <div className={`match-side ${team}${opponent ? " opponent-side" : ""}`}>
-      <section className={`unit-slot${unit ? " occupied" : ""}`} aria-label={`${teamName(team)} selected unit`}>
-        {unit && (
-          <>
-            <div className="unit-identity">
-              <Symbol kind={unit.kind} />
-              <div>
-                <h3>{D[unit.kind].name}</h3>
-                <span>{coordinate(unit)}</span>
-              </div>
+      <section className={`unit-slot${unit || selected ? " occupied" : ""}`} aria-label={`${teamName(team)} match details`}>
+        <div className="resource-label"><strong>{actions}</strong> Actions{!hand && <> · {count} cards</>}</div>
+        {(unit || selected) && (
+          <div className="unit-identity">
+            {kind && <Symbol kind={kind} />}
+            <div>
+              <h3>{selected?.name ?? (unit && D[unit.kind].name)}</h3>
+              <span>{selected ? `${selected.category} · ${selected.cost}` : unit && coordinate(unit)}</span>
             </div>
-            <dl className="unit-stats">
-              {stats.map(([field, label, abbreviation]) => (
-                <div key={field}>
-                  <dt><abbr title={label}>{abbreviation}</abbr></dt>
-                  <dd>{unit[field]}</dd>
-                </div>
-              ))}
-            </dl>
-          </>
+          </div>
+        )}
+        {attributes && (
+          <dl className="unit-stats">
+            {stats.map(([field, label, abbreviation]) => (
+              <div key={field}>
+                <dt><abbr title={label}>{abbreviation}</abbr></dt>
+                <dd>{attributes[field]}</dd>
+              </div>
+            ))}
+          </dl>
         )}
       </section>
-      <div className="hand" role="img"
-        aria-label={opponent ? "Opponent hand layout with sample face-down cards" : "Player hand layout with sample face-up cards"}>
-        {sampleFaces.map((kind, i) => (
-          <div key={i} className={`hand-card ${opponent ? "card-back" : "card-face"}`} aria-hidden="true">
-            {opponent ? <span className="card-emblem" /> : <Symbol kind={kind} />}
-          </div>
-        ))}
-      </div>
+      {hand ? (
+        <div className="hand" role="group" aria-label={`${teamName(team)} hand, ${hand.length} cards`}>
+          {hand.map((instance) => {
+            const card = CARDS[instance.definitionId];
+            const affordable = card.cost <= actions;
+            return (
+              <button key={instance.id} type="button"
+                className={`hand-card card-face category-${card.category.toLowerCase()}${affordable ? "" : " unaffordable"}`}
+                aria-label={`${card.name}, ${card.category}, ${card.cost} ${card.cost === 1 ? "Action" : "Actions"}${affordable ? "" : ", unaffordable"}`}
+                aria-pressed={selectedCard?.id === instance.id}
+                title={card.name}
+                disabled={locked}
+                onClick={() => onCard?.(instance.id)}>
+                <span className="card-meta"><span>{card.category[0]}</span><b>{card.cost}</b></span>
+                <span className="card-name">{cardNames[instance.definitionId]}</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="hand" role="img" aria-label={`${teamName(team)} hand, ${count} face-down cards`}>
+          {Array.from({ length: count }, (_, i) => (
+            <div key={i} className="hand-card card-back" aria-hidden="true"><span className="card-emblem" /></div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

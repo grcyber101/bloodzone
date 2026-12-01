@@ -4,6 +4,7 @@ export const UNIT_DEFINITIONS: Record<UnitKind, Attributes & { name: string }> =
   brawler: { name: "Brawler", movement: 2, range: 1, attack: 5, defence: 12 },
   runner: { name: "Runner", movement: 3, range: 2, attack: 3, defence: 8 },
   gunner: { name: "Gunner", movement: 2, range: 4, attack: 4, defence: 9 },
+  enforcer: { name: "Enforcer", movement: 3, range: 3, attack: 6, defence: 18 },
 };
 
 export const RULES = {

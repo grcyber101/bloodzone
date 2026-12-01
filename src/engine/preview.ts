@@ -2,7 +2,7 @@ import { attackTargets } from "./combat";
 import { resolveAction } from "./resolve";
 import type { Battle, Command, Position, Resolution, ResolutionEvent, Unit } from "./types";
 
-type ActivationCommand = Exclude<Command, { type: "cancel" | "end-turn" }>;
+export type ActivationCommand = Extract<Command, { type: "select" | "move" | "hold" | "attack" | "pass" }>;
 
 export type ActivationDraft = {
   state: Battle;

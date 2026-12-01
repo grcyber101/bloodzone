@@ -27,6 +27,11 @@ export function Symbol({
           <path d="m28 3-9 13h10L12 37l5-15H7Z" fill="currentColor" fillOpacity=".22" />
           <path d="M5 28h6m15 3h8m-4-8h6" />
         </>
+      ) : kind === "enforcer" ? (
+        <>
+          <path d="M20 4 33 10l-2 15-11 11L9 25 7 10Z" fill="currentColor" fillOpacity=".18" />
+          <path d="m12 15 8 4 8-4m-13 9 5 5 5-5M4 14v12m32-12v12" />
+        </>
       ) : (
         <>
           <path d="M6 16h8l3-4h10l3 4h6v6h-9l-4 8h-6l2-8h-7l-3 5H5l3-7H6Z" fill="currentColor" fillOpacity=".16" />

@@ -1,21 +1,32 @@
 import { assertValidBattle, inBounds } from "./battle";
+import { commitSetup, playCard, startTurn, undoSetup } from "./cards";
 import { canAttack } from "./combat";
 import { coordinate, key, otherTeam, UNIT_DEFINITIONS } from "./config";
 import { movementPaths } from "./movement";
-import type { Action, Battle, Command, Resolution, ResolutionEvent } from "./types";
+import type { Action, Battle, Command, Player, Resolution, ResolutionEvent } from "./types";
 
 export function isAvailable(battle: Battle, unitId: string): boolean {
   return (
-    battle.units.some((unit) => unit.id === unitId && unit.player === battle.activeTeam) &&
+    battle.phase === "combat" &&
+    battle.units.some((unit) => unit.id === unitId && unit.player === battle.activeTeam &&
+      (unit.readyRound ?? 1) <= battle.turn) &&
     !battle.completed.includes(unitId)
   );
 }
 
-export function resolveAction(initial: Battle, command: Command): Resolution {
+export function resolveAction(
+  initial: Battle,
+  command: Command,
+  chooseFirst: () => Player = () => Math.random() < 0.5 ? "blue" : "red",
+): Resolution {
   assertValidBattle(initial);
   const events: ResolutionEvent[] = [];
   const unchanged = { state: initial, events };
-  if (initial.winner) return unchanged;
+  if (initial.winner || initial.phase === "complete") return unchanged;
+  if (command.type === "play-card") return playCard(initial, command);
+  if (command.type === "undo-setup") return { state: undoSetup(initial), events };
+  if (command.type === "commit-setup") return commitSetup(initial, chooseFirst);
+  if (initial.phase !== "combat") return unchanged;
 
   const activation = initial.activation;
   const committed = activation?.stage === "attack";
@@ -27,13 +38,7 @@ export function resolveAction(initial: Battle, command: Command): Resolution {
     if (committed) return unchanged;
     const activeTeam = otherTeam(initial.activeTeam);
     return {
-      state: {
-        ...initial,
-        activeTeam,
-        turn: initial.turn + Number(activeTeam === initial.firstTeam),
-        completed: [],
-        activation: null,
-      },
+      state: startTurn(initial, activeTeam, initial.turn + Number(activeTeam === initial.firstTeam)),
       events,
     };
   }
@@ -95,7 +100,7 @@ export function resolveAction(initial: Battle, command: Command): Resolution {
     ? initial.units.map((u) => u.id === target.id ? { ...u, defence } : u)
     : initial.units.filter((u) => u.id !== target.id);
   const winner = units.some((u) => u.player === target.player) ? null : unit.player;
-  state = { ...initial, units, winner, activation: null, completed };
+  state = { ...initial, units, winner, phase: winner ? "complete" : "combat", activation: null, completed };
   emit("damage", `${coordinate(target)} takes ${unit.attack} damage.`, action);
   if (defence <= 0) emit("knockout", `${UNIT_DEFINITIONS[target.kind].name} knocked out.`, action);
   return { state, events };

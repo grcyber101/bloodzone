@@ -1,5 +1,5 @@
 export type Player = "blue" | "red";
-export type UnitKind = "brawler" | "runner" | "gunner";
+export type UnitKind = "brawler" | "runner" | "gunner" | "enforcer";
 export type Position = { x: number; y: number };
 export type Attributes = {
   movement: number;
@@ -11,8 +11,18 @@ export type Unit = Position & Attributes & {
   id: string;
   player: Player;
   kind: UnitKind;
+  readyRound?: number;
 };
+export type CardDefinitionId = UnitKind | "barricade" | "armour" | "firepower";
+export type CardInstance = { id: string; definitionId: CardDefinitionId };
+export type CardPlay = { cardId: string; target: Position };
+export type Resources = { actions: number; hand: CardInstance[] };
+export type OpeningPlan = { plays: CardPlay[]; committed: boolean };
+
 export type Battle = {
+  phase: "setup" | "combat" | "complete";
+  resources: Record<Player, Resources>;
+  setup: Record<Player, OpeningPlan>;
   width: number;
   height: number;
   units: Unit[];
@@ -31,8 +41,11 @@ export type Command =
   | { type: "cancel" }
   | { type: "hold" }
   | { type: "pass" }
-  | { type: "end-turn" };
-export type EventKind = "move" | "shot" | "damage" | "knockout";
+  | { type: "end-turn" }
+  | ({ type: "play-card" } & CardPlay)
+  | { type: "undo-setup" }
+  | { type: "commit-setup" };
+export type EventKind = "move" | "shot" | "damage" | "knockout" | "card" | "setup";
 export type Action = {
   unitId: string;
   from: Position;

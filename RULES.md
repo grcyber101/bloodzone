@@ -1,28 +1,40 @@
 # GRIDLOCK combat rules
 
-## Teams and turns
+## Opening setup
 
-- Each team starts with one Brawler, two Runners and one Gunner. The 8×12 arena is mirrored, with solid obstacles at C6 and F7.
-- The first team is random at match start and rematch. A round advances after both teams have taken their turn.
-- At the beginning of a team's turn, all its surviving characters become available. A player may activate characters in any order and may end the turn while some are unused.
-- Select a character, then **Move** to a legal tile or **Hold**. Before choosing either, you may cancel or select another character.
-- After Move or Hold, choose a legal **Attack** or **Skip attack**. The board previews both choices. **Confirm** commits them and starts playback. **Cancel** returns the character to its starting position and keeps it available.
-- Finish or cancel the preview before switching characters or ending the turn. Controls lock during playback. Each character can confirm one activation per team turn. Ordinary commands are free.
+- The empty 8×12 arena starts with permanent obstacles at C6 and F7. Cyan deploys in the bottom two rows and Magenta deploys in the top two.
+- Each player starts with five Actions and ten distinct card instances. The entire deck is available from the start and each instance can be used once.
+- Setup plans are private. Confirmed planned cards reserve Actions. Players can undo the last planned card while the plan is open. Each player must deploy at least one character to commit. Specials may target friendly characters already deployed in the same plan.
+- After both commits, the plans resolve and the first combat team is chosen at random. Opening characters are immediately eligible on their first team turn. Unspent Actions and cards carry forward.
+
+## Combat turns
+
+- At the start of a combat turn, gain one Action up to a maximum of ten. The second team gains two on its first combat turn. A round advances after both teams have acted.
+- Spend Actions only on confirmed cards. Cards can be played before or between character activations. Character cards deploy on empty floor in the owning team's two end rows. Combat reinforcements can activate starting on their team's next turn.
+- Barricades need empty floor and are restricted to the owning team's deployment zone during setup. Specials target friendly characters. Their effects last for the match.
+- Select a ready character, then choose a legal move or **Hold**. Target a legal enemy or **Skip attack**. **Confirm** resolves the activation and starts playback. **Cancel** discards the draft. Each character activates once per team turn.
+- Finish or cancel the preview before switching interactions. End Turn can leave some characters unused. Movement and attacks are free.
 
 ## Movement and attack
 
 - Movement uses the shortest valid path, with eight directions and one point per step. Characters can enter only empty floor tiles. Diagonal movement checks the destination of each step.
 - All characters use Chebyshev range, so Range 1 reaches any of the eight adjacent tiles. A legal attack targets an enemy with clear line of sight.
-- Line of sight traces from tile centre to tile centre and is identical in both directions. Solid obstacles block any ray touching their tile, including at a corner. Other characters do not block shots.
+- Line of sight traces from tile centre to tile centre and is identical in both directions. Solid obstacles and intervening characters from either team block any ray touching their tile, including at a corner.
 - A hit subtracts the attacker's current Attack from the target's Defence. Attack stays the same as Defence falls. There is no accuracy roll, retaliation, or contact damage.
 - A character at zero or lower Defence is knocked out and removed immediately. The team that eliminates every opponent wins.
 
-## Provisional deployment stats
+## Prototype decks
 
-| Character | Movement | Range | Attack | Defence |
-| --- | ---: | ---: | ---: | ---: |
-| Brawler | 2 | 1 | 5 | 12 |
-| Runner | 3 | 2 | 3 | 8 |
-| Gunner | 2 | 4 | 4 | 9 |
+Both teams use this fixed deck. Definitions and costs are provisional.
 
-Starting values are configured in `src/engine/config.ts` and copied to each deployed character. Each character carries its own current values.
+| Card | Copies | Cost | Movement | Range | Attack | Defence or effect |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Runner | 2 | 1 | 3 | 2 | 3 | 8 |
+| Brawler | 2 | 2 | 2 | 1 | 5 | 12 |
+| Gunner | 2 | 2 | 2 | 4 | 4 | 9 |
+| Enforcer | 1 | 4 | 3 | 3 | 6 | 18 |
+| Barricade | 1 | 1 | | | | One permanent solid obstacle |
+| Armour | 1 | 1 | | | | +4 current Defence |
+| Firepower | 1 | 1 | | | | +1 Attack |
+
+Card and economy configuration lives in `src/engine/cardDefinitions.ts`, and character stats are in `src/engine/config.ts`.

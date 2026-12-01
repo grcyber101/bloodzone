@@ -15,13 +15,12 @@ Open `http://localhost:5173` on the development computer. For a phone on the sam
 
 ## Play
 
-- The starting team is chosen randomly. You control Cyan against Magenta AI by default.
-- Yellow highlights mark ready characters. Select one on the arena, then choose a destination or **Hold**, followed by an opponent or **Skip attack**.
-- Solid pink marks a target in range with a clear shot. A dashed pink mark means a shot is possible after moving. The preview shows the proposed route, starting-tile ghost, and any forecast damage. **Confirm** commits both choices. **Cancel** discards the preview.
-- Each character can activate once per team turn. **End Turn** is available between activations and leaves any unused characters where they are.
-- Solid obstacles block movement and shots. Range includes diagonals. Attacks reduce Defence, and characters are knocked out at zero. Eliminate the opposing team to win.
-- The face-up and face-down hands are visual placeholders.
-- Open **Game menu** from the top bar for **How to play** and **Match lab**. Match lab offers manual control of both teams, animation speed, rematch, and a resolution journal. Playback can be sped up or skipped in the turn dock.
+- Both teams start with ten cards and five Actions. You control Cyan against Magenta AI by default.
+- Choose a card, choose a highlighted tile or character, then **Confirm**. During private opening setup, deploy at least one character in your two end rows. Use **Undo** to remove the latest planned card or **Commit setup** to lock your plan. Both plans are revealed together, then the game randomly chooses who takes the first combat turn.
+- Actions carry forward up to ten. Teams gain one at the start of their turn. The team going second gains two on its first combat turn.
+- Play cards between character activations. Combat reinforcements wait until their team's next turn. Yellow highlights mark ready characters. Choose a destination or **Hold**, then target an enemy or **Skip attack**. **Confirm** commits the preview and **Cancel** discards it.
+- Solid pink marks a clear shot. Dashed pink marks a shot available after moving. Obstacles and intervening characters block shots. Eliminate the opposing team to win.
+- Open **Game menu** for **How to play** and **Match lab**. Match lab offers manual play with private handover, animation speed, rematch, and a resolution journal.
 
 Matches run locally in memory and reset on refresh. See [RULES.md](RULES.md) for the full combat rules and provisional stats.
 

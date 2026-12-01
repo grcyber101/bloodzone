@@ -1,5 +1,6 @@
-import { RULES, UNIT_DEFINITIONS, key } from "./config";
-import type { Battle, Player, Position, UnitKind } from "./types";
+import { createResources } from "./cardDefinitions";
+import { RULES, key } from "./config";
+import type { Battle, Position } from "./types";
 export const inBounds = (b: Pick<Battle, "width" | "height">, p: Position) =>
   Number.isInteger(p.x) &&
   Number.isInteger(p.y) &&
@@ -10,7 +11,6 @@ export const inBounds = (b: Pick<Battle, "width" | "height">, p: Position) =>
 export function createBattle(
   width: number = RULES.width,
   height: number = RULES.height,
-  firstTeam: Player = Math.random() < 0.5 ? "blue" : "red",
 ): Battle {
   if (
     !Number.isInteger(width) ||
@@ -21,23 +21,6 @@ export function createBattle(
     throw new Error(
       "Arenas require integer dimensions of at least 4 × 4.",
     );
-  const kinds: UnitKind[] = ["runner", "brawler", "runner", "gunner"];
-  const units = (["blue", "red"] as Player[]).flatMap((player) =>
-    kinds.map((kind, i) => ({
-      id: `${player}-${i}`,
-      player,
-      kind,
-      movement: UNIT_DEFINITIONS[kind].movement,
-      range: UNIT_DEFINITIONS[kind].range,
-      attack: UNIT_DEFINITIONS[kind].attack,
-      defence: UNIT_DEFINITIONS[kind].defence,
-      x:
-        player === "blue"
-          ? Math.floor((width - 4) / 2) + i
-          : width - 1 - (Math.floor((width - 4) / 2) + i),
-      y: player === "blue" ? height - 1 : 0,
-    })),
-  );
   const obstacles =
     width === RULES.width && height === RULES.height
       ? [
@@ -46,7 +29,11 @@ export function createBattle(
         ]
       : [];
   return {
-    width, height, units, obstacles, turn: 1, firstTeam, activeTeam: firstTeam,
+    phase: "setup",
+    resources: { blue: createResources("blue"), red: createResources("red") },
+    setup: { blue: { plays: [], committed: false }, red: { plays: [], committed: false } },
+    width, height, units: [], obstacles,
+    turn: 1, firstTeam: "blue", activeTeam: "blue",
     completed: [], activation: null, winner: null,
   };
 }

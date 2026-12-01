@@ -1,8 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
-import { playAITurn } from "./ai";
+import { describe, expect, it } from "vitest";
+import { playAISetup, playAITurn } from "./ai";
 import { assertValidBattle, createBattle } from "./battle";
 import { attackTargets, hasLineOfSight } from "./combat";
-import { key, RULES, UNIT_DEFINITIONS } from "./config";
+import { key } from "./config";
 import { movementPaths } from "./movement";
 import { previewActivation, targetsAfterMove } from "./preview";
 import { isAvailable, resolveAction } from "./resolve";
@@ -11,7 +11,7 @@ import type { Battle, Command, Player, Position, Unit } from "./types";
 const unit = (id: string, player: Player, x: number, y: number, stats: Partial<Unit> = {}): Unit => ({
   id, player, x, y, kind: "brawler", movement: 2, range: 1, attack: 5, defence: 12, ...stats,
 });
-const field = (...units: Unit[]): Battle => ({ ...createBattle(8, 8, "blue"), units, obstacles: [] });
+const field = (...units: Unit[]): Battle => ({ ...createBattle(8, 8), phase: "combat", units, obstacles: [] });
 const act = (battle: Battle, ...commands: Command[]) =>
   commands.reduce((state, command) => resolveAction(state, command).state, battle);
 const select = (unitId: string): Command => ({ type: "select", unitId });
@@ -27,39 +27,8 @@ function scenario() {
 }
 
 describe("deployment and round transitions", () => {
-  it("keeps mirrored rosters and obstacles and copies all four starting attributes", () => {
-    const arena = createBattle(RULES.width, RULES.height, "red");
-    expect(arena).toMatchObject({ width: 8, height: 12, obstacles: [{ x: 2, y: 5 }, { x: 5, y: 6 }] });
-    const blue = arena.units.filter((u) => u.player === "blue");
-    const red = arena.units.filter((u) => u.player === "red");
-    expect(blue).toHaveLength(4);
-    expect(red).toHaveLength(4);
-    for (const [i, u] of blue.entries()) {
-      const { name: _name, ...stats } = UNIT_DEFINITIONS[u.kind];
-      expect(u).toMatchObject(stats);
-      expect(red[i]).toMatchObject({ kind: u.kind, x: arena.width - 1 - u.x, y: arena.height - 1 - u.y, ...stats });
-    }
-    expect(blue.filter((u) => u.range > 1)).toHaveLength(3);
-    for (const attacker of blue)
-      for (const defender of red) {
-        const hits = Math.ceil(defender.defence / attacker.attack);
-        expect(hits).toBeGreaterThanOrEqual(2);
-        expect(hits).toBeLessThanOrEqual(4);
-      }
-  });
-
-  it("uses random chance to set the first team for each new match", () => {
-    const random = vi.spyOn(Math, "random").mockReturnValueOnce(0.1).mockReturnValueOnce(0.9);
-    try {
-      expect(createBattle()).toMatchObject({ firstTeam: "blue", activeTeam: "blue" });
-      expect(createBattle()).toMatchObject({ firstTeam: "red", activeTeam: "red" });
-    } finally {
-      random.mockRestore();
-    }
-  });
-
   it.each(["blue", "red"] as const)("advances the round after both teams act when %s starts", (first) => {
-    const starting = createBattle(RULES.width, RULES.height, first);
+    const starting = { ...scenario(), firstTeam: first, activeTeam: first };
     const second = act(starting, end);
     expect(second.activeTeam).not.toBe(first);
     expect(second.turn).toBe(1);
@@ -152,7 +121,7 @@ describe("line of sight and attacks", () => {
   });
 
   it("is symmetric for every pair of floor tiles on the arena", () => {
-    const arena = createBattle(RULES.width, RULES.height, "blue");
+    const arena = createBattle();
     const blocked = new Set(arena.obstacles.map(key));
     const tiles: Position[] = Array.from({ length: arena.width * arena.height }, (_, i) => ({ x: i % arena.width, y: Math.floor(i / arena.width) }))
       .filter((tile) => !blocked.has(key(tile)));
@@ -163,7 +132,7 @@ describe("line of sight and attacks", () => {
 
   it("shares legal enemy targets between validation and resolution", () => {
     const a = unit("a", "blue", 1, 1, { range: 2 });
-    const b = unit("b", "blue", 1, 2);
+    const b = unit("b", "blue", 0, 2);
     const z = unit("z", "red", 3, 3);
     const far = unit("far", "red", 4, 0);
     const battle = field(a, b, z, far);
@@ -173,6 +142,26 @@ describe("line of sight and attacks", () => {
     const blocked = { ...committed, obstacles: [{ x: 2, y: 2 }] };
     expect(attackTargets(blocked, a)).toEqual([]);
     expect(act(blocked, attack("z"))).toBe(blocked);
+  });
+
+  it.each(["blue", "red"] as const)("blocks shots through an intervening %s character", (team) => {
+    const a = unit("a", "blue", 0, 0, { range: 4, movement: 0 });
+    const front = unit("front", team, 2, 0, { movement: 0 });
+    const rear = unit("rear", "red", 4, 0, { defence: 1 });
+    const battle = act(field(a, front, rear), select("a"), hold);
+    expect(attackTargets(battle, a).map((target) => target.id)).toEqual(team === "red" ? ["front"] : []);
+    expect(resolveAction(battle, attack("rear"))).toEqual({ state: battle, events: [] });
+
+    const shots = playAITurn(battle).events.filter((event) => event.kind === "shot");
+    expect(shots.map(({ actions }) => actions[0].to)).toEqual(team === "red" ? [{ x: 2, y: 0 }] : []);
+  });
+
+  it("checks occupied corners when tracing a diagonal shot", () => {
+    const a = unit("a", "blue", 1, 1);
+    const target = unit("target", "red", 2, 2);
+    const battle = field(a, target, unit("screen", "blue", 2, 1));
+    expect(attackTargets(battle, a)).toEqual([]);
+    expect(attackTargets(battle, target).map((enemy) => enemy.id)).toEqual(["screen"]);
   });
 
   it("allows diagonal range-one attacks and applies current Attack without retaliation", () => {
@@ -222,7 +211,7 @@ describe("AI turns", () => {
   });
 
   it.each(["blue", "red"] as const)("plays a complete default match when %s starts", (first) => {
-    let battle = createBattle(RULES.width, RULES.height, first);
+    let battle = playAISetup(playAISetup(createBattle()).state, () => first).state;
     for (let turns = 0; turns < 60 && !battle.winner; turns++)
       battle = playAITurn(battle).state;
     expect(battle.winner).toBeTruthy();
@@ -252,6 +241,14 @@ describe("activation previews", () => {
     expect(review?.confirmation).toMatchObject({ state: { completed: ["a"] }, events: [] });
     expect(isAvailable(battle, "a")).toBe(true);
     expect(previewActivation(battle, null, { type: "select", unitId: "a" })?.state.activation?.stage).toBe("move");
+  });
+
+  it("lets a projected shot cross the attacker's vacated starting tile", () => {
+    const attacker = unit("a", "blue", 2, 0, { range: 3 });
+    const enemy = unit("z", "red", 4, 0);
+    const battle = field(attacker, enemy);
+    const path = movementPaths(battle, attacker).get("1,0")!;
+    expect([...targetsAfterMove(battle, attacker, [path])]).toEqual(["z"]);
   });
 
   it("forecasts only opponents reachable by a legal shot from a movement destination", () => {

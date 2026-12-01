@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { playAITurn } from "../engine/ai";
+import { playAIMatchTurn, playAISetup } from "../engine/ai";
 import { createBattle } from "../engine/battle";
+import { CARDS } from "../engine/cardDefinitions";
+import { canCommitSetup, cardTargets, openingView, previewCard } from "../engine/cards";
 import { attackTargets } from "../engine/combat";
-import { coordinate, key, RULES, same, teamName, UNIT_DEFINITIONS as D } from "../engine/config";
+import { coordinate, key, otherTeam, RULES, same, teamName, UNIT_DEFINITIONS as D } from "../engine/config";
 import { movementPaths } from "../engine/movement";
-import { previewActivation, targetsAfterMove, type ActivationDraft } from "../engine/preview";
+import { previewActivation, targetsAfterMove, type ActivationCommand, type ActivationDraft } from "../engine/preview";
 import { isAvailable, resolveAction } from "../engine/resolve";
-import type { Battle, Command, Position, Resolution, ResolutionEvent } from "../engine/types";
+import type { Battle, Command, Player, Position, Resolution, ResolutionEvent } from "../engine/types";
 import { MatchSide } from "./MatchSide";
 import { Symbol } from "./Symbol";
 
-const eventLabels = { move: "Movement", shot: "Attack", damage: "Damage", knockout: "Knockout" };
+const eventLabels = { move: "Movement", shot: "Attack", damage: "Damage", knockout: "Knockout", card: "Card", setup: "Opening setup" };
 const appendLog = (old: ResolutionEvent[], events: ResolutionEvent[]) =>
   [...old, ...events].slice(-160);
 
@@ -27,6 +29,8 @@ function beginPlayback(
 
 export default function App() {
   const [battle, setBattle] = useState(() => createBattle());
+  const [cardDraft, setCardDraft] = useState<{ cardId: string; target?: Position } | null>(null);
+  const [handover, setHandover] = useState<Player | null>(null);
   const [draft, setDraft] = useState<ActivationDraft | null>(null);
   const [manual, setManual] = useState(false);
   const [speed, setSpeed] = useState<"normal" | "fast">("normal");
@@ -44,9 +48,29 @@ export default function App() {
 
   const event = playback?.result.events[playback.index];
   const resolving = playback !== null;
-  const shown = event?.state ?? draft?.state ?? battle;
+  const setup = battle.phase === "setup";
+  const viewer = manual ? battle.activeTeam : "blue";
+  const opponent = otherTeam(viewer);
+  const visible = useMemo(
+    () => setup && !handover ? openingView(battle, viewer) : battle,
+    [battle, setup, viewer, handover],
+  );
+  const shown = event?.state ?? draft?.state ?? visible;
   const aiTurn = !manual && battle.activeTeam === "red" && !battle.winner;
-  const frozen = resolving || aiTurn || !!battle.winner;
+  const frozen = resolving || aiTurn || !!handover || !!battle.winner;
+  const ownResources = shown.resources[viewer];
+  const opponentResources = shown.resources[opponent];
+  const selectedCard = ownResources.hand.find((card) => card.id === cardDraft?.cardId);
+  const definition = selectedCard && CARDS[selectedCard.definitionId];
+  const legalCardTiles = useMemo(
+    () => !frozen && cardDraft ? new Set(cardTargets(battle, cardDraft.cardId).map(key)) : new Set<string>(),
+    [battle, cardDraft, frozen],
+  );
+  const proposal = useMemo(
+    () => cardDraft?.target && previewCard(battle, { cardId: cardDraft.cardId, target: cardDraft.target }),
+    [battle, cardDraft],
+  );
+  const setupReady = setup && !frozen && !cardDraft && canCommitSetup(battle);
   const activation = shown.activation;
   const stage = draft?.confirmation ? "review" : activation?.stage;
   const selected = shown.units.find((unit) => unit.id === activation?.unitId);
@@ -88,28 +112,34 @@ export default function App() {
   useEffect(() => {
     if (!aiTurn || resolving) return;
     const timer = window.setTimeout(() => {
-      beginPlayback(playAITurn(battle), setBattle, setPlayback);
+      beginPlayback(setup ? playAISetup(battle) : playAIMatchTurn(battle), setBattle, setPlayback);
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [aiTurn, battle, resolving]);
+  }, [aiTurn, battle, resolving, setup]);
 
-  function command(action: Command) {
-    if (frozen) return;
-    if (action.type === "cancel") {
-      setDraft(null);
-    } else if (action.type === "end-turn") {
-      if (stage === "attack" || stage === "review") return;
-      setDraft(null);
-      setBattle(resolveAction(battle, action).state);
-    } else {
-      setDraft((old) => previewActivation(battle, old, action));
-    }
+  function command(action: ActivationCommand | Extract<Command, { type: "cancel" }>) {
+    if (frozen || cardDraft || setup) return;
+    if (action.type === "cancel") setDraft(null);
+    else setDraft((old) => previewActivation(battle, old, action));
+  }
+
+  function applyMatchCommand(action: Command) {
+    if (frozen || draft || (cardDraft && action.type !== "play-card")) return;
+    const result = resolveAction(battle, action);
+    if (manual && result.state !== battle && (action.type === "commit-setup" || action.type === "end-turn"))
+      setHandover(result.state.activeTeam);
+    beginPlayback(result, setBattle, setPlayback);
   }
 
   function confirm() {
-    if (frozen || !draft?.confirmation) return;
-    setDraft(null);
-    beginPlayback(draft.confirmation, setBattle, setPlayback);
+    if (frozen) return;
+    if (cardDraft?.target && proposal) {
+      applyMatchCommand({ type: "play-card", cardId: cardDraft.cardId, target: cardDraft.target });
+      setCardDraft(null);
+    } else if (draft?.confirmation) {
+      setDraft(null);
+      beginPlayback(draft.confirmation, setBattle, setPlayback);
+    }
   }
 
   function skip() {
@@ -120,6 +150,8 @@ export default function App() {
   }
 
   function restart() {
+    setCardDraft(null);
+    setHandover(null);
     setDraft(null);
     setPlayback(null);
     setBattle(createBattle());
@@ -139,8 +171,16 @@ export default function App() {
   const ready = shown.units.filter((unit) => isAvailable(shown, unit.id)).length;
   const shownUnit = selected ?? shown.units.find((unit) => unit.id === event?.actions[0]?.unitId);
   const columns = { gridTemplateColumns: `repeat(${shown.width}, 1fr)` };
+  const cardMessage = proposal?.message ?? definition?.description;
+  const cardStatus = definition && (
+    proposal ? "Card preview" : definition.cost > ownResources.actions ? "Not enough Actions"
+      : legalCardTiles.size ? "Choose a target" : "No legal targets"
+  );
   const status = event?.message ?? (
-    battle.winner ? `${teamName(battle.winner)} wins the match.`
+    handover ? `Pass to ${teamName(handover)}.`
+    : definition ? `${definition.name}. ${cardStatus}. ${cardMessage}`
+    : setup ? (aiTurn ? "Opponent is planning privately." : "Plan your opening. Deploy at least one character, then commit setup.")
+    : battle.winner ? `${teamName(battle.winner)} wins the match.`
     : aiTurn ? "Magenta is taking its turn."
     : resolving ? "Resolving activation."
     : !selected ? "Select an available character or end your turn."
@@ -171,7 +211,8 @@ export default function App() {
       <div className="game-layout">
         <section className="battle-section" aria-label="Arena"
           style={{ "--arena-ratio": shown.width / shown.height } as React.CSSProperties}>
-          <MatchSide team="red" unit={shownUnit?.player === "red" ? shownUnit : undefined} />
+          <MatchSide opponent team={opponent} actions={opponentResources.actions} count={opponentResources.hand.length}
+            unit={shownUnit?.player === opponent ? shownUnit : undefined} />
           <div className="arena-slot">
             <div className="map-frame">
               <div className={`board${playback?.index === -1 ? " priming" : ""}`} style={{
@@ -188,20 +229,24 @@ export default function App() {
                     const targetNow = stage === "move" && unit && targets.has(unit.id);
                     const targetLater = stage === "move" && unit && potentialTargets.has(unit.id) && !targetNow;
                     const previewHit = shotTarget && unit?.id === shotTarget.id;
+                    const cardTile = legalCardTiles.has(key(p));
+                    const cardPreviewTile = proposal && cardDraft?.target && same(p, cardDraft.target);
+                    const waiting = unit && unit.readyRound !== undefined;
                     const available = unit && isAvailable(shown, unit.id);
                     const active = unit && unit.id === selected?.id;
                     const completed = unit && shown.completed.includes(unit.id);
                     return (
                       <button key={i} type="button"
-                        className={`tile ${(p.x + p.y) % 2 ? "alternate" : ""} ${obstacle ? "obstacle" : ""} ${move ? "legal move" : attack ? "legal attack" : ""} ${active ? "selected" : ""} ${targetNow || previewHit ? "shot-in-range" : targetLater ? "shot-after-move" : ""}`}
-                        disabled={frozen || !(move || attack || (available && (stage === "move" || !stage)))}
-                        aria-label={`${coordinate(p)}${obstacle ? ", solid obstacle" : ""}${unit ? `, ${teamName(unit.player)} ${D[unit.kind].name}, Defence ${unit.defence}` : ""}${move ? ", move available" : attack ? ", attack available" : previewHit ? `, proposed attack, ${shot?.amount} damage` : targetNow ? ", in range from here" : targetLater ? ", attack possible after moving" : active ? ", active" : completed ? ", completed" : available ? ", available" : ""}`}
+                        className={`tile ${(p.x + p.y) % 2 ? "alternate" : ""} ${obstacle ? "obstacle" : ""} ${move ? "legal move" : attack ? "legal attack" : ""} ${active ? "selected" : ""} ${cardTile ? "card-target" : ""} ${cardPreviewTile ? "card-preview" : ""} ${targetNow || previewHit ? "shot-in-range" : targetLater ? "shot-after-move" : ""}`}
+                        disabled={frozen || (cardDraft ? !cardTile : !(move || attack || (available && (stage === "move" || !stage))))}
+                        aria-label={`${coordinate(p)}${obstacle ? ", solid obstacle" : ""}${unit ? `, ${teamName(unit.player)} ${D[unit.kind].name}, Defence ${unit.defence}` : ""}${move ? ", move available" : attack ? ", attack available" : previewHit ? `, proposed attack, ${shot?.amount} damage` : targetNow ? ", in range from here" : targetLater ? ", attack possible after moving" : active ? ", active" : completed ? ", completed" : available ? ", available" : waiting ? ", ready next turn" : ""}${cardTile ? ", legal card target" : ""}`}
                         onClick={() => {
-                          if (move) command({ type: "move", target: p });
+                          if (cardDraft && cardTile) setCardDraft({ ...cardDraft, target: p });
+                          else if (move) command({ type: "move", target: p });
                           else if (unit) command({ type: attack ? "attack" : "select", unitId: unit.id });
                         }}
                       >
-                        {move && <span className="legal-mark" />}
+                        {(move || cardTile) && <span className="legal-mark" />}
                       </button>
                     );
                   })}
@@ -224,12 +269,18 @@ export default function App() {
                       <div className="unit-token"><Symbol kind={ghost.kind} /></div>
                     </div>
                   )}
+                  {proposal?.unit && definition?.effect.type === "deploy" && (
+                    <div style={position(proposal.unit)} className={`character ghost ${proposal.unit.player}`}>
+                      <div className="unit-token"><Symbol kind={proposal.unit.kind} /></div>
+                    </div>
+                  )}
                   {shown.units.map((unit) => (
                     <div key={unit.id} style={position(unit)}
-                      className={`character ${unit.player}${selected?.id === unit.id ? " chosen" : ""}${(stage === "attack" && targets.has(unit.id)) || unit.id === shotTarget?.id ? " targetable" : ""}${shown.completed.includes(unit.id) ? " completed" : isAvailable(shown, unit.id) ? " available" : ""}`}>
+                      className={`character ${unit.player}${selected?.id === unit.id ? " chosen" : ""}${(stage === "attack" && targets.has(unit.id)) || unit.id === shotTarget?.id ? " targetable" : ""}${unit.readyRound !== undefined ? " waiting" : ""}${shown.completed.includes(unit.id) ? " completed" : isAvailable(shown, unit.id) ? " available" : ""}`}>
                       <div className="unit-token">
                         <Symbol kind={unit.kind} />
                         <span className="defence">{unit.defence}</span>
+                        {unit.readyRound !== undefined && <span className="waiting-mark">⏱</span>}
                         {shot && unit.id === shotTarget?.id && (
                           <span className="forecast-damage">−{shot.amount}</span>
                         )}
@@ -237,11 +288,11 @@ export default function App() {
                     </div>
                   ))}
                 </div>
-                {(event?.kind === "damage" || event?.kind === "knockout") && (
+                {(event?.kind === "damage" || event?.kind === "knockout" || event?.kind === "card") && (
                   <div className="effects" aria-hidden="true">
                     {event.actions.map((action) => (
                       <div key={`${action.unitId}-${playback?.index}`} className={`effect ${event.kind}`} style={position(action.to)}>
-                        <span>{event.kind === "knockout" ? "KO" : `−${action.amount}`}</span>
+                        <span>{event.kind === "knockout" ? "KO" : event.kind === "card" ? "✦" : `−${action.amount}`}</span>
                       </div>
                     ))}
                   </div>
@@ -250,26 +301,50 @@ export default function App() {
             </div>
           </div>
           <div className="map-legend">
+            {definition && <span className="card-description">{cardMessage}</span>}
             {stage === "move" && targets.size > 0 && <span className="vision-now">In range now</span>}
             {stage === "move" && [...potentialTargets].some((id) => !targets.has(id)) && <span className="vision-later">In range after a move</span>}
             {ghost && <span className="ghost-label">Starting tile</span>}
           </div>
-          <MatchSide team="blue" unit={shownUnit?.player === "blue" ? shownUnit : undefined} />
+          <MatchSide team={viewer} actions={ownResources.actions} count={ownResources.hand.length}
+            hand={handover ? undefined : ownResources.hand} selectedCard={selectedCard}
+            unit={proposal?.unit ?? (shownUnit?.player === viewer ? shownUnit : undefined)}
+            locked={frozen || !!draft}
+            onCard={(cardId) => setCardDraft({ cardId })} />
           <div className="sr-only" role="status">
-            {teamName(shown.activeTeam)} · Round {shown.turn}. {status}
+            {setup ? "Opening setup." : `${teamName(shown.activeTeam)} · Round ${shown.turn}.`} {status}
           </div>
         </section>
       </div>
       <footer className="turn-dock">
         <div className="dock-inner">
           <strong className="dock-status">
-            {resolving ? "Resolving"
+            {resolving ? (event?.kind === "setup" ? "Openings revealed" : "Resolving")
+              : handover ? `Pass to ${teamName(handover)}`
+              : aiTurn && setup ? "Opponent planning"
+              : cardStatus ? cardStatus
+              : setup ? (setupReady ? "Opening setup" : "Deploy a character")
               : battle.winner ? `${teamName(battle.winner)} wins`
               : aiTurn ? "Opponent turn"
               : selected ? (stage === "review" ? "Preview" : stage === "move" ? "Movement" : "Attack")
               : `${ready} available`}
           </strong>
-          {!frozen && selected ? (
+          {!resolving && handover ? (
+            <button className="resolve-button" onClick={() => setHandover(null)}>Ready</button>
+          ) : !frozen && cardDraft ? (
+            <div className="activation-actions">
+              <button onClick={() => setCardDraft(null)}>Cancel</button>
+              <button className="resolve-button" disabled={!proposal} onClick={confirm}>Confirm</button>
+            </div>
+          ) : !frozen && setup ? (
+            <div className="activation-actions">
+              {battle.setup[battle.activeTeam].plays.length > 0 && (
+                <button onClick={() => applyMatchCommand({ type: "undo-setup" })}>Undo</button>
+              )}
+              <button className="resolve-button" disabled={!setupReady}
+                onClick={() => applyMatchCommand({ type: "commit-setup" })}>Commit setup</button>
+            </div>
+          ) : !frozen && selected ? (
             <div className="activation-actions" key={stage}>
               <button onClick={() => command({ type: "cancel" })}>Cancel</button>
               {stage === "review" ? (
@@ -290,7 +365,7 @@ export default function App() {
             </div>
           ) : !aiTurn && (
             <button className="resolve-button"
-              onClick={() => battle.winner ? restart() : command({ type: "end-turn" })}>
+              onClick={() => battle.winner ? restart() : applyMatchCommand({ type: "end-turn" })}>
               {battle.winner ? "Rematch" : "End Turn"}
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.5" />
@@ -314,14 +389,15 @@ export default function App() {
             </div>
           ) : overlay === "help" ? (
             <div className="how-to">
+              <p>Start by deploying at least one character in your two end rows, then commit your private setup. Spend Actions on cards before or between activations.</p>
               <p>Activate characters in any order. Choose Move or Hold, then target an enemy or choose Skip attack. Review the forecast, then confirm to commit or cancel to reset. Each character can activate once per team turn.</p>
-              <p>Diagonal moves cost one tile. Range 1 reaches all adjacent tiles. Solid obstacles block shots. Attacks reduce Defence and knock out characters at zero.</p>
+              <p>Diagonal moves cost one tile. Range 1 reaches all adjacent tiles. Solid obstacles and intervening characters block shots. Attacks reduce Defence and knock out characters at zero.</p>
               <p>Confirm or cancel the current selection to return to End Turn. The first team to eliminate its opponents wins.</p>
             </div>
           ) : (
             <div className="debug-content">
               <label className="check">
-                <input type="checkbox" checked={manual} disabled={resolving || stage === "attack" || stage === "review"}
+                <input type="checkbox" checked={manual} disabled={resolving || !!cardDraft || !!handover || stage === "attack" || stage === "review" || (setup && battle.setup.blue.committed)}
                   onChange={(e) => {
                     setDraft(null);
                     setManual(e.target.checked);
