@@ -1,11 +1,16 @@
 export type Player = "blue" | "red";
 export type UnitKind = "brawler" | "runner" | "gunner";
 export type Position = { x: number; y: number };
-export type Unit = Position & {
+export type Attributes = {
+  movement: number;
+  range: number;
+  attack: number;
+  defence: number;
+};
+export type Unit = Position & Attributes & {
   id: string;
   player: Player;
   kind: UnitKind;
-  defence: number;
 };
 export type Battle = {
   width: number;
@@ -13,18 +18,25 @@ export type Battle = {
   units: Unit[];
   obstacles: Position[];
   turn: number;
-  contacts: [string, string][];
-  winner: Player | "draw" | null;
+  firstTeam: Player;
+  activeTeam: Player;
+  completed: string[];
+  activation: { unitId: string; stage: "move" | "attack" } | null;
+  winner: Player | null;
 };
-export type Order = { type: "move" | "attack"; target: Position };
-export type Orders = Record<string, Order>;
-export type EventKind =
-  "move" | "engage" | "shot" | "damage" | "knockout" | "blocked" | "turn-end";
+export type Command =
+  | { type: "select"; unitId: string }
+  | { type: "attack"; unitId: string }
+  | { type: "move"; target: Position }
+  | { type: "cancel" }
+  | { type: "hold" }
+  | { type: "pass" }
+  | { type: "end-turn" };
+export type EventKind = "move" | "shot" | "damage" | "knockout";
 export type Action = {
   unitId: string;
   from: Position;
   to: Position;
-  targetId?: string;
   amount?: number;
 };
 export type ResolutionEvent = {
@@ -34,6 +46,3 @@ export type ResolutionEvent = {
   state: Battle;
 };
 export type Resolution = { state: Battle; events: ResolutionEvent[] };
-export type PlayerView = Omit<Battle, "contacts"> & {
-  player: Player;
-};

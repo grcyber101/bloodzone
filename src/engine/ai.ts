@@ -1,96 +1,85 @@
-import {
-  distance,
-  key,
-  movementDistance,
-  movementNeighbors,
-  UNIT_DEFINITIONS as D,
-} from "./config";
-import { findPath } from "./movement";
-import type { Orders, PlayerView, Position } from "./types";
-// The planner receives current arena state before orders are committed.
-export function planAI(
-  view: PlayerView,
-  immediate = false,
-  acted: ReadonlySet<string> = new Set(),
-): Orders {
-  const orders: Orders = {};
-  const reserved = new Set<string>();
-  const enemies = view.units.filter((u) => u.player !== view.player);
-  const allies = view.units
-    .filter((u) => u.player === view.player)
-    .sort((a, b) => a.y - b.y || a.x - b.x);
-  if (enemies.length === 0) return orders;
-  for (const u of allies) {
-    if (acted.has(u.id)) continue;
-    const nearest = [...enemies].sort(
-      (a, b) =>
-        distance(u, a) - distance(u, b) ||
-        a.defence - b.defence ||
-        a.y - b.y ||
-        a.x - b.x,
-    )[0];
-    if (u.kind === "gunner") {
-      const targets = enemies
-        .filter((e) => distance(u, e) <= D[u.kind].range)
-        .sort(
-          (a, b) =>
-            a.defence - b.defence ||
-            distance(u, a) - distance(u, b) ||
-            a.y - b.y ||
-            a.x - b.x,
-        );
-      const caught = enemies.some(
-        (e) => D[e.kind].category === "melee" && movementDistance(u, e) <= 1,
-      );
-      const canRetreat = movementNeighbors(u).some(
-        (p) =>
-          findPath(view, u, p, immediate) &&
-          !view.units.some((v) => v.x === p.x && v.y === p.y) &&
-          !reserved.has(key(p)) &&
-          enemies.every(
-            (e) => D[e.kind].category !== "melee" || movementDistance(p, e) > 1,
-          ),
-      );
-      if (targets.length && !(caught && canRetreat)) {
-        orders[u.id] = {
-          type: "attack",
-          target: { x: targets[0].x, y: targets[0].y },
-        };
-        continue;
-      }
-    }
-    const score = (p: Position) => {
-      if (u.kind === "gunner")
-        return (
-          Math.abs(distance(p, nearest) - D.gunner.range) * 10 +
-          (movementDistance(p, nearest) <= 1 ? 40 : 0)
-        );
-      return movementDistance(p, nearest) * 10;
-    };
-    const candidates: { p: Position; score: number }[] = [
-      { p: { x: u.x, y: u.y }, score: score(u) },
-    ];
-    for (let y = 0; y < view.height; y++)
-      for (let x = 0; x < view.width; x++) {
-        const p = { x, y };
-        if (
-          reserved.has(key(p)) ||
-          view.units.some(
-            (v) => v.player === u.player && v.x === x && v.y === y,
-          )
-        )
-          continue;
-        const path = findPath(view, u, p, immediate);
-        if (path) candidates.push({ p, score: score(p) + path.length * 0.1 });
-      }
-    candidates.sort(
-      (a, b) => a.score - b.score || a.p.y - b.p.y || a.p.x - b.p.x,
-    );
-    const best = candidates[0].p;
-    if (distance(u, best)) {
-      orders[u.id] = { type: "move", target: best };
-      reserved.add(key(best));
+import { attackTargets, canAttack } from "./combat";
+import { movementDistance } from "./config";
+import { movementPaths } from "./movement";
+import { isAvailable, resolveAction } from "./resolve";
+import type { Battle, Command, Position, Resolution, ResolutionEvent, Unit } from "./types";
+
+function chooseTarget(battle: Battle, unit: Unit): Unit | undefined {
+  return attackTargets(battle, unit).sort((a, b) =>
+    a.defence - b.defence ||
+    movementDistance(unit, a) - movementDistance(unit, b) ||
+    a.y - b.y || a.x - b.x
+  )[0];
+}
+
+function chooseMovement(battle: Battle, unit: Unit): Command {
+  const paths = [...movementPaths(battle, unit).values()];
+  const enemies = battle.units.filter((target) => target.player !== unit.player);
+  const exposure = (p: Position, defeated?: Unit) =>
+    enemies.reduce((total, enemy) =>
+      total + (enemy !== defeated && canAttack(battle, enemy, { ...unit, ...p }) ? enemy.attack : 0), 0);
+
+  const shots = [[], ...paths].flatMap((path) => {
+    const position = path.at(-1) ?? unit;
+    const target = chooseTarget(battle, { ...unit, x: position.x, y: position.y });
+    if (!target) return [];
+    const knockout = target.defence <= unit.attack;
+    return [{ path, target, knockout, danger: exposure(position, knockout ? target : undefined) }];
+  });
+  shots.sort((a, b) =>
+    Number(b.knockout) - Number(a.knockout) ||
+    a.danger - b.danger ||
+    a.target.defence - b.target.defence ||
+    a.path.length - b.path.length
+  );
+
+  let destination = shots[0]?.path.at(-1);
+  if (!shots.length && paths.length) {
+    // Find a shortest route to a firing tile using the same bounded grid BFS.
+    // Only this turn's movement allowance is committed.
+    let bestLength = Infinity;
+    let bestDanger = Infinity;
+    for (const path of movementPaths(battle, { ...unit, movement: battle.width * battle.height }).values()) {
+      if (path.length > bestLength) break;
+      const position = path[path.length - 1];
+      if (!chooseTarget(battle, { ...unit, ...position })) continue;
+      const step = path[Math.min(unit.movement, path.length) - 1];
+      const danger = exposure(step);
+      if (path.length === bestLength && danger >= bestDanger) continue;
+      bestLength = path.length;
+      bestDanger = danger;
+      destination = step;
     }
   }
-  return orders;
+  return destination ? { type: "move", target: { x: destination.x, y: destination.y } } : { type: "hold" };
+}
+
+export function playAITurn(initial: Battle): Resolution {
+  let state = initial;
+  const events: ResolutionEvent[] = [];
+  const apply = (command: Command) => {
+    const result = resolveAction(state, command);
+    state = result.state;
+    events.push(...result.events);
+  };
+
+  const committed = initial.activation?.stage === "attack" ? initial.activation.unitId : null;
+  const roster = initial.units
+    .filter((unit) => unit.player === initial.activeTeam)
+    .sort((a, b) => Number(b.id === committed) - Number(a.id === committed) || a.y - b.y || a.x - b.x);
+
+  for (const unit of roster) {
+    if (state.winner) break;
+    if (!isAvailable(state, unit.id)) continue;
+    if (state.activation?.stage !== "attack") {
+      apply({ type: "select", unitId: unit.id });
+      apply(chooseMovement(state, unit));
+    }
+    const moved = state.units.find((u) => u.id === unit.id)!;
+    const target = chooseTarget(state, moved);
+    apply(target ? { type: "attack", unitId: target.id } : { type: "pass" });
+  }
+
+  apply({ type: "end-turn" });
+  return { state, events };
 }

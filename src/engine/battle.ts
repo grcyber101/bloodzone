@@ -10,6 +10,7 @@ export const inBounds = (b: Pick<Battle, "width" | "height">, p: Position) =>
 export function createBattle(
   width: number = RULES.width,
   height: number = RULES.height,
+  firstTeam: Player = Math.random() < 0.5 ? "blue" : "red",
 ): Battle {
   if (
     !Number.isInteger(width) ||
@@ -20,12 +21,15 @@ export function createBattle(
     throw new Error(
       "Arenas require integer dimensions of at least 4 × 4.",
     );
-  const kinds: UnitKind[] = ["runner", "brawler", "brawler", "gunner"];
+  const kinds: UnitKind[] = ["runner", "brawler", "runner", "gunner"];
   const units = (["blue", "red"] as Player[]).flatMap((player) =>
     kinds.map((kind, i) => ({
       id: `${player}-${i}`,
       player,
       kind,
+      movement: UNIT_DEFINITIONS[kind].movement,
+      range: UNIT_DEFINITIONS[kind].range,
+      attack: UNIT_DEFINITIONS[kind].attack,
       defence: UNIT_DEFINITIONS[kind].defence,
       x:
         player === "blue"
@@ -37,11 +41,14 @@ export function createBattle(
   const obstacles =
     width === RULES.width && height === RULES.height
       ? [
-          { x: 2, y: 3 },
-          { x: width - 3, y: height - 4 },
+          { x: 2, y: Math.floor(height / 2) - 1 },
+          { x: width - 3, y: Math.ceil(height / 2) },
         ]
       : [];
-  return { width, height, units, obstacles, turn: 1, contacts: [], winner: null };
+  return {
+    width, height, units, obstacles, turn: 1, firstTeam, activeTeam: firstTeam,
+    completed: [], activation: null, winner: null,
+  };
 }
 export function assertValidBattle(b: Battle) {
   const obstacles = new Set<string>();
@@ -57,7 +64,9 @@ export function assertValidBattle(b: Battle) {
       !inBounds(b, u) ||
       obstacles.has(key(u)) ||
       u.defence <= 0 ||
-      !Number.isFinite(u.defence)
+      ![u.movement, u.range, u.attack, u.defence].every(
+        (value) => Number.isInteger(value) && value >= 0,
+      )
     )
       throw new Error(`Invalid character: ${u.id}`);
     if (occupied.has(key(u)))

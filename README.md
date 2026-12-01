@@ -1,6 +1,6 @@
 # GRIDLOCK
 
-A portrait-first tactical arena sport built with React, TypeScript and Vite. Cyan and Magenta plan private orders on a shared 8×8 arena, then act simultaneously.
+A portrait-first tactical arena sport built with React, TypeScript and Vite. Cyan and Magenta take alternating team turns on an 8×12 arena. On portrait phones, the arena scales to fit alongside the unit panels, hands, and controls in one screen.
 
 ## Run locally
 
@@ -11,17 +11,19 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173` on the development computer. To play on a phone on the same local network, open the Network URL printed by Vite, for example `http://192.168.1.100:5173`. Use the computer's active Wi-Fi or Ethernet IPv4 address, which you can find with `ipconfig`. If Windows Firewall blocks the connection, allow Node.js on the private network. Both Vite dev and preview bind to `0.0.0.0:5173` with a strict port.
+Open `http://localhost:5173` on the development computer. For a phone on the same local network, use the Network URL printed by Vite. You can find the computer's Wi-Fi or Ethernet IPv4 address using `ipconfig`. If Windows Firewall blocks the connection, allow Node.js on the private network. Vite dev and preview both bind to `0.0.0.0:5173` with a strict port.
 
 ## Play
 
-- Select a character on the arena or roster, then tap a highlighted destination. All eight directions cost one movement point per tile. Striped obstacles block movement.
-- Brawlers and Runners engage by moving into opposing characters. Gunners can move or use **Volley** to target a tile. Shots land after movement and can hit friendly characters.
-- Tap **Resolve turn** to commit. Unassigned characters hold. During playback, use **1× / 3×** or **Skip to end**.
-- Defence is remaining combat endurance. The team left standing wins. A double knockout is a draw.
-- Open **Match lab** to assign orders for both teams, try alternating turns, inspect the resolution journal, or start a **Rematch**. In simultaneous manual mode, switch team tabs to plan each side. The active tab displays that team's pending orders.
+- The starting team is chosen randomly. You control Cyan against Magenta AI by default.
+- Yellow highlights mark ready characters. Select one on the arena, then choose a destination or **Hold**, followed by an opponent or **Skip attack**.
+- Solid pink marks a target in range with a clear shot. A dashed pink mark means a shot is possible after moving. The preview shows the proposed route, starting-tile ghost, and any forecast damage. **Confirm** commits both choices. **Cancel** discards the preview.
+- Each character can activate once per team turn. **End Turn** is available between activations and leaves any unused characters where they are.
+- Solid obstacles block movement and shots. Range includes diagonals. Attacks reduce Defence, and characters are knocked out at zero. Eliminate the opposing team to win.
+- The face-up and face-down hands are visual placeholders.
+- Open **Game menu** from the top bar for **How to play** and **Match lab**. Match lab offers manual control of both teams, animation speed, rematch, and a resolution journal. Playback can be sped up or skipped in the turn dock.
 
-Matches run locally in memory and reset on refresh. See [RULES.md](RULES.md) for the simulation rules.
+Matches run locally in memory and reset on refresh. See [RULES.md](RULES.md) for the full combat rules and provisional stats.
 
 ## Checks
 
@@ -31,4 +33,4 @@ npm run build
 npm run preview
 ```
 
-The test suite covers deterministic resolution, collision and occupancy invariants, obstacles, AI and complete matches. The build type-checks and writes `dist/`. Stop the dev server before running preview.
+The build type-checks and writes `dist/`. Stop the dev server before running preview.
