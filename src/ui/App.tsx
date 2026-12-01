@@ -200,7 +200,10 @@ export default function App() {
   return (
     <main className="app">
       <header className="match-header">
-        <h1 className="wordmark">GRIDLOCK</h1>
+        <div className="brand">
+          <h1 className="wordmark">BLOODZONE</h1>
+          <p className="brand-tagline">PRIME TIME. NO MERCY.</p>
+        </div>
         <button className="menu-toggle" aria-label="Game menu" aria-haspopup="dialog"
           onClick={() => setOverlay("menu")}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -378,7 +381,7 @@ export default function App() {
         <dialog className="game-dialog" ref={dialogRef} aria-labelledby="overlay-title" onClose={() => setOverlay(null)}>
           <div className="dialog-heading">
             <h2 id="overlay-title" className={overlay === "menu" ? "wordmark" : undefined}>
-              {overlay === "menu" ? "GRIDLOCK" : overlay === "help" ? "How to play" : "Match lab"}
+              {overlay === "menu" ? "BLOODZONE" : overlay === "help" ? "How to play" : "Match lab"}
             </h2>
             <form method="dialog"><button aria-label="Close dialog">Close</button></form>
           </div>
@@ -386,6 +389,16 @@ export default function App() {
             <div className="game-menu">
               <button onClick={() => setOverlay("lab")}>Match lab</button>
               <button onClick={() => setOverlay("help")}>How to play</button>
+              <div className="build-info" aria-label="Build information">
+                <strong>BLOODZONE — Development Build</strong>
+                <span>{__BUILD_INFO__.local ? "Local" : "GitHub Pages"} · {__BUILD_INFO__.branch}</span>
+                <span>
+                  Commit {__BUILD_INFO__.local || !__BUILD_INFO__.revision
+                    ? __BUILD_INFO__.commit
+                    : <a href={`https://github.com/grcyber101/bloodzone/commit/${__BUILD_INFO__.revision}`}>{__BUILD_INFO__.commit}</a>}
+                </span>
+                <time dateTime={__BUILD_INFO__.builtAt}>{__BUILD_INFO__.builtAt.slice(0, 19).replace("T", " ")} UTC</time>
+              </div>
             </div>
           ) : overlay === "help" ? (
             <div className="how-to">

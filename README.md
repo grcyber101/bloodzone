@@ -1,13 +1,17 @@
-# GRIDLOCK
+# BLOODZONE
 
-A portrait-first tactical arena sport built with React, TypeScript and Vite. Cyan and Magenta take alternating team turns on an 8×12 arena. On portrait phones, the arena scales to fit alongside the unit panels, hands, and controls in one screen.
+**PRIME TIME. NO MERCY.**
+
+A corporate-sponsored, televised tactical arena sport set in an alternate dystopian 1980s. Built with React, TypeScript and Vite for portrait-first play. Cyan and Magenta take alternating team turns on an 8×12 arena. On portrait phones, the arena scales to fit alongside the unit panels, hands, and controls in one screen.
+
+The [BLOODZONE repository](https://github.com/grcyber101/bloodzone) is the source of truth. Play the latest successful [public development build](https://grcyber101.github.io/bloodzone/).
 
 ## Run locally
 
-Use Node.js 22.12+ and npm.
+Use Node.js 24 LTS and npm.
 
 ```powershell
-npm install
+npm ci
 npm run dev
 ```
 
@@ -33,3 +37,13 @@ npm run preview
 ```
 
 The build type-checks and writes `dist/`. Stop the dev server before running preview.
+
+## Deployment and build identity
+
+Push validated changes to `main`. The **Deploy BLOODZONE development site** workflow installs dependencies with `npm ci`, runs the tests and builds the game. GitHub Pages receives the build only after validation succeeds. The live site keeps its last successful deployment if a later test or build fails.
+
+Open **Game menu** to find **BLOODZONE — Development Build**, the short commit SHA, source branch, and UTC build timestamp. The public build links its SHA to the exact source commit. Local runs are marked **Local**.
+
+Check the [Pages workflow runs](https://github.com/grcyber101/bloodzone/actions/workflows/pages.yml) for validation and deployment status. To redeploy manually, open that workflow, choose **Run workflow**, select `main`, and run it. For a transient failure, reopen the failed run and choose **Re-run failed jobs**. For a code failure, fix or revert the faulty commit and push the validated correction to `main`.
+
+If Pages needs to be configured again, open [Settings → Pages](https://github.com/grcyber101/bloodzone/settings/pages), set **Build and deployment → Source** to **GitHub Actions**, and run the workflow from `main`.

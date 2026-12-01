@@ -1,4 +1,4 @@
-# GRIDLOCK combat rules
+# BLOODZONE combat rules
 
 ## Opening setup
 

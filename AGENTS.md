@@ -1,8 +1,10 @@
-# GRIDLOCK development guidance
+# BLOODZONE development guidance
 
-- Work in the GRIDLOCK copy only. Never modify the original Echoes of Albra project.
-- Preserve the existing simulation architecture, deterministic resolution, and shared movement rules.
-- Prioritise portrait mobile gameplay. Keep the full arena in view horizontally and preserve touch controls and the fixed turn dock.
-- Maintain LAN access through Vite on 0.0.0.0:5173.
-- Make focused, incremental changes. Reuse existing components and avoid speculative features and unnecessary refactors.
-- Treat Codex usage efficiency as a development constraint. Inspect relevant files, keep documentation concise, and run focused checks plus the production build.
+- The `main` branch of `https://github.com/grcyber101/bloodzone` is the authoritative source. Work in this project only. Never modify the original Echoes of Albra project.
+- Inspect local Git status, remotes and branch divergence before starting. Preserve user changes. Safely reconcile incoming commits before publishing.
+- Implement only the requested scope. Preserve the existing simulation architecture, deterministic resolution and shared movement rules. Avoid speculative features and unnecessary refactors.
+- Prioritise portrait mobile gameplay and touch controls. Keep the arena in view horizontally, preserve the fixed turn dock and maintain LAN access on `0.0.0.0:5173`.
+- Run relevant automated tests and the production build. Commit validated changes with a meaningful message and push to `main` unless explicitly instructed otherwise.
+- Check the GitHub Actions deployment where permissions allow. Report the commit SHA and deployment status. State any authentication, validation, synchronisation or deployment blocker explicitly.
+- Never force-push, publish secrets or knowingly deploy broken code. Keep `node_modules` and generated build output out of Git.
+- Treat Codex usage efficiency as a development constraint. Inspect relevant files, reuse existing components, keep documentation concise and run focused checks.

@@ -9,6 +9,7 @@
 }
 :root {
   --accent: #a9fa76;
+  --brand: #ff4d60;
   --ready: #ffe56e;
   --sight: #ff87ce;
   --display-font: "Bahnschrift", "Arial Narrow", "Franklin Gothic Medium", sans-serif;
@@ -83,7 +84,14 @@ h3 {
   font-style: italic;
   letter-spacing: -0.055em;
   line-height: 0.94;
-  color: var(--accent);
+  color: var(--brand);
+}
+.brand-tagline {
+  margin-top: 3px;
+  color: #f2a2a9;
+  font-size: 0.55rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
 }
 h2 {
   font-size: 1.35rem;
@@ -731,6 +739,19 @@ h3 {
 .game-menu button {
   text-align: left;
   padding-inline: 12px;
+}
+.build-info {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid #64738d55;
+  color: #aab7cb;
+  font-size: 0.75rem;
+}
+.build-info strong,
+.build-info a {
+  color: #dce4f1;
 }
 .how-to p {
   margin: 12px 0 0;
