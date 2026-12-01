@@ -1,5 +1,4 @@
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
@@ -33,7 +32,6 @@ export default defineConfig(({ command }) => {
     base: pages ? "/bloodzone/" : "/",
     define: {
       __BUILD_INFO__: JSON.stringify(buildInfo),
-      __HAS_BLOODZONE_LOGO__: JSON.stringify(existsSync("public/assets/bloodzone-logo.png")),
     },
     plugins: [react()],
     server: { host: "0.0.0.0", port: 5173, strictPort: true },

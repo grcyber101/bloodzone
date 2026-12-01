@@ -7,5 +7,3 @@ declare const __BUILD_INFO__: {
   readonly builtAt: string;
   readonly local: boolean;
 };
-
-declare const __HAS_BLOODZONE_LOGO__: boolean;

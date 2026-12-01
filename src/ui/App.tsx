@@ -395,7 +395,7 @@ export default function App() {
       {overlay && (
         <dialog className="game-dialog" ref={dialogRef} aria-labelledby="overlay-title" onClose={() => setOverlay(null)}>
           <div className="dialog-heading">
-            <h2 id="overlay-title" className={overlay === "menu" ? (__HAS_BLOODZONE_LOGO__ ? "sr-only" : "wordmark") : undefined}>
+            <h2 id="overlay-title" className={overlay === "menu" ? "sr-only" : undefined}>
               {overlay === "menu" ? "BLOODZONE" : overlay === "help" ? "How to play" : "Match lab"}
             </h2>
             <form method="dialog"><button aria-label="Close dialog">Close</button></form>
@@ -403,10 +403,13 @@ export default function App() {
           {overlay === "menu" ? (
             <div className="game-menu">
               <div className="menu-brand">
-                {__HAS_BLOODZONE_LOGO__ && (
-                  <img className="menu-logo" src={`${import.meta.env.BASE_URL}assets/bloodzone-logo.png`} alt="BLOODZONE official logo" />
-                )}
-                <p className="brand-tagline">PRIME TIME. NO MERCY.</p>
+                <img
+                  className="menu-logo"
+                  src={`${import.meta.env.BASE_URL}assets/bloodzone-logo.png`}
+                  width={1280}
+                  height={427}
+                  alt="BLOODZONE. PRIME TIME. NO MERCY."
+                />
               </div>
               <button onClick={() => setOverlay("lab")}>Match lab</button>
               <button onClick={() => setOverlay("help")}>How to play</button>
