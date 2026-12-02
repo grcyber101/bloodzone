@@ -1,3 +1,4 @@
+import type { PointerEvent } from "react";
 import { CARDS } from "../engine/cardDefinitions";
 import { coordinate, teamName, UNIT_DEFINITIONS as D } from "../engine/config";
 import type { CardDefinitionId, CardInstance, Player, Unit } from "../engine/types";
@@ -15,7 +16,8 @@ type MatchSideProps = {
   count: number;
   hand?: CardInstance[];
   selectedCard?: CardInstance;
-  onCard?: (cardId: string) => void;
+  onCard?: (cardId: string, fromPointer: boolean) => void;
+  onCardPointerDown?: (event: PointerEvent<HTMLButtonElement>, cardId: string, affordable: boolean) => void;
   locked?: boolean;
   opponent?: boolean;
   onTurn?: boolean;
@@ -26,7 +28,7 @@ const cardNames: Record<CardDefinitionId, string> = {
   barricade: "Wall", armour: "Armour", firepower: "Power",
 };
 
-export function MatchSide({ team, unit, actions, count, hand, selectedCard, onCard, locked, opponent, onTurn }: MatchSideProps) {
+export function MatchSide({ team, unit, actions, count, hand, selectedCard, onCard, onCardPointerDown, locked, opponent, onTurn }: MatchSideProps) {
   const selected = selectedCard && CARDS[selectedCard.definitionId];
   const attributes = unit ?? (selected?.effect.type === "deploy" ? selected.effect.attributes : undefined);
   const kind = unit?.kind ?? (selected?.effect.type === "deploy" ? selected.effect.kind : undefined);
@@ -72,7 +74,8 @@ export function MatchSide({ team, unit, actions, count, hand, selectedCard, onCa
                 aria-pressed={selectedCard?.id === instance.id}
                 title={card.name}
                 disabled={locked}
-                onClick={() => onCard?.(instance.id)}>
+                onPointerDown={(event) => onCardPointerDown?.(event, instance.id, affordable)}
+                onClick={(event) => onCard?.(instance.id, event.detail > 0)}>
                 <span className="card-meta"><span>{card.category[0]}</span><b>{card.cost}</b></span>
                 <span className="card-name">{cardNames[instance.definitionId]}</span>
               </button>

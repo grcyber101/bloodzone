@@ -618,6 +618,33 @@ h3 {
 .card-face:disabled {
   opacity: 0.72;
 }
+.card-face {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.card-face:enabled:not(.unaffordable) {
+  cursor: grab;
+}
+.dragged-card {
+  position: fixed;
+  z-index: 20;
+  display: grid;
+  gap: 2px;
+  padding: 5px 8px;
+  border: 1px solid var(--ready);
+  background: var(--panel);
+  color: var(--chrome);
+  box-shadow: 0 4px 12px #0009;
+  font-size: 0.75rem;
+  transform: translate(-50%, calc(-100% - 12px));
+  pointer-events: none;
+}
+.dragged-card span {
+  color: var(--ready);
+  font-size: 0.62rem;
+}
 .card-face[aria-pressed="true"] {
   outline: 1px solid var(--accent);
   border-color: var(--accent);
@@ -797,6 +824,30 @@ h3 {
 }
 .activation-actions button:not(.resolve-button) {
   background: var(--panel);
+}
+.unit-actions {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  gap: 2px;
+  width: max-content;
+  max-width: calc(100% - 6px);
+  background: var(--broadcast-black);
+  box-shadow: 0 0 0 1px #000, 0 3px 9px #000b;
+}
+.unit-actions button {
+  padding: 0 8px;
+  background: var(--panel);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.unit-actions button.unit-action-primary {
+  background: var(--chrome);
+  border-color: var(--chrome);
+  color: var(--broadcast-black);
+}
+.unit-actions button:focus-visible {
+  outline-offset: -3px;
 }
 .playback-controls {
   display: flex;

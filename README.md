@@ -20,9 +20,9 @@ Open `http://localhost:5173` on the development computer. For a phone on the sam
 ## Play
 
 - Both teams start with ten cards and five Actions. You control Cyan against Magenta AI by default.
-- Choose a card, choose a highlighted tile or character, then **Confirm**. During private opening setup, deploy at least one character on your home row. Use **Undo** to remove the latest planned card or **Commit setup** to lock your plan. Both plans are revealed together, then the game randomly chooses who takes the first combat turn.
+- Drag a card onto a highlighted tile or character and release to play it. You can also select the card and target, then choose **Confirm**. During private opening setup, deploy at least one character on your home row. Use **Undo** to remove the latest planned card or **Commit setup** to lock your plan. Both plans are revealed together, then the game randomly chooses who takes the first combat turn.
 - Actions carry forward up to ten. Teams gain one at the start of their turn. The team going second gains two on its first combat turn.
-- Play cards between character activations. Combat reinforcements wait until their team's next turn. Yellow highlights mark ready characters. Choose a destination or **Hold**, then target an enemy or **Skip attack**. **Confirm** commits the preview and **Cancel** discards it.
+- Play cards between character activations. Combat reinforcements wait until their team's next turn. Yellow highlights mark ready characters. Choose a destination or **Hold**, then target an enemy or **Skip attack**. The pop-up beside the character offers **Confirm** to commit the preview and **Cancel** to discard it.
 - Solid pink marks a clear shot. Dashed pink marks a shot available after moving. Obstacles and intervening characters block shots. Eliminate the opposing team to win.
 - Open **Game menu** for **How to play** and **Match lab**. Match lab offers manual play with private handover, animation speed, rematch, and a resolution journal.
 
