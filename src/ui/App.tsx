@@ -39,7 +39,7 @@ export default function App() {
   const [handover, setHandover] = useState<Player | null>(null);
   const [draft, setDraft] = useState<ActivationDraft | null>(null);
   const [manual, setManual] = useState(false);
-  const [pixi, setPixi] = useState(false);
+  const [pixi, setPixi] = useState(() => new URLSearchParams(window.location.search).get("renderer") === "pixi");
   const [speed, setSpeed] = useState<"normal" | "fast">("normal");
   const [playback, setPlayback] = useState<Playback | null>(null);
   const [log, setLog] = useState<ResolutionEvent[]>([]);

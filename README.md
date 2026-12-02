@@ -30,7 +30,7 @@ Matches run locally in memory and reset on refresh. See [RULES.md](RULES.md) for
 
 ### Experimental PixiJS renderer
 
-In **Game menu → Match lab**, enable **Experimental Renderer — PixiJS**. The match continues in the new scene. Disable the option to return to the standard interface. The standard interface remains the default on refresh.
+Open the [direct PixiJS playtest link](https://grcyber101.github.io/bloodzone/?renderer=pixi), or enable **Experimental Renderer — PixiJS** in **Game menu → Match lab**. Switching in Match lab preserves the current match. The plain game URL opens the standard interface.
 
 The PixiJS scene requires WebGL and loads on demand. Tap a card in the fan to inspect it or drag it directly onto the arena. Keyboard and screen-reader users can open **Accessible match controls**. If the canvas fails to initialise, use **Return to standard renderer**.
 
