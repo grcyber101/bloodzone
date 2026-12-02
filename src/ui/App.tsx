@@ -342,12 +342,13 @@ export default function App() {
       onPointerCancel={(event) => finishCardPress(event, false)}
       onLostPointerCapture={(event) => finishCardPress(event, false)}>
       <header className="match-header">
+        {pixi && <span className="live-bug"><i aria-hidden="true" /> LIVE</span>}
         {pixi ? <h1 className="wordmark pixi-wordmark">BLOODZONE</h1> : <div className="brand">
           <h1 className="wordmark">BLOODZONE</h1>
           <p className="brand-tagline">PRIME TIME. NO MERCY.</p>
         </div>}
         <div className="header-tools">
-          <span className="live-bug"><i aria-hidden="true" /> LIVE</span>
+          {!pixi && <span className="live-bug"><i aria-hidden="true" /> LIVE</span>}
           <button className="menu-toggle" aria-label="Game menu" aria-haspopup="dialog"
             onClick={() => { if (pixi) resetSceneInteraction(); setOverlay("menu"); }}>
             <svg viewBox="0 0 24 24" aria-hidden="true">

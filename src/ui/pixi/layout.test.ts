@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { actionPosition, arena, arenaTile, cardContains, fitScene, handPlacement, scenePoint, tileCentre } from "./layout";
+import { actionPosition, arena, arenaTile, cardContains, cardFace, fitScene, handPlacement, opponentCardPlacement,
+  opponentPlate, ownPlate, scenePoint, sceneWidth, tileCentre, turnArea } from "./layout";
 
 describe("Pixi match coordinates", () => {
   it.each([[360, 800], [393, 873], [412, 915], [320, 568]])("maps every tile centre at %i × %i", (width, height) => {
@@ -36,6 +37,40 @@ describe("Pixi match coordinates", () => {
         const frontmost = cards.map((candidate, i) => cardContains(grab, candidate) ? i : -1).reverse().find((i) => i >= 0);
         expect(frontmost).toBe(index);
       });
+    }
+  });
+
+  it("aligns the turn switch beside the lower nameplate without covering the last row", () => {
+    expect(turnArea.y).toBe(ownPlate.y);
+    expect(turnArea.height).toBe(ownPlate.height);
+    expect(turnArea.x).toBeGreaterThan(ownPlate.x + ownPlate.width);
+    expect(turnArea.y).toBe(arena.y + 12 * arena.tile);
+  });
+
+  it("keeps the opponent fan centred and tucks it behind its nameplate", () => {
+    for (let count = 1; count <= 10; count++) {
+      const first = opponentCardPlacement(0, count);
+      const last = opponentCardPlacement(count - 1, count);
+      expect(first.x + last.x).toBeCloseTo(sceneWidth);
+      expect(first.rotation + last.rotation).toBeCloseTo(0);
+      expect(first.y).toBeLessThan(opponentPlate.y);
+      expect(first.y + 30).toBeGreaterThan(opponentPlate.y);
+    }
+  });
+
+  it.each([[320, 524], [360, 756], [393, 829], [412, 871]])("fits the wide hand within the %i × %i arena host", (width, height) => {
+    const fit = fitScene(width, height);
+    for (const index of [0, 9]) {
+      const card = handPlacement(index, 10, fit.handGap);
+      for (const x of [cardFace.x, cardFace.x + cardFace.width]) {
+        for (const y of [cardFace.y, cardFace.y + cardFace.height]) {
+          const px = fit.x + fit.scale * (card.x + card.scale * (x * Math.cos(card.rotation) - y * Math.sin(card.rotation)));
+          const py = fit.y + fit.scale * (card.y + card.scale * (x * Math.sin(card.rotation) + y * Math.cos(card.rotation)));
+          expect(px).toBeGreaterThanOrEqual(0);
+          expect(px).toBeLessThanOrEqual(width);
+          expect(py).toBeLessThanOrEqual(height);
+        }
+      }
     }
   });
 

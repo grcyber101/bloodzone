@@ -1,15 +1,20 @@
 import type { Position } from "../../engine/types";
 
 export const sceneWidth = 420;
-export const sceneHeight = 808;
-export const arena = { x: 26, y: 72, tile: 46 };
-export const turnArea = { x: 270, y: 741, width: 140, height: 64 };
+export const sceneHeight = 762;
+export const arena = { x: 74, y: 120, tile: 34 };
+export const opponentPlate = { x: 46, y: 70, width: 328, height: 35 };
+export const ownPlate = { x: 38, y: arena.y + 12 * arena.tile, width: 238, height: 40 };
+export const turnArea = { x: 282, y: ownPlate.y, width: 103, height: ownPlate.height };
+export const promptRow = { x: 37, y: ownPlate.y + ownPlate.height + 4, height: 48 };
 export const cardFace = { x: -39, y: -59, width: 78, height: 111 };
 export const inspectionArea = { x: 82, y: 185, width: 256, height: 342 };
 
 export function fitScene(width: number, height: number) {
   const scale = Math.min(width / sceneWidth, height / sceneHeight);
-  return { scale, x: (width - sceneWidth * scale) / 2, y: (height - sceneHeight * scale) / 2 };
+  const spare = Math.max(0, height - sceneHeight * scale);
+  return { scale, x: (width - sceneWidth * scale) / 2, y: spare * 0.22,
+    handGap: scale ? Math.min(115, spare * 0.56 / scale) : 0 };
 }
 
 export function scenePoint(pointer: Position, bounds: { width: number; height: number; left: number; top: number }): Position {
@@ -33,14 +38,23 @@ export function contains({ x, y, width, height }: Bounds, p: Position) {
   return p.x >= x && p.y >= y && p.x < x + width && p.y < y + height;
 }
 
-export function handPlacement(index: number, count: number) {
+export function handPlacement(index: number, count: number, handGap = 0) {
   const offset = index - (count - 1) / 2;
+  const spread = offset * Math.min(56, 300 / Math.max(count - 1, 1));
+  const edge = spread / 150;
   return {
-    x: sceneWidth / 2 + offset * Math.min(52, 324 / Math.max(count - 1, 1)),
-    y: 700 + offset * offset * 0.3,
-    rotation: offset * 0.035,
-    scale: 0.83,
+    x: sceneWidth / 2 + spread,
+    y: 674 + edge * edge * 18 + handGap,
+    rotation: edge * 0.32,
+    scale: 1.04,
   };
+}
+
+export function opponentCardPlacement(index: number, count: number) {
+  const offset = index - (count - 1) / 2;
+  const spread = offset * Math.min(32, 145 / Math.max(count - 1, 1));
+  const edge = spread / 73;
+  return { x: sceneWidth / 2 + spread, y: 47 + edge * edge * 3, rotation: edge * 0.21 };
 }
 
 export function cardContains(p: Position, { x, y, rotation, scale }: Position & { rotation: number; scale: number }) {

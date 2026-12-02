@@ -1,7 +1,7 @@
-import { Container, Graphics, Text } from "pixi.js";
+import { Container, FillGradient, Graphics, Text } from "pixi.js";
 import { CARDS } from "../../engine/cardDefinitions";
 import type { CardInstance, Player } from "../../engine/types";
-import { arena, inspectionArea, sceneHeight, sceneWidth, turnArea } from "./layout";
+import { arena, inspectionArea, sceneHeight, sceneWidth, type Bounds } from "./layout";
 
 export const color = { black: 0x100e13, red: 0xed263d, steel: 0x36343b, white: 0xe4dfd9, muted: 0xaaa3a6, ready: 0xffdf79 };
 export const teamColor: Record<Player, number> = { blue: 0x37e4ed, red: 0xff42b5 };
@@ -15,6 +15,11 @@ export function label(text: string, size: number, fill = color.white, weight: "6
 
 export function plate(g: Graphics, x: number, y: number, w: number, h: number, cut: number) {
   return g.poly([x + cut, y, x + w, y, x + w, y + h - cut, x + w - cut, y + h, x, y + h, x, y + cut]);
+}
+
+export function teamStrip(g: Graphics, { x, y, width, height }: Bounds) {
+  return g.poly([x + 16, y, x + width - 16, y, x + width, y + height / 2,
+    x + width - 16, y + height, x + 16, y + height, x, y + height / 2]);
 }
 
 export function insignia(g: Graphics, kind: string, tint: number) {
@@ -50,72 +55,59 @@ export function arenaArt(width: number, height: number) {
   const w = width * arena.tile;
   const h = height * arena.tile;
   const bottom = arena.y + h;
-  plate(g, 2, 30, 416, bottom + 14, 20).fill(0x18161b).stroke({ color: 0x433a40, width: 2 });
-  plate(g, 9, 47, 402, bottom - 18, 15).fill(0x211f25).stroke({ color: 0x060609, width: 4 });
-  g.rect(arena.x - 7, arena.y - 7, w + 14, h + 14).fill(0x0a090d);
-  g.rect(arena.x - 4, arena.y - 4, w + 8, h + 8).stroke({ color: 0x766b6e, width: 1.6 });
-  for (const x of [13, 407]) {
-    g.rect(x - 3, arena.y + 12, 6, h - 24).fill(color.steel);
-    for (let y = arena.y + 26; y < bottom - 12; y += 43) {
-      g.rect(x - 3, y, 6, 10).fill(0x100e13);
-      g.circle(x, y - 6, 1.4).fill(0x9e8c8a);
-    }
-  }
-  for (const x of [arena.x - 3, arena.x + w + 3]) {
-    g.rect(x - 1, arena.y - 5, 2, 26).fill(color.red);
-    g.rect(x - 1, bottom - 20, 2, 26).fill(color.red);
-  }
+  const left = arena.x - 16;
+  const top = arena.y - 16;
+  const right = arena.x + w + 16;
+  const steel = new FillGradient({
+    type: "linear", textureSpace: "local", start: { x: 0, y: 0 }, end: { x: 1, y: 0.72 },
+    colorStops: [{ offset: 0, color: 0x605b64 }, { offset: 0.31, color: 0x333139 },
+      { offset: 0.68, color: 0x26242b }, { offset: 1, color: 0x4d4852 }],
+  });
+  g.roundRect(left + 2, top + 4, w + 32, h + 25, 4).fill({ color: 0, alpha: 0.60 });
+  g.roundRect(left, top, w + 32, h + 26, 4).fill(steel).stroke({ color: 0x77727d, width: 1.2 });
+  g.moveTo(left + 2, bottom + 8).lineTo(left + 2, top + 5).lineTo(right - 5, top + 2)
+    .stroke({ color: 0xc1b7c4, alpha: 0.22, width: 1 });
+  g.rect(arena.x - 2, arena.y - 2, w + 4, h + 4).fill(0x141318).stroke({ color: 0x57535c, width: 0.8 });
   for (let row = 0; row < height; row++) {
     for (let col = 0; col < width; col++) {
       const x = arena.x + col * arena.tile;
       const y = arena.y + row * arena.tile;
-      g.rect(x, y, arena.tile, arena.tile).fill((row + col) % 2 ? 0x25232a : 0x201e25);
-      g.moveTo(x, y + arena.tile).lineTo(x, y).lineTo(x + arena.tile, y).stroke({ color: 0x58515a, width: 0.8 });
-      g.circle(x + 3.5, y + 3.5, 0.8).fill(0x6b6267);
+      g.rect(x, y, arena.tile, arena.tile).fill((row + col) % 2 ? 0x222126 : 0x201f24);
+      g.moveTo(x, y + arena.tile).lineTo(x, y).lineTo(x + arena.tile, y).stroke({ color: 0x56535b, width: 0.8 });
     }
   }
-  g.rect(arena.x, arena.y, w, h).stroke({ color: 0x817779, width: 1.6 });
-  for (let y = 4; y < arena.y; y += 4) g.rect(5, y, 410, 1).fill({ color: color.white, alpha: 0.04 });
-  plate(g, 5, 652, 410, 144, 21).fill(0x1c1920).stroke({ color: 0x51474e, width: 1.3 });
-  g.moveTo(15, turnArea.y).lineTo(259, turnArea.y).stroke({ color: 0x67545c, width: 1.3 });
+  g.rect(arena.x, arena.y, w, h).stroke({ color: 0x615b65, width: 0.7 });
+  g.once("destroyed", () => steel.destroy());
   return g;
 }
 
 export function obstacleArt(g: Graphics, x: number, y: number) {
-  g.ellipse(x + 2, y + 12, 18, 10).fill({ color: 0, alpha: 0.55 });
-  plate(g, x - 16, y - 10, 33, 27, 4).fill(0x18171b).stroke({ color: 0x777176, width: 1 });
-  plate(g, x - 17, y - 15, 33, 24, 4).fill(0x545057).stroke({ color: 0xaea5a6, width: 1.2 });
-  for (const dx of [-10, -2, 6]) {
-    g.poly([x + dx, y + 6, x + dx + 5, y + 6, x + dx + 11, y - 11, x + dx + 6, y - 11]).fill(0x26232b);
-  }
-  g.rect(x - 11, y + 12, 22, 2).fill(0x866c4c);
+  g.rect(x - 12, y - 12, 28, 28).fill({ color: 0, alpha: 0.4 });
+  g.rect(x - 14, y - 14, 28, 28).fill(0x57535d).stroke({ color: 0x938b99, width: 1.3 });
+  g.moveTo(x - 10, y + 9).lineTo(x + 9, y - 10).stroke({ color: 0x242229, width: 4 });
 }
 
 export function cardArt(instance: CardInstance, tint: number) {
   const card = CARDS[instance.definitionId];
   const node = new Container();
-  const accent = card.category === "Character" ? tint : card.category === "Arena" ? 0xf2c181 : 0xc997ec;
   const g = new Graphics();
   plate(g, -36, -55, 78, 111, 9).fill({ color: 0, alpha: 0.68 });
-  plate(g, -39, -59, 78, 111, 9).fill(0x26232c).stroke({ color: 0x91828a, width: 2 });
-  plate(g, -34, -53, 68, 95, 6).fill(0x131218).stroke({ color: accent, width: 1, alpha: 0.9 });
-  g.rect(-30, -31, 60, 47).fill(0x332c37);
-  for (let y = -29; y < 16; y += 4) g.rect(-29, y, 58, 1).fill({ color: accent, alpha: 0.1 });
-  g.circle(0, -7, 18).stroke({ color: accent, width: 1.25, alpha: 0.6 });
-  g.moveTo(-29, -30).lineTo(-29, 17).lineTo(29, 17).stroke({ color: accent, width: 1.5 });
-  g.circle(-23, -45, 10).fill(accent);
-  const cost = label(String(card.cost), 15, color.black, "900");
+  g.roundRect(-39, -59, 78, 111, 5).fill(0x3a363d).stroke({ color: tint, width: 1.15, alpha: 0.92 });
+  g.rect(-33, -53, 66, 98).stroke({ color: 0xae9cae, width: 0.8, alpha: 0.38 });
+  g.rect(-32, -36, 64, 55).fill(0x19181f).stroke({ color: 0x797582, width: 0.8 });
+  g.poly([-21, -24, 16, -25, 24, -5, 1, 12, -24, -6]).fill(0x596672);
+  g.circle(-24, -43, 11).fill(0x18232b).stroke({ color: tint, width: 1.4 });
+  const cost = label(String(card.cost), 14, color.white, "900");
   cost.anchor.set(0.5);
-  cost.position.set(-23, -45);
-  const art = insignia(new Graphics(), card.id, accent);
-  art.position.set(0, -7);
+  cost.position.set(-24, -43);
   const abbreviations = { runner: "RUN", brawler: "BRW", gunner: "GUN", enforcer: "ENF", barricade: "WALL", armour: "ARM", firepower: "FIRE" };
-  const code = label(abbreviations[card.id], 10, accent, "900");
-  code.position.set(-29, -24);
-  const name = label(card.name.toUpperCase(), card.name.length > 8 ? 10 : 12);
-  name.position.set(-29, 31);
-  node.addChild(g, art, code, name, cost);
-  return node;
+  const code = label(abbreviations[card.id], 9, color.white, "900");
+  code.position.set(-29, 24);
+  const name = label(card.name.toUpperCase(), 9, color.white, "800");
+  name.anchor.set(0.5, 0);
+  name.position.set(0, 26);
+  node.addChild(g, code, name, cost);
+  return { node, code, name };
 }
 
 export function inspectionArt(instance: CardInstance, tint: number, affordable: boolean) {
