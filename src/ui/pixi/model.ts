@@ -20,7 +20,7 @@ export type MatchTile = {
   label: string;
 };
 
-export type SceneControl = { label: string; run: () => void; disabled?: boolean };
+export type SceneControl = { label: string; run: () => void; disabled?: boolean; emphasis?: boolean };
 
 export type SceneMatch = {
   tiles: MatchTile[];
@@ -31,9 +31,14 @@ export type SceneMatch = {
   ownActions: number;
   opposingActions: number;
   opposingCount: number;
+  ownUnits: number;
+  opposingUnits: number;
   hand: readonly CardInstance[];
   cardsLocked: boolean;
   selectedCardId?: string;
+  inspectingCard: boolean;
+  inspectingUnit?: Unit;
+  interactionBlocked: boolean;
   drag?: { cardId: string; x: number; y: number } | null;
   cardInfo?: string;
   selectedUnit?: Unit;
@@ -49,10 +54,13 @@ export type SceneMatch = {
   turnLabel: string;
   turn: number;
   winner: Player | null;
+  turnControl: SceneControl;
   controls: SceneControl[];
   unitControls: SceneControl[];
   onTile: (tile: MatchTile) => void;
   onCard: (cardId: string) => void;
+  onDismiss: () => void;
+  onInspectUnit: (unit: Unit) => void;
   onDrag: (cardId: string, point: Position, target?: Position) => void;
   onDrop: (cardId: string, target?: Position) => void;
   onFallback: () => void;

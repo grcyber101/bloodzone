@@ -34,8 +34,9 @@ function beginPlayback(
 
 export default function App() {
   const [battle, setBattle] = useState(() => createBattle());
-  const [cardDraft, setCardDraft] = useState<{ cardId: string; target?: Position } | null>(null);
+  const [cardDraft, setCardDraft] = useState<{ cardId: string; target?: Position; aiming?: boolean } | null>(null);
   const [cardDrag, setCardDrag] = useState<CardDrag | null>(null);
+  const [inspectedUnitId, setInspectedUnitId] = useState<string>();
   const [handover, setHandover] = useState<Player | null>(null);
   const [draft, setDraft] = useState<ActivationDraft | null>(null);
   const [manual, setManual] = useState(false);
@@ -139,6 +140,7 @@ export default function App() {
   function applyMatchCommand(action: Command) {
     if (frozen || draft || (activeCard && action.type !== "play-card")) return;
     const result = resolveAction(battle, action);
+    if (result.state !== battle) setInspectedUnitId(undefined);
     if (manual && result.state !== battle && (action.type === "commit-setup" || action.type === "end-turn"))
       setHandover(result.state.activeTeam);
     beginPlayback(result, setBattle, setPlayback);
@@ -207,6 +209,7 @@ export default function App() {
     setCardDraft(null);
     setHandover(null);
     setDraft(null);
+    setInspectedUnitId(undefined);
     setPlayback(null);
     setBattle(createBattle());
     setLog([]);
@@ -227,8 +230,12 @@ export default function App() {
   const columns = { gridTemplateColumns: `repeat(${shown.width}, 1fr)` };
   const showsDeployment = !frozen && (definition ? definition.effect.type === "deploy" : setup);
   const cardMessage = proposal?.message ?? definition?.description;
+  const inspectingCard = pixi && !!cardDraft && !cardDraft.aiming && !cardDraft.target && !cardDrag;
+  const inspectedUnit = !frozen && !activeCard && !draft
+    ? shown.units.find((unit) => unit.id === inspectedUnitId) : undefined;
   const cardStatus = definition && (
     cardDrag ? (proposal ? "Release to play" : "Drag to a target")
+      : inspectingCard ? "Inspecting card"
       : proposal ? "Card preview" : definition.cost > ownResources.actions ? "Not enough Actions"
       : legalCardTiles.size ? "Choose a target" : "No legal targets"
   );
@@ -277,6 +284,7 @@ export default function App() {
   });
   function interactTile({ p, unit, move, attack, cardTile, disabled }: MatchTile) {
     if (disabled) return;
+    setInspectedUnitId(undefined);
     if (cardDraft && cardTile) setCardDraft({ ...cardDraft, target: p });
     else if (move) command({ type: "move", target: p });
     else if (unit) command({ type: attack ? "attack" : "select", unitId: unit.id });
@@ -296,6 +304,15 @@ export default function App() {
   const commit = () => applyMatchCommand({ type: "commit-setup" });
   const cancelCard = () => setCardDraft(null);
   const hasSetupPlays = battle.setup[battle.activeTeam].plays.length > 0;
+  const dismissInspection = () => {
+    setCardDraft(null);
+    setInspectedUnitId(undefined);
+  };
+  const resetSceneInteraction = () => {
+    dismissInspection();
+    setCardDrag(null);
+    setDraft(null);
+  };
   const unitControls: SceneControl[] = !frozen && selected ? [
     { label: "Cancel", run: () => command({ type: "cancel" }) },
     {
@@ -303,13 +320,20 @@ export default function App() {
       run: () => stage === "review" ? confirm() : command({ type: stage === "move" ? "hold" : "pass" }),
     },
   ] : [];
+  const turnControl: SceneControl = handover && !resolving
+    ? { label: "Ready", run: () => setHandover(null) }
+    : battle.winner ? { label: "Rematch", run: endOrRestart, emphasis: true }
+    : setup ? { label: "Commit setup", run: commit, disabled: !setupReady }
+    : { label: "End Turn", run: endOrRestart, disabled: frozen || !!draft || !!activeCard, emphasis: ready === 0 };
   const controls: SceneControl[] = resolving
     ? [{ label: speed === "normal" ? "1×" : "3×", run: toggleSpeed }, { label: "Skip to end", run: skip }]
-    : handover ? [{ label: "Ready", run: () => setHandover(null) }]
+    : inspectingCard ? [{ label: "Close", run: cancelCard }, {
+      label: "Aim", disabled: !legalCardTiles.size,
+      run: () => setCardDraft((current) => current && { ...current, aiming: true }),
+    }]
     : !frozen && cardDraft ? [{ label: "Cancel", run: cancelCard }, { label: "Confirm", run: confirm, disabled: !proposal }]
     : cardDrag || aiTurn || selected ? []
-    : setup ? [...(hasSetupPlays ? [{ label: "Undo", run: undo }] : []), { label: "Commit setup", run: commit, disabled: !setupReady }]
-    : [{ label: battle.winner ? "Rematch" : "End Turn", run: endOrRestart }];
+    : setup && hasSetupPlays ? [{ label: "Undo", run: undo }] : [];
 
   return (
     <main className={pixi ? "app pixi-app" : "app"}
@@ -318,14 +342,14 @@ export default function App() {
       onPointerCancel={(event) => finishCardPress(event, false)}
       onLostPointerCapture={(event) => finishCardPress(event, false)}>
       <header className="match-header">
-        {pixi ? <img className="pixi-wordmark" src={`${import.meta.env.BASE_URL}assets/bloodzone-logo.png`} alt="BLOODZONE. PRIME TIME. NO MERCY." /> : <div className="brand">
+        {pixi ? <h1 className="wordmark pixi-wordmark">BLOODZONE</h1> : <div className="brand">
           <h1 className="wordmark">BLOODZONE</h1>
           <p className="brand-tagline">PRIME TIME. NO MERCY.</p>
         </div>}
         <div className="header-tools">
           <span className="live-bug"><i aria-hidden="true" /> LIVE</span>
           <button className="menu-toggle" aria-label="Game menu" aria-haspopup="dialog"
-            onClick={() => setOverlay("menu")}>
+            onClick={() => { if (pixi) resetSceneInteraction(); setOverlay("menu"); }}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
@@ -336,17 +360,29 @@ export default function App() {
         tiles, width: shown.width, height: shown.height, viewer, activeTeam: shown.activeTeam,
         ownActions: ownResources.actions, opposingActions: opponentResources.actions,
         opposingCount: opponentResources.hand.length, hand: handover ? [] : ownResources.hand,
+        ownUnits: shown.units.filter((unit) => unit.player === viewer).length,
+        opposingUnits: shown.units.filter((unit) => unit.player === opponent).length,
         cardsLocked: frozen || !!draft || !!overlay, selectedCardId: activeCardId, drag: cardDrag,
+        inspectingCard, inspectingUnit: inspectedUnit, interactionBlocked: !!overlay,
         cardInfo: cardMessage, selectedUnit: selected, ghost,
         cardGhost: definition?.effect.type === "deploy" ? proposal?.unit : undefined,
         cardObstacle: definition?.effect.type === "barricade" && proposal ? cardTarget : undefined,
         route: ghost && draft ? [ghost, ...draft.movement.map((entry) => entry.actions[0].to)] : undefined,
         aim: shot, event, eventMs, banner, status, turnLabel: setup ? "OPENING SETUP" : `ROUND ${shown.turn} / ${teamName(shown.activeTeam)}`,
-        turn: setup ? 0 : shown.turn, winner: battle.winner, controls, unitControls,
+        turn: setup ? 0 : shown.turn, winner: battle.winner, controls, unitControls, turnControl,
         onTile: interactTile,
-        onCard: (cardId) => { if (!frozen && !draft) setCardDraft({ cardId }); },
-        onDrag: (cardId, point, target) => {
+        onCard: (cardId) => {
           if (frozen || draft) return;
+          setInspectedUnitId(undefined);
+          setCardDraft((current) => current?.cardId === cardId && !current.aiming && !current.target ? null : { cardId });
+        },
+        onDismiss: dismissInspection,
+        onInspectUnit: (unit) => {
+          if (!frozen && !activeCard && !draft) setInspectedUnitId((previous) => previous === unit.id ? undefined : unit.id);
+        },
+        onDrag: (cardId, point, target) => {
+          if (frozen || draft || overlay) return;
+          setInspectedUnitId(undefined);
           setCardDraft(null);
           setCardDrag({ cardId, ...point, target });
         },
@@ -354,7 +390,7 @@ export default function App() {
           setCardDrag(null);
           if (target) applyMatchCommand({ type: "play-card", cardId, target });
         },
-        onFallback: () => { setCardDrag(null); setPixi(false); },
+        onFallback: () => { resetSceneInteraction(); setPixi(false); },
       }} /> : <>
       <div className="game-layout">
         <section className="battle-section" aria-label="Arena"
@@ -547,7 +583,7 @@ export default function App() {
             </div>
           ) : overlay === "help" ? (
             <div className="how-to">
-              <p>Drag a card onto a highlighted target and release to play it. You can also tap the card and target, then confirm. Deploy at least one character on your home row before committing your private setup.</p>
+              <p>Drag a card onto a highlighted target and release to play it. For tap play, select the card{pixi ? " and choose Aim" : ""}, then tap a target and confirm. Deploy at least one character on your home row before committing your private setup.</p>
               <p>Activate characters in any order. Choose a destination or Hold, then target an enemy or choose Skip attack. The controls beside the character let you confirm the preview or cancel. Each character can activate once per team turn.</p>
               <p>Diagonal moves cost one tile. Range 1 reaches all adjacent tiles. Solid obstacles and intervening characters block shots. Attacks reduce Defence and knock out characters at zero.</p>
               <p>Confirm or cancel the current selection to return to End Turn. The first team to eliminate its opponents wins.</p>
@@ -556,7 +592,7 @@ export default function App() {
             <div className="debug-content">
               <label className="check">
                 <input type="checkbox" checked={pixi}
-                  onChange={(e) => { setCardDrag(null); setPixi(e.target.checked); }} />
+                  onChange={(e) => { resetSceneInteraction(); setPixi(e.target.checked); }} />
                 Use PixiJS renderer
               </label>
               <label className="check">

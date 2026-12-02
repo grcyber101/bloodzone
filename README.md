@@ -23,7 +23,7 @@ Open `http://localhost:5173` on the development computer. For a phone on the sam
 - Drag a card onto a highlighted tile or character and release to play it. You can also select the card and target, then choose **Confirm**. During private opening setup, deploy at least one character on your home row. Use **Undo** to remove the latest planned card or **Commit setup** to lock your plan. Both plans are revealed together, then the game randomly chooses who takes the first combat turn.
 - Actions carry forward up to ten. Teams gain one at the start of their turn. The team going second gains two on its first combat turn.
 - Play cards between character activations. Combat reinforcements wait until their team's next turn. Yellow highlights mark ready characters. Choose a destination or **Hold**, then target an enemy or **Skip attack**. The pop-up beside the character offers **Confirm** to commit the preview and **Cancel** to discard it.
-- Solid pink marks a clear shot. Dashed pink marks a shot available after moving. Obstacles and intervening characters block shots. Eliminate the opposing team to win.
+- Solid pink marks a clear shot. Pink corner marks indicate a shot available after moving in PixiJS. Obstacles and intervening characters block shots. Eliminate the opposing team to win.
 - Open **Game menu** for **How to play** and **Match lab**. Match lab offers manual play with private handover, animation speed, rematch, and a resolution journal.
 
 Matches run locally in memory and reset on refresh. See [RULES.md](RULES.md) for the full combat rules and provisional stats.
@@ -32,7 +32,7 @@ Matches run locally in memory and reset on refresh. See [RULES.md](RULES.md) for
 
 The main game opens in PixiJS. To switch to the HTML renderer during a match, turn off **Use PixiJS renderer** in **Game menu → Match lab**. Switching there preserves the current match. To start directly in HTML, use the [HTML fallback link](https://grcyber101.github.io/bloodzone/?renderer=html).
 
-The PixiJS scene requires WebGL. Tap a card in the fan to inspect it or drag it directly onto the arena. Keyboard and screen-reader users can open **Accessible match controls**. If the canvas fails to initialise, choose **Use HTML renderer**.
+The PixiJS scene requires WebGL. Tap a card in the fan to inspect it. Drag it to play, or choose **Aim**, tap a highlighted target, and confirm. Tap outside the enlarged card to close it. Tap an enemy or an unavailable friendly fighter to inspect their stats. Keyboard and screen-reader users can open **Accessible match controls**. If the canvas fails to initialise, choose **Use HTML renderer**.
 
 The TypeScript engine lives in `src/engine/` and drives both renderers. `src/ui/App.tsx` owns the shared match state, commands and previews. The default PixiJS scene and its React lifecycle wrapper live in `src/ui/pixi/`.
 

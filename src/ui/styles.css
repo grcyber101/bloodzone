@@ -8,7 +8,7 @@
   white-space: nowrap;
 }
 .app.pixi-app {
-  --pixi-gutter: max(8px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --pixi-gutter: max(4px, env(safe-area-inset-left), env(safe-area-inset-right));
   height: 100vh;
   height: 100dvh;
   max-width: 680px;
@@ -16,11 +16,10 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
 }
-.pixi-wordmark {
-  display: block;
-  width: 142px;
-  height: auto;
-  max-width: 54%;
+.pixi-app .pixi-wordmark {
+  padding-inline-start: 8px;
+  font-size: 1.35rem;
+  letter-spacing: 0.08em;
 }
 .pixi-host {
   position: relative;
