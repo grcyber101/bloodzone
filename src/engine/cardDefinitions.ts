@@ -26,7 +26,7 @@ function character(id: UnitKind, cost: number): CardDefinition {
   const { name, ...attributes } = UNIT_DEFINITIONS[id];
   return {
     id, name, cost, category: "Character",
-    description: "Deploy in your end of the arena. Combat reinforcements wait until your next turn.",
+    description: "Deploy on your home row. Combat reinforcements wait until your next turn.",
     effect: { type: "deploy", kind: id, attributes },
   };
 }
@@ -38,7 +38,7 @@ export const CARDS: Record<CardDefinitionId, CardDefinition> = {
   enforcer: character("enforcer", 4),
   barricade: {
     id: "barricade", name: "Barricade", category: "Arena", cost: 1,
-    description: "Place permanent cover on an empty tile. During setup, place it in your deployment zone.",
+    description: "Place permanent cover on an empty tile. During setup, use one of your two end rows.",
     effect: { type: "barricade" },
   },
   armour: {

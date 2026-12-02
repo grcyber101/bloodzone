@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { playAIMatchTurn, playAISetup } from "../engine/ai";
 import { createBattle } from "../engine/battle";
 import { CARDS } from "../engine/cardDefinitions";
-import { canCommitSetup, cardTargets, openingView, previewCard } from "../engine/cards";
+import { canCommitSetup, cardTargets, isHomeRow, openingView, previewCard } from "../engine/cards";
 import { attackTargets } from "../engine/combat";
 import { coordinate, key, otherTeam, RULES, same, teamName, UNIT_DEFINITIONS as D } from "../engine/config";
 import { movementPaths } from "../engine/movement";
@@ -171,7 +171,7 @@ export default function App() {
   const ready = shown.units.filter((unit) => isAvailable(shown, unit.id)).length;
   const shownUnit = selected ?? shown.units.find((unit) => unit.id === event?.actions[0]?.unitId);
   const columns = { gridTemplateColumns: `repeat(${shown.width}, 1fr)` };
-  const showsDeployment = !frozen && (setup || definition?.effect.type === "deploy");
+  const showsDeployment = !frozen && (definition ? definition.effect.type === "deploy" : setup);
   const cardMessage = proposal?.message ?? definition?.description;
   const cardStatus = definition && (
     proposal ? "Card preview" : definition.cost > ownResources.actions ? "Not enough Actions"
@@ -231,8 +231,7 @@ export default function App() {
                     const p = { x: i % shown.width, y: Math.floor(i / shown.width) };
                     const unit = shown.units.find((u) => same(p, u));
                     const obstacle = obstacles.has(key(p));
-                    const deployment = showsDeployment && !obstacle &&
-                      (viewer === "blue" ? p.y >= shown.height - 2 : p.y < 2);
+                    const deployment = showsDeployment && !obstacle && isHomeRow(shown.height, viewer, p);
                     const move = movement?.has(key(p));
                     const attack = stage === "attack" && unit && targets.has(unit.id);
                     const targetNow = stage === "move" && unit && targets.has(unit.id);
@@ -426,7 +425,7 @@ export default function App() {
             </div>
           ) : overlay === "help" ? (
             <div className="how-to">
-              <p>Start by deploying at least one character in your two end rows, then commit your private setup. Spend Actions on cards before or between activations.</p>
+              <p>Start by deploying at least one character on your home row, then commit your private setup. Spend Actions on cards before or between activations.</p>
               <p>Activate characters in any order. Choose Move or Hold, then target an enemy or choose Skip attack. Review the forecast, then confirm to commit or cancel to reset. Each character can activate once per team turn.</p>
               <p>Diagonal moves cost one tile. Range 1 reaches all adjacent tiles. Solid obstacles and intervening characters block shots. Attacks reduce Defence and knock out characters at zero.</p>
               <p>Confirm or cancel the current selection to return to End Turn. The first team to eliminate its opponents wins.</p>

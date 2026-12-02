@@ -27,6 +27,20 @@ function begin(first: Player = "blue") {
   return resolveAction(red, commit, () => first).state;
 }
 
+it.each(["blue", "red"] as const)("only allows %s characters on their home row in setup and combat", (team) => {
+  const empty = createBattle();
+  const setup = team === "blue" ? empty : act(useCard(empty, "runner", 0, 11), commit);
+  const home = team === "blue" ? 11 : 0;
+  const nextRow = team === "blue" ? 10 : 1;
+  for (const battle of [setup, begin(team)]) {
+    const legal = cardTargets(battle, card(battle, "runner").id);
+    expect(legal).toContainEqual({ x: 3, y: home });
+    expect(new Set(legal.map((tile) => tile.y))).toEqual(new Set([home]));
+    expect(useCard(battle, "runner", 3, nextRow)).toBe(battle);
+  }
+  expect(cardTargets(setup, card(setup, "barricade").id)).toContainEqual({ x: 3, y: nextRow });
+});
+
 describe("private opening setup", () => {
   it("starts empty with the permanent cover and two identical ten-card decks", () => {
     const battle = createBattle();
@@ -47,7 +61,7 @@ describe("private opening setup", () => {
     const empty = createBattle();
     const choose = vi.fn(() => "red" as const);
     expect(resolveAction(empty, commit, choose).state).toBe(empty);
-    const planned = useCard(empty, "enforcer", 1, 10);
+    const planned = useCard(empty, "enforcer", 1, 11);
     expect(planned.units).toEqual([]);
     expect(planned.resources.blue.actions).toBe(5);
     expect(openingView(planned, "blue").resources.blue.actions).toBe(1);
@@ -62,7 +76,7 @@ describe("private opening setup", () => {
     expect(redView.resources.blue.hand).toHaveLength(10);
     expect(act(locked.state, commit)).toBe(locked.state);
     expect(act(locked.state, { type: "undo-setup" })).toBe(locked.state);
-    const both = resolveAction(useCard(locked.state, "runner", 6, 1), commit, choose);
+    const both = resolveAction(useCard(locked.state, "runner", 6, 0), commit, choose);
     expect(both.events.map((event) => event.kind)).toEqual(["setup"]);
     expect(choose).toHaveBeenCalledTimes(1);
     expect(both.state).toMatchObject({ phase: "combat", firstTeam: "red", activeTeam: "red" });
@@ -89,13 +103,13 @@ describe("private opening setup", () => {
     const empty = createBattle();
     expect(act(empty, { type: "play-card", ...play(empty, "barricade", 0, 9) })).toBe(empty);
     expect(act(empty, { type: "play-card", ...play(empty, "runner", 0, 9) })).toBe(empty);
-    expect(act(empty, { type: "play-card", ...play(empty, "armour", 0, 10) })).toBe(empty);
-    const placed = useCard(empty, "runner", 0, 10);
+    expect(act(empty, { type: "play-card", ...play(empty, "armour", 0, 11) })).toBe(empty);
+    const placed = useCard(empty, "runner", 0, 11);
     expect(act(placed, { type: "select", unitId: placed.setup.blue.plays[0].cardId })).toBe(placed);
-    expect(act(placed, { type: "play-card", ...play(placed, "barricade", 0, 10) })).toBe(placed);
+    expect(act(placed, { type: "play-card", ...play(placed, "barricade", 0, 11) })).toBe(placed);
     const wall = useCard(placed, "barricade", 1, 10);
     expect(openingView(wall, "blue").obstacles).toContainEqual({ x: 1, y: 10 });
-    const boosted = useCard(useCard(wall, "armour", 0, 10), "firepower", 0, 10);
+    const boosted = useCard(useCard(wall, "armour", 0, 11), "firepower", 0, 11);
     expect(openingView(boosted, "blue").units[0]).toMatchObject({ defence: 12, attack: 4 });
     const undone = act(boosted, { type: "undo-setup" });
     expect(openingView(undone, "blue").units[0].attack).toBe(3);
@@ -105,13 +119,13 @@ describe("private opening setup", () => {
 
   it("keeps duplicate instances independent and refuses an unaffordable plan", () => {
     const opening = createBattle();
-    const first = play(opening, "runner", 0, 10);
+    const first = play(opening, "runner", 0, 11);
     const planned = act(opening, { type: "play-card", ...first });
-    expect(act(planned, { type: "play-card", ...first, target: { x: 1, y: 10 } })).toBe(planned);
-    const bothRunners = useCard(planned, "runner", 1, 10);
+    expect(act(planned, { type: "play-card", ...first, target: { x: 1, y: 11 } })).toBe(planned);
+    const bothRunners = useCard(planned, "runner", 1, 11);
     expect(openingView(bothRunners, "blue").units).toHaveLength(2);
     expect(cardTargets(bothRunners, card(bothRunners, "enforcer").id)).toEqual([]);
-    expect(act(bothRunners, { type: "play-card", ...play(bothRunners, "enforcer", 2, 10) })).toBe(bothRunners);
+    expect(act(bothRunners, { type: "play-card", ...play(bothRunners, "enforcer", 2, 11) })).toBe(bothRunners);
   });
 });
 
@@ -129,7 +143,7 @@ describe("combat cards and Actions", () => {
 
   it("previews without spending, consumes a confirmed instance once, and delays reinforcement", () => {
     const started = begin();
-    const deploy = play(started, "brawler", 2, 10);
+    const deploy = play(started, "brawler", 2, 11);
     const tentative = previewCard(started, deploy);
     expect(tentative?.state.resources.blue.actions).toBe(3);
     expect(started.units).toHaveLength(2);
@@ -139,7 +153,7 @@ describe("combat cards and Actions", () => {
     expect(result.events.map((event) => event.kind)).toEqual(["card"]);
     expect(result.state.resources.blue.actions).toBe(3);
     expect(result.state.resources.blue.hand.some((entry) => entry.id === deploy.cardId)).toBe(false);
-    expect(act(result.state, { type: "play-card", ...deploy, target: { x: 3, y: 10 } })).toBe(result.state);
+    expect(act(result.state, { type: "play-card", ...deploy, target: { x: 3, y: 11 } })).toBe(result.state);
     expect(isAvailable(result.state, deploy.cardId)).toBe(false);
     const enemy = act(result.state, end);
     expect(enemy.units.find((u) => u.id === deploy.cardId)?.readyRound).toBe(2);
@@ -177,7 +191,7 @@ describe("combat cards and Actions", () => {
     expect(won.resources.red.hand).toHaveLength(9);
     expect(won.resources.red.actions).toBeGreaterThan(0);
     expect(act(won, end)).toBe(won);
-    expect(act(won, { type: "play-card", ...play(won, "runner", 0, 10) })).toBe(won);
+    expect(act(won, { type: "play-card", ...play(won, "runner", 2, 11) })).toBe(won);
   });
 
   it("lets AI open independently, deploy, boost, and hand off a normal turn", () => {

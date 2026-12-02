@@ -98,11 +98,8 @@ function playFirstLegal(battle: Battle, definition: CardDefinitionId, centreDepl
   if (!card) return { state: battle, events: [] };
   const targets = cardTargets(battle, card.id);
   if (centreDeployment) {
-    const edge = team === "red" ? 1 : battle.height - 2;
-    targets.sort((a, b) =>
-      Math.abs(a.y - edge) - Math.abs(b.y - edge) ||
-      Math.abs(a.x - (battle.width - 1) / 2) - Math.abs(b.x - (battle.width - 1) / 2)
-    );
+    const centre = (battle.width - 1) / 2;
+    targets.sort((a, b) => Math.abs(a.x - centre) - Math.abs(b.x - centre));
   } else if (CARDS[definition].effect.type === "boost") {
     const defenceAt = (tile: Position) => battle.units.find((u) => u.x === tile.x && u.y === tile.y)?.defence ?? 0;
     targets.sort((a, b) => defenceAt(a) - defenceAt(b));

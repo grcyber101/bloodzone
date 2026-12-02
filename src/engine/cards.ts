@@ -3,8 +3,8 @@ import { ACTIONS, CARDS } from "./cardDefinitions";
 import { coordinate, otherTeam, same, teamName } from "./config";
 import type { Battle, CardPlay, Player, Position, Resolution, Unit } from "./types";
 
-function inDeploymentZone(battle: Battle, team: Player, tile: Position): boolean {
-  return team === "blue" ? tile.y >= battle.height - 2 : tile.y < 2;
+export function isHomeRow(height: number, team: Player, tile: Position): boolean {
+  return tile.y === (team === "blue" ? height - 1 : 0);
 }
 
 function playableDefinition(battle: Battle, team: Player, cardId: string) {
@@ -21,7 +21,8 @@ function legalTarget(battle: Battle, team: Player, target: Position, effect: (ty
   const occupant = battle.units.find((unit) => same(unit, target));
   if (effect.type === "boost") return occupant?.player === team;
   if (occupant || battle.obstacles.some((tile) => same(tile, target))) return false;
-  return effect.type === "barricade" && battle.phase === "combat" || inDeploymentZone(battle, team, target);
+  if (effect.type === "deploy") return isHomeRow(battle.height, team, target);
+  return battle.phase === "combat" || (team === "blue" ? target.y >= battle.height - 2 : target.y < 2);
 }
 
 function applyCard(battle: Battle, team: Player, play: CardPlay): { state: Battle; message: string; unit?: Unit } | undefined {
