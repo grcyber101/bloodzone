@@ -2,7 +2,7 @@
 
 **PRIME TIME. NO MERCY.**
 
-A corporate-sponsored, televised tactical arena sport set in an alternate dystopian 1980s. Built with React, TypeScript and Vite for portrait-first play. Cyan and Magenta take alternating team turns on an 8×12 arena. On portrait phones, the arena scales to fit alongside the unit panels, hands, and controls in one screen.
+A corporate-sponsored, televised tactical arena sport set in an alternate dystopian 1980s. Built with PixiJS, React, TypeScript and Vite for portrait-first play. Cyan and Magenta take alternating team turns on an 8×12 arena. On portrait phones, the arena scales to fit alongside the unit panels, hands, and controls in one screen.
 
 The [BLOODZONE repository](https://github.com/grcyber101/bloodzone) is the source of truth. Play the latest successful [public development build](https://grcyber101.github.io/bloodzone/).
 
@@ -28,11 +28,13 @@ Open `http://localhost:5173` on the development computer. For a phone on the sam
 
 Matches run locally in memory and reset on refresh. See [RULES.md](RULES.md) for the full combat rules and provisional stats.
 
-### Experimental PixiJS renderer
+### Match renderers
 
-Open the [direct PixiJS playtest link](https://grcyber101.github.io/bloodzone/?renderer=pixi), or enable **Experimental Renderer — PixiJS** in **Game menu → Match lab**. Switching in Match lab preserves the current match. The plain game URL opens the standard interface.
+The main game opens in PixiJS. To switch to the HTML renderer during a match, turn off **Use PixiJS renderer** in **Game menu → Match lab**. Switching there preserves the current match. To start directly in HTML, use the [HTML fallback link](https://grcyber101.github.io/bloodzone/?renderer=html).
 
-The PixiJS scene requires WebGL and loads on demand. Tap a card in the fan to inspect it or drag it directly onto the arena. Keyboard and screen-reader users can open **Accessible match controls**. If the canvas fails to initialise, use **Return to standard renderer**.
+The PixiJS scene requires WebGL. Tap a card in the fan to inspect it or drag it directly onto the arena. Keyboard and screen-reader users can open **Accessible match controls**. If the canvas fails to initialise, choose **Use HTML renderer**.
+
+The TypeScript engine lives in `src/engine/` and drives both renderers. `src/ui/App.tsx` owns the shared match state, commands and previews. The default PixiJS scene and its React lifecycle wrapper live in `src/ui/pixi/`.
 
 ## Checks
 

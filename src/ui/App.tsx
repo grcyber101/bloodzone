@@ -39,7 +39,7 @@ export default function App() {
   const [handover, setHandover] = useState<Player | null>(null);
   const [draft, setDraft] = useState<ActivationDraft | null>(null);
   const [manual, setManual] = useState(false);
-  const [pixi, setPixi] = useState(() => new URLSearchParams(window.location.search).get("renderer") === "pixi");
+  const [pixi, setPixi] = useState(() => new URLSearchParams(window.location.search).get("renderer") !== "html");
   const [speed, setSpeed] = useState<"normal" | "fast">("normal");
   const [playback, setPlayback] = useState<Playback | null>(null);
   const [log, setLog] = useState<ResolutionEvent[]>([]);
@@ -557,7 +557,7 @@ export default function App() {
               <label className="check">
                 <input type="checkbox" checked={pixi}
                   onChange={(e) => { setCardDrag(null); setPixi(e.target.checked); }} />
-                Experimental Renderer — PixiJS
+                Use PixiJS renderer
               </label>
               <label className="check">
                 <input type="checkbox" checked={manual} disabled={resolving || !!cardDraft || !!handover || stage === "attack" || stage === "review" || (setup && battle.setup.blue.committed)}

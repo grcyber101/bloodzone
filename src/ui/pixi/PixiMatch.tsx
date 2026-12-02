@@ -98,15 +98,15 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
   }
 
   return (
-    <section ref={host} className="pixi-host" aria-label="Experimental PixiJS match" data-renderer={renderer}
+    <section ref={host} className="pixi-host" aria-label="PixiJS match" data-renderer={renderer}
       onPointerDown={pointerDown} onPointerMove={pointerMove}
       onPointerUp={(event) => pointerEnd(event, false)}
       onPointerCancel={(event) => pointerEnd(event, true)}
       onLostPointerCapture={(event) => pointerEnd(event, true)}>
       {renderer === "loading" && <div className="pixi-message" role="status">Loading arena…</div>}
       {renderer === "failed" && <div className="pixi-message" role="status">
-        <p>The experimental renderer could not run on this device.</p>
-        <button onClick={match.onFallback}>Return to standard renderer</button>
+        <p>The PixiJS renderer could not run on this device.</p>
+        <button onClick={match.onFallback}>Use HTML renderer</button>
       </div>}
       {renderer === "ready" && <>
         <div className="sr-only" role="status">{match.turnLabel}. {match.status}</div>
