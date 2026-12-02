@@ -28,6 +28,12 @@ Open `http://localhost:5173` on the development computer. For a phone on the sam
 
 Matches run locally in memory and reset on refresh. See [RULES.md](RULES.md) for the full combat rules and provisional stats.
 
+### Experimental PixiJS renderer
+
+In **Game menu → Match lab**, enable **Experimental Renderer — PixiJS**. The match continues in the new scene. Disable the option to return to the standard interface. The standard interface remains the default on refresh.
+
+The PixiJS scene requires WebGL and loads on demand. Tap a card in the fan to inspect it or drag it directly onto the arena. Keyboard and screen-reader users can open **Accessible match controls**. If the canvas fails to initialise, use **Return to standard renderer**.
+
 ## Checks
 
 ```powershell
