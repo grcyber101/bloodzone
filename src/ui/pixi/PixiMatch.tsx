@@ -105,7 +105,10 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
     if (cancelled || match.interactionBlocked || Math.hypot(cursor.x - gesture.origin.x, cursor.y - gesture.origin.y) >= 9) return;
     if (gesture.control) {
       const control = stage.controlAt(cursor);
-      if (control?.label === gesture.control && !control.disabled) control.run();
+      if (control?.label === gesture.control) {
+        if (!control.disabled) control.run();
+        else if (match.unitControls.length) match.onDismiss();
+      }
       return;
     }
     if (stage.controlAt(cursor) || gesture.insideCard) return;
@@ -122,7 +125,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
     if (tile && (start?.x !== tile.p.x || start?.y !== tile.p.y)) return;
     if (tile && !tile.disabled) match.onTile(tile);
     else if (tile?.unit && !match.cardsLocked && !match.selectedCardId) match.onInspectUnit(tile.unit);
-    else if (match.inspectingUnit) match.onDismiss();
+    else if (match.inspectingUnit || (match.unitControls.length && !tile?.active)) match.onDismiss();
   }
 
   const inspectedCard = match.inspectingCard && match.hand.find((card) => card.id === match.selectedCardId);

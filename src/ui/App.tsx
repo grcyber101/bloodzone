@@ -376,7 +376,10 @@ export default function App() {
           setInspectedUnitId(undefined);
           setCardDraft((current) => current?.cardId === cardId && !current.aiming && !current.target ? null : { cardId });
         },
-        onDismiss: dismissInspection,
+        onDismiss: () => {
+          dismissInspection();
+          if (draft) command({ type: "cancel" });
+        },
         onInspectUnit: (unit) => {
           if (!frozen && !activeCard && !draft) setInspectedUnitId((previous) => previous === unit.id ? undefined : unit.id);
         },
@@ -392,7 +395,11 @@ export default function App() {
         },
         onFallback: () => { resetSceneInteraction(); setPixi(false); },
       }} /> : <>
-      <div className="game-layout">
+      <div className={unitControls.length ? "game-layout dismiss-on-tap" : "game-layout"}
+        onClick={(event) => {
+          if (unitControls.length && event.target instanceof Element && !event.target.closest("button"))
+            command({ type: "cancel" });
+        }}>
         <section className="battle-section" aria-label="Arena"
           style={{ "--arena-ratio": shown.width / shown.height } as React.CSSProperties}>
           <MatchSide opponent onTurn={!setup && !battle.winner && shown.activeTeam === opponent} team={opponent} actions={opponentResources.actions} count={opponentResources.hand.length}
