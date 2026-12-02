@@ -997,37 +997,51 @@ h3 {
     display: grid;
     grid-template-rows: minmax(0, 1fr);
     min-height: 0;
-    padding: 4px 0;
-    container-type: size;
+    padding: 6px 0;
   }
   .battle-section {
-    --base-side-height: clamp(44px, 7.3dvh, 62px);
-    --legend-height: 29px;
-    --row-gap: 4px;
+    --side-height: clamp(68px, 10.5dvh, 94px);
     --frame-edge: 4px;
-    /* Fit the match before applying the independent board and panel scales. */
-    --available-board-height: calc(
-      100cqh - 2 * var(--base-side-height) -
-      var(--legend-height) - 3 * var(--row-gap) - 2 * var(--frame-edge)
-    );
-    --match-width: min(100cqw, calc(var(--available-board-height) * var(--arena-ratio) + 2 * var(--frame-edge)));
-    --full-board-height: calc((var(--match-width) - 2 * var(--frame-edge)) / var(--arena-ratio));
-    --unscaled-side-height: min(100px, calc(var(--base-side-height) + var(--full-board-height) / 12));
-    width: var(--match-width);
+    width: min(100%, 440px);
     margin-inline: auto;
-    grid-template-rows: var(--side-height) minmax(0, 1fr) var(--legend-height) var(--side-height);
-    gap: var(--row-gap);
+    grid-template-rows: auto minmax(0, 1fr) auto var(--side-height);
+    row-gap: 6px;
     min-height: 0;
   }
   .arena-slot {
-    min-height: 0;
+    container-type: size;
     align-items: center;
   }
   .map-frame {
+    /* Fit square tiles to the space left after the hands, dock and any caption. */
+    width: min(100cqw, calc((100cqh - 2 * var(--frame-edge)) * var(--arena-ratio) + 2 * var(--frame-edge)));
     box-shadow: none;
+  }
+  .match-side {
+    --unit-width: clamp(84px, 25%, 114px);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .opponent-side {
+    height: clamp(56px, 7.7dvh, 68px);
+  }
+  .opponent-side .hand {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    height: 78%;
+  }
+  .opponent-side .card-back {
+    background: repeating-linear-gradient(135deg, #ffffff0b 0 1px, transparent 1px 5px), var(--steel);
   }
   .unit-slot {
     gap: 2px;
+  }
+  .unit-slot:not(.occupied) .team-strip {
+    justify-content: center;
+    flex-wrap: wrap;
+    column-gap: 5px;
+  }
+  .action-meter strong {
+    font-size: 0.88rem;
   }
   .unit-identity svg {
     max-height: 18px;
@@ -1038,10 +1052,17 @@ h3 {
   }
   .map-legend {
     margin: 0;
+    min-height: 28px;
     gap: 4px 8px;
     justify-content: center;
     font-size: 0.6rem;
     line-height: 1;
+  }
+  .map-legend:empty {
+    display: none;
+  }
+  .battle-section:has(.map-legend:empty) {
+    grid-template-rows: auto minmax(0, 1fr) var(--side-height);
   }
   .map-legend span {
     gap: 3px;
