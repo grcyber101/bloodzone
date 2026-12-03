@@ -10,6 +10,30 @@ describe("advancing a fighter activation", () => {
   const battle: Battle = { ...createBattle(), phase: "combat", obstacles: [], units: [fighter, opponent] };
   const selected = previewActivation(battle, null, { type: "select", unitId: fighter.id });
 
+  it("previews a clear diagonal shot from the current square with or without Hold", () => {
+    const target = { ...opponent, x: 2, y: 2 };
+    const field = { ...battle, units: [fighter, target] };
+    const active = advanceActivation(field, null, { type: "select", unitId: fighter.id });
+    const held = advanceActivation(field, active, { type: "hold" });
+    expect(held?.state.activation?.stage).toBe("attack");
+    const attack = { type: "attack", unitId: target.id } as const;
+    const shot = advanceActivation(field, active, attack);
+    expect(shot).toEqual(advanceActivation(field, held, attack));
+    expect(shot?.confirmation?.events.map((event) => event.kind)).toEqual(["shot", "damage"]);
+    expect(shot?.confirmation?.state.units).toEqual([fighter, { ...target, defence: 7 }]);
+  });
+
+  it("keeps the move preview open for blocked shots until the fighter has a clear line", () => {
+    const target = { ...opponent, x: 2, y: 2 };
+    const field = { ...battle, units: [fighter, target], obstacles: [{ x: 2, y: 1 }] };
+    const active = advanceActivation(field, null, { type: "select", unitId: fighter.id });
+    const attack = { type: "attack", unitId: target.id } as const;
+    expect(advanceActivation(field, active, attack)).toBe(active);
+    const moved = advanceActivation(field, active, { type: "move", target: { x: 1, y: 2 } });
+    expect(advanceActivation(field, moved, attack)?.confirmation?.events.map((event) => event.kind))
+      .toEqual(["move", "shot", "damage"]);
+  });
+
   it("waits for the player's target when a move opens a shot", () => {
     const moved = advanceActivation(battle, selected, { type: "move", target: { x: 2, y: 1 } });
     expect(moved?.state.activation?.stage).toBe("attack");

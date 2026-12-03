@@ -166,7 +166,7 @@ export async function createMatchScene(host: HTMLElement) {
       dimensions = size;
     }
     const state = match.tiles.map((t) => +t.obstacle + 2 * +t.deployment + 4 * +t.move + 8 * +(t.attack || t.previewHit)
-      + 16 * +t.targetLater + 32 * +t.cardTile + 64 * +t.cardPreviewTile + 128 * +t.targetNow + 256 * +t.firingTile).join(",");
+      + 16 * +t.targetLater + 32 * +t.cardTile + 64 * +t.cardPreviewTile + 128 * +t.firingTile).join(",");
     const signature = `${match.viewer}:${state}`;
     if (arenaDrawing === signature) return;
     arenaDrawing = signature;
@@ -189,10 +189,10 @@ export async function createMatchScene(host: HTMLElement) {
         if (t.move) highlights.circle(p.x, p.y, 3).fill(tint);
         if (cardTile) highlights.poly([p.x, p.y - 5, p.x + 5, p.y, p.x, p.y + 5, p.x - 5, p.y]).fill(tint);
       }
-      if (t.targetNow || t.targetLater) {
+      if (t.targetLater) {
         highlights.moveTo(p.x - edge, p.y - edge + 10).lineTo(p.x - edge, p.y - edge).lineTo(p.x - edge + 10, p.y - edge)
           .moveTo(p.x + edge, p.y + edge - 10).lineTo(p.x + edge, p.y + edge).lineTo(p.x + edge - 10, p.y + edge)
-          .stroke({ color: 0xff97b8, width: t.targetNow ? 2 : 1.25, alpha: t.targetNow ? 0.85 : 0.46 });
+          .stroke({ color: 0xff97b8, width: 1.25, alpha: 0.46 });
       }
     }
   }

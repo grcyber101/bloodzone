@@ -252,9 +252,10 @@ export default function App() {
     : aiTurn ? "Magenta is taking its turn."
     : resolving ? "Resolving activation."
     : !selected ? "Select an available character or end your turn."
-    : stage === "move" ? movement?.size
-      ? "Tap a highlighted tile to move, or choose Hold."
-      : "No legal destinations. Choose Hold to continue."
+    : stage === "move" ? (
+      (movement?.size ? "Tap a highlighted tile to move, or choose Hold." : "No legal destinations. Choose Hold to continue.") +
+      (pixi && targets.size ? " Tap a highlighted enemy to preview an attack from here." : "")
+    )
     : stage === "review" ? [
         ghost ? `Move to ${coordinate(selected)}` : "Hold position",
         shot && shotTarget
@@ -272,9 +273,9 @@ export default function App() {
     const obstacle = obstacles.has(key(p));
     const deployment = showsDeployment && !obstacle && isHomeRow(shown.height, viewer, p);
     const move = !!movement?.has(key(p));
-    const attack = !!(stage === "attack" && unit && targets.has(unit.id));
-    const firingTile = firingTiles?.has(key(p)) ?? false;
     const targetNow = !!(stage === "move" && unit && targets.has(unit.id));
+    const attack = !!((pixi && targetNow) || (stage === "attack" && unit && targets.has(unit.id)));
+    const firingTile = firingTiles?.has(key(p)) ?? false;
     const targetLater = !!(stage === "move" && unit && potentialTargets.has(unit.id) && !targetNow);
     const previewHit = !!(shotTarget && unit?.id === shotTarget.id);
     const cardTile = legalCardTiles.has(key(p));
@@ -599,9 +600,9 @@ export default function App() {
             <div className="how-to">
               <p>{pixi && "Hold a card to preview it, then slide left or right to browse. Pull the previewed card towards the arena to drag it. "}Drag a card onto a highlighted target and release to play it. For tap play, select the card, then tap a target and confirm. Deploy at least one character on your home row before committing your private setup.</p>
               <p>{pixi
-                ? "Select a fighter, then tap a destination or choose Hold in the turn dock. Tap a highlighted enemy to preview an attack. The dock shows Confirm when the activation is ready. Tap away from the action to cancel."
+                ? "Select a fighter, then tap a destination or choose Hold in the turn dock. Tap a brightly highlighted enemy to preview a shot, including directly from your starting square. The dock shows Confirm when the activation is ready. Tap away from the action to cancel."
                 : "Activate characters in any order. Choose a destination or Hold, then target an enemy or choose Skip attack. The controls beside the character let you confirm the preview or cancel."} Each character can activate once per team turn.</p>
-              <p>Diagonal moves cost one tile. Range 1 reaches all adjacent tiles. Solid obstacles and intervening characters block shots. Attacks reduce Defence and knock out characters at zero.</p>
+              <p>Diagonal moves cost one tile. Range 1 reaches all adjacent tiles. Solid obstacles and intervening characters block shots, including when the line of sight clips a corner of their tile. Attacks reduce Defence and knock out characters at zero.</p>
               <p>Confirm or cancel the current selection to return to End Turn. The first team to eliminate its opponents wins.</p>
             </div>
           ) : (

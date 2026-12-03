@@ -3,6 +3,11 @@ import { previewActivation, type ActivationCommand, type ActivationDraft } from 
 import type { Battle } from "../../engine/types";
 
 export function advanceActivation(battle: Battle, draft: ActivationDraft | null, command: ActivationCommand) {
+  if (command.type === "attack" && draft?.state.activation?.stage === "move") {
+    const held = previewActivation(battle, draft, { type: "hold" });
+    const shot = previewActivation(battle, held, command);
+    return shot?.confirmation ? shot : draft;
+  }
   const next = previewActivation(battle, draft, command);
   if (!next || next === draft || (command.type !== "move" && command.type !== "hold")) return next;
   const fighter = next.state.units.find((unit) => unit.id === next.state.activation?.unitId);
