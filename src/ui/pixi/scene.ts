@@ -1,6 +1,6 @@
 import { Application, Container, Graphics } from "pixi.js";
 import { CARDS } from "../../engine/cardDefinitions";
-import { otherTeam, teamName, UNIT_DEFINITIONS } from "../../engine/config";
+import { otherTeam, teamName } from "../../engine/config";
 import type { Position, ResolutionEvent, Unit } from "../../engine/types";
 import { arenaArt, cardArt, color, insignia, inspectionArt, label, obstacleArt, plate, teamColor, teamStrip, turnSwitch } from "./art";
 import { actionPosition, arena, cardContains, cardPreviewPlacement, cardPreviewSize, contains, fitScene, handPlacement, opponentCardPlacement, opponentPlate, ownPlate, promptRow, tileCentre, turnArea, turnHitArea, type Bounds } from "./layout";
@@ -88,12 +88,6 @@ export async function createMatchScene(host: HTMLElement) {
   const units = new Map<string, UnitNode>();
   const backing = new Container();
   const nameplates = new Graphics();
-  const context = label("", 14, color.white);
-  context.anchor.set(1, 0.5);
-  context.position.set(385, promptRow.y + promptRow.height / 2);
-  context.style.wordWrap = true;
-  context.style.wordWrapWidth = 162;
-  context.style.lineHeight = 17;
   function teamDisplay(bounds: Bounds) {
     const { x, y, width, height } = bounds;
     const midY = y + height / 2;
@@ -117,7 +111,6 @@ export async function createMatchScene(host: HTMLElement) {
   const bottomTeam = teamDisplay(ownPlate);
   broadcast.addChild(backing, nameplates);
   for (const team of [topTeam, bottomTeam]) broadcast.addChild(team.team, team.status, team.count, team.resource);
-  controls.addChild(context);
 
   const effectGraphics = new Graphics();
   const effectText = label("", 21, color.white, "900");
@@ -480,11 +473,6 @@ export async function createMatchScene(host: HTMLElement) {
     updateInspection(match, latestPeek);
     updateUnits(match);
     updateControls(match);
-    const selected = match.selectedUnit ?? match.inspectingUnit;
-    context.text = selected
-      ? `${UNIT_DEFINITIONS[selected.kind].name.toUpperCase()}\nMOV ${selected.movement}  RNG ${selected.range}  ATK ${selected.attack}  DEF ${selected.defence}`
-      : "";
-    context.visible = !!context.text;
     result.visible = !!match.winner;
     if (match.winner) {
       resultTitle.text = `${teamName(match.winner).toUpperCase()} WINS`;

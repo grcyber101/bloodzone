@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { CARDS } from "../../engine/cardDefinitions";
+import { UNIT_DEFINITIONS } from "../../engine/config";
 import type { Position } from "../../engine/types";
 import { arenaTile, cardGestureDirection, scenePoint, skimCardIndex } from "./layout";
 import type { CardPeek, SceneMatch } from "./model";
@@ -168,6 +169,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
   const inspectedCard = match.hand.find((card) => card.id === (peek?.cardId ?? match.selectedCardId));
   const inspectedDefinition = inspectedCard && CARDS[inspectedCard.definitionId];
   const attributes = inspectedDefinition && inspectedDefinition.effect.type === "deploy" ? inspectedDefinition.effect.attributes : undefined;
+  const fighter = match.selectedUnit ?? match.inspectingUnit;
 
   return (
     <section ref={host} className="pixi-host" aria-label="PixiJS match" data-renderer={renderer}
@@ -190,8 +192,8 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
           {peek && inspectedDefinition && <p role="status">{inspectedDefinition.name} · {inspectedDefinition.description}</p>}
           {inspectedDefinition && inspectedDefinition.cost > match.ownActions && <p>Not enough Actions to play this card.</p>}
           {attributes && <p>Movement {attributes.movement} · Range {attributes.range} · Attack {attributes.attack} · Defence {attributes.defence}</p>}
-          {match.inspectingUnit && (
-            <p>{match.inspectingUnit.kind} · Movement {match.inspectingUnit.movement} · Range {match.inspectingUnit.range} · Attack {match.inspectingUnit.attack} · Defence {match.inspectingUnit.defence}</p>
+          {fighter && (
+            <p>{UNIT_DEFINITIONS[fighter.kind].name} · Movement {fighter.movement} · Range {fighter.range} · Attack {fighter.attack} · Defence {fighter.defence}</p>
           )}
           {match.hand.map(({ id, definitionId }) => {
             const card = CARDS[definitionId];
