@@ -68,6 +68,8 @@ export default function App() {
     [battle, setup, viewer, handover],
   );
   const shown = event?.state ?? draft?.state ?? visible;
+  const cyanCount = shown.units.filter((unit) => unit.player === "blue").length;
+  const magentaCount = shown.units.length - cyanCount;
   const aiTurn = !manual && battle.activeTeam === "red" && !battle.winner;
   const frozen = resolving || aiTurn || !!handover || !!battle.winner;
   const ownResources = shown.resources[viewer];
@@ -350,7 +352,11 @@ export default function App() {
       onLostPointerCapture={(event) => finishCardPress(event, false)}>
       <header className="match-header">
         {pixi && <span className="live-bug"><i aria-hidden="true" /> LIVE</span>}
-        {pixi ? <h1 className="wordmark pixi-wordmark">BLOODZONE</h1> : <div className="brand">
+        {pixi ? <h1 className="match-scoreboard" aria-label={`Fighters on the board. Cyan ${cyanCount}, Magenta ${magentaCount}.`}>
+          <span className="score-team blue" aria-hidden="true">{teamName("blue")} <b>{cyanCount}</b></span>
+          <span className="score-divider" aria-hidden="true">–</span>
+          <span className="score-team red" aria-hidden="true"><b>{magentaCount}</b> {teamName("red")}</span>
+        </h1> : <div className="brand">
           <h1 className="wordmark">BLOODZONE</h1>
           <p className="brand-tagline">PRIME TIME. NO MERCY.</p>
         </div>}
@@ -368,8 +374,8 @@ export default function App() {
         tiles, width: shown.width, height: shown.height, viewer, activeTeam: shown.activeTeam,
         ownActions: ownResources.actions, opposingActions: opponentResources.actions,
         opposingCount: opponentResources.hand.length, hand: handover ? [] : ownResources.hand,
-        ownUnits: shown.units.filter((unit) => unit.player === viewer).length,
-        opposingUnits: shown.units.filter((unit) => unit.player === opponent).length,
+        ownUnits: viewer === "blue" ? cyanCount : magentaCount,
+        opposingUnits: viewer === "blue" ? magentaCount : cyanCount,
         cardsLocked: frozen || !!draft || !!overlay, selectedCardId: activeCardId, drag: cardDrag,
         inspectingUnit: inspectedUnit, interactionBlocked: !!overlay,
         selectedUnit: selected, ghost,
