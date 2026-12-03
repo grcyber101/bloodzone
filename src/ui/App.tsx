@@ -585,7 +585,7 @@ export default function App() {
             </div>
           ) : overlay === "help" ? (
             <div className="how-to">
-              <p>{pixi && "Hold a card to preview it. "}Drag a card onto a highlighted target and release to play it. For tap play, select the card, then tap a target and confirm. Deploy at least one character on your home row before committing your private setup.</p>
+              <p>{pixi && "Hold a card to preview it, then slide left or right to browse. Pull the previewed card towards the arena to drag it. "}Drag a card onto a highlighted target and release to play it. For tap play, select the card, then tap a target and confirm. Deploy at least one character on your home row before committing your private setup.</p>
               <p>Activate characters in any order. Choose a destination or Hold, then target an enemy or choose Skip attack. The controls beside the character let you confirm the preview or cancel. Each character can activate once per team turn.</p>
               <p>Diagonal moves cost one tile. Range 1 reaches all adjacent tiles. Solid obstacles and intervening characters block shots. Attacks reduce Defence and knock out characters at zero.</p>
               <p>Confirm or cancel the current selection to return to End Turn. The first team to eliminate its opponents wins.</p>

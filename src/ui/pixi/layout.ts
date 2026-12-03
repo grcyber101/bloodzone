@@ -75,6 +75,24 @@ export function cardContains(p: Position, { x, y, rotation, scale }: Position & 
   return contains(cardFace, { x: (dx * cos + dy * sin) / scale, y: (-dx * sin + dy * cos) / scale });
 }
 
+export function skimCardIndex(x: number, count: number) {
+  // Use the resting fan so that lifting a card cannot steal the next card's hit area.
+  for (let index = count - 1; index >= 0; index--) {
+    const card = handPlacement(index, count);
+    if (cardContains({ x, y: card.y }, card)) return index;
+  }
+  return x < sceneWidth / 2 ? 0 : count - 1;
+}
+
+export function cardGestureDirection(origin: Position, cursor: Position, skimming: boolean) {
+  const horizontal = Math.abs(cursor.x - origin.x);
+  const upward = origin.y - cursor.y;
+  if (skimming) return upward >= 24 ? "drag" : "skim";
+  if (upward >= 9 && (upward >= horizontal / 2 || upward >= 24)) return "drag";
+  if (horizontal >= 9 && (upward < 4 || horizontal > upward * 2)) return "skim";
+  return "pending";
+}
+
 export function actionPosition(unit: Position, targets: readonly Position[], width: number, height: number): Position {
   const centre = tileCentre(unit);
   const protectedTiles = [unit, ...targets].map(tileCentre);

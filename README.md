@@ -32,7 +32,7 @@ Matches run locally in memory and reset on refresh. See [RULES.md](RULES.md) for
 
 The main game opens in PixiJS, where new interface and interaction features are developed. The HTML renderer is a maintenance-only fallback. To switch during a match, turn off **Use PixiJS renderer** in **Game menu → Match lab**. Switching there preserves the current match. To start directly in HTML, use the [HTML fallback link](https://grcyber101.github.io/bloodzone/?renderer=html).
 
-The PixiJS scene requires WebGL. Hold a card to preview it above your finger. Release to dismiss the preview or drag the card onto a highlighted target to play. For tap play, tap the card, tap a highlighted target, and confirm. Tap an enemy or an unavailable friendly fighter to inspect their stats. Keyboard and screen-reader users can open **Accessible match controls**. If the canvas fails to initialise, choose **Use HTML renderer**.
+The PixiJS scene requires WebGL. Hold a card to preview it above your finger, then slide left or right to browse the hand. Release to dismiss the preview, or pull the previewed card towards the arena and release it onto a highlighted target to play. You can also drag a card directly from the hand. For tap play, tap the card, tap a highlighted target, and confirm. Tap an enemy or an unavailable friendly fighter to inspect their stats. Keyboard and screen-reader users can open **Accessible match controls**. If the canvas fails to initialise, choose **Use HTML renderer**.
 
 The TypeScript engine lives in `src/engine/` and drives both renderers. `src/ui/App.tsx` owns the shared match state, commands and previews. The default PixiJS scene and its React lifecycle wrapper live in `src/ui/pixi/`.
 

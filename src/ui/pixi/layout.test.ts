@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { actionPosition, arena, arenaTile, cardContains, cardFace, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
-  opponentPlate, ownPlate, scenePoint, sceneWidth, tileCentre, turnArea } from "./layout";
+import { actionPosition, arena, arenaTile, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
+  opponentPlate, ownPlate, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea } from "./layout";
 
 describe("Pixi match coordinates", () => {
   it.each([[360, 800], [393, 873], [412, 915], [320, 568]])("maps every tile centre at %i × %i", (width, height) => {
@@ -38,6 +38,25 @@ describe("Pixi match coordinates", () => {
         expect(frontmost).toBe(index);
       });
     }
+  });
+
+  it("skims across the exposed portions of every fan size in either direction", () => {
+    for (let count = 1; count <= 10; count++) {
+      const positions = Array.from({ length: count }, (_, index) => handPlacement(index, count).x - 23);
+      const scanned = Array.from(new Set(Array.from({ length: sceneWidth }, (_, x) => skimCardIndex(x, count))));
+      expect(positions.map((x) => skimCardIndex(x, count))).toEqual(scanned);
+      expect(scanned).toEqual(positions.map((_, index) => index));
+      expect(positions.reverse().map((x) => skimCardIndex(x, count))).toEqual(scanned.reverse());
+    }
+  });
+
+  it("distinguishes direct drags from sideways skims and upward pulls after skimming", () => {
+    const origin = { x: 120, y: 675 };
+    expect(cardGestureDirection(origin, { x: 117, y: 674 }, false)).toBe("pending");
+    expect(cardGestureDirection(origin, { x: 110, y: 675 }, false)).toBe("skim");
+    expect(cardGestureDirection(origin, { x: 135, y: 665 }, false)).toBe("drag");
+    expect(cardGestureDirection(origin, { x: 240, y: 662 }, true)).toBe("skim");
+    expect(cardGestureDirection(origin, { x: 240, y: 644 }, true)).toBe("drag");
   });
 
   it("anchors the held preview above the finger and inside either screen edge", () => {

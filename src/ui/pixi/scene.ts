@@ -327,20 +327,25 @@ export async function createMatchScene(host: HTMLElement) {
   function updateInspection(match: SceneMatch, peek: CardPeek | null) {
     const card = peek ? match.hand.find((entry) => entry.id === peek.cardId) : undefined;
     const affordable = card ? CARDS[card.definitionId].cost <= match.ownActions : false;
-    const signature = card && peek ? `${card.id}:${affordable}:${peek.origin.x}:${peek.origin.y}` : "";
-    if (signature === inspectionKey) return;
+    const signature = card ? `${card.id}:${match.viewer}:${affordable}` : "";
+    const position = peek && cardPreviewPlacement(peek.origin);
+    if (signature === inspectionKey) {
+      if (inspection && position) inspection.position.set(position.x, position.y);
+      return;
+    }
     inspectionKey = signature;
+    const wasVisible = !!inspection;
     inspection?.destroy({ children: true });
     inspection = undefined;
-    if (!card || !peek) return;
+    if (!card || !position) return;
     inspection = inspectionArt(card, teamColor[match.viewer], affordable);
     inspection.zIndex = 40;
-    const position = cardPreviewPlacement(peek.origin);
     inspectionScale = position.scale;
     inspection.pivot.set(cardPreviewSize.width / 2, cardPreviewSize.height);
     inspection.position.set(position.x, position.y);
-    inspection.scale.set(inspectionScale * (motion.matches ? 1 : 0.93));
-    inspectedAlpha = motion.matches ? 1 : 0;
+    const showImmediately = motion.matches || wasVisible;
+    inspection.scale.set(inspectionScale * (showImmediately ? 1 : 0.93));
+    inspectedAlpha = showImmediately ? 1 : 0;
     inspection.alpha = inspectedAlpha;
     foreground.addChild(inspection);
   }

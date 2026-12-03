@@ -1,12 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { CARDS } from "../../engine/cardDefinitions";
 import type { Position } from "../../engine/types";
-import { arenaTile, scenePoint } from "./layout";
+import { arenaTile, cardGestureDirection, scenePoint, skimCardIndex } from "./layout";
 import type { CardPeek, SceneMatch } from "./model";
 import type { createMatchScene } from "./scene";
 
 type Scene = Awaited<ReturnType<typeof createMatchScene>>;
-type Press = { id: number; origin: Position; card?: string; control?: string; timer?: number; held: boolean; dragging: boolean };
+type Press = {
+  id: number; origin: Position; card?: string; control?: string; timer?: number;
+  mode: "pending" | "preview" | "skim" | "drag";
+};
 
 export function PixiMatch({ match }: { match: SceneMatch }) {
   const host = useRef<HTMLElement>(null);
@@ -35,7 +38,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
       window.clearTimeout(gesture.timer);
       press.current = null;
       setPeek(null);
-      if (gesture.dragging && gesture.card) recent.current.onDrop(gesture.card);
+      if (gesture.mode === "drag" && gesture.card) recent.current.onDrop(gesture.card);
     };
     const resize = new ResizeObserver(() => {
       if (width === element.clientWidth && height === element.clientHeight) return;
@@ -86,12 +89,12 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
     const origin = point(event);
     const control = stage.controlAt(origin)?.label;
     const card = control || match.cardsLocked ? undefined : stage.cardAt(origin);
-    const gesture: Press = { id: event.pointerId, origin, card, control, held: false, dragging: false };
+    const gesture: Press = { id: event.pointerId, origin, card, control, mode: "pending" };
     press.current = gesture;
     stage.canvas.setPointerCapture(event.pointerId);
     if (card) gesture.timer = window.setTimeout(() => {
-      if (press.current !== gesture || recent.current.cardsLocked) return;
-      gesture.held = true;
+      if (press.current !== gesture || gesture.mode !== "pending" || recent.current.cardsLocked) return;
+      gesture.mode = "preview";
       setPeek({ cardId: card, origin });
     }, 175);
   }
@@ -100,12 +103,28 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
     const gesture = press.current;
     if (!gesture?.card || gesture.id !== event.pointerId || match.cardsLocked || match.interactionBlocked) return;
     const cursor = point(event);
-    if (!gesture.dragging) {
-      if (Math.hypot(cursor.x - gesture.origin.x, cursor.y - gesture.origin.y) < 9) return;
+    if (gesture.mode !== "drag") {
+      const direction = cardGestureDirection(gesture.origin, cursor, gesture.mode === "skim");
+      if (direction === "pending") return;
       window.clearTimeout(gesture.timer);
+      if (direction === "skim") {
+        const instance = match.hand[skimCardIndex(cursor.x, match.hand.length)];
+        if (!instance) return;
+        gesture.card = instance.id;
+        gesture.mode = "skim";
+        setPeek({ cardId: instance.id, origin: { x: cursor.x, y: gesture.origin.y } });
+        return;
+      }
       const instance = match.hand.find((card) => card.id === gesture.card);
-      if (!instance || CARDS[instance.definitionId].cost > match.ownActions) return;
-      gesture.dragging = true;
+      if (!instance) return;
+      if (CARDS[instance.definitionId].cost > match.ownActions) {
+        if (gesture.mode === "pending") {
+          gesture.mode = "preview";
+          setPeek({ cardId: instance.id, origin: gesture.origin });
+        }
+        return;
+      }
+      gesture.mode = "drag";
       setPeek(null);
     }
     match.onDrag(gesture.card, cursor, arenaTile(cursor, match.width, match.height));
@@ -117,14 +136,14 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
     if (!stage || !gesture || gesture.id !== event.pointerId) return;
     press.current = null;
     window.clearTimeout(gesture.timer);
-    if (gesture.held) setPeek(null);
+    if (gesture.mode !== "pending") setPeek(null);
     const cursor = point(event);
     const target = arenaTile(cursor, match.width, match.height);
-    if (gesture.dragging && gesture.card) {
+    if (gesture.mode === "drag" && gesture.card) {
       match.onDrop(gesture.card, cancelled || match.cardsLocked || match.interactionBlocked ? undefined : target);
       return;
     }
-    if (cancelled || gesture.held || match.interactionBlocked || Math.hypot(cursor.x - gesture.origin.x, cursor.y - gesture.origin.y) >= 9) return;
+    if (cancelled || gesture.mode !== "pending" || match.interactionBlocked || Math.hypot(cursor.x - gesture.origin.x, cursor.y - gesture.origin.y) >= 9) return;
     if (gesture.control) {
       const control = stage.controlAt(cursor);
       if (control?.label === gesture.control) {
