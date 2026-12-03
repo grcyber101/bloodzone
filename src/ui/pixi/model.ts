@@ -39,7 +39,7 @@ export type SceneMatch = {
   selectedCardId?: string;
   inspectingUnit?: Unit;
   interactionBlocked: boolean;
-  drag?: { cardId: string; x: number; y: number } | null;
+  drag?: { cardId: string; x: number; y: number; target?: Position } | null;
   selectedUnit?: Unit;
   ghost?: Unit;
   cardGhost?: Unit;

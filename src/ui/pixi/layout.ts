@@ -42,6 +42,19 @@ export function tileCentre(tile: Position): Position {
   return { x: arena.x + (tile.x + 0.5) * arena.tile, y: arena.y + (tile.y + 0.5) * arena.tile };
 }
 
+export function draggedCardPlacement(pointer: Position) {
+  const scale = 0.82;
+  const margin = 8;
+  const gap = 14;
+  const right = (cardFace.x + cardFace.width + 3) * scale;
+  const bottom = (cardFace.y + cardFace.height + 4) * scale;
+  return {
+    x: Math.max(margin - cardFace.x * scale, Math.min(sceneWidth - margin - right, pointer.x)),
+    y: Math.max(margin - cardFace.y * scale, pointer.y - arena.tile - gap - bottom),
+    scale,
+  };
+}
+
 export type Bounds = Position & { width: number; height: number };
 
 export function contains({ x, y, width, height }: Bounds, p: Position) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { actionPosition, arena, arenaTile, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
+import { actionPosition, arena, arenaTile, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, draggedCardPlacement, fitScene, handPlacement, opponentCardPlacement,
   opponentPlate, ownPlate, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea } from "./layout";
 
 describe("Pixi match coordinates", () => {
@@ -69,6 +69,21 @@ describe("Pixi match coordinates", () => {
       expect(placement.y - cardPreviewSize.height * placement.scale).toBeGreaterThan(0);
     }
     expect(cardPreviewPlacement({ x: 196, y: 672 }).x).toBe(196);
+  });
+
+  it("keeps the floating card clear of the whole drop tile at both ends of the arena", () => {
+    for (let row = 0; row < 12; row++) {
+      const top = arena.y + row * arena.tile;
+      for (const y of [top, top + arena.tile - 0.01]) {
+        const card = draggedCardPlacement({ x: arena.x, y });
+        expect(card.y + (cardFace.y + cardFace.height + 4) * card.scale).toBeLessThanOrEqual(top - 14);
+      }
+    }
+    const left = draggedCardPlacement({ x: 0, y: 0 });
+    const right = draggedCardPlacement({ x: sceneWidth, y: 0 });
+    expect(left.x + cardFace.x * left.scale).toBeGreaterThanOrEqual(8);
+    expect(right.x + (cardFace.x + cardFace.width) * right.scale).toBeLessThanOrEqual(sceneWidth - 8);
+    expect(left.y + cardFace.y * left.scale).toBeGreaterThanOrEqual(8);
   });
 
   it("aligns the turn switch beside the lower nameplate without covering the last row", () => {
