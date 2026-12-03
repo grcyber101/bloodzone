@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { playAISetup, playAITurn } from "./ai";
 import { assertValidBattle, createBattle } from "./battle";
-import { attackTargets, hasLineOfSight } from "./combat";
+import { attackTargets, attackVision, hasLineOfSight } from "./combat";
 import { key } from "./config";
 import { movementPaths } from "./movement";
 import { previewActivation, targetsAfterMove } from "./preview";
@@ -25,6 +25,20 @@ const cancel: Command = { type: "cancel" };
 function scenario() {
   return field(unit("a", "blue", 1, 1), unit("b", "blue", 1, 2), unit("z", "red", 4, 4));
 }
+
+it("shows clear firing tiles within range and stops vision at fighters and obstacles", () => {
+  const shooter = unit("shooter", "blue", 1, 1, { range: 3 });
+  const enemy = unit("enemy", "red", 1, 3);
+  const friendly = unit("friendly", "blue", 2, 1);
+  const battle = { ...field(shooter, enemy, friendly), obstacles: [{ x: 1, y: 0 }] };
+  const vision = attackVision(battle, shooter);
+  expect(vision).toContainEqual({ x: 0, y: 2 });
+  expect(vision).toContainEqual({ x: 1, y: 2 });
+  expect(vision).toContainEqual({ x: 1, y: 3 });
+  for (const blocked of [shooter, friendly, { x: 3, y: 1 }, { x: 1, y: 4 }, { x: 1, y: 0 }, { x: 0, y: 5 }]) {
+    expect(vision).not.toContainEqual({ x: blocked.x, y: blocked.y });
+  }
+});
 
 describe("deployment and round transitions", () => {
   it.each(["blue", "red"] as const)("advances the round after both teams act when %s starts", (first) => {

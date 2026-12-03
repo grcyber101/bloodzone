@@ -3,7 +3,7 @@ import { playAIMatchTurn, playAISetup } from "../engine/ai";
 import { createBattle } from "../engine/battle";
 import { CARDS } from "../engine/cardDefinitions";
 import { canCommitSetup, cardTargets, isHomeRow, openingView, previewCard } from "../engine/cards";
-import { attackTargets } from "../engine/combat";
+import { attackTargets, attackVision } from "../engine/combat";
 import { coordinate, key, otherTeam, RULES, same, teamName, UNIT_DEFINITIONS as D } from "../engine/config";
 import { movementPaths } from "../engine/movement";
 import { previewActivation, targetsAfterMove, type ActivationCommand, type ActivationDraft } from "../engine/preview";
@@ -13,7 +13,7 @@ import { MatchSide } from "./MatchSide";
 import { Symbol } from "./Symbol";
 import { UnitActions } from "./UnitActions";
 import { PixiMatch } from "./pixi/PixiMatch";
-import { backOneStep } from "./pixi/activationDraft";
+import { advanceActivation } from "./pixi/activationDraft";
 import type { MatchTile, SceneControl } from "./pixi/model";
 
 const eventLabels = { move: "Movement", shot: "Attack", damage: "Damage", knockout: "Knockout", card: "Card", setup: "Opening setup" };
@@ -103,6 +103,12 @@ export default function App() {
     () => movement && selected ? targetsAfterMove(shown, selected, movement.values()) : new Set<string>(),
     [shown, movement, selected],
   );
+  const firingTiles = useMemo(
+    () => pixi && !frozen && selected && stage === "attack"
+      ? new Set(attackVision(shown, selected).map(key))
+      : undefined,
+    [pixi, frozen, selected, stage, shown],
+  );
   const origin = draft && selected ? battle.units.find((unit) => unit.id === selected.id) : undefined;
   const ghost = origin && selected && !same(origin, selected) ? origin : undefined;
   const shot = draft?.confirmation?.events.find((entry) => entry.kind === "shot")?.actions[0];
@@ -135,7 +141,7 @@ export default function App() {
   function command(action: ActivationCommand | Extract<Command, { type: "cancel" }>) {
     if (frozen || activeCard || setup) return;
     if (action.type === "cancel") setDraft(null);
-    else setDraft((old) => previewActivation(battle, old, action));
+    else setDraft((old) => pixi ? advanceActivation(battle, old, action) : previewActivation(battle, old, action));
   }
 
   function applyMatchCommand(action: Command) {
@@ -255,8 +261,9 @@ export default function App() {
           ? `Attack ${coordinate(shotTarget)} (−${shot.amount} Defence${(shot.amount ?? 0) >= shotTarget.defence ? ", KO" : ""})`
           : "No attack",
       ].join(" · ")
+    : pixi ? "Tap a highlighted opponent to preview an attack."
     : targets.size ? "Tap a highlighted opponent to preview an attack, or choose Skip attack."
-    : `No enemies in range with a clear shot. Choose ${pixi ? "Review" : "Skip attack"} to continue.`
+    : "No enemies in range with a clear shot. Choose Skip attack to continue."
   );
 
   const tiles: MatchTile[] = Array.from({ length: shown.width * shown.height }, (_, i) => {
@@ -266,6 +273,7 @@ export default function App() {
     const deployment = showsDeployment && !obstacle && isHomeRow(shown.height, viewer, p);
     const move = !!movement?.has(key(p));
     const attack = !!(stage === "attack" && unit && targets.has(unit.id));
+    const firingTile = firingTiles?.has(key(p)) ?? false;
     const targetNow = !!(stage === "move" && unit && targets.has(unit.id));
     const targetLater = !!(stage === "move" && unit && potentialTargets.has(unit.id) && !targetNow);
     const previewHit = !!(shotTarget && unit?.id === shotTarget.id);
@@ -276,7 +284,7 @@ export default function App() {
     const active = !!unit && unit.id === selected?.id;
     const completed = !!unit && shown.completed.includes(unit.id);
     return {
-      p, unit, obstacle, deployment, move, attack, targetNow, targetLater, previewHit, cardTile, cardPreviewTile, waiting, available, active, completed,
+      p, unit, obstacle, deployment, move, attack, firingTile, targetNow, targetLater, previewHit, cardTile, cardPreviewTile, waiting, available, active, completed,
       disabled: frozen || !!cardDrag || (cardDraft ? !cardTile : !(move || attack || (available && (stage === "move" || !stage)))),
       label: `${coordinate(p)}${obstacle ? ", solid obstacle" : ""}${unit ? `, ${teamName(unit.player)} ${D[unit.kind].name}, Defence ${unit.defence}` : ""}${move ? ", move available" : attack ? ", attack available" : previewHit ? `, proposed attack, ${shot?.amount} damage` : targetNow ? ", in range from here" : targetLater ? ", attack possible after moving" : active ? ", active" : completed ? ", completed" : available ? ", available" : waiting ? ", ready next turn" : ""}${cardTile ? ", legal card target" : ""}`,
     };
@@ -315,13 +323,11 @@ export default function App() {
   const unitControls: SceneControl[] = !frozen && selected ? [
     { label: "Cancel", run: () => command({ type: "cancel" }) },
     {
-      label: stage === "review" ? "Confirm" : stage === "move" ? "Hold" : pixi && !targets.size ? "Review" : "Skip attack",
+      label: stage === "review" ? "Confirm" : stage === "move" ? "Hold" : "Skip attack",
       run: () => stage === "review" ? confirm() : command({ type: stage === "move" ? "hold" : "pass" }),
     },
   ] : [];
-  const pixiUnitControls: SceneControl[] = unitControls.length && stage !== "move"
-    ? [unitControls[0], { label: "Back", run: () => setDraft((current) => backOneStep(battle, current)) }, unitControls[1]]
-    : unitControls;
+  const pixiUnitControls = unitControls.length && stage !== "attack" ? [unitControls[1]] : [];
   const turnControl: SceneControl = handover && !resolving
     ? { label: "Ready", run: () => setHandover(null) }
     : battle.winner ? { label: "Rematch", run: endOrRestart, emphasis: true }
@@ -590,7 +596,9 @@ export default function App() {
           ) : overlay === "help" ? (
             <div className="how-to">
               <p>{pixi && "Hold a card to preview it, then slide left or right to browse. Pull the previewed card towards the arena to drag it. "}Drag a card onto a highlighted target and release to play it. For tap play, select the card, then tap a target and confirm. Deploy at least one character on your home row before committing your private setup.</p>
-              <p>Activate characters in any order. Choose a destination or Hold, then target an enemy or choose Skip attack. {pixi && "If you have no shot, choose Review. Back lets you revise the previous choice. "}The controls beside the character let you confirm the preview or cancel. Each character can activate once per team turn.</p>
+              <p>{pixi
+                ? "Select a fighter, then tap a destination or choose Hold. Tap a highlighted enemy to preview an attack. If there is no legal shot, Confirm appears immediately. Tap away from the action to cancel."
+                : "Activate characters in any order. Choose a destination or Hold, then target an enemy or choose Skip attack. The controls beside the character let you confirm the preview or cancel."} Each character can activate once per team turn.</p>
               <p>Diagonal moves cost one tile. Range 1 reaches all adjacent tiles. Solid obstacles and intervening characters block shots. Attacks reduce Defence and knock out characters at zero.</p>
               <p>Confirm or cancel the current selection to return to End Turn. The first team to eliminate its opponents wins.</p>
             </div>

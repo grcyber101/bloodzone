@@ -7,6 +7,7 @@ export type MatchTile = {
   deployment: boolean;
   move: boolean;
   attack: boolean;
+  firingTile: boolean;
   targetNow: boolean;
   targetLater: boolean;
   previewHit: boolean;

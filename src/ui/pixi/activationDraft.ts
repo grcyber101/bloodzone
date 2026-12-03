@@ -1,10 +1,13 @@
-import { previewActivation, type ActivationDraft } from "../../engine/preview";
+import { attackTargets } from "../../engine/combat";
+import { previewActivation, type ActivationCommand, type ActivationDraft } from "../../engine/preview";
 import type { Battle } from "../../engine/types";
 
-export function backOneStep(battle: Battle, draft: ActivationDraft | null): ActivationDraft | null {
-  if (!draft) return null;
-  if (draft.confirmation) return { state: draft.state, movement: draft.movement };
-  const activation = draft.state.activation;
-  if (activation?.stage !== "attack") return draft;
-  return previewActivation(battle, null, { type: "select", unitId: activation.unitId });
+export function advanceActivation(battle: Battle, draft: ActivationDraft | null, command: ActivationCommand) {
+  const next = previewActivation(battle, draft, command);
+  if (!next || next === draft || (command.type !== "move" && command.type !== "hold")) return next;
+  const fighter = next.state.units.find((unit) => unit.id === next.state.activation?.unitId);
+  if (fighter && attackTargets(next.state, fighter).length === 0) {
+    return previewActivation(battle, next, { type: "pass" });
+  }
+  return next;
 }

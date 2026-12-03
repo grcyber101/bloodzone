@@ -38,18 +38,29 @@ export function hasLineOfSight(
   return true;
 }
 
-export function canAttack(battle: Battle, attacker: Unit, target: Unit): boolean {
-  if (
-    attacker.player === target.player ||
-    same(attacker, target) ||
-    movementDistance(attacker, target) > attacker.range
-  ) return false;
-
+function hasClearShot(battle: Battle, attacker: Unit, position: Position, target?: Unit): boolean {
+  if (same(attacker, position) || movementDistance(attacker, position) > attacker.range) return false;
   // Forecasts can supply future positions. Exclude both endpoints by identity.
-  const interveningUnits = battle.units.filter((unit) => unit.id !== attacker.id && unit.id !== target.id);
-  return hasLineOfSight([...battle.obstacles, ...interveningUnits], attacker, target);
+  const interveningUnits = battle.units.filter((unit) => unit.id !== attacker.id && unit.id !== target?.id);
+  return hasLineOfSight([...battle.obstacles, ...interveningUnits], attacker, position);
+}
+
+export function canAttack(battle: Battle, attacker: Unit, target: Unit): boolean {
+  return attacker.player !== target.player && hasClearShot(battle, attacker, target, target);
 }
 
 export function attackTargets(battle: Battle, attacker: Unit): Unit[] {
   return battle.units.filter((target) => canAttack(battle, attacker, target));
+}
+
+export function attackVision(battle: Battle, attacker: Unit): Position[] {
+  const tiles: Position[] = [];
+  for (let y = Math.max(0, attacker.y - attacker.range); y <= Math.min(battle.height - 1, attacker.y + attacker.range); y++) {
+    for (let x = Math.max(0, attacker.x - attacker.range); x <= Math.min(battle.width - 1, attacker.x + attacker.range); x++) {
+      const p = { x, y };
+      const unit = battle.units.find((candidate) => same(candidate, p));
+      if (unit ? canAttack(battle, attacker, unit) : hasClearShot(battle, attacker, p)) tiles.push(p);
+    }
+  }
+  return tiles;
 }

@@ -166,7 +166,7 @@ export async function createMatchScene(host: HTMLElement) {
       dimensions = size;
     }
     const state = match.tiles.map((t) => +t.obstacle + 2 * +t.deployment + 4 * +t.move + 8 * +(t.attack || t.previewHit)
-      + 16 * +t.targetLater + 32 * +t.cardTile + 64 * +t.cardPreviewTile + 128 * +t.targetNow).join(",");
+      + 16 * +t.targetLater + 32 * +t.cardTile + 64 * +t.cardPreviewTile + 128 * +t.targetNow + 256 * +t.firingTile).join(",");
     const signature = `${match.viewer}:${state}`;
     if (arenaDrawing === signature) return;
     arenaDrawing = signature;
@@ -176,14 +176,16 @@ export async function createMatchScene(host: HTMLElement) {
       const p = tileCentre(t.p);
       if (t.obstacle) obstacleArt(obstacles, p.x, p.y);
       const cardTile = t.cardTile;
-      const tint = t.attack || t.previewHit ? 0xff596a
+      const tint = t.attack || t.previewHit || t.firingTile ? 0xff596a
         : cardTile ? color.ready : t.move || t.deployment ? teamColor[match.viewer] : undefined;
       const edge = arena.tile / 2 - 2;
       if (tint !== undefined) {
         const shape = plate(highlights, p.x - edge, p.y - edge, edge * 2, edge * 2, 5);
-        shape.fill({ color: tint, alpha: t.cardPreviewTile ? 0.36 : t.deployment && !cardTile ? 0.10 : 0.18 });
-        if (cardTile || t.move || t.attack || t.previewHit)
-          shape.stroke({ color: tint, width: t.cardPreviewTile || t.attack ? 2 : 1, alpha: t.move ? 0.65 : 0.9 });
+        const emptyFiringTile = t.firingTile && !t.attack;
+        shape.fill({ color: tint, alpha: t.cardPreviewTile ? 0.36 : emptyFiringTile || (t.deployment && !cardTile) ? 0.10 : 0.18 });
+        if (cardTile || t.move || t.attack || t.previewHit || t.firingTile)
+          shape.stroke({ color: tint, width: t.cardPreviewTile || t.attack ? 2 : 1, alpha: emptyFiringTile ? 0.48 : t.move ? 0.65 : 0.9 });
+        if (emptyFiringTile) highlights.circle(p.x, p.y, 2.5).stroke({ color: tint, width: 1, alpha: 0.76 });
         if (t.move) highlights.circle(p.x, p.y, 3).fill(tint);
         if (cardTile) highlights.poly([p.x, p.y - 5, p.x + 5, p.y, p.x, p.y + 5, p.x - 5, p.y]).fill(tint);
       }
@@ -430,7 +432,7 @@ export async function createMatchScene(host: HTMLElement) {
       const { x, y, width, height, action } = area;
       const turn = area.y === turnArea.y && area.x === turnArea.x;
       const dock = area.y === promptRow.y;
-      const primary = action.emphasis || (!turn && action.label !== "Cancel" && action.label !== "Close" && action.label !== "Back");
+      const primary = action.emphasis || (!turn && action.label !== "Cancel" && action.label !== "Close");
       graphics.clear();
       if (turn) {
         turnSwitch(graphics, area, !!action.disabled, !!action.emphasis);

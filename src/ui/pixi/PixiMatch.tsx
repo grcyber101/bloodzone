@@ -160,7 +160,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
     if (tile && (start?.x !== tile.p.x || start?.y !== tile.p.y)) return;
     if (tile && !tile.disabled) match.onTile(tile);
     else if (tile?.unit && !match.cardsLocked && !match.selectedCardId) match.onInspectUnit(tile.unit);
-    else if (match.inspectingUnit || (match.unitControls.length && !tile?.active)) match.onDismiss();
+    else if (match.inspectingUnit || (match.selectedUnit && !tile?.active && !tile?.firingTile)) match.onDismiss();
   }
 
   const inspectedCard = match.hand.find((card) => card.id === (peek?.cardId ?? match.selectedCardId));
@@ -208,6 +208,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
           {[...match.unitControls, ...match.controls, match.turnControl].map((control) => (
             <button type="button" key={control.label} disabled={control.disabled} onClick={control.run}>{control.label}</button>
           ))}
+          {match.selectedUnit && !match.event && <button type="button" onClick={match.onDismiss}>Cancel activation</button>}
         </details>
       </>}
     </section>
