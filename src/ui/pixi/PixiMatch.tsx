@@ -205,7 +205,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
           {!match.cardsLocked && !match.selectedCardId && match.tiles.map((tile) => tile.unit && tile.disabled && (
             <button type="button" key={tile.unit.id} onClick={() => match.onInspectUnit(tile.unit!)}>Inspect {tile.label}</button>
           ))}
-          {[...match.unitControls, ...match.controls, match.turnControl].map((control) => (
+          {[...match.controls, match.turnControl].map((control) => (
             <button type="button" key={control.label} disabled={control.disabled} onClick={control.run}>{control.label}</button>
           ))}
           {match.selectedUnit && !match.event && <button type="button" onClick={match.onDismiss}>Cancel activation</button>}

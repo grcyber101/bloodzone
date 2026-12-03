@@ -56,7 +56,6 @@ export type SceneMatch = {
   winner: Player | null;
   turnControl: SceneControl;
   controls: SceneControl[];
-  unitControls: SceneControl[];
   onTile: (tile: MatchTile) => void;
   onCard: (cardId: string) => void;
   onDismiss: () => void;

@@ -327,12 +327,12 @@ export default function App() {
       run: () => stage === "review" ? confirm() : command({ type: stage === "move" ? "hold" : "pass" }),
     },
   ] : [];
-  const pixiUnitControls = unitControls.length && stage === "move" ? [unitControls[1]] : [];
   const turnControl: SceneControl = handover && !resolving
     ? { label: "Ready", run: () => setHandover(null) }
     : battle.winner ? { label: "Rematch", run: endOrRestart, emphasis: true }
     : setup ? { label: "Commit setup", run: commit, disabled: !setupReady }
     : !frozen && draft?.confirmation ? { label: "Confirm", run: confirm, emphasis: true }
+    : !frozen && selected && stage === "move" ? { label: "Hold", run: () => command({ type: "hold" }) }
     : { label: "End Turn", run: endOrRestart, disabled: frozen || !!draft || !!activeCard, emphasis: ready === 0 };
   const controls: SceneControl[] = resolving
     ? [{ label: speed === "normal" ? "1×" : "3×", run: toggleSpeed }, { label: "Skip to end", run: skip }]
@@ -375,7 +375,7 @@ export default function App() {
         cardObstacle: definition?.effect.type === "barricade" && proposal ? cardTarget : undefined,
         route: ghost && draft ? [ghost, ...draft.movement.map((entry) => entry.actions[0].to)] : undefined,
         aim: shot, event, eventMs, handover, status, turnLabel: setup ? "OPENING SETUP" : `ROUND ${shown.turn} / ${teamName(shown.activeTeam)}`,
-        turn: setup ? 0 : shown.turn, winner: battle.winner, controls, unitControls: pixiUnitControls, turnControl,
+        turn: setup ? 0 : shown.turn, winner: battle.winner, controls, turnControl,
         onTile: interactTile,
         onCard: (cardId) => {
           if (frozen || draft) return;
@@ -598,7 +598,7 @@ export default function App() {
             <div className="how-to">
               <p>{pixi && "Hold a card to preview it, then slide left or right to browse. Pull the previewed card towards the arena to drag it. "}Drag a card onto a highlighted target and release to play it. For tap play, select the card, then tap a target and confirm. Deploy at least one character on your home row before committing your private setup.</p>
               <p>{pixi
-                ? "Select a fighter, then tap a destination or choose Hold. Tap a highlighted enemy to preview an attack. The End Turn button becomes Confirm when the activation is ready. If there is no legal shot, Confirm appears immediately after moving or holding. Tap away from the action to cancel."
+                ? "Select a fighter, then tap a destination or choose Hold in the turn dock. Tap a highlighted enemy to preview an attack. The dock shows Confirm when the activation is ready. Tap away from the action to cancel."
                 : "Activate characters in any order. Choose a destination or Hold, then target an enemy or choose Skip attack. The controls beside the character let you confirm the preview or cancel."} Each character can activate once per team turn.</p>
               <p>Diagonal moves cost one tile. Range 1 reaches all adjacent tiles. Solid obstacles and intervening characters block shots. Attacks reduce Defence and knock out characters at zero.</p>
               <p>Confirm or cancel the current selection to return to End Turn. The first team to eliminate its opponents wins.</p>

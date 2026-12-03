@@ -97,26 +97,3 @@ export function cardGestureDirection(origin: Position, cursor: Position, skimmin
   if (horizontal >= 9 && (upward < 4 || horizontal > upward * 2)) return "skim";
   return "pending";
 }
-
-export function actionPosition(unit: Position, targets: readonly Position[], width: number, height: number): Position {
-  const centre = tileCentre(unit);
-  const protectedTiles = [unit, ...targets].map(tileCentre);
-  let best = { x: sceneWidth - width - 10, y: 4 };
-  let distance = Infinity;
-  const arenaBottom = arena.y + 12 * arena.tile;
-  for (let row = 0; row <= 24; row++) {
-    for (let col = 0; col <= 16; col++) {
-      const x = Math.max(9, Math.min(sceneWidth - width - 9, arena.x + col * arena.tile / 2 - width / 2));
-      const y = Math.max(arena.y, Math.min(arenaBottom - height, arena.y + row * arena.tile / 2 - height / 2));
-      if (protectedTiles.some((p) =>
-        Math.abs(x + width / 2 - p.x) < (width + arena.tile) / 2 &&
-        Math.abs(y + height / 2 - p.y) < (height + arena.tile) / 2)) continue;
-      const offset = Math.hypot(x + width / 2 - centre.x, y + height / 2 - centre.y);
-      if (offset < distance) {
-        best = { x, y };
-        distance = offset;
-      }
-    }
-  }
-  return best;
-}

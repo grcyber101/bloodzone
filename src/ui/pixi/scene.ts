@@ -3,7 +3,7 @@ import { CARDS } from "../../engine/cardDefinitions";
 import { otherTeam, teamName } from "../../engine/config";
 import type { Position, ResolutionEvent, Unit } from "../../engine/types";
 import { arenaArt, cardArt, color, insignia, inspectionArt, label, obstacleArt, plate, teamColor, teamStrip, turnSwitch } from "./art";
-import { actionPosition, arena, cardContains, cardPreviewPlacement, cardPreviewSize, contains, fitScene, handPlacement, opponentCardPlacement, opponentPlate, ownPlate, promptRow, tileCentre, turnArea, turnHitArea, type Bounds } from "./layout";
+import { arena, cardContains, cardPreviewPlacement, cardPreviewSize, contains, fitScene, handPlacement, opponentCardPlacement, opponentPlate, ownPlate, promptRow, tileCentre, turnArea, turnHitArea, type Bounds } from "./layout";
 import type { CardPeek, SceneControl, SceneMatch } from "./model";
 
 type CardNode = ReturnType<typeof cardArt> & { x: number; y: number; angle: number; scale: number; order: number };
@@ -132,7 +132,7 @@ export async function createMatchScene(host: HTMLElement) {
   result.position.set(210, 352);
   broadcast.addChild(result);
 
-  const controlNodes = Array.from({ length: 5 }, () => {
+  const controlNodes = Array.from({ length: 3 }, () => {
     const graphics = new Graphics();
     const text = label("", 14);
     text.anchor.set(0.5);
@@ -395,27 +395,14 @@ export async function createMatchScene(host: HTMLElement) {
 
   function updateControls(match: SceneMatch) {
     controlHits.length = 0;
-    const touch = Math.max(56, Math.min(68, 44 / root.scale.x));
-    const widths = (group: SceneControl[]) => group.map(({ label: text }) => Math.max(touch, text.length * 7.6 + 24));
-    const dockWidths = widths(match.controls);
-    let x = promptRow.x;
-    match.controls.forEach((action, index) => {
-      controlHits.push({ x, y: promptRow.y, width: dockWidths[index], height: promptRow.height, action });
-      x += dockWidths[index] + 5;
-    });
-    if (match.selectedUnit && match.unitControls.length) {
-      const unitWidths = widths(match.unitControls);
-      const protectedTiles = match.tiles.filter((t) => t.move || t.attack || t.previewHit).map((t) => t.p);
-      if (match.ghost) protectedTiles.push(match.ghost);
-      const pos = actionPosition(match.selectedUnit, protectedTiles,
-        unitWidths.reduce((total, width) => total + width + 5, -5), touch);
-      x = pos.x;
-      match.unitControls.forEach((action, index) => {
-        controlHits.push({ x, y: pos.y, width: unitWidths[index], height: touch, action });
-        x += unitWidths[index] + 5;
-      });
-    }
     controlHits.push({ ...turnArea, action: match.turnControl });
+    const touch = Math.max(56, Math.min(68, 44 / root.scale.x));
+    let x = promptRow.x;
+    for (const action of match.controls) {
+      const width = Math.max(touch, action.label.length * 7.6 + 24);
+      controlHits.push({ x, y: promptRow.y, width, height: promptRow.height, action });
+      x += width + 5;
+    }
     const signature = JSON.stringify(controlHits);
     if (controlDrawing === signature) return;
     controlDrawing = signature;
@@ -430,13 +417,12 @@ export async function createMatchScene(host: HTMLElement) {
       if (!node.visible && !motion.matches) graphics.alpha = text.alpha = 0.25;
       node.visible = true;
       const { x, y, width, height, action } = area;
-      const turn = area.y === turnArea.y && area.x === turnArea.x;
-      const dock = area.y === promptRow.y;
-      const primary = action.emphasis || (!turn && action.label !== "Cancel" && action.label !== "Close");
+      const turn = index === 0;
       graphics.clear();
       if (turn) {
         turnSwitch(graphics, area, !!action.disabled, !!action.emphasis);
-      } else if (dock) {
+      } else {
+        const primary = action.label !== "Cancel";
         const faceY = y + (height - 28) / 2;
         const accent = action.disabled ? 0x4c4750 : primary ? 0xd57885 : 0x716a76;
         plate(graphics, x, faceY + 2, width, 28, 7).fill({ color: 0, alpha: 0.58 });
@@ -444,16 +430,11 @@ export async function createMatchScene(host: HTMLElement) {
           .stroke({ color: accent, width: 1 });
         graphics.moveTo(x + 9, faceY + 2).lineTo(x + width - 2, faceY + 2)
           .stroke({ color: accent, alpha: 0.38, width: 1 });
-      } else {
-        const face = action.disabled ? 0x27232a : primary ? color.white : 0x312329;
-        plate(graphics, x + 2, y + 2, width - 2, height - 2, 11).fill({ color: 0, alpha: 0.58 });
-        plate(graphics, x, y, width, height - 2, 11).fill(face)
-          .stroke({ color: action.disabled ? 0x504751 : primary ? color.red : 0x93848b, width: 1.2 });
       }
       text.text = action.label.toUpperCase();
-      text.style.fontSize = turn ? (action.label.length > 9 ? 10 : 12) : dock ? 12 : 14;
-      text.style.letterSpacing = turn ? 0.55 : dock ? 0.35 : 0;
-      text.style.fill = action.disabled ? color.muted : turn || dock || !primary ? color.white : color.black;
+      text.style.fontSize = turn && action.label.length > 9 ? 10 : 12;
+      text.style.letterSpacing = turn ? 0.55 : 0.35;
+      text.style.fill = action.disabled ? color.muted : color.white;
       text.position.set(x + width / 2 - (turn ? 9 : 0), y + height / 2);
     });
   }

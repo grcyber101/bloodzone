@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { actionPosition, arena, arenaTile, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
+import { arena, arenaTile, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
   opponentPlate, ownPlate, promptRow, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea, turnHitArea } from "./layout";
 
 describe("Pixi match coordinates", () => {
@@ -20,13 +20,6 @@ describe("Pixi match coordinates", () => {
     expect(arenaTile({ x: arena.x - 0.01, y: arena.y }, 8, 12)).toBeUndefined();
     expect(arenaTile({ x: arena.x, y: arena.y + 12 * arena.tile }, 8, 12)).toBeUndefined();
     expect(arenaTile({ x: arena.x + arena.tile, y: arena.y }, 8, 12)).toEqual({ x: 1, y: 0 });
-  });
-
-  it("places unit controls clear of densely packed destinations", () => {
-    const unit = { x: 3, y: 6 };
-    const targets = Array.from({ length: 56 }, (_, i) => ({ x: i % 8, y: 3 + Math.floor(i / 8) }));
-    const box = actionPosition(unit, targets, 176, 52);
-    expect(box.y + 52 <= arena.y + 3 * arena.tile || box.y >= arena.y + 10 * arena.tile).toBe(true);
   });
 
   it("exposes a separate grab point for every card in every hand size", () => {
@@ -117,24 +110,6 @@ describe("Pixi match coordinates", () => {
       const card = handPlacement(index, 10, fit.handGap);
       expect(card.y - 12).toBeGreaterThan(promptRow.y + promptRow.height);
       expect(card.y - 12).toBeGreaterThan(turnHit.y + turnHit.height);
-    }
-  });
-
-  it("keeps an expanded unit control group away from legal tiles at every arena boundary", () => {
-    const width = 260;
-    const height = 68;
-    for (const unit of [{x:0,y:0}, {x:7,y:0}, {x:0,y:11}, {x:7,y:11}]) {
-      const targets = Array.from({ length: 96 }, (_, i) => ({ x: i % 8, y: Math.floor(i / 8) }))
-        .filter((tile) => Math.max(Math.abs(tile.x - unit.x), Math.abs(tile.y - unit.y)) <= 3);
-      const box = actionPosition(unit, targets, width, height);
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + width).toBeLessThanOrEqual(sceneWidth);
-      expect(box.y + height).toBeLessThanOrEqual(arena.y + 12 * arena.tile);
-      for (const target of targets) {
-        const p = tileCentre(target);
-        expect(Math.abs(box.x + width / 2 - p.x) >= (width + arena.tile) / 2 ||
-          Math.abs(box.y + height / 2 - p.y) >= (height + arena.tile) / 2).toBe(true);
-      }
     }
   });
 });
