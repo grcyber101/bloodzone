@@ -1,7 +1,7 @@
 import { Container, FillGradient, Graphics, Text } from "pixi.js";
 import { CARDS } from "../../engine/cardDefinitions";
 import type { CardInstance, Player } from "../../engine/types";
-import { arena, inspectionArea, sceneHeight, sceneWidth, type Bounds } from "./layout";
+import { arena, cardPreviewSize, sceneHeight, sceneWidth, type Bounds } from "./layout";
 
 export const color = { black: 0x100e13, red: 0xed263d, steel: 0x36343b, white: 0xe4dfd9, muted: 0xaaa3a6, ready: 0xffdf79 };
 export const teamColor: Record<Player, number> = { blue: 0x37e4ed, red: 0xff42b5 };
@@ -113,7 +113,7 @@ export function cardArt(instance: CardInstance, tint: number) {
 export function inspectionArt(instance: CardInstance, tint: number, affordable: boolean) {
   const card = CARDS[instance.definitionId];
   const accent = card.category === "Character" ? tint : card.category === "Arena" ? 0xf2c181 : 0xc997ec;
-  const { width, height } = inspectionArea;
+  const { width, height } = cardPreviewSize;
   const node = new Container();
   const g = new Graphics();
   plate(g, 5, 9, width, height, 15).fill({ color: 0, alpha: 0.7 });
@@ -144,7 +144,7 @@ export function inspectionArt(instance: CardInstance, tint: number, affordable: 
     statLine.position.set(19, 184);
     node.addChild(g, graphic, name, type, cost, statLine, description);
   } else node.addChild(g, graphic, name, type, cost, description);
-  const hint = label(affordable ? "DRAG TO PLAY  /  AIM TO TARGET" : "NOT ENOUGH ACTIONS", 11, affordable ? accent : color.ready);
+  const hint = label(affordable ? "DRAG TO PLAY" : "NOT ENOUGH ACTIONS", 11, affordable ? accent : color.ready);
   hint.position.set(19, 315);
   node.addChild(hint);
   return node;

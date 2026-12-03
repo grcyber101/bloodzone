@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { actionPosition, arena, arenaTile, cardContains, cardFace, fitScene, handPlacement, opponentCardPlacement,
+import { actionPosition, arena, arenaTile, cardContains, cardFace, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
   opponentPlate, ownPlate, scenePoint, sceneWidth, tileCentre, turnArea } from "./layout";
 
 describe("Pixi match coordinates", () => {
@@ -38,6 +38,18 @@ describe("Pixi match coordinates", () => {
         expect(frontmost).toBe(index);
       });
     }
+  });
+
+  it("anchors the held preview above the finger and inside either screen edge", () => {
+    for (const x of [23, sceneWidth / 2, sceneWidth - 23]) {
+      const placement = cardPreviewPlacement({ x, y: 672 });
+      const halfWidth = cardPreviewSize.width * placement.scale / 2;
+      expect(placement.x - halfWidth).toBeGreaterThanOrEqual(8);
+      expect(placement.x + halfWidth).toBeLessThanOrEqual(sceneWidth - 8);
+      expect(placement.y).toBe(600);
+      expect(placement.y - cardPreviewSize.height * placement.scale).toBeGreaterThan(0);
+    }
+    expect(cardPreviewPlacement({ x: 196, y: 672 }).x).toBe(196);
   });
 
   it("aligns the turn switch beside the lower nameplate without covering the last row", () => {

@@ -21,6 +21,7 @@ export type MatchTile = {
 };
 
 export type SceneControl = { label: string; run: () => void; disabled?: boolean; emphasis?: boolean };
+export type CardPeek = { cardId: string; origin: Position };
 
 export type SceneMatch = {
   tiles: MatchTile[];
@@ -36,7 +37,6 @@ export type SceneMatch = {
   hand: readonly CardInstance[];
   cardsLocked: boolean;
   selectedCardId?: string;
-  inspectingCard: boolean;
   inspectingUnit?: Unit;
   interactionBlocked: boolean;
   drag?: { cardId: string; x: number; y: number } | null;

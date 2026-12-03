@@ -1,46 +1,56 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { CARDS } from "../../engine/cardDefinitions";
 import type { Position } from "../../engine/types";
-import { arenaTile, contains, inspectionArea, scenePoint } from "./layout";
-import type { SceneMatch } from "./model";
+import { arenaTile, scenePoint } from "./layout";
+import type { CardPeek, SceneMatch } from "./model";
 import type { createMatchScene } from "./scene";
 
 type Scene = Awaited<ReturnType<typeof createMatchScene>>;
-type Press = { id: number; origin: Position; card?: string; control?: string; insideCard: boolean; dragging: boolean };
+type Press = { id: number; origin: Position; card?: string; control?: string; timer?: number; held: boolean; dragging: boolean };
 
 export function PixiMatch({ match }: { match: SceneMatch }) {
   const host = useRef<HTMLElement>(null);
   const scene = useRef<Scene | null>(null);
   const recent = useRef(match);
   const press = useRef<Press | null>(null);
+  const [peek, setPeek] = useState<CardPeek | null>(null);
   const [renderer, setRenderer] = useState<"loading" | "ready" | "failed">("loading");
   useLayoutEffect(() => {
     recent.current = match;
-    if (match.interactionBlocked) press.current = null;
-    scene.current?.sync(match);
-  }, [match]);
+    if (match.interactionBlocked) {
+      window.clearTimeout(press.current?.timer);
+      press.current = null;
+      if (peek) setPeek(null);
+    }
+    scene.current?.sync(match, match.interactionBlocked ? null : peek);
+  }, [match, peek]);
 
   useEffect(() => {
     const element = host.current!;
     let width = element.clientWidth;
     let height = element.clientHeight;
+    const abortPress = () => {
+      const gesture = press.current;
+      if (!gesture) return;
+      window.clearTimeout(gesture.timer);
+      press.current = null;
+      setPeek(null);
+      if (gesture.dragging && gesture.card) recent.current.onDrop(gesture.card);
+    };
     const resize = new ResizeObserver(() => {
       if (width === element.clientWidth && height === element.clientHeight) return;
       width = element.clientWidth;
       height = element.clientHeight;
-      const gesture = press.current;
-      press.current = null;
-      if (gesture?.dragging && gesture.card) recent.current.onDrop(gesture.card);
+      abortPress();
       if (recent.current.selectedCardId || recent.current.inspectingUnit) recent.current.onDismiss();
     });
     resize.observe(element);
+    window.addEventListener("blur", abortPress);
     let disposed = false;
     let created: Scene | undefined;
     const failed = () => {
       if (disposed) return;
-      const gesture = press.current;
-      press.current = null;
-      if (gesture?.dragging && gesture.card) recent.current.onDrop(gesture.card);
+      abortPress();
       setRenderer("failed");
     };
     void import("./scene").then(({ createMatchScene }) => createMatchScene(element)).then((stage) => {
@@ -56,7 +66,10 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
     }).catch(failed);
     return () => {
       disposed = true;
+      window.clearTimeout(press.current?.timer);
+      press.current = null;
       resize.disconnect();
+      window.removeEventListener("blur", abortPress);
       created?.canvas.removeEventListener("webglcontextlost", failed);
       created?.destroy();
       scene.current = null;
@@ -72,10 +85,15 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
     if (!stage || match.interactionBlocked || event.target !== stage.canvas || !event.isPrimary || event.button !== 0 || press.current) return;
     const origin = point(event);
     const control = stage.controlAt(origin)?.label;
-    const insideCard = match.inspectingCard && contains(inspectionArea, origin);
-    const card = control || match.cardsLocked ? undefined : insideCard ? match.selectedCardId : stage.cardAt(origin);
-    press.current = { id: event.pointerId, origin, card, control, insideCard, dragging: false };
+    const card = control || match.cardsLocked ? undefined : stage.cardAt(origin);
+    const gesture: Press = { id: event.pointerId, origin, card, control, held: false, dragging: false };
+    press.current = gesture;
     stage.canvas.setPointerCapture(event.pointerId);
+    if (card) gesture.timer = window.setTimeout(() => {
+      if (press.current !== gesture || recent.current.cardsLocked) return;
+      gesture.held = true;
+      setPeek({ cardId: card, origin });
+    }, 175);
   }
 
   function pointerMove(event: PointerEvent) {
@@ -83,10 +101,12 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
     if (!gesture?.card || gesture.id !== event.pointerId || match.cardsLocked || match.interactionBlocked) return;
     const cursor = point(event);
     if (!gesture.dragging) {
+      if (Math.hypot(cursor.x - gesture.origin.x, cursor.y - gesture.origin.y) < 9) return;
+      window.clearTimeout(gesture.timer);
       const instance = match.hand.find((card) => card.id === gesture.card);
       if (!instance || CARDS[instance.definitionId].cost > match.ownActions) return;
-      if (Math.hypot(cursor.x - gesture.origin.x, cursor.y - gesture.origin.y) < 9) return;
       gesture.dragging = true;
+      setPeek(null);
     }
     match.onDrag(gesture.card, cursor, arenaTile(cursor, match.width, match.height));
   }
@@ -96,13 +116,15 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
     const stage = scene.current;
     if (!stage || !gesture || gesture.id !== event.pointerId) return;
     press.current = null;
+    window.clearTimeout(gesture.timer);
+    if (gesture.held) setPeek(null);
     const cursor = point(event);
     const target = arenaTile(cursor, match.width, match.height);
     if (gesture.dragging && gesture.card) {
       match.onDrop(gesture.card, cancelled || match.cardsLocked || match.interactionBlocked ? undefined : target);
       return;
     }
-    if (cancelled || match.interactionBlocked || Math.hypot(cursor.x - gesture.origin.x, cursor.y - gesture.origin.y) >= 9) return;
+    if (cancelled || gesture.held || match.interactionBlocked || Math.hypot(cursor.x - gesture.origin.x, cursor.y - gesture.origin.y) >= 9) return;
     if (gesture.control) {
       const control = stage.controlAt(cursor);
       if (control?.label === gesture.control) {
@@ -111,13 +133,9 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
       }
       return;
     }
-    if (stage.controlAt(cursor) || gesture.insideCard) return;
+    if (stage.controlAt(cursor)) return;
     if (gesture.card && !match.cardsLocked) {
       match.onCard(gesture.card);
-      return;
-    }
-    if (match.inspectingCard) {
-      if (!contains(inspectionArea, cursor)) match.onDismiss();
       return;
     }
     const tile = target && match.tiles[target.y * match.width + target.x];
@@ -128,7 +146,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
     else if (match.inspectingUnit || (match.unitControls.length && !tile?.active)) match.onDismiss();
   }
 
-  const inspectedCard = match.inspectingCard && match.hand.find((card) => card.id === match.selectedCardId);
+  const inspectedCard = match.hand.find((card) => card.id === (peek?.cardId ?? match.selectedCardId));
   const inspectedDefinition = inspectedCard && CARDS[inspectedCard.definitionId];
   const attributes = inspectedDefinition && inspectedDefinition.effect.type === "deploy" ? inspectedDefinition.effect.attributes : undefined;
 
@@ -137,7 +155,8 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
       onPointerDown={pointerDown} onPointerMove={pointerMove}
       onPointerUp={(event) => pointerEnd(event, false)}
       onPointerCancel={(event) => pointerEnd(event, true)}
-      onLostPointerCapture={(event) => pointerEnd(event, true)}>
+      onLostPointerCapture={(event) => pointerEnd(event, true)}
+      onContextMenu={(event) => { if (event.target === scene.current?.canvas) event.preventDefault(); }}>
       {renderer === "loading" && <div className="pixi-message" role="status">Loading arena…</div>}
       {renderer === "failed" && <div className="pixi-message" role="status">
         <p>The PixiJS renderer could not run on this device.</p>
@@ -149,6 +168,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
           <summary>Accessible match controls</summary>
           <p>{match.turnLabel} · {match.ownActions} Actions, {match.ownUnits} fighters · Opponent {match.opposingActions} Actions, {match.opposingCount} cards, {match.opposingUnits} fighters.</p>
           <p>{match.status}</p>
+          {peek && inspectedDefinition && <p role="status">{inspectedDefinition.name} · {inspectedDefinition.description}</p>}
           {inspectedDefinition && inspectedDefinition.cost > match.ownActions && <p>Not enough Actions to play this card.</p>}
           {attributes && <p>Movement {attributes.movement} · Range {attributes.range} · Attack {attributes.attack} · Defence {attributes.defence}</p>}
           {match.inspectingUnit && (
@@ -161,7 +181,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
               {card.name} · {card.cost} {card.cost === 1 ? "Action" : "Actions"}
             </button>;
           })}
-          {match.tiles.filter((tile) => !tile.disabled && !match.inspectingCard).map((tile) => (
+          {match.tiles.filter((tile) => !tile.disabled).map((tile) => (
             <button type="button" key={tile.label} onClick={() => match.onTile(tile)}>{tile.label}</button>
           ))}
           {!match.cardsLocked && !match.selectedCardId && match.tiles.map((tile) => tile.unit && tile.disabled && (

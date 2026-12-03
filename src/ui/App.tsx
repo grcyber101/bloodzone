@@ -34,7 +34,7 @@ function beginPlayback(
 
 export default function App() {
   const [battle, setBattle] = useState(() => createBattle());
-  const [cardDraft, setCardDraft] = useState<{ cardId: string; target?: Position; aiming?: boolean } | null>(null);
+  const [cardDraft, setCardDraft] = useState<{ cardId: string; target?: Position } | null>(null);
   const [cardDrag, setCardDrag] = useState<CardDrag | null>(null);
   const [inspectedUnitId, setInspectedUnitId] = useState<string>();
   const [handover, setHandover] = useState<Player | null>(null);
@@ -230,12 +230,10 @@ export default function App() {
   const columns = { gridTemplateColumns: `repeat(${shown.width}, 1fr)` };
   const showsDeployment = !frozen && (definition ? definition.effect.type === "deploy" : setup);
   const cardMessage = proposal?.message ?? definition?.description;
-  const inspectingCard = pixi && !!cardDraft && !cardDraft.aiming && !cardDraft.target && !cardDrag;
   const inspectedUnit = !frozen && !activeCard && !draft
     ? shown.units.find((unit) => unit.id === inspectedUnitId) : undefined;
   const cardStatus = definition && (
     cardDrag ? (proposal ? "Release to play" : "Drag to a target")
-      : inspectingCard ? "Inspecting card"
       : proposal ? "Card preview" : definition.cost > ownResources.actions ? "Not enough Actions"
       : legalCardTiles.size ? "Choose a target" : "No legal targets"
   );
@@ -327,10 +325,6 @@ export default function App() {
     : { label: "End Turn", run: endOrRestart, disabled: frozen || !!draft || !!activeCard, emphasis: ready === 0 };
   const controls: SceneControl[] = resolving
     ? [{ label: speed === "normal" ? "1×" : "3×", run: toggleSpeed }, { label: "Skip to end", run: skip }]
-    : inspectingCard ? [{ label: "Close", run: cancelCard }, {
-      label: "Aim", disabled: !legalCardTiles.size,
-      run: () => setCardDraft((current) => current && { ...current, aiming: true }),
-    }]
     : !frozen && cardDraft ? [{ label: "Cancel", run: cancelCard }, { label: "Confirm", run: confirm, disabled: !proposal }]
     : cardDrag || aiTurn || selected ? []
     : setup && hasSetupPlays ? [{ label: "Undo", run: undo }] : [];
@@ -364,7 +358,7 @@ export default function App() {
         ownUnits: shown.units.filter((unit) => unit.player === viewer).length,
         opposingUnits: shown.units.filter((unit) => unit.player === opponent).length,
         cardsLocked: frozen || !!draft || !!overlay, selectedCardId: activeCardId, drag: cardDrag,
-        inspectingCard, inspectingUnit: inspectedUnit, interactionBlocked: !!overlay,
+        inspectingUnit: inspectedUnit, interactionBlocked: !!overlay,
         cardInfo: cardMessage, selectedUnit: selected, ghost,
         cardGhost: definition?.effect.type === "deploy" ? proposal?.unit : undefined,
         cardObstacle: definition?.effect.type === "barricade" && proposal ? cardTarget : undefined,
@@ -375,7 +369,7 @@ export default function App() {
         onCard: (cardId) => {
           if (frozen || draft) return;
           setInspectedUnitId(undefined);
-          setCardDraft((current) => current?.cardId === cardId && !current.aiming && !current.target ? null : { cardId });
+          setCardDraft((current) => current?.cardId === cardId && !current.target ? null : { cardId });
         },
         onDismiss: () => {
           dismissInspection();
@@ -591,7 +585,7 @@ export default function App() {
             </div>
           ) : overlay === "help" ? (
             <div className="how-to">
-              <p>Drag a card onto a highlighted target and release to play it. For tap play, select the card{pixi ? " and choose Aim" : ""}, then tap a target and confirm. Deploy at least one character on your home row before committing your private setup.</p>
+              <p>{pixi && "Hold a card to preview it. "}Drag a card onto a highlighted target and release to play it. For tap play, select the card, then tap a target and confirm. Deploy at least one character on your home row before committing your private setup.</p>
               <p>Activate characters in any order. Choose a destination or Hold, then target an enemy or choose Skip attack. The controls beside the character let you confirm the preview or cancel. Each character can activate once per team turn.</p>
               <p>Diagonal moves cost one tile. Range 1 reaches all adjacent tiles. Solid obstacles and intervening characters block shots. Attacks reduce Defence and knock out characters at zero.</p>
               <p>Confirm or cancel the current selection to return to End Turn. The first team to eliminate its opponents wins.</p>

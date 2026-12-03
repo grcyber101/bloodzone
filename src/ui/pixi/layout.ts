@@ -8,7 +8,17 @@ export const ownPlate = { x: 38, y: arena.y + 12 * arena.tile, width: 238, heigh
 export const turnArea = { x: 282, y: ownPlate.y, width: 103, height: ownPlate.height };
 export const promptRow = { x: 37, y: ownPlate.y + ownPlate.height + 4, height: 48 };
 export const cardFace = { x: -39, y: -59, width: 78, height: 111 };
-export const inspectionArea = { x: 82, y: 185, width: 256, height: 342 };
+export const cardPreviewSize = { width: 256, height: 342 };
+
+export function cardPreviewPlacement(origin: Position) {
+  const scale = 0.85;
+  const halfWidth = cardPreviewSize.width * scale / 2;
+  return {
+    x: Math.max(halfWidth + 8, Math.min(sceneWidth - halfWidth - 8, origin.x)),
+    y: Math.max(cardPreviewSize.height * scale + 8, origin.y - 72),
+    scale,
+  };
+}
 
 export function fitScene(width: number, height: number) {
   const scale = Math.min(width / sceneWidth, height / sceneHeight);
