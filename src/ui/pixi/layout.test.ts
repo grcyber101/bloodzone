@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { actionPosition, arena, arenaTile, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
-  opponentPlate, ownPlate, promptRow, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea } from "./layout";
+  opponentPlate, ownPlate, promptRow, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea, turnHitArea } from "./layout";
 
 describe("Pixi match coordinates", () => {
   it.each([[360, 800], [393, 873], [412, 915], [320, 568]])("maps every tile centre at %i × %i", (width, height) => {
@@ -105,15 +105,18 @@ describe("Pixi match coordinates", () => {
     }
   });
 
-  it.each([[320, 524], [360, 756], [393, 829], [412, 871]])("enlarges the tiles and leaves hand grab points clear in a %i × %i host", (width, height) => {
+  it.each([[320, 524], [360, 756], [393, 829], [412, 871]])("fits larger tiles and a full size turn hit area in a %i × %i host", (width, height) => {
     const fit = fitScene(width, height);
-    const previousTilePixels = 34 * Math.min(width / 420, height / 762);
-    expect(arena.tile * fit.scale).toBeGreaterThan(previousTilePixels * 1.06);
+    expect(arena.tile).toBeGreaterThan(38);
     expect(fit.x + (arena.x + 8 * arena.tile) * fit.scale).toBeLessThan(width);
     expect(fit.y + (arena.y + 12 * arena.tile) * fit.scale).toBeLessThan(height);
+    const turnHit = turnHitArea(fit.scale);
+    expect(turnHit.y).toBe(arena.y + 12 * arena.tile);
+    expect(turnHit.height * fit.scale).toBeCloseTo(44);
     for (let index = 0; index < 10; index++) {
       const card = handPlacement(index, 10, fit.handGap);
       expect(card.y - 12).toBeGreaterThan(promptRow.y + promptRow.height);
+      expect(card.y - 12).toBeGreaterThan(turnHit.y + turnHit.height);
     }
   });
 

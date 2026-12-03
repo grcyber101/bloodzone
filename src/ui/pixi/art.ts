@@ -17,9 +17,30 @@ export function plate(g: Graphics, x: number, y: number, w: number, h: number, c
   return g.poly([x + cut, y, x + w, y, x + w, y + h - cut, x + w - cut, y + h, x, y + h, x, y + cut]);
 }
 
-export function teamStrip(g: Graphics, { x, y, width, height }: Bounds) {
-  return g.poly([x + 16, y, x + width - 16, y, x + width, y + height / 2,
-    x + width - 16, y + height, x + 16, y + height, x, y + height / 2]);
+export function teamStrip(g: Graphics, { x, y, width, height }: Bounds, tint: number, active: boolean) {
+  plate(g, x, y + 2, width, height, 8).fill({ color: 0, alpha: 0.6 });
+  plate(g, x, y, width, height, 8).fill(0x1a1a21).stroke({ color: 0x54505b, width: 1 });
+  plate(g, x + 2, y + 2, width - 4, height - 4, 7).fill({ color: tint, alpha: active ? 0.10 : 0.045 });
+  g.moveTo(x + 9, y + 1).lineTo(x + width - 1, y + 1)
+    .stroke({ color: tint, alpha: active ? 0.64 : 0.32, width: 1 });
+  g.moveTo(x + 5, y + 11).lineTo(x + 5, y + height - 4)
+    .stroke({ color: tint, alpha: active ? 0.95 : 0.48, width: 2 });
+  plate(g, x + width - 62, y + 3, 57, height - 6, 5).fill(0x101015)
+    .stroke({ color: tint, alpha: active ? 0.53 : 0.30, width: 0.9 });
+}
+
+export function turnSwitch(g: Graphics, { x, y, width, height }: Bounds, disabled: boolean, emphasized: boolean) {
+  const accent = disabled ? 0x66515a : emphasized ? 0xff6879 : 0xf15669;
+  plate(g, x, y + 2, width, height, 8).fill({ color: 0, alpha: 0.7 });
+  plate(g, x, y, width, height, 8)
+    .fill(disabled ? 0x241e25 : emphasized ? 0x851d31 : 0x601a2a)
+    .stroke({ color: accent, width: emphasized && !disabled ? 1.5 : 1 });
+  g.moveTo(x + 9, y + 2).lineTo(x + width - 2, y + 2)
+    .stroke({ color: accent, width: 0.8, alpha: 0.5 });
+  g.moveTo(x + width - 21, y + 5).lineTo(x + width - 21, y + height - 5)
+    .stroke({ color: accent, width: 0.8, alpha: 0.5 });
+  g.moveTo(x + width - 14, y + height / 2 - 3).lineTo(x + width - 10, y + height / 2)
+    .lineTo(x + width - 14, y + height / 2 + 3).stroke({ color: accent, width: 1.6 });
 }
 
 export function insignia(g: Graphics, kind: string, tint: number) {

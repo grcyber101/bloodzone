@@ -2,11 +2,11 @@ import type { Position } from "../../engine/types";
 
 export const sceneWidth = 420;
 export const sceneHeight = 800;
-const tileSize = 38;
-export const arena = { x: (sceneWidth - 8 * tileSize) / 2, y: 120, tile: tileSize };
-export const opponentPlate = { x: 46, y: 70, width: 328, height: 35 };
-export const ownPlate = { x: 38, y: arena.y + 12 * arena.tile, width: 238, height: 40 };
-export const turnArea = { x: 282, y: ownPlate.y, width: 103, height: ownPlate.height };
+const tileSize = 40;
+export const arena = { x: (sceneWidth - 8 * tileSize) / 2, y: 110, tile: tileSize };
+export const opponentPlate = { x: 35, y: 70, width: 350, height: 26 };
+export const ownPlate = { x: 35, y: arena.y + 12 * arena.tile, width: 232, height: opponentPlate.height };
+export const turnArea = { x: 273, y: ownPlate.y, width: 112, height: ownPlate.height };
 export const promptRow = { x: 37, y: ownPlate.y + ownPlate.height + 4, height: 48 };
 export const cardFace = { x: -39, y: -59, width: 78, height: 111 };
 export const cardPreviewSize = { width: 256, height: 342 };
@@ -44,6 +44,10 @@ export function tileCentre(tile: Position): Position {
 }
 
 export type Bounds = Position & { width: number; height: number };
+
+export function turnHitArea(scale: number): Bounds {
+  return { ...turnArea, height: Math.max(turnArea.height, 44 / scale) };
+}
 
 export function contains({ x, y, width, height }: Bounds, p: Position) {
   return p.x >= x && p.y >= y && p.x < x + width && p.y < y + height;

@@ -2,8 +2,8 @@ import { Application, Container, Graphics } from "pixi.js";
 import { CARDS } from "../../engine/cardDefinitions";
 import { otherTeam, teamName, UNIT_DEFINITIONS } from "../../engine/config";
 import type { Position, ResolutionEvent, Unit } from "../../engine/types";
-import { arenaArt, cardArt, color, insignia, inspectionArt, label, obstacleArt, plate, teamColor, teamStrip } from "./art";
-import { actionPosition, arena, cardContains, cardPreviewPlacement, cardPreviewSize, contains, fitScene, handPlacement, opponentCardPlacement, opponentPlate, ownPlate, promptRow, tileCentre, turnArea, type Bounds } from "./layout";
+import { arenaArt, cardArt, color, insignia, inspectionArt, label, obstacleArt, plate, teamColor, teamStrip, turnSwitch } from "./art";
+import { actionPosition, arena, cardContains, cardPreviewPlacement, cardPreviewSize, contains, fitScene, handPlacement, opponentCardPlacement, opponentPlate, ownPlate, promptRow, tileCentre, turnArea, turnHitArea, type Bounds } from "./layout";
 import type { CardPeek, SceneControl, SceneMatch } from "./model";
 
 type CardNode = ReturnType<typeof cardArt> & { x: number; y: number; angle: number; scale: number; order: number };
@@ -94,24 +94,29 @@ export async function createMatchScene(host: HTMLElement) {
   context.style.wordWrap = true;
   context.style.wordWrapWidth = 162;
   context.style.lineHeight = 17;
-  function teamDisplay(bounds: Bounds, large: boolean) {
+  function teamDisplay(bounds: Bounds) {
     const { x, y, width, height } = bounds;
-    const centre = { x: x + width - (large ? 29 : 35), y: y + height / 2 };
-    const count = label("", large ? 24 : 19, color.white, "900");
+    const midY = y + height / 2;
+    const count = label("", 16, color.white, "900");
+    count.style.fontFamily = "ui-monospace, monospace";
     count.anchor.set(0.5);
-    count.position.set(centre.x, centre.y);
-    const team = label("", 13);
+    count.position.set(x + width - 46, midY);
+    const resource = label("ACT", 8, color.muted);
+    resource.anchor.set(0.5);
+    resource.position.set(x + width - 22, midY);
+    const team = label("", 12, color.white, "900");
+    team.style.letterSpacing = 0.65;
     team.anchor.set(0, 0.5);
-    team.position.set(x + 23, centre.y);
-    const fighters = label("", 10, color.white, "600");
-    fighters.anchor.set(0.5);
-    fighters.position.set(x + width * (large ? 0.53 : 0.51), centre.y);
-    return { bounds, centre, count, team, fighters, radius: large ? 19 : 17, total: -1, pulse: 0 };
+    team.position.set(x + 15, midY);
+    const status = label("", 10, color.white, "600");
+    status.anchor.set(0.5);
+    status.position.set(x + width / 2, midY);
+    return { bounds, count, resource, team, status, total: -1, pulse: 0 };
   }
-  const topTeam = teamDisplay(opponentPlate, false);
-  const bottomTeam = teamDisplay(ownPlate, true);
-  broadcast.addChild(backing, nameplates, topTeam.count, topTeam.team, topTeam.fighters,
-    bottomTeam.count, bottomTeam.team, bottomTeam.fighters);
+  const topTeam = teamDisplay(opponentPlate);
+  const bottomTeam = teamDisplay(ownPlate);
+  broadcast.addChild(backing, nameplates);
+  for (const team of [topTeam, bottomTeam]) broadcast.addChild(team.team, team.status, team.count, team.resource);
   controls.addChild(context);
 
   const effectGraphics = new Graphics();
@@ -247,7 +252,7 @@ export async function createMatchScene(host: HTMLElement) {
       display.team.text = teamName(team).toUpperCase();
       display.team.style.fill = teamColor[team];
       display.count.style.fill = teamColor[team];
-      display.fighters.text = secondary;
+      display.status.text = secondary;
     };
     show(topTeam, enemy, match.opposingActions, `${match.opposingUnits} ACTIVE`);
     show(bottomTeam, match.viewer, match.ownActions, match.winner ? `${match.ownUnits} ACTIVE`
@@ -258,11 +263,7 @@ export async function createMatchScene(host: HTMLElement) {
       teamDrawing = teams;
       nameplates.clear();
       for (const [display, team] of [[topTeam, enemy], [bottomTeam, match.viewer]] as const) {
-        const { bounds, centre, radius } = display;
-        const tint = teamColor[team];
-        teamStrip(nameplates, bounds).fill(team === "blue" ? 0x143037 : 0x35182e).stroke({ color: tint, width: 1.2 });
-        nameplates.circle(centre.x, centre.y, radius).fill(color.black)
-          .stroke({ color: tint, width: team === match.activeTeam ? 2.6 : 1.8 });
+        teamStrip(nameplates, display.bounds, teamColor[team], team === match.activeTeam);
       }
     }
     const backKey = `${enemy}:${match.opposingCount}`;
@@ -430,14 +431,19 @@ export async function createMatchScene(host: HTMLElement) {
       node.visible = true;
       const { x, y, width, height, action } = area;
       const turn = area.y === turnArea.y && area.x === turnArea.x;
+      const dock = area.y === promptRow.y;
       const primary = action.emphasis || (!turn && action.label !== "Cancel" && action.label !== "Close");
       graphics.clear();
       if (turn) {
-        graphics.poly([x + 17, y, x + width, y, x + width, y + height, x, y + height])
-          .fill(action.disabled ? 0x48232d : action.emphasis ? 0xac1e33 : 0x892035)
-          .stroke({ color: action.disabled ? 0x77414b : 0xe65d70, width: action.emphasis && !action.disabled ? 2.1 : 1.2 });
-        if (!action.disabled) graphics.moveTo(x + 20, y + 3).lineTo(x + width - 3, y + 3)
-          .stroke({ color: 0xf87786, alpha: 0.32, width: 1 });
+        turnSwitch(graphics, area, !!action.disabled, !!action.emphasis);
+      } else if (dock) {
+        const faceY = y + (height - 28) / 2;
+        const accent = action.disabled ? 0x4c4750 : primary ? 0xd57885 : 0x716a76;
+        plate(graphics, x, faceY + 2, width, 28, 7).fill({ color: 0, alpha: 0.58 });
+        plate(graphics, x, faceY, width, 28, 7).fill(!action.disabled && primary ? 0x5b2230 : 0x25222a)
+          .stroke({ color: accent, width: 1 });
+        graphics.moveTo(x + 9, faceY + 2).lineTo(x + width - 2, faceY + 2)
+          .stroke({ color: accent, alpha: 0.38, width: 1 });
       } else {
         const face = action.disabled ? 0x27232a : primary ? color.white : 0x312329;
         plate(graphics, x + 2, y + 2, width - 2, height - 2, 11).fill({ color: 0, alpha: 0.58 });
@@ -445,9 +451,10 @@ export async function createMatchScene(host: HTMLElement) {
           .stroke({ color: action.disabled ? 0x504751 : primary ? color.red : 0x93848b, width: 1.2 });
       }
       text.text = action.label.toUpperCase();
-      text.style.fontSize = turn ? (action.label.length > 9 ? 10 : 12) : 14;
-      text.style.fill = action.disabled ? color.muted : turn || !primary ? color.white : color.black;
-      text.position.set(x + width / 2 + (turn ? 5 : 0), y + height / 2);
+      text.style.fontSize = turn ? (action.label.length > 9 ? 10 : 12) : dock ? 12 : 14;
+      text.style.letterSpacing = turn ? 0.55 : dock ? 0.35 : 0;
+      text.style.fill = action.disabled ? color.muted : turn || dock || !primary ? color.white : color.black;
+      text.position.set(x + width / 2 - (turn ? 9 : 0), y + height / 2);
     });
   }
 
@@ -560,7 +567,7 @@ export async function createMatchScene(host: HTMLElement) {
     controlAt(point: Position) {
       return controlHits.find((control) => contains(control, point) ||
         (control.x === turnArea.x && control.y === turnArea.y &&
-          contains({ ...turnArea, height: turnArea.height + 20 }, point)))?.action;
+          contains(turnHitArea(root.scale.x), point)))?.action;
     },
     cardAt(point: Position) {
       const ordered = [...cards.entries()].sort((a, b) => b[1].order - a[1].order);
