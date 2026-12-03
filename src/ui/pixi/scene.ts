@@ -3,7 +3,7 @@ import { CARDS } from "../../engine/cardDefinitions";
 import { otherTeam, teamName, UNIT_DEFINITIONS } from "../../engine/config";
 import type { Position, ResolutionEvent, Unit } from "../../engine/types";
 import { arenaArt, cardArt, color, insignia, inspectionArt, label, obstacleArt, plate, teamColor, teamStrip } from "./art";
-import { actionPosition, arena, cardContains, cardPreviewPlacement, cardPreviewSize, contains, draggedCardPlacement, fitScene, handPlacement, opponentCardPlacement, opponentPlate, ownPlate, promptRow, tileCentre, turnArea, type Bounds } from "./layout";
+import { actionPosition, arena, cardContains, cardPreviewPlacement, cardPreviewSize, contains, fitScene, handPlacement, opponentCardPlacement, opponentPlate, ownPlate, promptRow, tileCentre, turnArea, type Bounds } from "./layout";
 import type { CardPeek, SceneControl, SceneMatch } from "./model";
 
 type CardNode = ReturnType<typeof cardArt> & { x: number; y: number; angle: number; scale: number; order: number };
@@ -115,10 +115,9 @@ export async function createMatchScene(host: HTMLElement) {
   controls.addChild(context);
 
   const effectGraphics = new Graphics();
-  const dropMarker = new Graphics();
   const effectText = label("", 21, color.white, "900");
   effectText.anchor.set(0.5);
-  effects.addChild(dropMarker, effectGraphics, effectText);
+  effects.addChild(effectGraphics, effectText);
   const forecast = label("", 11, 0xffa1a8, "900");
   forecast.anchor.set(0.5);
   effects.addChild(forecast);
@@ -198,27 +197,10 @@ export async function createMatchScene(host: HTMLElement) {
   }
 
   function drawPreview(match: SceneMatch) {
-    const drop = match.drag?.target;
-    const legalDrop = drop ? match.tiles[drop.y * match.width + drop.x]?.cardPreviewTile : false;
-    const signature = JSON.stringify([match.ghost, match.cardGhost, match.cardObstacle, match.route, match.aim, drop, legalDrop]);
+    const signature = JSON.stringify([match.ghost, match.cardGhost, match.cardObstacle, match.route, match.aim]);
     if (previewDrawing === signature) return;
     previewDrawing = signature;
     orders.clear();
-    dropMarker.clear();
-    if (drop) {
-      const p = tileCentre(drop);
-      const edge = arena.tile / 2 - 2;
-      for (const stroke of [{ color: color.black, width: 4.5 }, { color: legalDrop ? color.ready : 0xff858f, width: 2 }]) {
-        for (const h of [-1, 1]) {
-          for (const v of [-1, 1]) {
-            const x = p.x + h * edge;
-            const y = p.y + v * edge;
-            dropMarker.moveTo(x - h * 7, y).lineTo(x, y).lineTo(x, y - v * 7);
-          }
-        }
-        dropMarker.stroke(stroke);
-      }
-    }
     forecast.visible = !!match.aim;
     for (const child of ghosts.removeChildren()) child.destroy({ children: true });
     for (const unit of [match.ghost, match.cardGhost]) {
@@ -333,16 +315,11 @@ export async function createMatchScene(host: HTMLElement) {
       if (card.node.parent !== parent) parent.addChild(card.node);
       card.order = drag ? 45 : held ? 20 : index;
       card.node.zIndex = card.order;
-      const floating = drag && draggedCardPlacement(drag);
-      card.x = floating ? floating.x : x;
-      card.y = floating ? floating.y : held ? y - 17 : selected ? y - 9 : y;
-      card.angle = floating ? 0 : angle;
-      card.scale = floating ? floating.scale : scale;
-      if (floating) {
-        card.node.position.set(card.x, card.y);
-        card.node.rotation = card.angle;
-        card.node.scale.set(card.scale);
-      }
+      card.x = drag ? Math.max(41, Math.min(379, drag.x + 12)) : x;
+      card.y = drag ? Math.max(53, drag.y - 72) : held ? y - 17 : selected ? y - 9 : y;
+      card.angle = drag ? -0.1 : angle;
+      card.scale = drag ? 0.92 : scale;
+      if (drag) card.node.position.set(card.x, card.y);
     });
   }
 

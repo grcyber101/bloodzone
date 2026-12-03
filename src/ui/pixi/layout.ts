@@ -1,8 +1,9 @@
 import type { Position } from "../../engine/types";
 
 export const sceneWidth = 420;
-export const sceneHeight = 762;
-export const arena = { x: 74, y: 120, tile: 34 };
+export const sceneHeight = 800;
+const tileSize = 38;
+export const arena = { x: (sceneWidth - 8 * tileSize) / 2, y: 120, tile: tileSize };
 export const opponentPlate = { x: 46, y: 70, width: 328, height: 35 };
 export const ownPlate = { x: 38, y: arena.y + 12 * arena.tile, width: 238, height: 40 };
 export const turnArea = { x: 282, y: ownPlate.y, width: 103, height: ownPlate.height };
@@ -42,19 +43,6 @@ export function tileCentre(tile: Position): Position {
   return { x: arena.x + (tile.x + 0.5) * arena.tile, y: arena.y + (tile.y + 0.5) * arena.tile };
 }
 
-export function draggedCardPlacement(pointer: Position) {
-  const scale = 0.82;
-  const margin = 8;
-  const gap = 14;
-  const right = (cardFace.x + cardFace.width + 3) * scale;
-  const bottom = (cardFace.y + cardFace.height + 4) * scale;
-  return {
-    x: Math.max(margin - cardFace.x * scale, Math.min(sceneWidth - margin - right, pointer.x)),
-    y: Math.max(margin - cardFace.y * scale, pointer.y - arena.tile - gap - bottom),
-    scale,
-  };
-}
-
 export type Bounds = Position & { width: number; height: number };
 
 export function contains({ x, y, width, height }: Bounds, p: Position) {
@@ -67,7 +55,7 @@ export function handPlacement(index: number, count: number, handGap = 0) {
   const edge = spread / 150;
   return {
     x: sceneWidth / 2 + spread,
-    y: 674 + edge * edge * 18 + handGap,
+    y: sceneHeight - 88 + edge * edge * 18 + handGap,
     rotation: edge * 0.32,
     scale: 1.04,
   };

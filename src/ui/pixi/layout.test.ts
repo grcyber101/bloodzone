@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { actionPosition, arena, arenaTile, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, draggedCardPlacement, fitScene, handPlacement, opponentCardPlacement,
-  opponentPlate, ownPlate, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea } from "./layout";
+import { actionPosition, arena, arenaTile, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
+  opponentPlate, ownPlate, promptRow, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea } from "./layout";
 
 describe("Pixi match coordinates", () => {
   it.each([[360, 800], [393, 873], [412, 915], [320, 568]])("maps every tile centre at %i × %i", (width, height) => {
@@ -71,21 +71,6 @@ describe("Pixi match coordinates", () => {
     expect(cardPreviewPlacement({ x: 196, y: 672 }).x).toBe(196);
   });
 
-  it("keeps the floating card clear of the whole drop tile at both ends of the arena", () => {
-    for (let row = 0; row < 12; row++) {
-      const top = arena.y + row * arena.tile;
-      for (const y of [top, top + arena.tile - 0.01]) {
-        const card = draggedCardPlacement({ x: arena.x, y });
-        expect(card.y + (cardFace.y + cardFace.height + 4) * card.scale).toBeLessThanOrEqual(top - 14);
-      }
-    }
-    const left = draggedCardPlacement({ x: 0, y: 0 });
-    const right = draggedCardPlacement({ x: sceneWidth, y: 0 });
-    expect(left.x + cardFace.x * left.scale).toBeGreaterThanOrEqual(8);
-    expect(right.x + (cardFace.x + cardFace.width) * right.scale).toBeLessThanOrEqual(sceneWidth - 8);
-    expect(left.y + cardFace.y * left.scale).toBeGreaterThanOrEqual(8);
-  });
-
   it("aligns the turn switch beside the lower nameplate without covering the last row", () => {
     expect(turnArea.y).toBe(ownPlate.y);
     expect(turnArea.height).toBe(ownPlate.height);
@@ -117,6 +102,18 @@ describe("Pixi match coordinates", () => {
           expect(py).toBeLessThanOrEqual(height);
         }
       }
+    }
+  });
+
+  it.each([[320, 524], [360, 756], [393, 829], [412, 871]])("enlarges the tiles and leaves hand grab points clear in a %i × %i host", (width, height) => {
+    const fit = fitScene(width, height);
+    const previousTilePixels = 34 * Math.min(width / 420, height / 762);
+    expect(arena.tile * fit.scale).toBeGreaterThan(previousTilePixels * 1.06);
+    expect(fit.x + (arena.x + 8 * arena.tile) * fit.scale).toBeLessThan(width);
+    expect(fit.y + (arena.y + 12 * arena.tile) * fit.scale).toBeLessThan(height);
+    for (let index = 0; index < 10; index++) {
+      const card = handPlacement(index, 10, fit.handGap);
+      expect(card.y - 12).toBeGreaterThan(promptRow.y + promptRow.height);
     }
   });
 
