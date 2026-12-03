@@ -359,11 +359,11 @@ export default function App() {
         opposingUnits: shown.units.filter((unit) => unit.player === opponent).length,
         cardsLocked: frozen || !!draft || !!overlay, selectedCardId: activeCardId, drag: cardDrag,
         inspectingUnit: inspectedUnit, interactionBlocked: !!overlay,
-        cardInfo: cardMessage, selectedUnit: selected, ghost,
+        selectedUnit: selected, ghost,
         cardGhost: definition?.effect.type === "deploy" ? proposal?.unit : undefined,
         cardObstacle: definition?.effect.type === "barricade" && proposal ? cardTarget : undefined,
         route: ghost && draft ? [ghost, ...draft.movement.map((entry) => entry.actions[0].to)] : undefined,
-        aim: shot, event, eventMs, banner, status, turnLabel: setup ? "OPENING SETUP" : `ROUND ${shown.turn} / ${teamName(shown.activeTeam)}`,
+        aim: shot, event, eventMs, handover, status, turnLabel: setup ? "OPENING SETUP" : `ROUND ${shown.turn} / ${teamName(shown.activeTeam)}`,
         turn: setup ? 0 : shown.turn, winner: battle.winner, controls, unitControls, turnControl,
         onTile: interactTile,
         onCard: (cardId) => {

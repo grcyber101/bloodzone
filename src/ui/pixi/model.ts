@@ -40,7 +40,6 @@ export type SceneMatch = {
   inspectingUnit?: Unit;
   interactionBlocked: boolean;
   drag?: { cardId: string; x: number; y: number } | null;
-  cardInfo?: string;
   selectedUnit?: Unit;
   ghost?: Unit;
   cardGhost?: Unit;
@@ -49,7 +48,7 @@ export type SceneMatch = {
   aim?: { from: Position; to: Position; amount?: number };
   event?: ResolutionEvent;
   eventMs: number;
-  banner: string;
+  handover: Player | null;
   status: string;
   turnLabel: string;
   turn: number;

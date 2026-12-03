@@ -94,8 +94,6 @@ export async function createMatchScene(host: HTMLElement) {
   context.style.wordWrap = true;
   context.style.wordWrapWidth = 162;
   context.style.lineHeight = 17;
-  const status = label("", 14, color.muted);
-  status.position.set(promptRow.x + 10, promptRow.y + 15);
   function teamDisplay(bounds: Bounds, large: boolean) {
     const { x, y, width, height } = bounds;
     const centre = { x: x + width - (large ? 29 : 35), y: y + height / 2 };
@@ -114,7 +112,7 @@ export async function createMatchScene(host: HTMLElement) {
   const bottomTeam = teamDisplay(ownPlate, true);
   broadcast.addChild(backing, nameplates, topTeam.count, topTeam.team, topTeam.fighters,
     bottomTeam.count, bottomTeam.team, bottomTeam.fighters);
-  controls.addChild(context, status);
+  controls.addChild(context);
 
   const effectGraphics = new Graphics();
   const effectText = label("", 21, color.white, "900");
@@ -253,7 +251,8 @@ export async function createMatchScene(host: HTMLElement) {
     };
     show(topTeam, enemy, match.opposingActions, `${match.opposingUnits} ACTIVE`);
     show(bottomTeam, match.viewer, match.ownActions, match.winner ? `${match.ownUnits} ACTIVE`
-      : !match.turn ? "OPENING SETUP" : match.activeTeam === match.viewer ? "YOUR TURN" : "OPPONENT TURN");
+      : match.handover ? "PASS DEVICE" : !match.turn ? "OPENING SETUP"
+      : match.activeTeam === match.viewer ? "YOUR TURN" : "OPPONENT TURN");
     const teams = `${match.viewer}:${match.activeTeam}`;
     if (teams !== teamDrawing) {
       teamDrawing = teams;
@@ -474,13 +473,10 @@ export async function createMatchScene(host: HTMLElement) {
     updateInspection(match, latestPeek);
     updateUnits(match);
     updateControls(match);
-    status.text = match.controls.length || match.unitControls.length || match.winner || (match.turn && !match.drag && !match.selectedCardId && match.activeTeam === match.viewer)
-      ? "" : match.banner === "Opening setup" ? "" : match.banner;
     const selected = match.selectedUnit ?? match.inspectingUnit;
-    context.text = match.selectedCardId
-      ? (match.cardInfo && match.tiles.some((tile) => tile.cardPreviewTile) ? match.cardInfo : match.banner) : (selected
+    context.text = selected
       ? `${UNIT_DEFINITIONS[selected.kind].name.toUpperCase()}\nMOV ${selected.movement}  RNG ${selected.range}  ATK ${selected.attack}  DEF ${selected.defence}`
-      : "");
+      : "";
     context.visible = !!context.text;
     result.visible = !!match.winner;
     if (match.winner) {
