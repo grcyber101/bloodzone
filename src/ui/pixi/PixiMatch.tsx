@@ -147,10 +147,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
     if (cancelled || gesture.mode !== "pending" || match.interactionBlocked || Math.hypot(cursor.x - gesture.origin.x, cursor.y - gesture.origin.y) >= 9) return;
     if (gesture.control) {
       const control = stage.controlAt(cursor);
-      if (control?.label === gesture.control) {
-        if (!control.disabled) control.run();
-        else if (match.unitControls.length) match.onDismiss();
-      }
+      if (control?.label === gesture.control && !control.disabled) control.run();
       return;
     }
     if (stage.controlAt(cursor)) return;

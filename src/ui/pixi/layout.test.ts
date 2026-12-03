@@ -120,17 +120,20 @@ describe("Pixi match coordinates", () => {
     }
   });
 
-  it("keeps both unit controls away from legal tiles at every arena boundary", () => {
+  it("keeps an expanded unit control group away from legal tiles at every arena boundary", () => {
+    const width = 260;
+    const height = 68;
     for (const unit of [{x:0,y:0}, {x:7,y:0}, {x:0,y:11}, {x:7,y:11}]) {
       const targets = Array.from({ length: 96 }, (_, i) => ({ x: i % 8, y: Math.floor(i / 8) }))
         .filter((tile) => Math.max(Math.abs(tile.x - unit.x), Math.abs(tile.y - unit.y)) <= 3);
-      const box = actionPosition(unit, targets, 187, 68);
+      const box = actionPosition(unit, targets, width, height);
       expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.y + 68).toBeLessThanOrEqual(arena.y + 12 * arena.tile);
+      expect(box.x + width).toBeLessThanOrEqual(sceneWidth);
+      expect(box.y + height).toBeLessThanOrEqual(arena.y + 12 * arena.tile);
       for (const target of targets) {
         const p = tileCentre(target);
-        expect(Math.abs(box.x + 187/2 - p.x) >= (187+arena.tile)/2 ||
-          Math.abs(box.y + 68/2 - p.y) >= (68+arena.tile)/2).toBe(true);
+        expect(Math.abs(box.x + width / 2 - p.x) >= (width + arena.tile) / 2 ||
+          Math.abs(box.y + height / 2 - p.y) >= (height + arena.tile) / 2).toBe(true);
       }
     }
   });

@@ -165,8 +165,8 @@ export async function createMatchScene(host: HTMLElement) {
       terrain.addChild(arenaArt(match.width, match.height));
       dimensions = size;
     }
-    const state = match.tiles.map((t) => +t.obstacle + 2 * +t.deployment + 4 * +t.move + 8 * +(t.attack || t.previewHit || t.targetNow)
-      + 16 * +t.targetLater + 32 * +t.cardTile + 64 * +t.cardPreviewTile).join(",");
+    const state = match.tiles.map((t) => +t.obstacle + 2 * +t.deployment + 4 * +t.move + 8 * +(t.attack || t.previewHit)
+      + 16 * +t.targetLater + 32 * +t.cardTile + 64 * +t.cardPreviewTile + 128 * +t.targetNow).join(",");
     const signature = `${match.viewer}:${state}`;
     if (arenaDrawing === signature) return;
     arenaDrawing = signature;
@@ -176,21 +176,22 @@ export async function createMatchScene(host: HTMLElement) {
       const p = tileCentre(t.p);
       if (t.obstacle) obstacleArt(obstacles, p.x, p.y);
       const cardTile = t.cardTile;
-      const tint = t.attack || t.previewHit || t.targetNow ? color.red : t.targetLater ? 0xde70a4
+      const tint = t.attack || t.previewHit ? 0xff596a
         : cardTile ? color.ready : t.move || t.deployment ? teamColor[match.viewer] : undefined;
-      if (tint === undefined) continue;
       const edge = arena.tile / 2 - 2;
-      const shape = plate(highlights, p.x - edge, p.y - edge, edge * 2, edge * 2, 5);
-      shape.fill({ color: tint, alpha: t.cardPreviewTile ? 0.36 : t.deployment && !cardTile ? 0.10 : 0.18 });
-      if (cardTile || t.move || t.attack || t.previewHit || t.targetNow)
-        shape.stroke({ color: tint, width: t.cardPreviewTile || t.attack ? 2.5 : 1, alpha: 0.9 });
-      if (t.targetLater) {
+      if (tint !== undefined) {
+        const shape = plate(highlights, p.x - edge, p.y - edge, edge * 2, edge * 2, 5);
+        shape.fill({ color: tint, alpha: t.cardPreviewTile ? 0.36 : t.deployment && !cardTile ? 0.10 : 0.18 });
+        if (cardTile || t.move || t.attack || t.previewHit)
+          shape.stroke({ color: tint, width: t.cardPreviewTile || t.attack ? 2 : 1, alpha: t.move ? 0.65 : 0.9 });
+        if (t.move) highlights.circle(p.x, p.y, 3).fill(tint);
+        if (cardTile) highlights.poly([p.x, p.y - 5, p.x + 5, p.y, p.x, p.y + 5, p.x - 5, p.y]).fill(tint);
+      }
+      if (t.targetNow || t.targetLater) {
         highlights.moveTo(p.x - edge, p.y - edge + 10).lineTo(p.x - edge, p.y - edge).lineTo(p.x - edge + 10, p.y - edge)
           .moveTo(p.x + edge, p.y + edge - 10).lineTo(p.x + edge, p.y + edge).lineTo(p.x + edge - 10, p.y + edge)
-          .stroke({ color: tint, width: 2, alpha: 0.7 });
+          .stroke({ color: 0xff97b8, width: t.targetNow ? 2 : 1.25, alpha: t.targetNow ? 0.85 : 0.46 });
       }
-      if (t.move) highlights.circle(p.x, p.y, 3).fill(tint);
-      if (cardTile) highlights.poly([p.x, p.y - 5, p.x + 5, p.y, p.x, p.y + 5, p.x - 5, p.y]).fill(tint);
     }
   }
 
@@ -206,7 +207,7 @@ export async function createMatchScene(host: HTMLElement) {
       const ghost = unitArt(unit).node;
       const p = tileCentre(unit);
       ghost.position.set(p.x, p.y);
-      ghost.alpha = 0.47;
+      ghost.alpha = unit === match.ghost ? 0.32 : 0.47;
       ghosts.addChild(ghost);
     }
     if (match.cardObstacle) {
@@ -220,7 +221,9 @@ export async function createMatchScene(host: HTMLElement) {
       const [start, ...path] = match.route.map(tileCentre);
       orders.moveTo(start.x, start.y);
       for (const p of path) orders.lineTo(p.x, p.y);
-      orders.stroke({ color: teamColor[match.viewer], width: 2, alpha: 0.85 });
+      const tint = teamColor[match.viewer];
+      orders.stroke({ color: tint, width: 2.5, alpha: 0.86 });
+      for (const waypoint of path.slice(0, -1)) orders.circle(waypoint.x, waypoint.y, 3).fill(tint);
     }
     if (match.aim) {
       const a = tileCentre(match.aim.from);
@@ -400,7 +403,9 @@ export async function createMatchScene(host: HTMLElement) {
     });
     if (match.selectedUnit && match.unitControls.length) {
       const unitWidths = widths(match.unitControls);
-      const pos = actionPosition(match.selectedUnit, match.tiles.filter((t) => t.move || t.attack || t.previewHit).map((t) => t.p),
+      const protectedTiles = match.tiles.filter((t) => t.move || t.attack || t.previewHit).map((t) => t.p);
+      if (match.ghost) protectedTiles.push(match.ghost);
+      const pos = actionPosition(match.selectedUnit, protectedTiles,
         unitWidths.reduce((total, width) => total + width + 5, -5), touch);
       x = pos.x;
       match.unitControls.forEach((action, index) => {
@@ -425,7 +430,7 @@ export async function createMatchScene(host: HTMLElement) {
       const { x, y, width, height, action } = area;
       const turn = area.y === turnArea.y && area.x === turnArea.x;
       const dock = area.y === promptRow.y;
-      const primary = action.emphasis || (!turn && action.label !== "Cancel" && action.label !== "Close");
+      const primary = action.emphasis || (!turn && action.label !== "Cancel" && action.label !== "Close" && action.label !== "Back");
       graphics.clear();
       if (turn) {
         turnSwitch(graphics, area, !!action.disabled, !!action.emphasis);
