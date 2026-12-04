@@ -534,8 +534,8 @@ export async function createMatchScene(host: HTMLElement) {
     updateControls(match);
     result.visible = !!match.winner;
     if (match.winner) {
-      resultTitle.text = `${teamName(match.winner).toUpperCase()} WINS`;
-      resultTitle.style.fill = teamColor[match.winner];
+      resultTitle.text = match.winner === "draw" ? "DRAW" : `${teamName(match.winner).toUpperCase()} WINS`;
+      resultTitle.style.fill = match.winner === "draw" ? color.white : teamColor[match.winner];
     }
   }
 

@@ -276,6 +276,8 @@ export default function App() {
   const columns = { gridTemplateColumns: `repeat(${shown.width}, 1fr)` };
   const showsDeployment = !frozen && (definition ? definition.effect.type === "deploy" : setup);
   const cardMessage = proposal?.message ?? definition?.description;
+  const resultLabel = battle.winner === "draw" ? "Draw"
+    : battle.winner ? `${teamName(battle.winner)} wins` : null;
   const inspectedUnit = (pixi ? !resolving : !frozen && !activeCard && !draft)
     ? shown.units.find((unit) => unit.id === inspectedUnitId) : undefined;
   const cardStatus = definition && (
@@ -287,7 +289,8 @@ export default function App() {
     handover ? `Pass to ${teamName(handover)}.`
     : definition ? `${definition.name}. ${cardStatus}. ${cardMessage}`
     : setup ? (aiTurn ? "Opponent is planning privately." : "Plan your opening. Deploy at least one character, then commit setup.")
-    : battle.winner ? `${teamName(battle.winner)} wins the match.`
+    : battle.winner === "draw" ? "The match ends in a draw."
+    : resultLabel ? `${resultLabel} the match.`
     : aiTurn ? "Magenta is taking its turn."
     : resolving ? "Resolving activation."
     : !selected ? "Select an available character or end your turn."
@@ -343,7 +346,7 @@ export default function App() {
     : aiTurn && setup ? "Opponent planning"
     : cardStatus ? cardStatus
     : setup ? (setupReady ? "Opening setup" : "Deploy a character")
-    : battle.winner ? `${teamName(battle.winner)} wins`
+    : resultLabel ? resultLabel
     : aiTurn ? "Opponent turn"
     : selected ? (stage === "review" ? "Preview" : stage === "move" ? "Movement" : "Attack")
     : `${ready} available`;
@@ -539,7 +542,7 @@ export default function App() {
                 {battle.winner && (
                   <div className={`match-result ${battle.winner}`} aria-hidden="true">
                     <span>FINAL RESULT</span>
-                    <strong>{teamName(battle.winner)} wins</strong>
+                    <strong>{resultLabel}</strong>
                   </div>
                 )}
                 {!frozen && selected && (

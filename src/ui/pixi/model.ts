@@ -1,4 +1,4 @@
-import type { CardInstance, Player, Position, ResolutionEvent, Unit } from "../../engine/types";
+import type { CardInstance, MatchWinner, Player, Position, ResolutionEvent, Unit } from "../../engine/types";
 
 export type MatchTile = {
   p: Position;
@@ -59,7 +59,7 @@ export type SceneMatch = {
   status: string;
   turnLabel: string;
   turn: number;
-  winner: Player | null;
+  winner: MatchWinner | null;
   turnControl: SceneControl;
   cycleFighter?: SceneControl;
   ready: number;

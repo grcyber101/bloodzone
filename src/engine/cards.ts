@@ -45,6 +45,8 @@ function applyCard(battle: Battle, team: Player, play: CardPlay): { state: Battl
     case "deploy":
       unit = {
         id: play.cardId, player: team, kind: effect.kind, ...effect.attributes, ...target,
+        maxDefence: effect.attributes.defence,
+        ...(effect.abilities && { abilities: effect.abilities.map((definition) => ({ definition, origin: "innate" as const })) }),
         readyRound: battle.phase === "combat" ? battle.turn + 1 : undefined,
       };
       state = { ...state, units: [...state.units, unit] };
@@ -58,6 +60,7 @@ function applyCard(battle: Battle, team: Player, play: CardPlay): { state: Battl
     case "boost": {
       const friendly = state.units.find((candidate) => same(candidate, target))!;
       unit = { ...friendly, [effect.attribute]: friendly[effect.attribute] + effect.amount };
+      if (effect.attribute === "defence") unit.maxDefence += effect.amount;
       state = { ...state, units: state.units.map((candidate) => candidate.id === friendly.id ? unit! : candidate) };
       const attribute = effect.attribute === "defence" ? "Defence" : "Attack";
       message = `${coordinate(target)} ${attribute} ${friendly[effect.attribute]} → ${unit[effect.attribute]}`;

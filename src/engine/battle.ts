@@ -51,7 +51,8 @@ export function assertValidBattle(b: Battle) {
       !inBounds(b, u) ||
       obstacles.has(key(u)) ||
       u.defence <= 0 ||
-      ![u.movement, u.range, u.attack, u.defence].every(
+      u.defence > u.maxDefence ||
+      ![u.movement, u.range, u.attack, u.defence, u.maxDefence].every(
         (value) => Number.isInteger(value) && value >= 0,
       )
     )

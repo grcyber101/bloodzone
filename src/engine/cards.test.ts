@@ -110,7 +110,7 @@ describe("private opening setup", () => {
     const wall = useCard(placed, "barricade", 1, 10);
     expect(openingView(wall, "blue").obstacles).toContainEqual({ x: 1, y: 10 });
     const boosted = useCard(useCard(wall, "armour", 0, 11), "firepower", 0, 11);
-    expect(openingView(boosted, "blue").units[0]).toMatchObject({ defence: 12, attack: 4 });
+    expect(openingView(boosted, "blue").units[0]).toMatchObject({ defence: 12, maxDefence: 12, attack: 4 });
     const undone = act(boosted, { type: "undo-setup" });
     expect(openingView(undone, "blue").units[0].attack).toBe(3);
     expect(openingView(undone, "blue").resources.blue.actions).toBe(2);
@@ -144,13 +144,16 @@ describe("combat cards and Actions", () => {
   it("previews without spending, consumes a confirmed instance once, and delays reinforcement", () => {
     const started = begin();
     const deploy = play(started, "brawler", 2, 11);
+    expect(started.units).toMatchObject([{ defence: 8, maxDefence: 8 }, { defence: 8, maxDefence: 8 }]);
     const tentative = previewCard(started, deploy);
+    expect(tentative?.unit).toMatchObject({ defence: 12, maxDefence: 12 });
     expect(tentative?.state.resources.blue.actions).toBe(3);
     expect(started.units).toHaveLength(2);
     expect(started.resources.blue.actions).toBe(5);
     expect(started.resources.blue.hand).toContainEqual(card(started, "brawler"));
     const result = resolveAction(started, { type: "play-card", ...deploy });
     expect(result.events.map((event) => event.kind)).toEqual(["card"]);
+    expect(result.state.units.find((unit) => unit.id === deploy.cardId)).toEqual(tentative?.unit);
     expect(result.state.resources.blue.actions).toBe(3);
     expect(result.state.resources.blue.hand.some((entry) => entry.id === deploy.cardId)).toBe(false);
     expect(act(result.state, { type: "play-card", ...deploy, target: { x: 3, y: 11 } })).toBe(result.state);
@@ -168,7 +171,7 @@ describe("combat cards and Actions", () => {
     expect(hasLineOfSight(wall.obstacles, { x: 0, y: 4 }, { x: 0, y: 6 })).toBe(false);
     const armoured = useCard(wall, "armour", 0, 11);
     const boosted = useCard(armoured, "firepower", 0, 11);
-    expect(boosted.units[0]).toMatchObject({ defence: 12, attack: 4 });
+    expect(boosted.units[0]).toMatchObject({ defence: 12, maxDefence: 12, attack: 4 });
     const selected = act(boosted, { type: "select", unitId: boosted.units[0].id });
     const placement = play(selected, "runner", 2, 11);
     expect(previewCard(selected, placement)).toBeUndefined();
@@ -176,6 +179,17 @@ describe("combat cards and Actions", () => {
     const otherCard = selected.resources.red.hand[0];
     expect(act(boosted, { type: "play-card", cardId: otherCard.id, target: { x: 2, y: 11 } })).toBe(boosted);
     expect(boosted.resources.blue.actions).toBe(2);
+  });
+
+  it("preserves missing Defence when Armour is previewed and played on a damaged fighter", () => {
+    const started = begin();
+    const [fighter, opponent] = started.units;
+    const damaged = { ...started, units: [{ ...fighter, defence: 3 }, opponent] };
+    const armour = play(damaged, "armour", fighter.x, fighter.y);
+    const preview = previewCard(damaged, armour);
+    expect(preview?.unit).toMatchObject({ defence: 7, maxDefence: 12 });
+    expect(damaged.units[0]).toMatchObject({ defence: 3, maxDefence: 8 });
+    expect(act(damaged, { type: "play-card", ...armour })).toEqual(preview?.state);
   });
 
   it("wins immediately on elimination with cards and Actions still available", () => {

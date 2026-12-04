@@ -1,4 +1,5 @@
 import { UNIT_DEFINITIONS } from "./config";
+import type { AbilityDefinition } from "./abilities";
 import type { Attributes, CardDefinitionId, Player, Resources, UnitKind } from "./types";
 
 export const ACTIONS = {
@@ -9,7 +10,7 @@ export const ACTIONS = {
 } as const;
 
 type CardEffect =
-  | { type: "deploy"; kind: UnitKind; attributes: Attributes }
+  | { type: "deploy"; kind: UnitKind; attributes: Attributes; abilities?: readonly AbilityDefinition[] }
   | { type: "barricade" }
   | { type: "boost"; attribute: "defence" | "attack"; amount: number };
 

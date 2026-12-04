@@ -5,7 +5,7 @@ import type { Battle, Unit } from "../../engine/types";
 import { advanceActivation } from "./activationDraft";
 
 describe("advancing a fighter activation", () => {
-  const fighter: Unit = { id: "cyan", player: "blue", kind: "brawler", x: 1, y: 1, movement: 2, range: 1, attack: 5, defence: 12 };
+  const fighter: Unit = { id: "cyan", player: "blue", kind: "brawler", x: 1, y: 1, movement: 2, range: 1, attack: 5, defence: 12, maxDefence: 12 };
   const opponent: Unit = { ...fighter, id: "magenta", player: "red", x: 3 };
   const battle: Battle = { ...createBattle(), phase: "combat", obstacles: [], units: [fighter, opponent] };
   const selected = previewActivation(battle, null, { type: "select", unitId: fighter.id });

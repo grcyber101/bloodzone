@@ -28,6 +28,8 @@ Open `http://localhost:5173` on the development computer. For a phone on the sam
 
 Matches run locally in memory and reset on refresh. See [RULES.md](RULES.md) for the full combat rules and provisional stats.
 
+The [Mechanics Library](docs/MECHANICS.md) records approved design. [Mechanics Implementation](docs/MECHANICS_IMPLEMENTATION.md) tracks engine support and open decisions.
+
 ### Match renderers
 
 The main game opens in PixiJS, where new interface and interaction features are developed. The HTML renderer is a maintenance-only fallback. To switch during a match, turn off **Use PixiJS renderer** in **Game menu → Match lab**. Switching there preserves the current match. To start directly in HTML, use the [HTML fallback link](https://grcyber101.github.io/bloodzone/?renderer=html).

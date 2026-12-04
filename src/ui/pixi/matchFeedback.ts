@@ -28,18 +28,15 @@ export function attackForecast(draft: EditableDraft | null, shot?: Action) {
 
 export function playbackFrame(events: ResolutionEvent[], index: number) {
   const event = events[index];
-  if (!event || event.kind !== "damage" || events[index + 1]?.kind !== "knockout") return event?.state;
-  const victim = events[index - 1]?.state.units.find((unit) => same(unit, event.actions[0].to));
-  if (!victim) return event.state;
+  if (event?.kind !== "damage" || !event.damage?.knockout) return event?.state;
   // Keep the zero-Defence fighter on screen until the following knockout starts.
-  return { ...event.state, units: [...event.state.units, { ...victim, defence: 0 }] };
+  return { ...event.state, units: [...event.state.units, { ...event.damage.targetBefore, defence: 0 }] };
 }
 
 export function knockoutVictimId(event: ResolutionEvent | undefined, previousUnits: readonly Unit[]) {
-  if (event?.kind !== "knockout") return undefined;
-  return previousUnits.find((unit) =>
-    event.actions.some((action) => same(unit, action.to)) &&
-    !event.state.units.some((survivor) => survivor.id === unit.id))?.id;
+  if (event?.kind !== "knockout" || !event.damage?.knockout) return undefined;
+  const id = event.damage.targetId;
+  return previousUnits.some((unit) => unit.id === id) ? id : undefined;
 }
 
 const signals = { deploy: 14, confirm: 9, damage: 17, knockout: [18, 24, 26] };

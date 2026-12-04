@@ -21,7 +21,7 @@
 - All characters use Chebyshev range, so Range 1 reaches any of the eight adjacent tiles. A legal attack targets an enemy with clear line of sight.
 - Line of sight traces from tile centre to tile centre and is identical in both directions. Solid obstacles and intervening characters from either team block any ray touching their tile, including at a corner.
 - A hit subtracts the attacker's current Attack from the target's Defence. Attack stays the same as Defence falls. There is no accuracy roll, retaliation, or contact damage.
-- A character at zero or lower Defence is knocked out and removed immediately. The team that eliminates every opponent wins.
+- A character at zero Defence is knocked out. After the full resolution, the only surviving team wins. If neither team has a fighter left, the match ends in a draw. Undeployed cards do not prevent elimination.
 
 ## Prototype decks
 
@@ -34,7 +34,7 @@ Both teams use this fixed deck. Definitions and costs are provisional.
 | Gunner | 2 | 2 | 2 | 4 | 4 | 9 |
 | Enforcer | 1 | 4 | 3 | 3 | 6 | 18 |
 | Barricade | 1 | 1 | | | | One permanent solid obstacle |
-| Armour | 1 | 1 | | | | +4 current Defence |
+| Armour | 1 | 1 | | | | +4 current and maximum Defence |
 | Firepower | 1 | 1 | | | | +1 Attack |
 
 Card and economy configuration lives in `src/engine/cardDefinitions.ts`, and character stats are in `src/engine/config.ts`.

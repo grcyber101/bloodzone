@@ -5,7 +5,7 @@ import { advanceActivation } from "./activationDraft";
 import { attackForecast, canConfirm, cancelVibration, fighterAvailability, knockoutVictimId, nextReadyFighter, playbackFrame, vibrate } from "./matchFeedback";
 
 describe("Pixi match feedback", () => {
-  const fighter: Unit = { id: "cyan", player: "blue", kind: "brawler", x: 1, y: 1, movement: 2, range: 1, attack: 5, defence: 12 };
+  const fighter: Unit = { id: "cyan", player: "blue", kind: "brawler", x: 1, y: 1, movement: 2, range: 1, attack: 5, defence: 12, maxDefence: 12 };
   const opponent: Unit = { ...fighter, id: "magenta", player: "red", x: 2, defence: 5 };
   const battle: Battle = { ...createBattle(), phase: "combat", obstacles: [], units: [fighter, opponent] };
 
@@ -42,7 +42,9 @@ describe("Pixi match feedback", () => {
     expect(knockoutVictimId(knockout, damageFrame.units)).toBe(opponent.id);
     expect(knockoutVictimId(knockout, [fighter])).toBeUndefined();
     expect(damageFrame.units.map((unit) => unit.id)).toEqual([fighter.id, opponent.id]);
+    expect(damageFrame.winner).toBeNull();
     expect(playbackFrame(events, 2)?.units.map((unit) => unit.id)).toEqual([fighter.id]);
+    expect(playbackFrame(events, 2)?.winner).toBe("blue");
   });
 
   it("stops an active haptic pulse and tolerates unsupported devices", () => {

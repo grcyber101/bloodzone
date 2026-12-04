@@ -1,4 +1,8 @@
+import type { FighterAbility, FighterStatus } from "./abilities";
+import type { DamageResult } from "./effects";
+
 export type Player = "blue" | "red";
+export type MatchWinner = Player | "draw";
 export type UnitKind = "brawler" | "runner" | "gunner" | "enforcer";
 export type Position = { x: number; y: number };
 export type Attributes = {
@@ -11,6 +15,9 @@ export type Unit = Position & Attributes & {
   id: string;
   player: Player;
   kind: UnitKind;
+  maxDefence: number;
+  abilities?: readonly FighterAbility[];
+  statuses?: readonly FighterStatus[];
   readyRound?: number;
 };
 export type CardDefinitionId = UnitKind | "barricade" | "armour" | "firepower";
@@ -32,7 +39,7 @@ export type Battle = {
   activeTeam: Player;
   completed: string[];
   activation: { unitId: string; stage: "move" | "attack" } | null;
-  winner: Player | null;
+  winner: MatchWinner | null;
 };
 export type Command =
   | { type: "select"; unitId: string }
@@ -57,5 +64,6 @@ export type ResolutionEvent = {
   message: string;
   actions: Action[];
   state: Battle;
+  damage?: DamageResult;
 };
 export type Resolution = { state: Battle; events: ResolutionEvent[] };

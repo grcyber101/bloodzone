@@ -537,6 +537,9 @@ h3 {
   font-size: 0.68rem;
   letter-spacing: 0.13em;
 }
+.match-result.draw {
+  --team: var(--chrome);
+}
 .match-result strong {
   font-size: clamp(1rem, 5vw, 1.8rem);
 }

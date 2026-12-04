@@ -9,7 +9,8 @@ import { isAvailable, resolveAction } from "./resolve";
 import type { Battle, Command, Player, Position, Unit } from "./types";
 
 const unit = (id: string, player: Player, x: number, y: number, stats: Partial<Unit> = {}): Unit => ({
-  id, player, x, y, kind: "brawler", movement: 2, range: 1, attack: 5, defence: 12, ...stats,
+  id, player, x, y, kind: "brawler", movement: 2, range: 1, attack: 5, defence: 12,
+  maxDefence: Math.max(12, stats.defence ?? 0), ...stats,
 });
 const field = (...units: Unit[]): Battle => ({ ...createBattle(8, 8), phase: "combat", units, obstacles: [] });
 const act = (battle: Battle, ...commands: Command[]) =>
@@ -186,6 +187,11 @@ describe("line of sight and attacks", () => {
     expect(result.state.units).toEqual([a, { ...z, defence: 5 }]);
     expect(result.state.completed).toEqual(["a"]);
     expect(result.events.map((e) => e.kind)).toEqual(["shot", "damage"]);
+    expect(result.events[1].damage).toMatchObject({
+      kind: "direct-attack", source: a, targetId: z.id,
+      attempted: 7, actual: 7, absorbed: 0, knockout: false,
+    });
+    expect(result.state.units[1].maxDefence).toBe(z.maxDefence);
     expect(act(result.state, attack("z"))).toBe(result.state);
     expect(battle.units[1].defence).toBe(12);
   });
@@ -195,6 +201,8 @@ describe("line of sight and attacks", () => {
     const result = resolveAction(battle, attack("z"));
     expect(result.events.map((e) => e.kind)).toEqual(["shot", "damage", "knockout"]);
     expect(result.events[1].state.units.map((u) => u.id)).toEqual(["a"]);
+    expect(result.events[1].state.winner).toBeNull();
+    expect(result.events[2].damage).toMatchObject({ attempted: 5, actual: defence, absorbed: 0, knockout: true });
     expect(result.state.winner).toBe("blue");
     expect(act(result.state, end)).toBe(result.state);
   });
@@ -245,6 +253,7 @@ describe("activation previews", () => {
     expect(battle.completed).toEqual([]);
     expect(review?.confirmation).toMatchObject({ state: { completed: ["a"], winner: "blue" } });
     expect(review?.confirmation?.events.map((e) => e.kind)).toEqual(["move", "move", "shot", "damage", "knockout"]);
+    expect(review?.confirmation?.state).toEqual(act(battle, select("a"), move(2, 2), attack("z")));
   });
 
   it("can discard a Hold and Pass draft without spending the character", () => {
