@@ -1,4 +1,4 @@
-import { effectiveAttribute } from "./abilities";
+import { effectiveAttribute, fighterTraits } from "./auras";
 import { cardDefinition } from "./cardDefinitions";
 import { cardTargets, openingView, planCard } from "./cards";
 import { attackTargets, canAttack } from "./combat";
@@ -16,10 +16,14 @@ function chooseTarget(battle: Battle, unit: Unit): Unit | undefined {
   )[0];
 }
 
+function atPosition(battle: Battle, unit: Unit, position: Position): Battle {
+  return { ...battle, units: battle.units.map((fighter) => fighter.id === unit.id ? { ...unit, ...position } : fighter) };
+}
+
 function forecastShot(battle: Battle, unit: Unit, position: Position) {
   const moved = { ...unit, x: position.x, y: position.y };
   const positioned: Battle = {
-    ...battle, units: battle.units.map((fighter) => fighter.id === unit.id ? moved : fighter),
+    ...atPosition(battle, unit, moved),
     activation: battle.activation?.unitId === unit.id && battle.activation.stage === "momentum"
       ? battle.activation : { unitId: unit.id, stage: "attack" },
   };
@@ -34,20 +38,28 @@ function forecastShot(battle: Battle, unit: Unit, position: Position) {
       const loss = fighter.defence - (after?.defence ?? 0) + (after ? statusCost : 100);
       return score + (fighter.player === unit.player ? -loss : loss);
     }, 0);
+    const exposed = preview.state.units.filter((fighter) => fighter.player !== unit.player &&
+      fighterTraits(positioned, fighter).protectedBy && !fighterTraits(preview.state, fighter).protectedBy).length;
     const advantage = (preview.state.winner === unit.player ? 1000 : preview.state.winner === "draw" ? -20
       : preview.state.winner ? -1000 : 0) +
-      (remaining.has(unit.id) ? 0 : -100) + exchange;
+      (remaining.has(unit.id) ? 0 : -100) + exchange + exposed * 2;
     return [{ target, state: preview.state, advantage }];
   }).sort((a, b) => b.advantage - a.advantage || a.target.defence - b.target.defence ||
     movementDistance(moved, a.target) - movementDistance(moved, b.target) || a.target.y - b.target.y || a.target.x - b.target.x)[0];
 }
 
 function dangerAt(battle: Battle, unit: Unit, position: Position) {
-  return battle.units.reduce((total, enemy) => total +
-    (enemy.player !== unit.player && canAttack(battle, enemy, { ...unit, ...position })
-      ? effectiveAttribute(enemy, "attack") : 0), 0);
+  const moved = { ...unit, ...position };
+  const projected = atPosition(battle, unit, moved);
+  return projected.units.reduce((total, enemy) => total +
+    (enemy.player !== unit.player && canAttack(projected, enemy, moved)
+      ? effectiveAttribute(projected, enemy, "attack") : 0), 0);
 }
 
+function auraPositionValue(battle: Battle, unit: Unit, position: Position) {
+  const { modifiers, protectedBy } = fighterTraits(battle, { ...unit, ...position });
+  return modifiers.attack + modifiers.movement + modifiers.range + Number(!!protectedBy);
+}
 function chooseMovement(battle: Battle, unit: Unit): Command {
   const paths = [...movementPaths(battle, unit).values()];
   const mechanics = battle.units.some((fighter) => fighter.abilities?.length || fighter.statuses?.length);
@@ -57,17 +69,19 @@ function chooseMovement(battle: Battle, unit: Unit): Command {
     const position = path.at(-1) ?? unit;
     if (mechanics) {
       const shot = forecastShot(battle, unit, position);
-      return shot && shot.advantage >= 0 ? [{ path, target: shot.target, priority: shot.advantage, danger: exposure(position, shot.state) }] : [];
+      return shot && shot.advantage >= 0 ? [{ path, target: shot.target, priority: shot.advantage,
+        danger: exposure(position, shot.state), aura: auraPositionValue(shot.state, unit, position) }] : [];
     }
     const target = chooseTarget(battle, { ...unit, x: position.x, y: position.y });
     if (!target) return [];
     const knockout = target.defence <= unit.attack;
     const projected = knockout ? { ...battle, units: battle.units.filter(({ id }) => id !== target.id) } : battle;
-    return [{ path, target, priority: Number(knockout), danger: exposure(position, projected) }];
+    return [{ path, target, priority: Number(knockout), danger: exposure(position, projected), aura: 0 }];
   });
   shots.sort((a, b) =>
     b.priority - a.priority ||
     a.danger - b.danger ||
+    b.aura - a.aura ||
     a.target.defence - b.target.defence ||
     a.path.length - b.path.length
   );
@@ -78,15 +92,18 @@ function chooseMovement(battle: Battle, unit: Unit): Command {
     // Only this turn's movement allowance is committed.
     let bestLength = Infinity;
     let bestDanger = Infinity;
+    let bestAura = -Infinity;
     for (const path of tracePaths(battle, unit, battle.width * battle.height).values()) {
       if (path.length > bestLength) break;
       const position = path[path.length - 1];
       if (!chooseTarget(battle, { ...unit, ...position })) continue;
-      const step = path[Math.min(effectiveAttribute(unit, "movement"), path.length) - 1];
+      const step = path[Math.min(effectiveAttribute(battle, unit, "movement"), path.length) - 1];
       const danger = exposure(step);
-      if (path.length === bestLength && danger >= bestDanger) continue;
+      const aura = mechanics ? auraPositionValue(battle, unit, step) : 0;
+      if (path.length === bestLength && (danger > bestDanger || (danger === bestDanger && aura <= bestAura))) continue;
       bestLength = path.length;
       bestDanger = danger;
+      bestAura = aura;
       destination = step;
     }
   }
@@ -185,7 +202,7 @@ function playCryoBlast(battle: Battle): Resolution {
   const allies = battle.units.filter((unit) => unit.player === team);
   const threats = cardTargets(battle, card.id).flatMap((tile) => {
     const enemy = battle.units.find((unit) => unit.x === tile.x && unit.y === tile.y)!;
-    const power = effectiveAttribute(enemy, "attack");
+    const power = effectiveAttribute(battle, enemy, "attack");
     if (isFrozen(enemy) || !power) return [];
     const direct = allies.filter((ally) => canAttack(battle, enemy, ally)).length;
     const canApproach = !direct && [...movementPaths(battle, enemy).values()].some((path) => {

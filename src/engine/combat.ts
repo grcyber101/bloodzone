@@ -1,4 +1,4 @@
-import { effectiveAttribute } from "./abilities";
+import { effectiveAttribute, fighterTraits } from "./auras";
 import { movementDistance, same } from "./config";
 import { isFrozen } from "./statuses";
 import type { Battle, Position, Unit } from "./types";
@@ -40,30 +40,37 @@ export function hasLineOfSight(
   return true;
 }
 
-function hasClearShot(battle: Battle, attacker: Unit, position: Position, target?: Unit): boolean {
-  if (same(attacker, position) || movementDistance(attacker, position) > effectiveAttribute(attacker, "range")) return false;
+function hasClearShot(battle: Battle, attacker: Unit, position: Position, range: number, target?: Unit): boolean {
+  if (same(attacker, position) || movementDistance(attacker, position) > range) return false;
   // Forecasts can supply future positions. Exclude both endpoints by identity.
   const interveningUnits = battle.units.filter((unit) => unit.id !== attacker.id && unit.id !== target?.id);
   return hasLineOfSight([...battle.obstacles, ...interveningUnits], attacker, position);
 }
 
 export function canAttack(battle: Battle, attacker: Unit, target: Unit): boolean {
-  return !isFrozen(attacker) && attacker.player !== target.player && hasClearShot(battle, attacker, target, target);
+  return !isFrozen(attacker) && targetable(battle, attacker, target, effectiveAttribute(battle, attacker, "range"));
+}
+
+function targetable(battle: Battle, attacker: Unit, target: Unit, range: number) {
+  return attacker.player !== target.player && hasClearShot(battle, attacker, target, range, target) &&
+    !fighterTraits(battle, target).protectedBy;
 }
 
 export function attackTargets(battle: Battle, attacker: Unit): Unit[] {
-  return battle.units.filter((target) => canAttack(battle, attacker, target));
+  if (isFrozen(attacker)) return [];
+  const range = effectiveAttribute(battle, attacker, "range");
+  return battle.units.filter((target) => targetable(battle, attacker, target, range));
 }
 
 export function attackVision(battle: Battle, attacker: Unit): Position[] {
   const tiles: Position[] = [];
   if (isFrozen(attacker)) return tiles;
-  const range = effectiveAttribute(attacker, "range");
+  const range = effectiveAttribute(battle, attacker, "range");
   for (let y = Math.max(0, attacker.y - range); y <= Math.min(battle.height - 1, attacker.y + range); y++) {
     for (let x = Math.max(0, attacker.x - range); x <= Math.min(battle.width - 1, attacker.x + range); x++) {
       const p = { x, y };
       const unit = battle.units.find((candidate) => same(candidate, p));
-      if (unit ? canAttack(battle, attacker, unit) : hasClearShot(battle, attacker, p)) tiles.push(p);
+      if (unit ? targetable(battle, attacker, unit, range) : hasClearShot(battle, attacker, p, range)) tiles.push(p);
     }
   }
   return tiles;

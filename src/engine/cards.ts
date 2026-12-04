@@ -1,5 +1,6 @@
 import { assertValidBattle, inBounds } from "./battle";
-import { activeAbilities, eligibleFighters } from "./abilities";
+import { eligibleFighters, validAbilityDefinition } from "./abilities";
+import { activeAbilities } from "./auras";
 import { ACTIONS, cardAllowedInPhase, cardDefinition } from "./cardDefinitions";
 import { coordinate, otherTeam, same, teamName } from "./config";
 import { finishCombat, resolveEffects, type EffectRequest, type Trigger } from "./effects";
@@ -15,6 +16,7 @@ function playableDefinition(battle: Battle, team: Player, cardId: string) {
   const instance = hand.find((card) => card.id === cardId);
   if (!instance) return;
   const card = cardDefinition(instance);
+  if (card.effect.type === "deploy" && card.effect.abilities?.some((ability) => !validAbilityDefinition(ability))) return;
   if (card.cost <= actions && cardAllowedInPhase(card, battle.phase)) return card;
 }
 
@@ -92,7 +94,7 @@ function applyCard(battle: Battle, team: Player, play: CardPlay): CardPlan | und
   const cardEvent: ResolutionEvent = {
     kind: "card", message, state, actions: [{ unitId: unit?.id ?? play.cardId, from: target, to: target }],
   };
-  const rallies: Trigger[] = unit && effect.type === "deploy" ? activeAbilities(unit).flatMap((ability): Trigger[] =>
+  const rallies: Trigger[] = unit && effect.type === "deploy" ? activeAbilities(state, unit).flatMap((ability): Trigger[] =>
     ability.kind === "rally" ? [{
       trigger: "rally", source: unit!, targeting: ability.targeting, effect: ability.effect, selectedId: play.rallyTargetId,
     }] : [],

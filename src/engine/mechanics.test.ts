@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { activeAbilities, effectiveAttribute, hasShield, type AbilityDefinition } from "./abilities";
+import { hasShield, type AbilityDefinition } from "./abilities";
+import { activeAbilities, effectiveAttribute } from "./auras";
 import { playAIMatchTurn, playAISetup, playAITurn } from "./ai";
 import { createBattle } from "./battle";
 import * as definitions from "./cardDefinitions";
@@ -52,7 +53,7 @@ describe("Rally card planning", () => {
     expect(result.state).toEqual(preview.state);
     expect(result.events.map(({ kind, trigger }) => [kind, trigger])).toEqual([["card", undefined], ["ability", "rally"]]);
     expect(hasShield(find(result.state, blue.id))).toBe(true);
-    expect(activeAbilities(find(result.state, command.cardId)).map(({ kind }) => kind)).toEqual(["counter", "rally", "charge"]);
+    expect(activeAbilities(result.state, find(result.state, command.cardId)).map(({ kind }) => kind)).toEqual(["counter", "rally", "charge", "cover"]);
     expect(state.resources.blue.actions).toBe(5);
     expect(result.state.resources.blue.actions).toBe(1);
     expect(result.state.resources.blue.hand).toHaveLength(9);
@@ -160,11 +161,11 @@ describe("Enrage and resolution chains", () => {
   it("derives a single Enrage bonus through damage, Armour and healing and uses it in confirmation", () => {
     const brawler = fighter("b", "blue", 0, [enrage]);
     const fresh = board(brawler, red);
-    expect(effectiveAttribute(brawler, "attack")).toBe(3);
+    expect(effectiveAttribute(fresh, brawler, "attack")).toBe(3);
     const hurt = resolveEffects(fresh, [hit(red, blue, 1), hit(red, blue, 2)]).state;
     const armour = submit(hurt, play(hurt, "armour", 0, 0));
     expect(find(armour, blue.id)).toMatchObject({ attack: 3, defence: 9, maxDefence: 12 });
-    expect(effectiveAttribute(find(armour, blue.id), "attack")).toBe(5);
+    expect(effectiveAttribute(armour, find(armour, blue.id), "attack")).toBe(5);
     const activation = aimed(armour);
     const command = { type: "attack", unitId: red.id } as const;
     const result = resolveAction(activation, command);
@@ -174,7 +175,7 @@ describe("Enrage and resolution chains", () => {
     const healed = resolveEffects(armour, [{ kind: "effect", source: red, targetId: blue.id, payload: { type: "heal", amount: 20 } }]);
     expect(healed.events[0].feedback).toBe("+3 DEF · ENRAGE OFF");
     expect(find(healed.state, blue.id).defence).toBe(12);
-    expect(effectiveAttribute(find(healed.state, blue.id), "attack")).toBe(3);
+    expect(effectiveAttribute(healed.state, find(healed.state, blue.id), "attack")).toBe(3);
   });
 
   it("grants an active ability through Enrage and a separate ability through a discrete effect", () => {

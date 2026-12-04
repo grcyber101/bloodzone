@@ -69,16 +69,18 @@ const mechanicsCards = {
   ]),
   brawler: character("brawler", 2, [{
     kind: "enrage", condition: "below-maximum-defence", modifier: { type: "attribute", attribute: "attack", amount: 2 },
-  }, { kind: "momentum", activation: "extra-attack-on-direct-knockout" }]),
+  }, { kind: "momentum", activation: "extra-attack-on-direct-knockout" },
+  { kind: "fear", aura: { type: "attribute", attribute: "attack", amount: -1 } }]),
   gunner: character("gunner", 2, [{
     kind: "aftershock", trigger: "knocked-out", targeting: { mode: "automatic", eligible: "enemy", condition: "adjacent", all: true },
     effect: { type: "damage", amount: 3 },
-  }]),
+  }, { kind: "inspire", aura: { type: "attribute", attribute: "attack", amount: 1 } }]),
   enforcer: character("enforcer", 4, [
     { kind: "counter", trigger: "survived-positive-attack", damage: 2 },
     { kind: "rally", trigger: "played-from-hand", targeting: { mode: "manual", eligible: "friendly", excludeSelf: true },
       effect: { type: "status", status: "shield" } },
     { kind: "charge", activation: "deployment-turn-attack" },
+    { kind: "cover", aura: "protect-adjacent-allies-from-direct-attacks" },
   ]),
 };
 

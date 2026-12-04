@@ -2,20 +2,31 @@
 
 ## Mechanics playtest
 
-The [Mechanics Library](MECHANICS.md) remains the approved design. Rally, Aftershock, Shield, Enrage and Counter are playable from Phase 2. Phase 3 added Charge, Momentum and Retreat. Phase 4 adds Freeze and Ensnare. Inspire, Fear and Cover remain pending.
+The [Mechanics Library](MECHANICS.md) remains the approved design. All thirteen mechanics are playable in the Mechanics Test Deck. Phase 2 added Rally, Aftershock, Shield, Enrage and Counter. Phase 3 added Charge, Momentum and Retreat. Phase 4 added Freeze and Ensnare. Phase 5 adds Inspire, Fear and Cover.
 
 Choose **Game menu → Match lab → Match deck → Mechanics Test Deck**, then **Start Mechanics Test Deck**. The same deck is used by both teams. Switching the selector configures the next match. The standard Prototype Deck is the default and remains selectable.
 
 | Card | Copies | Temporary ability |
 | --- | ---: | --- |
 | Runner | 2 | Shield, Retreat 2 and Ensnare. |
-| Brawler | 2 | Momentum and Enrage (+2 Attack while below maximum Defence). |
-| Gunner | 2 | Aftershock deals 3 damage to all adjacent enemies, including diagonals. |
-| Enforcer | 1 | Charge and Counter 2. Rally applies Shield to another friendly fighter chosen by the player. |
+| Brawler | 2 | Momentum, Enrage (+2 Attack while below maximum Defence) and Fear (adjacent enemies lose 1 Attack). |
+| Gunner | 2 | Aftershock deals 3 damage to all adjacent enemies. Inspire grants adjacent allies +1 Attack. |
+| Enforcer | 1 | Charge, Counter 2, Rally (apply Shield to another chosen friendly fighter) and Cover. |
 | Barricade and Armour | 1 each | Existing effects. |
 | Cryo Blast | 1 | Combat-only Special. Spend 1 Action to Freeze an opposing fighter. |
 
 The Mechanics Test Deck replaces Firepower with Cryo Blast and still has ten cards. The Prototype Deck retains Firepower. Other card costs, base attributes and quantities are shared. If no other friendly fighter exists, Enforcer deploys without a Rally target. With an eligible ally, dropping or tapping the deployment tile starts the targeting step. Tap an ally and confirm to spend the card and Actions. Cancel abandons the whole draft.
+
+## Spatial auras
+
+[Aura evaluation](../src/engine/auras.ts) derives a fighter's effective attributes, abilities and Cover protection from the current board. All three auras use the eight surrounding tiles without line-of-sight checks. They exclude their own source. Frozen, spent and reinforcing fighters continue to supply auras while alive.
+
+- **Inspire** gives adjacent allies a card-defined boost to Attack, Movement or Range, or grants a permitted ability. **Fear** penalises those attributes on adjacent enemies or suppresses a permitted ability. Each attribute takes the strongest positive and strongest negative aura modifier and combines them with the fighter's existing permanent attributes and active Enrage. Attack and Movement floor at zero and Range floors at one. Ensnare caps the final Movement.
+- **Cover** protects adjacent allies from direct attack targeting unless those allies also possess Cover. Unprotected targets still require a legal shot. Protected fighters still block line of sight and can receive indirect damage, Counter, Aftershock and hostile cards.
+- The evaluator records stored, conditional and aura-granted abilities separately. Fear takes precedence over an ability of the specified kind, including grants. The underlying ability remains stored and returns when suppression ends. Continuous grants cannot grant or suppress auras or create Shield. Nested grants and triggered payloads are validated to enforce those limits. Discrete effects can grant an aura. Rally granted by Inspire triggers if present when the fighter is deployed. Acquiring it after deployment does not replay Rally.
+- A movement phase uses the allowance at its starting tile for the whole path. The destination's aura relationships govern later choices and attacks. Retreat uses its own allowance, including Ensnare, independent of ordinary Movement aura modifiers. The planner replays changed activations from their original board and reports retained shots cleared by lost range, Cover or line of sight.
+
+PixiJS marks aura sources and affected fighters, outlines the surrounding area when a source is selected or inspected, and reports effective attributes, grants, suppression and Cover sources in inspection. Tapping a covered enemy during attack planning explains its protection. The AI uses effective attributes and legal attack previews, values openings created by removing Cover and prefers favourable aura positions when its other evaluation scores tie. It evaluates formations locally.
 
 ## Temporary statuses
 
@@ -45,7 +56,7 @@ The AI uses the same commands and effect forecasts for Charge and each Momentum 
 
 At the start of each wave, the executor selects targets from the same snapshot. It applies the resulting effects in queue order. Damage records capture source and pre-hit target data and track attempted, absorbed and actual damage. Actual damage is capped at remaining Defence. Shield absorbs a positive damage event completely and is consumed before the next event. Independent damage events may therefore hit a fighter more than once in a wave.
 
-Lethal hits capture the victim and mark it ineligible for later effects in that wave. Removals are published together at wave end. Aftershock uses the captured fighter and Counter uses a surviving defender. Both produce next-wave effects. Counter only reacts to positive direct attacks. Victory and draws are determined after the final wave. During setup, victory remains disabled until both formations are revealed and their deferred effects have resolved.
+Lethal hits capture the victim and mark it ineligible for later effects in that wave. Removals are published together at wave end. The wave uses its starting aura providers while evaluating abilities of the source and the target at the hit. A later knockout in the same wave can therefore capture an aura-granted Aftershock even if the provider was eliminated earlier in that wave. Counter uses the surviving defender, including applicable post-hit conditional abilities, with the same wave providers. Captured Aftershock and Counter effects enter the next wave, whose targets and aura providers are drawn from the resolved board. Counter only reacts to positive direct attacks. Victory and draws are determined after the final wave. During setup, victory remains disabled until both formations are revealed and their deferred effects have resolved.
 
 PixiJS uses those records for preview, trigger playback and joint knockout frames. The scoreboard counts fighters until their knockout frame. The final result appears after playback ends.
 
@@ -59,10 +70,12 @@ PixiJS uses those records for preview, trigger playback and joint knockout frame
 - Friendly opening Rally feedback appears in the private preview and projected board. The reveal plays deferred hostile effects, with no replay of each player's private planning steps.
 - The planner drops illegal attacks and tests remaining targets in order. It does not fill in replacement targets. If there are no legal Retreat destinations, the activation finishes without a Stay prompt. If synthetic data grants multiple Retreat definitions, the first active definition supplies the allowance. Stacking or selecting between Retreat grants remains a design decision.
 - Zero-power attacks do not apply Ensnare in this playtest. The interaction remains open for design review. Cryo Blast is combat-only to preserve opening privacy. It is the only playable source of Freeze in this deck. Multi-status and automatic Freeze scenarios use synthetic fixtures.
+- One aura-granted definition per ability kind can take effect. An existing usable stored or conditional ability of that kind takes precedence. For aura-only conflicts, choose the first provider in row-major order, then the first definition on that provider. Suppression wins against stored and granted versions of a kind, including a suppressed Enrage's derived grant. Fear suppresses non-aura abilities with runtime behaviour. Shield and Freeze status entries remain independent. Distinct stored triggers still work. Keep this policy provisional until a broader card set establishes copy and conflict rules.
+- Movement allowances are sampled at phase start. Wave aura providers are sampled at wave start. Neither convention retroactively modifies completed actions, applied statuses or captured triggers.
 
 ## Outstanding design decisions
 
-Review single-target tie-breaks, priority rules for conflicting effects, and target invalidation for future ability types before using them as permanent rules. More complex manual targeting, final hostile Rally ordering, more precise cycle diagnostics and conditional Defence remain open. The temporary deck values are for playtesting. Standard card designs and balance are separate decisions.
+Review single-target tie-breaks, priority rules for conflicting effects, wave aura timing, movement budgeting and same-kind aura grants before using them as permanent rules. More complex manual targeting, final hostile Rally ordering, more precise cycle diagnostics and conditional Defence remain open. Continuously modifying Defence and advanced formation-building AI are outside this phase. The bounded AI smoke matches check resolution and turn completion. They do not establish balance. The temporary deck values are for playtesting. Standard card designs and balance are separate decisions.
 
 ## Deferred presentation requirements
 

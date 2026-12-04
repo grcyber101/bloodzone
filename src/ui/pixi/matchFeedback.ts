@@ -1,4 +1,5 @@
-import { coordinate, same, teamName } from "../../engine/config";
+import { coordinate, same, teamName, UNIT_DEFINITIONS } from "../../engine/config";
+import type { FighterTraits } from "../../engine/auras";
 import { chargeReady, isAvailable } from "../../engine/resolve";
 import { isFrozen, statusName } from "../../engine/statuses";
 import type { Action, Battle, ResolutionEvent, Unit } from "../../engine/types";
@@ -34,6 +35,26 @@ export function temporaryStatusDetails(battle: Battle, unit: Unit): string[] {
     const effect = status.kind === "freeze" ? "No movement or attacks" : "Move and Retreat max 1";
     return [`${statusName[status.kind]} · ${effect}. ${expires}.`];
   });
+}
+
+export function auraNotes(traits: FighterTraits): string[] {
+  const notes: string[] = [];
+  const names = { inspire: "Inspire", fear: "Fear" } as const;
+  const sources = new Set(traits.incoming.flatMap(({ source, ability }) =>
+    ability.kind === "cover" ? [] : [`${names[ability.kind]} · ${UNIT_DEFINITIONS[source.kind].name} ${coordinate(source)}`],
+  ));
+  notes.push(...sources);
+  const adjustments = (["attack", "movement", "range"] as const).flatMap((attribute) =>
+    traits.modifiers[attribute] ? [`${attribute.toUpperCase()} ${traits.modifiers[attribute] > 0 ? "+" : ""}${traits.modifiers[attribute]}`] : [],
+  );
+  if (adjustments.length) notes.push(`Aura effects · ${adjustments.join(", ")}`);
+  if (traits.protectedBy) notes.push(`Covered by ${UNIT_DEFINITIONS[traits.protectedBy.kind].name} ${coordinate(traits.protectedBy)} · Direct attacks blocked`);
+  for (const { definition, origin } of traits.abilities) {
+    if (origin === "aura") notes.push(`Inspire grants ${definition.kind}`);
+  }
+  const suppressed = new Set(traits.suppressedAbilities.map(({ definition }) => definition.kind));
+  for (const kind of suppressed) notes.push(`Fear suppresses ${kind}`);
+  return notes;
 }
 
 export function attackForecast(draft: EditableDraft | null, shot?: Action, planned = draft?.attacks?.at(-1)) {

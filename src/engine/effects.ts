@@ -1,4 +1,5 @@
-import { activeAbilities, eligibleFighters, hasShield, isEnraged, type EffectPayload, type Targeting } from "./abilities";
+import { eligibleFighters, hasShield, isAura, validAbilityDefinition, type AbilityDefinition, type EffectPayload, type Targeting } from "./abilities";
+import { activeAbilities, fighterTraits } from "./auras";
 import { coordinate, UNIT_DEFINITIONS } from "./config";
 import { applyTemporaryStatus, statusName, type StatusChange } from "./statuses";
 import type { Battle, MatchWinner, ResolutionEvent, Unit } from "./types";
@@ -30,6 +31,8 @@ export type DamageResult = {
   absorbed: number;
   knockout: boolean;
   targetBefore: Readonly<Unit>;
+  sourceAbilities: readonly AbilityDefinition[];
+  targetAbilities: readonly AbilityDefinition[];
 };
 
 type Wave = { snapshot: Battle; damage: DamageResult[]; state: Battle; events: ResolutionEvent[]; next: Trigger[] };
@@ -78,6 +81,8 @@ function updateFighter(battle: Battle, unit: Unit, effect: AppliedEffect): {
       damage: {
         kind: effect.kind, source: { ...effect.source }, targetId: unit.id, targetBefore: { ...unit },
         attempted: effect.amount, actual, absorbed, knockout: updated.defence === 0,
+        sourceAbilities: activeAbilities(battle, effect.source),
+        targetAbilities: activeAbilities(battle, unit),
       },
     };
   }
@@ -96,8 +101,10 @@ function updateFighter(battle: Battle, unit: Unit, effect: AppliedEffect): {
   if (payload.type === "status" || (payload.type === "grant" && payload.ability.kind === "shield")) {
     return { unit: hasShield(unit) ? unit : { ...unit, statuses: [...unit.statuses ?? [], { kind: "shield" }] }, feedback: "SHIELD" };
   }
-  if (payload.type !== "grant" || !["rally", "aftershock", "enrage", "counter", "charge", "momentum", "retreat", "ensnare"].includes(payload.ability.kind))
+  if (payload.type !== "grant" || (!isAura(payload.ability) &&
+      !["rally", "aftershock", "enrage", "counter", "charge", "momentum", "retreat", "ensnare"].includes(payload.ability.kind)))
     throw new ResolutionFailure("Unsupported ability grant.");
+  if (!validAbilityDefinition(payload.ability)) throw new ResolutionFailure("Invalid ability definition.");
   return {
     unit: { ...unit, abilities: [...unit.abilities ?? [], { origin: "granted", sourceId: effect.source.id, definition: payload.ability }] },
     feedback: payload.ability.kind.toUpperCase(),
@@ -123,8 +130,9 @@ function resolveWave(snapshot: Battle, effects: readonly AppliedEffect[]): Wave 
     if (hit) damage.push(hit);
     if (hit?.knockout) defeated.push(changed.unit);
     const label = effect.trigger ? triggerName[effect.trigger] + " · " : "";
-    const enrage = changed.unit.defence > 0 && isEnraged(target) !== isEnraged(changed.unit)
-      ? (isEnraged(changed.unit) ? "ENRAGE ON" : "ENRAGE OFF") : undefined;
+    const enraged = fighterTraits(snapshot, changed.unit).enraged;
+    const enrage = changed.unit.defence > 0 && fighterTraits(snapshot, target).enraged !== enraged
+      ? (enraged ? "ENRAGE ON" : "ENRAGE OFF") : undefined;
     const feedback = [changed.feedback, enrage].filter(Boolean).join(" · ") || undefined;
     const impact = hit ? (hit.absorbed ? " absorbs " + hit.absorbed + " damage with Shield." : " takes " + hit.attempted + " damage.")
       : " · " + changed.feedback;
@@ -142,18 +150,18 @@ function resolveWave(snapshot: Battle, effects: readonly AppliedEffect[]): Wave 
   for (const hit of damage) {
     const survivor = working.get(hit.targetId);
     if (hit.knockout) {
-      for (const ability of activeAbilities(hit.targetBefore)) {
+      for (const ability of hit.targetAbilities) {
         if (ability.kind === "aftershock") next.push({
           source: hit.targetBefore, trigger: "aftershock", targeting: ability.targeting,
           effect: ability.effect, attackerId: hit.source.id, attackTargetId: hit.targetId,
         });
       }
     } else if (hit.kind === "direct-attack" && hit.attempted > 0 && survivor?.defence) {
-      if (activeAbilities(hit.source).some((ability) => ability.kind === "ensnare")) next.push({
+      if (hit.sourceAbilities.some((ability) => ability.kind === "ensnare")) next.push({
         source: hit.source, trigger: "ensnare", targeting: { mode: "automatic", target: "attack-target" },
         effect: { type: "status", status: "ensnared" }, attackTargetId: hit.targetId,
       });
-      for (const ability of activeAbilities(survivor)) {
+      for (const ability of activeAbilities(snapshot, survivor)) {
         if (ability.kind === "counter") next.push({
           source: survivor, trigger: "counter", targeting: { mode: "automatic", target: "attacker" },
           effect: { type: "damage", amount: ability.damage }, attackerId: hit.source.id,

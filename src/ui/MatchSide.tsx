@@ -1,8 +1,9 @@
 import type { PointerEvent } from "react";
-import { abilityDescription, effectiveAttribute } from "../engine/abilities";
+import { abilityDescription } from "../engine/abilities";
+import { effectiveAttribute } from "../engine/auras";
 import { cardDefinition } from "../engine/cardDefinitions";
 import { coordinate, teamName, UNIT_DEFINITIONS as D } from "../engine/config";
-import type { CardDefinitionId, CardInstance, Player, Unit } from "../engine/types";
+import type { Battle, CardDefinitionId, CardInstance, Player, Unit } from "../engine/types";
 import { Symbol } from "./Symbol";
 
 const stats = [
@@ -11,6 +12,7 @@ const stats = [
 ] as const;
 
 type MatchSideProps = {
+  battle: Battle;
   team: Player;
   unit?: Unit;
   actions: number;
@@ -29,7 +31,7 @@ const cardNames: Record<CardDefinitionId, string> = {
   barricade: "Wall", armour: "Armour", firepower: "Power", "cryo-blast": "Cryo",
 };
 
-export function MatchSide({ team, unit, actions, count, hand, selectedCard, onCard, onCardPointerDown, locked, opponent, onTurn }: MatchSideProps) {
+export function MatchSide({ battle, team, unit, actions, count, hand, selectedCard, onCard, onCardPointerDown, locked, opponent, onTurn }: MatchSideProps) {
   const selected = selectedCard && cardDefinition(selectedCard);
   const attributes = unit ?? (selected?.effect.type === "deploy" ? selected.effect.attributes : undefined);
   const kind = unit?.kind ?? (selected?.effect.type === "deploy" ? selected.effect.kind : undefined);
@@ -57,7 +59,7 @@ export function MatchSide({ team, unit, actions, count, hand, selectedCard, onCa
             {stats.map(([field, label, abbreviation]) => (
               <div key={field}>
                 <dt><abbr title={label}>{abbreviation}</abbr></dt>
-                <dd>{unit ? field === "defence" ? `${unit.defence}/${unit.maxDefence}` : effectiveAttribute(unit, field) : attributes[field]}</dd>
+                <dd>{unit ? field === "defence" ? `${unit.defence}/${unit.maxDefence}` : effectiveAttribute(battle, unit, field) : attributes[field]}</dd>
               </div>
             ))}
           </dl>

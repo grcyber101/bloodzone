@@ -1,4 +1,4 @@
-import { activeAbilities, effectiveAttribute } from "./abilities";
+import { activeAbilities, effectiveAttribute } from "./auras";
 import { inBounds } from "./battle";
 import { key, movementNeighbors } from "./config";
 import { isFrozen, limitMovement } from "./statuses";
@@ -7,13 +7,13 @@ import type { Battle, Position, Unit } from "./types";
 export const isReinforcing = (battle: Battle, unit: Unit) => (unit.readyRound ?? 1) > battle.turn;
 
 export function retreatPaths(battle: Battle, unit: Unit): Map<string, Position[]> {
-  const retreat = activeAbilities(unit).find((ability) => ability.kind === "retreat");
+  const retreat = activeAbilities(battle, unit).find((ability) => ability.kind === "retreat");
   return retreat && !isReinforcing(battle, unit)
     ? movementPaths(battle, unit, retreat.movement)
     : new Map();
 }
 
-export function movementPaths(battle: Battle, unit: Unit, allowance = effectiveAttribute(unit, "movement")): Map<string, Position[]> {
+export function movementPaths(battle: Battle, unit: Unit, allowance = effectiveAttribute(battle, unit, "movement")): Map<string, Position[]> {
   return isFrozen(unit) ? new Map() : tracePaths(battle, unit, limitMovement(unit, allowance));
 }
 

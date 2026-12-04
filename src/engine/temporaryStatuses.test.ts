@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { advanceActivation } from "./activationPlan";
-import { effectiveAttribute, hasShield, isEnraged, type AbilityDefinition } from "./abilities";
+import { hasShield, type AbilityDefinition } from "./abilities";
+import { effectiveAttribute, fighterTraits } from "./auras";
 import { playAIMatchTurn, playAITurn } from "./ai";
 import { createBattle } from "./battle";
 import * as definitions from "./cardDefinitions";
@@ -100,9 +101,9 @@ describe("temporary status clock", () => {
     expect(applyTemporaryStatus(thawed, extended, "ensnared").unit).toBe(extended);
 
     const secondTurn = act(thawed, end);
-    expect(effectiveAttribute(find(secondTurn, cyan), "movement")).toBe(1);
+    expect(effectiveAttribute(secondTurn, find(secondTurn, cyan), "movement")).toBe(1);
     const normal = act(secondTurn, end);
-    expect(effectiveAttribute(find(normal, cyan), "movement")).toBe(3);
+    expect(effectiveAttribute(normal, find(normal, cyan), "movement")).toBe(3);
     expect(hasShield(find(normal, cyan))).toBe(true);
   });
 
@@ -161,8 +162,8 @@ describe("Freeze restrictions", () => {
     expect(first.events.some(({ damage }) => damage?.absorbed === 3)).toBe(true);
     expect(first.events.some(({ trigger }) => trigger === "counter")).toBe(true);
     const damaged = resolveEffects(first.state, [{ kind: "ability", source: cyan, targetId: frozenDefender.id, amount: 2 }]).state;
-    expect(isEnraged(find(damaged, frozenDefender))).toBe(true);
-    expect(effectiveAttribute(find(damaged, frozenDefender), "attack")).toBe(5);
+    expect(fighterTraits(damaged, find(damaged, frozenDefender)).enraged).toBe(true);
+    expect(effectiveAttribute(damaged, find(damaged, frozenDefender), "attack")).toBe(5);
     const healed = resolveEffects(damaged, [{ kind: "effect", source: cyan, targetId: frozenDefender.id, payload: { type: "heal", amount: 1 } }]).state;
     expect(find(healed, frozenDefender).defence).toBe(7);
     expect(isFrozen(find(healed, frozenDefender))).toBe(true);
@@ -195,9 +196,9 @@ describe("Ensnare restrictions", () => {
     const board = makeBoard("blue", unit, magenta);
     const state = resolveEffects(board, [effect(magenta, cyan, "ensnared")]).state;
     const snared = find(state, cyan);
-    expect(effectiveAttribute(snared, "movement")).toBe(Math.min(movement, 1));
-    expect(effectiveAttribute(snared, "attack")).toBe(cyan.attack);
-    expect(effectiveAttribute(snared, "range")).toBe(cyan.range);
+    expect(effectiveAttribute(state, snared, "movement")).toBe(Math.min(movement, 1));
+    expect(effectiveAttribute(state, snared, "attack")).toBe(cyan.attack);
+    expect(effectiveAttribute(state, snared, "range")).toBe(cyan.range);
     expect([...movementPaths(state, snared).values()].every((path) => path.length <= Math.min(1, movement))).toBe(true);
     expect(canAttack(state, snared, magenta)).toBe(true);
   });

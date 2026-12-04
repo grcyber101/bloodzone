@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { playAIMatchTurn, playAISetup } from "../engine/ai";
 import { advanceActivation, type EditableDraft } from "../engine/activationPlan";
+import { fighterTraits } from "../engine/auras";
 import { createBattle } from "../engine/battle";
 import { cardAllowedInPhase, cardDefinition } from "../engine/cardDefinitions";
 import { canCommitSetup, cardTargets, isHomeRow, openingView, planCard } from "../engine/cards";
@@ -328,8 +329,11 @@ export default function App() {
   );
 
   const predictedStatuses = (previewResult ?? (proposal?.ready ? proposal : undefined))?.events.filter(({ status }) => status) ?? [];
+  const inspectedCover = inspectedUnit && inspectedUnit.player !== viewer && selected
+    ? fighterTraits(shown, inspectedUnit).protectedBy : undefined;
+  const coverNotice = inspectedCover && `Covered by ${D[inspectedCover.kind].name} ${coordinate(inspectedCover)} · Direct attacks blocked`;
   const planError = proposal?.error ?? draft?.error ?? resolutionError;
-  const status = event?.message ?? planError ?? (
+  const status = event?.message ?? planError ?? coverNotice ?? draft?.notice ?? (
     handover ? `Pass to ${teamName(handover)}.`
     : definition ? `${definition.name}. ${cardStatus}. ${cardMessage}`
     : setup ? (aiTurn ? "Opponent is planning privately." : "Plan your opening. Deploy at least one character, then commit setup.")
@@ -380,6 +384,7 @@ export default function App() {
     const active = !!unit && unit.id === selected?.id;
     const completed = !!unit && shown.completed.includes(unit.id);
     const temporaryStatuses = unit ? temporaryStatusDetails(shown, unit) : [];
+    const traits = unit && fighterTraits(shown, unit);
     const previewStatuses = [...new Set(predictedStatuses.flatMap((entry) =>
       entry.status && entry.actions.some(({ to }) => same(p, to)) ? [entry.status.kind] : [],
     ))];
@@ -387,9 +392,10 @@ export default function App() {
       p, unit, obstacle, deployment, move, retreat: retreatTile, charge, attack, firingTile, targetNow, targetLater, previewHit, cardTile, cardPreviewTile, waiting, available, active, completed,
       availability: unit && (active && !resolving ? "Selected" : fighterAvailability(shown, unit)),
       temporaryStatuses, previewStatuses,
+      traits,
       disabled: frozen || !!cardDrag || (cardDraft ? !cardTile : !(move || retreatTile || attack ||
         (active && choosingRetreat && !!draft?.choices?.retreat) || (available && !draft?.choices && editStep === undefined))),
-      label: `${coordinate(p)}${obstacle ? ", solid obstacle" : ""}${unit ? `, ${teamName(unit.player)} ${D[unit.kind].name}, Defence ${unit.defence}${isFrozen(unit) ? ", Frozen" : ""}${isEnsnared(unit) ? ", Ensnared" : ""}` : ""}${retreatTile ? ", retreat available" : move ? ", move available" : attack ? ", attack available" : previewHit ? `, proposed attack, ${shot?.amount} damage` : targetNow ? ", in range from here" : targetLater ? ", attack possible after moving" : active ? ", active" : completed ? ", completed" : charge ? ", Charge ready" : available ? ", available" : waiting ? ", ready next turn" : ""}${cardTile ? ", legal card target" : ""}`,
+      label: `${coordinate(p)}${obstacle ? ", solid obstacle" : ""}${unit ? `, ${teamName(unit.player)} ${D[unit.kind].name}, Defence ${unit.defence}${isFrozen(unit) ? ", Frozen" : ""}${isEnsnared(unit) ? ", Ensnared" : ""}${traits?.protectedBy ? ", protected from direct attacks" : ""}` : ""}${retreatTile ? ", retreat available" : move ? ", move available" : attack ? ", attack available" : previewHit ? `, proposed attack, ${shot?.amount} damage` : targetNow ? ", in range from here" : targetLater ? ", attack possible after moving" : active ? ", active" : completed ? ", completed" : charge ? ", Charge ready" : available ? ", available" : waiting ? ", ready next turn" : ""}${cardTile ? ", legal card target" : ""}`,
     };
   });
   function interactTile({ p, unit, move, retreat, attack, cardTile, disabled }: MatchTile) {
@@ -517,7 +523,8 @@ export default function App() {
           : stage === "momentum" ? "MOMENTUM" : choosingRetreat ? "RETREAT" : chargeOnly ? "CHARGE" : undefined,
         aim: shot && forecast ? { ...shot, ...forecast, absorbed } : undefined,
         rallyPreview: proposal?.rallyTargets.find((unit) => unit.id === rallyTargetId),
-        forecastLines: planError ? [planError] : abilityForecast(previewResult ?? (proposal?.ready ? proposal : undefined)),
+        forecastLines: planError ? [planError] : [coverNotice, draft?.notice, ...abilityForecast(previewResult ??
+          (proposal?.ready ? proposal : undefined))].filter((line): line is string => !!line),
         event, defeatedFighters, eventMs: playbackMs, fast: speed === "fast", resolving, confirmed: playback?.index === -1 && !aiTurn && !setup,
         handover, status, turnLabel: setup ? "OPENING SETUP" : `ROUND ${shown.turn} / ${teamName(shown.activeTeam)}`,
         turn: shown.phase === "setup" ? 0 : shown.turn, winner: battle.winner, controls, turnControl, cycleFighter,
@@ -559,7 +566,7 @@ export default function App() {
         }}>
         <section className="battle-section" aria-label="Arena"
           style={{ "--arena-ratio": shown.width / shown.height } as React.CSSProperties}>
-          <MatchSide opponent onTurn={!setup && !battle.winner && shown.activeTeam === opponent} team={opponent} actions={opponentResources.actions} count={opponentResources.hand.length}
+          <MatchSide battle={shown} opponent onTurn={!setup && !battle.winner && shown.activeTeam === opponent} team={opponent} actions={opponentResources.actions} count={opponentResources.hand.length}
             unit={shownUnit?.player === opponent ? shownUnit : undefined} />
           <div className="arena-slot">
             <div className="map-frame">
@@ -654,7 +661,7 @@ export default function App() {
             {stage === "move" && [...potentialTargets].some((id) => !targets.has(id)) && <span className="vision-later">In range after a move</span>}
             {ghost && <span className="ghost-label">Starting tile</span>}
           </div>
-          <MatchSide onTurn={!setup && !battle.winner && shown.activeTeam === viewer} team={viewer} actions={ownResources.actions} count={ownResources.hand.length}
+          <MatchSide battle={shown} onTurn={!setup && !battle.winner && shown.activeTeam === viewer} team={viewer} actions={ownResources.actions} count={ownResources.hand.length}
             hand={handover ? undefined : ownResources.hand} selectedCard={selectedCard}
             unit={proposal?.unit ?? (shownUnit?.player === viewer ? shownUnit : undefined)}
             locked={frozen || !!draft}

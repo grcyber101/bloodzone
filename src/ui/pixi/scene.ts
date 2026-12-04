@@ -1,5 +1,6 @@
 import { Application, Container, Graphics } from "pixi.js";
-import { effectiveAttribute, hasShield, isEnraged } from "../../engine/abilities";
+import { hasShield, isAura } from "../../engine/abilities";
+import { auraArea, effectiveAttribute } from "../../engine/auras";
 import { cardAllowedInPhase, cardDefinition } from "../../engine/cardDefinitions";
 import { isEnsnared, isFrozen } from "../../engine/statuses";
 import { otherTeam, teamName } from "../../engine/config";
@@ -14,6 +15,7 @@ type UnitNode = {
   defence: ReturnType<typeof label>;
   ring: Graphics;
   status: Graphics;
+  auraBadge: ReturnType<typeof label>;
   x: number;
   y: number;
   opacity: number;
@@ -36,9 +38,12 @@ const unitArt = (unit: Unit) => {
   defence.position.set(14.5, 13);
   const ring = new Graphics();
   const status = new Graphics();
+  const auraBadge = label("", 11, 0xcce0ba, "900");
+  auraBadge.anchor.set(0.5);
+  auraBadge.position.set(8, -23);
   const node = new Container();
-  node.addChild(ring, body, mark, defence, status);
-  return { node, defence, ring, status };
+  node.addChild(ring, body, mark, defence, status, auraBadge);
+  return { node, defence, ring, status, auraBadge };
 };
 
 export async function createMatchScene(host: HTMLElement) {
@@ -62,6 +67,7 @@ export async function createMatchScene(host: HTMLElement) {
   const terrain = new Container();
   const obstacles = new Graphics();
   const highlights = new Graphics();
+  const auraField = new Graphics();
   const orders = new Graphics();
   const orderLabels = new Container();
   const ghosts = new Container();
@@ -71,7 +77,7 @@ export async function createMatchScene(host: HTMLElement) {
   const hands = new Container({ sortableChildren: true });
   const foreground = new Container({ sortableChildren: true });
   const controls = new Container();
-  root.addChild(terrain, obstacles, highlights, orders, ghosts, fighters, orderLabels, broadcast, effects, hands, controls, foreground);
+  root.addChild(terrain, auraField, obstacles, highlights, orders, ghosts, fighters, orderLabels, broadcast, effects, hands, controls, foreground);
   app.stage.addChild(root);
   let handGap = 0;
   const resize = () => {
@@ -182,6 +188,7 @@ export async function createMatchScene(host: HTMLElement) {
   let inspectionScale = 1;
   let fighterPeekArt: Container | undefined;
   let fighterPeekKey = "";
+  let auraFieldKey = "";
   resize();
 
   function drawTerrain(match: SceneMatch) {
@@ -461,18 +468,36 @@ export async function createMatchScene(host: HTMLElement) {
   function updateFighterInspection(match: SceneMatch, peek: FighterPeek | null) {
     const tile = peek && match.tiles.find((entry) => entry.unit?.id === peek.unitId);
     const unit = tile && tile.unit;
-    const signature = unit ? JSON.stringify([unit, tile.availability, tile.temporaryStatuses]) : "";
+    const signature = unit ? JSON.stringify([unit, tile.availability, tile.temporaryStatuses, tile.traits]) : "";
     if (signature === fighterPeekKey) return;
     fighterPeekKey = signature;
     fighterPeekArt?.destroy({ children: true });
     fighterPeekArt = undefined;
-    if (!unit || !peek) return;
-    const panel = fighterInspection(unit, tile.availability ?? "Unavailable", tile.temporaryStatuses);
+    if (!unit || !peek || !tile.traits) return;
+    const panel = fighterInspection(unit, tile.traits, tile.availability ?? "Unavailable", tile.temporaryStatuses);
     const position = fighterPreviewPlacement(peek.origin, panel.height);
     fighterPeekArt = panel.node;
     fighterPeekArt.position.set(position.x, position.y);
     fighterPeekArt.zIndex = 46;
     foreground.addChild(fighterPeekArt);
+  }
+
+  function drawAuraArea(match: SceneMatch, peek: FighterPeek | null) {
+    const id = peek?.unitId ?? match.inspectingUnit?.id ?? match.selectedUnit?.id;
+    const focus = id ? match.tiles.find((tile) => tile.unit?.id === id) : undefined;
+    const source = focus?.unit;
+    const auras = focus?.traits?.abilities.map(({ definition }) => definition).filter(isAura) ?? [];
+    const signature = source && auras.length && !match.resolving ? `${source.x},${source.y}:${auras.map(({ kind }) => kind)}` : "";
+    if (signature === auraFieldKey) return;
+    auraFieldKey = signature;
+    auraField.clear();
+    if (!source || !signature) return;
+    const tint = auras.some(({ kind }) => kind === "fear") ? 0xe9ac74 : auras.some(({ kind }) => kind === "inspire") ? 0xadd895 : 0xadc5e6;
+    for (const tile of auraArea(match, source)) {
+      const { x, y } = tileCentre(tile);
+      auraField.rect(x - 17, y - 17, 34, 34)
+        .fill({ color: tint, alpha: 0.11 }).stroke({ color: tint, width: 1, alpha: 0.55 });
+    }
   }
 
   function updateUnits(match: SceneMatch) {
@@ -498,14 +523,27 @@ export async function createMatchScene(host: HTMLElement) {
       if (match.event?.kind !== "damage" || motion.matches) fighter.shownDefence = unit.defence;
       const flags = `${tile.active}${tile.available}${tile.waiting}${tile.charge}${tile.attack}${tile.previewHit}${inspected}${tile.completed}`;
       const shielded = hasShield(unit);
-      const enrage = isEnraged(unit);
+      const enrage = tile.traits?.enraged;
       const frozen = isFrozen(unit);
       const ensnared = isEnsnared(unit);
-      const statusFlags = `${flags}${shielded}${enrage}${frozen}${ensnared}${tile.previewStatuses.join(",")}`;
+      const { traits } = tile;
+      const labels = new Set(traits?.abilities.flatMap(({ definition }) => isAura(definition) ? [definition.kind[0].toUpperCase()] : []));
+      if (traits?.incoming.some(({ ability }) => ability.kind === "inspire")) labels.add("↑");
+      if (traits?.incoming.some(({ ability }) => ability.kind === "fear")) labels.add("↓");
+      if (traits?.protectedBy) labels.add("◇");
+      const badge = [...labels].join(" ");
+      const statusFlags = `${flags}${shielded}${enrage}${frozen}${ensnared}${tile.previewStatuses.join(",")}:${badge}`;
       if (statusFlags === fighter.flags) continue;
       fighter.flags = statusFlags;
       fighter.ring.clear();
       fighter.status.clear();
+      fighter.auraBadge.text = badge;
+      fighter.auraBadge.visible = !!badge;
+      if (badge) {
+        fighter.auraBadge.style.fill = traits?.protectedBy ? 0xc4dcff : 0xd6e8c9;
+        fighter.status.roundRect(5 - fighter.auraBadge.width / 2, -30, fighter.auraBadge.width + 6, 14, 3)
+          .fill(0x191a21).stroke({ color: 0x697983, width: 0.9 });
+      }
       if (shielded) fighter.status.poly([8, -15, 16, -15, 16, -8, 12, -4, 8, -8])
         .fill(0x192c3c).stroke({ color: 0x91defd, width: 1.5 });
       if (enrage) fighter.status.moveTo(-14, -2).lineTo(-8, -8).lineTo(-14, -14)
@@ -608,6 +646,7 @@ export async function createMatchScene(host: HTMLElement) {
       roundKey = turn;
     }
     drawTerrain(match);
+    drawAuraArea(match, fighterPeek);
     drawPreview(match);
     drawTeams(match);
     updateCards(match, latestPeek);
@@ -695,7 +734,7 @@ export async function createMatchScene(host: HTMLElement) {
         const tint = 0xff9f76;
         const attacker = event.state.units.find((unit) => unit.id === action.unitId);
         const progress = motion.matches ? 1 : Math.min(1, phase * 2.7);
-        if (attacker && effectiveAttribute(attacker, "range") === 1) {
+        if (attacker && effectiveAttribute(event.state, attacker, "range") === 1) {
           const reach = motion.matches ? 1 : Math.sin(Math.PI * phase);
           const hitX = a.x + (p.x - a.x) * (0.62 + 0.38 * reach);
           const hitY = a.y + (p.y - a.y) * (0.62 + 0.38 * reach);

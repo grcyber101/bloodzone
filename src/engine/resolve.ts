@@ -1,5 +1,5 @@
 import { assertValidBattle, inBounds } from "./battle";
-import { activeAbilities, effectiveAttribute } from "./abilities";
+import { activeAbilities, effectiveAttribute } from "./auras";
 import { commitSetup, playCard, startTurn, undoSetup } from "./cards";
 import { attackTargets, canAttack } from "./combat";
 import { coordinate, key, otherTeam, UNIT_DEFINITIONS } from "./config";
@@ -10,7 +10,7 @@ import type { Action, Activation, Battle, Command, Player, Resolution, Resolutio
 
 export function chargeReady(battle: Battle, unit: Unit): boolean {
   return battle.phase === "combat" && unit.player === battle.activeTeam && isReinforcing(battle, unit) && !isFrozen(unit) &&
-    !battle.completed.includes(unit.id) && activeAbilities(unit).some((ability) => ability.kind === "charge");
+    !battle.completed.includes(unit.id) && activeAbilities(battle, unit).some((ability) => ability.kind === "charge");
 }
 
 export function isAvailable(battle: Battle, unitId: string): boolean {
@@ -116,7 +116,7 @@ export function resolveAction(
     unitId: unit.id,
     from: { x: unit.x, y: unit.y },
     to: { x: target.x, y: target.y },
-    amount: effectiveAttribute(unit, "attack"),
+    amount: effectiveAttribute(initial, unit, "attack"),
   };
   const resolved = resolveEffects(initial, [
     { kind: "direct-attack", source: unit, targetId: target.id, amount: action.amount },
@@ -125,12 +125,12 @@ export function resolveAction(
   emit("shot", `${name} attacks ${coordinate(target)}.`, action);
 
   const survivor = resolved.state.units.find(({ id }) => id === unit.id);
-  if (!survivor || resolved.state.winner || isFrozen(survivor)) state = finishActivation(resolved.state, unit.id);
+  if (!survivor || !isAvailable(resolved.state, unit.id)) state = finishActivation(resolved.state, unit.id);
   else {
     const retreatUnlocked = action.amount > 0 || !!activation.retreatUnlocked;
     const directKnockout = resolved.waves[0].damage.some((hit) =>
       hit.kind === "direct-attack" && hit.source.id === unit.id && hit.knockout);
-    const momentum = directKnockout && activeAbilities(survivor).some((ability) => ability.kind === "momentum") &&
+    const momentum = directKnockout && activeAbilities(resolved.state, survivor).some((ability) => ability.kind === "momentum") &&
       attackTargets(resolved.state, survivor).length > 0;
     state = momentum
       ? { ...resolved.state, activation: { unitId: unit.id, stage: "momentum", ...(retreatUnlocked && { retreatUnlocked: true }) } }

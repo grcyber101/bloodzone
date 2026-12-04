@@ -1,5 +1,6 @@
 import type { Battle, CardInstance, MatchWinner, Player, Position, ResolutionEvent, Unit } from "../../engine/types";
 import type { TemporaryStatusKind } from "../../engine/statuses";
+import type { FighterTraits } from "../../engine/auras";
 
 export type MatchTile = {
   p: Position;
@@ -23,6 +24,7 @@ export type MatchTile = {
   availability?: string;
   temporaryStatuses: string[];
   previewStatuses: TemporaryStatusKind[];
+  traits?: FighterTraits;
   disabled: boolean;
   label: string;
 };

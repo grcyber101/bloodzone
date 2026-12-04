@@ -1,4 +1,5 @@
-import { same } from "./config";
+import { coordinate, movementDistance, same } from "./config";
+import { fighterTraits } from "./auras";
 import { attackTargets } from "./combat";
 import { previewActivation, type ActivationCommand, type ActivationDraft } from "./preview";
 import { resolveAction } from "./resolve";
@@ -23,6 +24,7 @@ export type EditableDraft = ActivationDraft & {
   attacks?: PlannedAttack[];
   retreatFrom?: Battle;
   retreatMovement?: ResolutionEvent[];
+  notice?: string;
 };
 
 type EditCommand = ActivationCommand | { type: "edit-attack"; index: number; unitId: string };
@@ -45,6 +47,7 @@ function replay(battle: Battle, unitId: string, choices: Choices): EditableDraft
   const events = [...movement];
   const attacks: PlannedAttack[] = [];
   let error: string | undefined;
+  let notice: string | undefined;
   for (const targetId of choices.targets ?? []) {
     if (state.activation?.stage !== "attack" && state.activation?.stage !== "momentum") break;
     const result = resolveAction(state, { type: "attack", unitId: targetId });
@@ -52,7 +55,18 @@ function replay(battle: Battle, unitId: string, choices: Choices): EditableDraft
       error = result.error;
       break;
     }
-    if (result.state === state) continue;
+    if (result.state === state) {
+      const attacker = state.units.find(({ id }) => id === unitId);
+      const target = state.units.find(({ id }) => id === targetId);
+      if (attacker && target) {
+        const cover = fighterTraits(state, target).protectedBy;
+        const range = fighterTraits(state, attacker).attributes.range;
+        const reason = cover ? `covered from ${coordinate(cover)}`
+          : movementDistance(attacker, target) > range ? `outside Range ${range}` : "line of sight blocked";
+        notice ??= `Shot at ${coordinate(target)} cleared · ${reason}`;
+      }
+      continue;
+    }
     attacks.push({ targetId, before: state, events: result.events });
     state = result.state;
     events.push(...result.events);
@@ -76,7 +90,7 @@ function replay(battle: Battle, unitId: string, choices: Choices): EditableDraft
   // present the actual projected board so removed fighters stop blocking input.
   const display = retreatFrom ?? (state.activation?.stage === "momentum" || attacks.length > 1 ? state : positioned.state);
   return {
-    state: display, movement, attacks, retreatFrom, retreatMovement, error,
+    state: display, movement, attacks, retreatFrom, retreatMovement, error, notice,
     choices: {
       destination: choices.destination,
       targets: attacks.map(({ targetId }) => targetId),

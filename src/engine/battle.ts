@@ -1,3 +1,4 @@
+import { validAbilityDefinition } from "./abilities";
 import { createResources } from "./cardDefinitions";
 import { RULES, key } from "./config";
 import type { Battle, Deck, Position } from "./types";
@@ -61,6 +62,7 @@ export function assertValidBattle(b: Battle) {
     if (occupied.has(key(u)))
       throw new Error(`Multiple characters at ${key(u)}`);
     if (ids.has(u.id)) throw new Error(`Duplicate character ID: ${u.id}`);
+    if (u.abilities?.some(({ definition }) => !validAbilityDefinition(definition))) throw new Error(`Invalid ability on ${u.id}`);
     occupied.add(key(u));
     ids.add(u.id);
   }

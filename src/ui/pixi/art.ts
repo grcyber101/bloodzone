@@ -1,5 +1,7 @@
 import { Container, FillGradient, Graphics, Text } from "pixi.js";
-import { abilityDescription, activeAbilities, effectiveAttribute, hasShield, isEnraged } from "../../engine/abilities";
+import { abilityDescription, hasShield } from "../../engine/abilities";
+import type { FighterTraits } from "../../engine/auras";
+import { auraNotes } from "./matchFeedback";
 import { cardDefinition } from "../../engine/cardDefinitions";
 import { teamName, UNIT_DEFINITIONS } from "../../engine/config";
 import type { CardInstance, Player, Unit } from "../../engine/types";
@@ -8,10 +10,10 @@ import { arena, cardPreviewSize, dockRail, fighterPreviewSize, sceneHeight, scen
 export const color = { black: 0x100e13, red: 0xed263d, steel: 0x36343b, white: 0xe4dfd9, muted: 0xaaa3a6, ready: 0xffdf79 };
 export const teamColor: Record<Player, number> = { blue: 0x37e4ed, red: 0xff42b5 };
 
-export function fighterInspection(unit: Unit, availability: string, temporaryStatuses: string[]) {
+export function fighterInspection(unit: Unit, traits: FighterTraits, availability: string, temporaryStatuses: string[]) {
   const tint = teamColor[unit.player];
   const { width } = fighterPreviewSize;
-  const descriptions = [...temporaryStatuses, ...activeAbilities(unit).map(abilityDescription)];
+  const descriptions = [...temporaryStatuses, ...auraNotes(traits), ...traits.abilities.map(({ definition }) => abilityDescription(definition))];
   const abilities = label(descriptions.join("\n"), 11, color.white, "600");
   abilities.position.set(11, 69);
   abilities.style.wordWrap = true;
@@ -23,10 +25,11 @@ export function fighterInspection(unit: Unit, availability: string, temporarySta
   background.rect(11, 4, width - 17, 1).fill({ color: tint, alpha: 0.45 });
   const name = label(UNIT_DEFINITIONS[unit.kind].name.toUpperCase(), 16);
   name.position.set(11, 9);
-  const status = label([teamName(unit.player), availability, hasShield(unit) && "Shield", isEnraged(unit) && "Enraged"]
+  const status = label([teamName(unit.player), availability, hasShield(unit) && "Shield", traits.enraged && "Enraged"]
     .filter(Boolean).join(" · ").toUpperCase(), 10, tint);
   status.position.set(11, 30);
-  const stats = label(`MOV ${effectiveAttribute(unit, "movement")}   RNG ${effectiveAttribute(unit, "range")}   ATK ${effectiveAttribute(unit, "attack")}   DEF ${unit.defence}/${unit.maxDefence}`, 12);
+  const { movement, range, attack } = traits.attributes;
+  const stats = label(`MOV ${movement}   RNG ${range}   ATK ${attack}   DEF ${unit.defence}/${unit.maxDefence}`, 12);
   stats.position.set(11, 49);
   node.addChild(background, name, status, stats);
   node.addChild(abilities);
@@ -197,11 +200,12 @@ export function inspectionArt(instance: CardInstance, tint: number, affordable: 
   const type = label(`${card.category.toUpperCase()}  /  ACTIONS`, 12, accent);
   type.position.set(20, 54);
   const abilities = card.effect.type === "deploy" ? card.effect.abilities?.map(abilityDescription) : undefined;
+  const compact = (abilities?.length ?? 0) >= 3;
   const description = label(abilities ? `${abilities.join("\n")}\nHome row · ready next turn in combat` : card.description,
-    abilities ? 15 : 20, color.white, "600");
+    compact ? 13 : abilities ? 15 : 20, color.white, "600");
   description.style.wordWrap = true;
   description.style.wordWrapWidth = width - 38;
-  description.style.lineHeight = abilities ? 19 : 24;
+  description.style.lineHeight = compact ? 16 : abilities ? 19 : 24;
   const attributes = card.effect.type === "deploy" ? card.effect.attributes : undefined;
   description.position.set(19, attributes ? 211 : 179);
   if (attributes) {
