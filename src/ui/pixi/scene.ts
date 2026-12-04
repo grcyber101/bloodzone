@@ -3,7 +3,7 @@ import { CARDS } from "../../engine/cardDefinitions";
 import { otherTeam, teamName } from "../../engine/config";
 import type { Position, ResolutionEvent, Unit } from "../../engine/types";
 import { arenaArt, cardArt, color, fighterInspection, insignia, inspectionArt, label, obstacleArt, plate, teamColor, teamStrip, turnSwitch } from "./art";
-import { arena, cardContains, cardPreviewPlacement, cardPreviewSize, contains, cycleArea, fighterPreviewPlacement, fitScene, handPlacement, opponentCardPlacement, opponentPlate, ownPlate, promptRow, sceneWidth, tileCentre, turnArea, turnHitArea, type Bounds } from "./layout";
+import { arena, cardContains, cardPreviewPlacement, cardPreviewSize, contains, cycleArea, dockButtonHeight, fighterPreviewPlacement, fitScene, handPlacement, opponentCardPlacement, opponentPlate, ownPlate, promptRow, sceneWidth, tileCentre, turnArea, turnHitArea, type Bounds } from "./layout";
 import type { CardPeek, FighterPeek, SceneControl, SceneMatch } from "./model";
 
 type CardNode = ReturnType<typeof cardArt> & { x: number; y: number; angle: number; scale: number; order: number };
@@ -495,10 +495,10 @@ export async function createMatchScene(host: HTMLElement) {
         turnSwitch(graphics, area, !!action.disabled, !!action.emphasis);
       } else {
         const primary = action.label !== "Cancel";
-        const faceY = y + (height - 28) / 2;
+        const faceY = y + (height - dockButtonHeight) / 2;
         const accent = action.disabled ? 0x4c4750 : primary ? 0xd57885 : 0x716a76;
-        plate(graphics, x, faceY + 2, width, 28, 7).fill({ color: 0, alpha: 0.58 });
-        plate(graphics, x, faceY, width, 28, 7).fill(!action.disabled && primary ? 0x5b2230 : 0x25222a)
+        plate(graphics, x, faceY + 2, width, dockButtonHeight, 7).fill({ color: 0, alpha: 0.58 });
+        plate(graphics, x, faceY, width, dockButtonHeight, 7).fill(!action.disabled && primary ? 0x5b2230 : 0x25222a)
           .stroke({ color: accent, width: 1 });
         graphics.moveTo(x + 9, faceY + 2).lineTo(x + width - 2, faceY + 2)
           .stroke({ color: accent, alpha: 0.38, width: 1 });
@@ -648,25 +648,27 @@ export async function createMatchScene(host: HTMLElement) {
     }
   });
 
+  function cardAt(point: Position) {
+    const ordered = [...cards.entries()].sort((a, b) => b[1].order - a[1].order);
+    const visibleCard = ordered.find(([, { node }]) => cardContains(point, {
+      x: node.x, y: node.y, rotation: node.rotation, scale: node.scale.x,
+    }))?.[0];
+    if (visibleCard) return visibleCard;
+    const hand = latest?.hand ?? [];
+    for (let i = hand.length - 1; i >= 0; i--)
+      if (cardContains(point, handPlacement(i, hand.length, handGap))) return hand[i].id;
+  }
+
   return {
     canvas,
     sync,
     controlAt(point: Position) {
+      const dockControl = controlHits.find((control) => contains(control, point));
+      if (dockControl) return dockControl.action;
+      if (latest && contains(turnHitArea(root.scale.x), point) && (latest.cardsLocked || !cardAt(point))) return latest.turnControl;
       if (latest?.cycleFighter && contains({ ...cycleArea, height: Math.max(cycleArea.height, 44 / root.scale.x) }, point)) return latest.cycleFighter;
-      return controlHits.find((control) => contains(control, point) ||
-        (control.x === turnArea.x && control.y === turnArea.y &&
-          contains(turnHitArea(root.scale.x), point)))?.action;
     },
-    cardAt(point: Position) {
-      const ordered = [...cards.entries()].sort((a, b) => b[1].order - a[1].order);
-      const visibleCard = ordered.find(([, { node }]) => cardContains(point, {
-        x: node.x, y: node.y, rotation: node.rotation, scale: node.scale.x,
-      }))?.[0];
-      if (visibleCard) return visibleCard;
-      const hand = latest?.hand ?? [];
-      for (let i = hand.length - 1; i >= 0; i--)
-        if (cardContains(point, handPlacement(i, hand.length, handGap))) return hand[i].id;
-    },
+    cardAt,
     destroy() {
       observer.disconnect();
       app.destroy({ removeView: true }, { children: true });

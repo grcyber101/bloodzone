@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { arena, arenaTile, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
-  fighterPreviewPlacement, fighterPreviewSize, isTap, opponentPlate, ownPlate, promptRow, sameCanvasBounds, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea, turnHitArea } from "./layout";
+  dockButtonHeight, fighterPreviewPlacement, fighterPreviewSize, isTap, opponentPlate, ownPlate, promptRow, sameCanvasBounds, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea, turnHitArea } from "./layout";
 
 describe("Pixi match coordinates", () => {
   it("rejects a captured gesture when the canvas is resized or shifts before release", () => {
@@ -81,11 +81,13 @@ describe("Pixi match coordinates", () => {
     expect(cardPreviewPlacement({ x: 196, y: 672 }).x).toBe(196);
   });
 
-  it("aligns the turn switch beside the lower nameplate without covering the last row", () => {
-    expect(turnArea.y).toBe(ownPlate.y);
-    expect(turnArea.height).toBe(ownPlate.height);
-    expect(turnArea.x).toBeGreaterThan(ownPlate.x + ownPlate.width);
-    expect(turnArea.y).toBe(arena.y + 12 * arena.tile);
+  it("matches the nameplate widths and aligns the turn switch with Undo below the board", () => {
+    expect(ownPlate.x).toBe(opponentPlate.x);
+    expect(ownPlate.width).toBe(opponentPlate.width);
+    expect(ownPlate.y).toBe(arena.y + 12 * arena.tile);
+    expect(turnArea.x + turnArea.width).toBe(ownPlate.x + ownPlate.width);
+    expect(turnArea.height).toBe(dockButtonHeight);
+    expect(turnArea.y + turnArea.height / 2).toBe(promptRow.y + promptRow.height / 2);
   });
 
   it("keeps the opponent fan centred and tucks it behind its nameplate", () => {
@@ -121,7 +123,9 @@ describe("Pixi match coordinates", () => {
     expect(fit.x + (arena.x + 8 * arena.tile) * fit.scale).toBeLessThan(width);
     expect(fit.y + (arena.y + 12 * arena.tile) * fit.scale).toBeLessThan(height);
     const turnHit = turnHitArea(fit.scale);
-    expect(turnHit.y).toBe(arena.y + 12 * arena.tile);
+    expect(turnHit.y).toBeGreaterThanOrEqual(ownPlate.y + ownPlate.height);
+    expect(turnHit.y).toBeLessThanOrEqual(turnArea.y);
+    expect(turnHit.y + turnHit.height).toBeGreaterThanOrEqual(turnArea.y + turnArea.height);
     expect(turnHit.height * fit.scale).toBeCloseTo(44);
     for (let index = 0; index < 10; index++) {
       const card = handPlacement(index, 10, fit.handGap);

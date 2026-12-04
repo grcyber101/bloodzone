@@ -5,9 +5,16 @@ export const sceneHeight = 800;
 const tileSize = 40;
 export const arena = { x: (sceneWidth - 8 * tileSize) / 2, y: 110, tile: tileSize };
 export const opponentPlate = { x: 35, y: 70, width: 350, height: 26 };
-export const ownPlate = { x: 35, y: arena.y + 12 * arena.tile, width: 232, height: opponentPlate.height };
-export const turnArea = { x: 273, y: ownPlate.y, width: 112, height: ownPlate.height };
+export const ownPlate = { ...opponentPlate, y: arena.y + 12 * arena.tile };
 export const promptRow = { x: 37, y: ownPlate.y + ownPlate.height + 4, height: 48 };
+export const dockButtonHeight = 28;
+const turnWidth = 112;
+export const turnArea = {
+  x: ownPlate.x + ownPlate.width - turnWidth,
+  y: promptRow.y + (promptRow.height - dockButtonHeight) / 2,
+  width: turnWidth,
+  height: dockButtonHeight,
+};
 export const cardFace = { x: -39, y: -59, width: 78, height: 111 };
 export const cardPreviewSize = { width: 256, height: 342 };
 export const fighterPreviewSize = { width: 202, height: 76 };
@@ -62,7 +69,9 @@ export function tileCentre(tile: Position): Position {
 export type Bounds = Position & { width: number; height: number };
 
 export function turnHitArea(scale: number): Bounds {
-  return { ...turnArea, height: Math.max(turnArea.height, 44 / scale) };
+  const height = Math.max(turnArea.height, 44 / scale);
+  const y = Math.max(ownPlate.y + ownPlate.height, turnArea.y + (turnArea.height - height) / 2);
+  return { ...turnArea, y, height };
 }
 
 export function contains({ x, y, width, height }: Bounds, p: Position) {
