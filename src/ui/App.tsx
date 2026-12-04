@@ -383,9 +383,7 @@ export default function App() {
     : !frozen && draft?.confirmation ? { label: "Confirm", run: confirm, emphasis: true }
     : !frozen && selected && stage === "move" ? { label: "Hold", run: () => command({ type: "hold" }) }
     : { label: "End Turn", run: endOrRestart, disabled: frozen || !!draft || !!activeCard, emphasis: ready === 0 };
-  const controls: SceneControl[] = aiTurn ? []
-    : resolving
-    ? [{ label: speed === "normal" ? "1×" : "3×", run: toggleSpeed }, { label: "Skip to end", run: skip }]
+  const controls: SceneControl[] = aiTurn || resolving ? []
     : !frozen && cardDraft ? [{ label: "Cancel", run: cancelCard }]
     : cardDrag || selected ? []
     : setup && hasSetupPlays ? [{ label: "Undo", run: undo }] : [];
