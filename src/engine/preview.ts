@@ -8,6 +8,7 @@ export type ActivationDraft = {
   state: Battle;
   movement: ResolutionEvent[];
   confirmation?: Resolution;
+  error?: string;
 };
 
 export function previewActivation(
@@ -18,6 +19,7 @@ export function previewActivation(
   if (draft?.confirmation) return draft;
   const current = draft?.state ?? battle;
   const result = resolveAction(current, command);
+  if (result.error && draft) return { ...draft, error: result.error, confirmation: undefined };
   if (result.state === current) return draft;
 
   if (command.type === "attack" || command.type === "pass") {

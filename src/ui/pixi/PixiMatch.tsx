@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
-import { CARDS } from "../../engine/cardDefinitions";
+import { abilityDescription, activeAbilities, effectiveAttribute, hasShield, isEnraged } from "../../engine/abilities";
+import { cardDefinition } from "../../engine/cardDefinitions";
 import { UNIT_DEFINITIONS } from "../../engine/config";
 import type { Position } from "../../engine/types";
 import { arenaTile, cardGestureDirection, isTap, sameCanvasBounds, scenePoint, skimCardIndex, tapWithinSlop, type CanvasBounds } from "./layout";
@@ -146,7 +147,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
       }
       const instance = match.hand.find((card) => card.id === gesture.card);
       if (!instance) return;
-      if (CARDS[instance.definitionId].cost > match.ownActions) {
+      if (cardDefinition(instance).cost > match.ownActions) {
         if (gesture.mode === "pending") {
           gesture.mode = "preview";
           setPeek({ cardId: instance.id, origin: gesture.origin });
@@ -199,7 +200,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
   }
 
   const inspectedCard = match.hand.find((card) => card.id === (peek?.cardId ?? match.selectedCardId));
-  const inspectedDefinition = inspectedCard && CARDS[inspectedCard.definitionId];
+  const inspectedDefinition = inspectedCard && cardDefinition(inspectedCard);
   const attributes = inspectedDefinition && inspectedDefinition.effect.type === "deploy" ? inspectedDefinition.effect.attributes : undefined;
   const fighter = match.inspectingUnit ?? match.selectedUnit;
   const availability = match.tiles.find((tile) => tile.unit?.id === fighter?.id)?.availability;
@@ -222,14 +223,20 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
           <summary>Accessible match controls</summary>
           <p>{match.turnLabel} · {match.ownActions} Actions, {match.ownUnits} fighters · Opponent {match.opposingActions} Actions, {match.opposingCount} cards, {match.opposingUnits} fighters.</p>
           <p>{match.status}</p>
+          {match.forecastLines.length > 0 && <p>{match.forecastLines.join(". ")}</p>}
           {peek && inspectedDefinition && <p role="status">{inspectedDefinition.name} · {inspectedDefinition.description}</p>}
           {inspectedDefinition && inspectedDefinition.cost > match.ownActions && <p>Not enough Actions to play this card.</p>}
           {attributes && <p>Movement {attributes.movement} · Range {attributes.range} · Attack {attributes.attack} · Defence {attributes.defence}</p>}
+          {inspectedDefinition?.effect.type === "deploy" && inspectedDefinition.effect.abilities?.map((ability, i) =>
+            <p key={i}>{abilityDescription(ability)}</p>)}
           {fighter && (
-            <p>{UNIT_DEFINITIONS[fighter.kind].name} · Movement {fighter.movement} · Range {fighter.range} · Attack {fighter.attack} · Defence {fighter.defence} · {availability}</p>
+            <p>{UNIT_DEFINITIONS[fighter.kind].name} · Movement {effectiveAttribute(fighter, "movement")} · Range {effectiveAttribute(fighter, "range")} · Attack {effectiveAttribute(fighter, "attack")} · Defence {fighter.defence}/{fighter.maxDefence} · {availability}
+              {hasShield(fighter) && " · Shield active"}{isEnraged(fighter) && " · Enraged"}
+              {activeAbilities(fighter).map((ability) => ` · ${abilityDescription(ability)}`)}</p>
           )}
-          {match.hand.map(({ id, definitionId }) => {
-            const card = CARDS[definitionId];
+          {match.hand.map((instance) => {
+            const { id } = instance;
+            const card = cardDefinition(instance);
             return <button type="button" key={id} disabled={match.cardsLocked}
               aria-pressed={match.selectedCardId === id} onClick={() => match.onCard(id)}>
               {card.name} · {card.cost} {card.cost === 1 ? "Action" : "Actions"}

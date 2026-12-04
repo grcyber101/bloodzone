@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { createBattle } from "../../engine/battle";
+import { resolveAction } from "../../engine/resolve";
 import type { Battle, Unit } from "../../engine/types";
 import { advanceActivation } from "./activationDraft";
-import { attackForecast, canConfirm, cancelVibration, fighterAvailability, knockoutVictimId, nextReadyFighter, playbackFrame, vibrate } from "./matchFeedback";
+import { abilityForecast, attackForecast, canConfirm, cancelVibration, fighterAvailability, knockoutVictimIds, nextReadyFighter, playbackFrame, vibrate } from "./matchFeedback";
 
 describe("Pixi match feedback", () => {
   const fighter: Unit = { id: "cyan", player: "blue", kind: "brawler", x: 1, y: 1, movement: 2, range: 1, attack: 5, defence: 12, maxDefence: 12 };
@@ -38,13 +39,31 @@ describe("Pixi match feedback", () => {
     const damageFrame = playbackFrame(events, 1)!;
     const knockout = events[2];
     expect(knockout.actions[0].unitId).toBe(fighter.id);
-    expect(knockoutVictimId(events[1], damageFrame.units)).toBeUndefined();
-    expect(knockoutVictimId(knockout, damageFrame.units)).toBe(opponent.id);
-    expect(knockoutVictimId(knockout, [fighter])).toBeUndefined();
+    expect(knockoutVictimIds(events[1], damageFrame.units)).toEqual([]);
+    expect(knockoutVictimIds(knockout, damageFrame.units)).toEqual([opponent.id]);
+    expect(knockoutVictimIds(knockout, [fighter])).toEqual([]);
     expect(damageFrame.units.map((unit) => unit.id)).toEqual([fighter.id, opponent.id]);
     expect(damageFrame.winner).toBeNull();
     expect(playbackFrame(events, 2)?.units.map((unit) => unit.id)).toEqual([fighter.id]);
     expect(playbackFrame(events, 2)?.winner).toBe("blue");
+  });
+
+  it("keeps all victims on the scoreboard until their shared knockout frame and forecasts the draw", () => {
+    const gunner: Unit = { ...opponent, abilities: [{ origin: "innate", definition: {
+      kind: "aftershock", trigger: "knocked-out", targeting: { mode: "automatic", eligible: "enemy", condition: "adjacent", all: true },
+      effect: { type: "damage", amount: 3 },
+    } }] };
+    const cyan = { ...fighter, defence: 3 };
+    const second = { ...cyan, id: "cyan-2", x: 3 };
+    const state: Battle = { ...battle, units: [cyan, gunner, second], activation: { unitId: cyan.id, stage: "attack" } };
+    const result = resolveAction(state, { type: "attack", unitId: gunner.id });
+    const { events } = result;
+    const shared = events.findIndex(({ knockouts }) => knockouts?.length === 2);
+    const before = playbackFrame(events, shared - 1)!;
+    expect(before.units.map(({ id }) => id)).toEqual([cyan.id, second.id]);
+    expect(knockoutVictimIds(events[shared], before.units)).toEqual([cyan.id, second.id]);
+    expect(playbackFrame(events, shared)?.units).toEqual([]);
+    expect(abilityForecast(result)).toEqual(["AFTERSHOCK · B2 −3 DEF → KO", "AFTERSHOCK · D2 −3 DEF → KO", "MATCH DRAW"]);
   });
 
   it("stops an active haptic pulse and tolerates unsupported devices", () => {

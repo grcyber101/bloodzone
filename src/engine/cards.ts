@@ -1,7 +1,9 @@
 import { assertValidBattle, inBounds } from "./battle";
-import { ACTIONS, CARDS } from "./cardDefinitions";
+import { activeAbilities, eligibleFighters } from "./abilities";
+import { ACTIONS, cardDefinition } from "./cardDefinitions";
 import { coordinate, otherTeam, same, teamName } from "./config";
-import type { Battle, CardPlay, Player, Position, Resolution, Unit } from "./types";
+import { finishCombat, resolveEffects, type Trigger } from "./effects";
+import type { Battle, CardPlay, Player, Position, Resolution, ResolutionEvent, Unit } from "./types";
 
 export function isHomeRow(height: number, team: Player, tile: Position): boolean {
   return tile.y === (team === "blue" ? height - 1 : 0);
@@ -12,11 +14,11 @@ function playableDefinition(battle: Battle, team: Player, cardId: string) {
   const { hand, actions } = battle.resources[team];
   const instance = hand.find((card) => card.id === cardId);
   if (!instance) return;
-  const card = CARDS[instance.definitionId];
+  const card = cardDefinition(instance);
   if (card.cost <= actions) return card;
 }
 
-function legalTarget(battle: Battle, team: Player, target: Position, effect: (typeof CARDS)[keyof typeof CARDS]["effect"]): boolean {
+function legalTarget(battle: Battle, team: Player, target: Position, effect: ReturnType<typeof cardDefinition>["effect"]): boolean {
   if (!inBounds(battle, target)) return false;
   const occupant = battle.units.find((unit) => same(unit, target));
   if (effect.type === "boost") return occupant?.player === team;
@@ -25,7 +27,15 @@ function legalTarget(battle: Battle, team: Player, target: Position, effect: (ty
   return battle.phase === "combat" || (team === "blue" ? target.y >= battle.height - 2 : target.y < 2);
 }
 
-function applyCard(battle: Battle, team: Player, play: CardPlay): { state: Battle; message: string; unit?: Unit } | undefined {
+type CardPlan = Resolution & {
+  message: string;
+  unit?: Unit;
+  ready: boolean;
+  rallyTargets: Unit[];
+  deferred: Trigger[];
+};
+
+function applyCard(battle: Battle, team: Player, play: CardPlay): CardPlan | undefined {
   const card = playableDefinition(battle, team, play.cardId);
   if (!card || !legalTarget(battle, team, play.target, card.effect)) return;
   const target = { ...play.target };
@@ -47,6 +57,7 @@ function applyCard(battle: Battle, team: Player, play: CardPlay): { state: Battl
         id: play.cardId, player: team, kind: effect.kind, ...effect.attributes, ...target,
         maxDefence: effect.attributes.defence,
         ...(effect.abilities && { abilities: effect.abilities.map((definition) => ({ definition, origin: "innate" as const })) }),
+        ...(effect.abilities?.some(({ kind }) => kind === "shield") && { statuses: [{ kind: "shield" }] }),
         readyRound: battle.phase === "combat" ? battle.turn + 1 : undefined,
       };
       state = { ...state, units: [...state.units, unit] };
@@ -67,23 +78,49 @@ function applyCard(battle: Battle, team: Player, play: CardPlay): { state: Battl
       break;
     }
   }
-  return { state, message, unit };
+  const cardEvent: ResolutionEvent = {
+    kind: "card", message, state, actions: [{ unitId: unit?.id ?? play.cardId, from: target, to: target }],
+  };
+  const rallies: Trigger[] = unit && effect.type === "deploy" ? activeAbilities(unit).flatMap((ability): Trigger[] =>
+    ability.kind === "rally" ? [{
+      trigger: "rally", source: unit!, targeting: ability.targeting, effect: ability.effect, selectedId: play.rallyTargetId,
+    }] : [],
+  ) : [];
+  const deferred = battle.phase === "setup" ? rallies.filter(({ targeting }) =>
+    targeting.mode === "automatic" && "eligible" in targeting && targeting.eligible === "enemy",
+  ) : [];
+  const manual = rallies.filter(({ targeting }) => targeting.mode === "manual");
+  if (manual.length > 1) return { state: battle, unit, message, ready: false, rallyTargets: [], deferred: [], events: [],
+    error: "This card defines more than one manual Rally." };
+  const rallyTargets = manual.flatMap(({ targeting, source }) =>
+    targeting.mode === "manual" ? eligibleFighters(state.units, source, targeting) : [],
+  );
+  const ready = play.rallyTargetId ? rallyTargets.some(({ id }) => id === play.rallyTargetId) : !rallyTargets.length;
+  if (!ready) return { state, unit, message, ready, rallyTargets, deferred, events: [] };
+
+  const resolved = resolveEffects(state, rallies.filter((rally) => !deferred.includes(rally)));
+  return {
+    state: resolved.error ? battle : resolved.state, message, unit, rallyTargets, deferred,
+    ready: !resolved.error, error: resolved.error, events: resolved.error ? [] : [cardEvent, ...resolved.events],
+  };
 }
 
 // Opening plans apply only to a temporary copy until both players lock them.
-function applyOpeningPlan(battle: Battle, team: Player): Battle {
+function applyOpeningPlan(battle: Battle, team: Player) {
   let projected = battle;
+  const deferred: Trigger[] = [];
   for (const play of battle.setup[team].plays) {
     const result = applyCard(projected, team, play);
-    if (!result) throw new Error("Invalid stored opening play");
+    if (!result?.ready) throw new Error("Invalid stored opening play");
     projected = result.state;
+    deferred.push(...result.deferred);
   }
-  return projected;
+  return { state: projected, deferred };
 }
 
 export function openingView(battle: Battle, team: Player): Battle {
   if (battle.phase !== "setup") return battle;
-  const projected = applyOpeningPlan(battle, team);
+  const { state: projected } = applyOpeningPlan(battle, team);
   const opponent = otherTeam(team);
   return {
     ...projected,
@@ -109,29 +146,35 @@ export function cardTargets(battle: Battle, cardId: string): Position[] {
   return tiles;
 }
 
-export function previewCard(battle: Battle, play: CardPlay) {
+export function planCard(battle: Battle, play: CardPlay) {
   if (!canPlan(battle)) return;
   return applyCard(openingView(battle, battle.activeTeam), battle.activeTeam, play);
 }
 
+export function previewCard(battle: Battle, play: CardPlay) {
+  const plan = planCard(battle, play);
+  return plan?.ready ? plan : undefined;
+}
+
 export function playCard(battle: Battle, play: CardPlay): Resolution {
-  const preview = previewCard(battle, play);
-  if (!preview) return { state: battle, events: [] };
+  const preview = planCard(battle, play);
+  if (!preview?.ready) return { state: battle, events: [], error: preview?.error };
   if (battle.phase === "setup") {
     const team = battle.activeTeam;
     const plan = battle.setup[team];
     return {
       state: {
         ...battle,
-        setup: { ...battle.setup, [team]: { ...plan, plays: [...plan.plays, { cardId: play.cardId, target: { ...play.target } }] } },
+        setup: { ...battle.setup, [team]: {
+          ...plan, plays: [...plan.plays, { ...play, target: { ...play.target } }],
+        } },
       },
       events: [],
     };
   }
 
   assertValidBattle(preview.state);
-  const action = { unitId: preview.unit?.id ?? play.cardId, from: play.target, to: play.target };
-  return { state: preview.state, events: [{ kind: "card", message: preview.message, actions: [action], state: preview.state }] };
+  return { state: preview.state, events: preview.events };
 }
 
 export function undoSetup(battle: Battle): Battle {
@@ -175,15 +218,25 @@ export function commitSetup(battle: Battle, chooseFirst: () => Player): Resoluti
   };
   if (!state.setup[opponent].committed) return { state, events: [] };
 
-  const deployed = applyOpeningPlan(applyOpeningPlan(state, "blue"), "red");
-  const firstTeam = chooseFirst();
-  const started = startTurn({
-    ...deployed, phase: "combat", firstTeam,
+  const cyan = applyOpeningPlan(state, "blue");
+  const magenta = applyOpeningPlan(state, "red");
+  const deployed: Battle = {
+    ...state,
+    units: [...cyan.state.units, ...magenta.state.units],
+    obstacles: [...cyan.state.obstacles, ...magenta.state.obstacles.slice(state.obstacles.length)],
+    resources: { blue: cyan.state.resources.blue, red: magenta.state.resources.red },
     setup: { blue: { plays: [], committed: true }, red: { plays: [], committed: true } },
-  }, firstTeam, 1);
+  };
+  const revealed = resolveEffects(deployed, [...cyan.deferred, ...magenta.deferred]);
+  if (revealed.error) return { state: battle, events: [], error: revealed.error };
+  const firstTeam = chooseFirst();
+  const started = finishCombat(startTurn({ ...revealed.state, phase: "combat", firstTeam }, firstTeam, 1));
   assertValidBattle(started);
   return {
     state: started,
-    events: [{ kind: "setup", message: `Both openings revealed. ${teamName(firstTeam)} takes the first combat turn.`, actions: [], state: started }],
+    events: revealed.events.length ? [
+      { kind: "setup", message: "Both openings revealed.", actions: [], state: deployed },
+      ...revealed.events,
+    ] : [{ kind: "setup", message: `Both openings revealed. ${teamName(firstTeam)} takes the first combat turn.`, actions: [], state: started }],
   };
 }

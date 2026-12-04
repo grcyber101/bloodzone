@@ -21,8 +21,9 @@ export type Unit = Position & Attributes & {
   readyRound?: number;
 };
 export type CardDefinitionId = UnitKind | "barricade" | "armour" | "firepower";
-export type CardInstance = { id: string; definitionId: CardDefinitionId };
-export type CardPlay = { cardId: string; target: Position };
+export type Deck = "prototype" | "mechanics";
+export type CardInstance = { id: string; definitionId: CardDefinitionId; deck?: Deck };
+export type CardPlay = { cardId: string; target: Position; rallyTargetId?: string };
 export type Resources = { actions: number; hand: CardInstance[] };
 export type OpeningPlan = { plays: CardPlay[]; committed: boolean };
 
@@ -52,7 +53,7 @@ export type Command =
   | ({ type: "play-card" } & CardPlay)
   | { type: "undo-setup" }
   | { type: "commit-setup" };
-export type EventKind = "move" | "shot" | "damage" | "knockout" | "card" | "setup";
+export type EventKind = "move" | "shot" | "damage" | "knockout" | "card" | "setup" | "ability";
 export type Action = {
   unitId: string;
   from: Position;
@@ -65,5 +66,10 @@ export type ResolutionEvent = {
   actions: Action[];
   state: Battle;
   damage?: DamageResult;
+  trigger?: "rally" | "aftershock" | "counter";
+  feedback?: string;
+  // These fighters remain visible until the wave's joint knockout frame.
+  pendingKnockouts?: readonly Unit[];
+  knockouts?: readonly Unit[];
 };
-export type Resolution = { state: Battle; events: ResolutionEvent[] };
+export type Resolution = { state: Battle; events: ResolutionEvent[]; error?: string };

@@ -1,9 +1,10 @@
+import { effectiveAttribute } from "./abilities";
 import { inBounds } from "./battle";
 import { key, movementNeighbors } from "./config";
 import type { Battle, Position, Unit } from "./types";
 
 // Eight-way BFS. Only empty floor tiles can be entered.
-export function movementPaths(battle: Battle, unit: Unit): Map<string, Position[]> {
+export function movementPaths(battle: Battle, unit: Unit, allowance = effectiveAttribute(unit, "movement")): Map<string, Position[]> {
   const blocked = new Set([...battle.units, ...battle.obstacles].map(key));
   blocked.add(key(unit));
   const paths = new Map<string, Position[]>();
@@ -12,7 +13,7 @@ export function movementPaths(battle: Battle, unit: Unit): Map<string, Position[
   ];
 
   for (const { position, path } of queue) {
-    if (path.length >= unit.movement) continue;
+    if (path.length >= allowance) continue;
     for (const next of movementNeighbors(position)) {
       const id = key(next);
       if (!inBounds(battle, next) || blocked.has(id) || paths.has(id)) continue;

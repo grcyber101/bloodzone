@@ -1,10 +1,22 @@
-import type { Battle, MatchWinner, Unit } from "./types";
+import { activeAbilities, eligibleFighters, hasShield, isEnraged, type EffectPayload, type Targeting } from "./abilities";
+import { coordinate, UNIT_DEFINITIONS } from "./config";
+import type { Battle, MatchWinner, ResolutionEvent, Unit } from "./types";
 
-export type DamageEffect = {
-  kind: "direct-attack" | "ability";
+type TriggerName = NonNullable<ResolutionEvent["trigger"]>;
+type EffectTarget = { source: Readonly<Unit>; targetId: string; trigger?: TriggerName };
+export type DamageEffect = EffectTarget & { kind: "direct-attack" | "ability"; amount: number };
+type AppliedEffect = DamageEffect | (EffectTarget & {
+  kind: "effect";
+  payload: Exclude<EffectPayload, { type: "damage" }>;
+});
+export type Trigger = {
   source: Readonly<Unit>;
-  targetId: string;
-  amount: number;
+  trigger: TriggerName;
+  targeting: Targeting;
+  effect: EffectPayload;
+  selectedId?: string;
+  attackerId?: string;
+  attackTargetId?: string;
 };
 
 export type DamageResult = {
@@ -18,41 +30,133 @@ export type DamageResult = {
   targetBefore: Readonly<Unit>;
 };
 
-type DamageWave = {
-  snapshot: Readonly<Battle>;
-  damage: readonly DamageResult[];
-  state: Battle;
-};
+type Wave = { snapshot: Battle; damage: DamageResult[]; state: Battle; events: ResolutionEvent[]; next: Trigger[] };
+type EffectRequest = AppliedEffect | Trigger;
+const waveLimit = 64;
+const effectLimit = 4096;
+const triggerName = { rally: "Rally", aftershock: "Aftershock", counter: "Counter" };
 
-function resolveDamageWave(snapshot: Battle, effects: readonly DamageEffect[]): DamageWave {
+function targets(battle: Battle, request: Trigger): string[] {
+  const { targeting, source } = request;
+  if ("target" in targeting) {
+    const id = targeting.target === "self" ? source.id
+      : targeting.target === "attacker" ? request.attackerId : request.attackTargetId;
+    return id ? [id] : [];
+  }
+  const eligible = eligibleFighters(battle.units, source, targeting);
+  if (targeting.mode === "manual") return eligible.filter((unit) => unit.id === request.selectedId).map((unit) => unit.id);
+  return (targeting.all ? eligible : eligible.slice(0, 1)).map((unit) => unit.id);
+}
+
+function bindTargets(snapshot: Battle, request: EffectRequest): AppliedEffect[] {
+  if ("kind" in request) return [request];
+  return targets(snapshot, request).map((targetId) => {
+    const { source, trigger, effect } = request;
+    return effect.type === "damage"
+      ? { kind: "ability", amount: effect.amount, source, trigger, targetId }
+      : { kind: "effect", payload: effect, source, trigger, targetId };
+  });
+}
+
+function validAmount(amount: number) {
+  return Number.isSafeInteger(amount) && amount >= 0;
+}
+
+function updateFighter(unit: Unit, effect: AppliedEffect): { unit: Unit; feedback?: string; damage?: DamageResult } {
+  if (effect.kind !== "effect") {
+    if (!validAmount(effect.amount)) throw new ResolutionFailure("Invalid damage amount.");
+    const absorbed = effect.amount > 0 && hasShield(unit) ? effect.amount : 0;
+    const actual = Math.min(effect.amount - absorbed, unit.defence);
+    const updated = { ...unit, defence: unit.defence - actual };
+    if (absorbed) updated.statuses = unit.statuses?.filter((status) => status.kind !== "shield");
+    return {
+      unit: updated, feedback: absorbed ? "SHIELD USED" : undefined,
+      damage: {
+        kind: effect.kind, source: { ...effect.source }, targetId: unit.id, targetBefore: { ...unit },
+        attempted: effect.amount, actual, absorbed, knockout: updated.defence === 0,
+      },
+    };
+  }
+  const payload = effect.payload;
+  if (payload.type === "heal") {
+    if (!validAmount(payload.amount)) throw new ResolutionFailure("Invalid healing amount.");
+    const defence = Math.min(unit.maxDefence, unit.defence + payload.amount);
+    return { unit: { ...unit, defence }, feedback: "+" + (defence - unit.defence) + " DEF" };
+  }
+  if (payload.type === "status" || (payload.type === "grant" && payload.ability.kind === "shield")) {
+    if (payload.type === "status" && payload.status !== "shield") throw new ResolutionFailure("Unsupported status.");
+    return { unit: hasShield(unit) ? unit : { ...unit, statuses: [...unit.statuses ?? [], { kind: "shield" }] }, feedback: "SHIELD" };
+  }
+  if (payload.type !== "grant" || !["rally", "aftershock", "enrage", "counter"].includes(payload.ability.kind))
+    throw new ResolutionFailure("Unsupported ability grant.");
+  return {
+    unit: { ...unit, abilities: [...unit.abilities ?? [], { origin: "granted", sourceId: effect.source.id, definition: payload.ability }] },
+    feedback: payload.ability.kind.toUpperCase(),
+  };
+}
+
+function resolveWave(snapshot: Battle, effects: readonly AppliedEffect[]): Wave {
   const working = new Map(snapshot.units.map((unit) => [unit.id, unit]));
   const damage: DamageResult[] = [];
+  const events: ResolutionEvent[] = [];
+  const defeated: Unit[] = [];
+  const board = (): Battle => ({
+    ...snapshot, units: snapshot.units.map((unit) => working.get(unit.id)!).filter((unit) => unit.defence > 0),
+    activation: snapshot.activation && !working.get(snapshot.activation.unitId)?.defence ? null : snapshot.activation,
+  });
 
   for (const effect of effects) {
-    if (!Number.isInteger(effect.amount) || effect.amount < 0) throw new Error("Invalid damage amount");
     const target = working.get(effect.targetId);
-    if (!target || target.defence === 0) continue;
-    const actual = Math.min(effect.amount, target.defence);
-    const defence = target.defence - actual;
-    working.set(target.id, { ...target, defence });
-    damage.push({
-      kind: effect.kind,
-      source: { ...effect.source },
-      targetId: target.id,
-      attempted: effect.amount,
-      actual,
-      absorbed: 0,
-      knockout: defence === 0,
-      targetBefore: { ...target },
+    if (!target?.defence) continue;
+    const changed = updateFighter(target, effect);
+    working.set(target.id, changed.unit);
+    const hit = changed.damage;
+    if (hit) damage.push(hit);
+    if (hit?.knockout) defeated.push(changed.unit);
+    const label = effect.trigger ? triggerName[effect.trigger] + " · " : "";
+    const enrage = changed.unit.defence > 0 && isEnraged(target) !== isEnraged(changed.unit)
+      ? (isEnraged(changed.unit) ? "ENRAGE ON" : "ENRAGE OFF") : undefined;
+    const feedback = [changed.feedback, enrage].filter(Boolean).join(" · ") || undefined;
+    const impact = hit ? (hit.absorbed ? " absorbs " + hit.absorbed + " damage with Shield." : " takes " + hit.attempted + " damage.")
+      : " · " + changed.feedback;
+    events.push({
+      kind: hit ? "damage" : "ability", message: label + coordinate(target) + impact + (enrage ? " " + enrage + "." : ""),
+      state: board(), trigger: effect.trigger, feedback, damage: hit,
+      pendingKnockouts: defeated.slice(),
+      actions: [{ unitId: effect.source.id, from: effect.source, to: target, amount: hit?.actual }],
     });
   }
 
-  const units = [...working.values()].filter((unit) => unit.defence > 0);
-  const activation = units.some((unit) => unit.id === snapshot.activation?.unitId) ? snapshot.activation : null;
-  return { snapshot, damage, state: { ...snapshot, units, activation } };
+  const state = board();
+  const next: Trigger[] = [];
+  for (const hit of damage) {
+    const survivor = working.get(hit.targetId);
+    if (hit.knockout) {
+      for (const ability of activeAbilities(hit.targetBefore)) {
+        if (ability.kind === "aftershock") next.push({
+          source: hit.targetBefore, trigger: "aftershock", targeting: ability.targeting,
+          effect: ability.effect, attackerId: hit.source.id, attackTargetId: hit.targetId,
+        });
+      }
+    } else if (hit.kind === "direct-attack" && hit.attempted > 0 && survivor?.defence) {
+      for (const ability of activeAbilities(survivor)) {
+        if (ability.kind === "counter") next.push({
+          source: survivor, trigger: "counter", targeting: { mode: "automatic", target: "attacker" },
+          effect: { type: "damage", amount: ability.damage }, attackerId: hit.source.id,
+        });
+      }
+    }
+  }
+  const lethal = damage.filter((hit) => hit.knockout);
+  if (lethal.length) events.push({
+    kind: "knockout", state, damage: lethal[0], knockouts: defeated,
+    message: lethal.map(({ targetBefore }) => UNIT_DEFINITIONS[targetBefore.kind].name + " knocked out.").join(" "),
+    actions: lethal.map(({ source, targetBefore }) => ({ unitId: source.id, from: source, to: targetBefore })),
+  });
+  return { snapshot, state, damage, events, next };
 }
 
-function finishCombat(battle: Battle): Battle {
+export function finishCombat(battle: Battle): Battle {
   const cyan = battle.units.some((unit) => unit.player === "blue");
   const magenta = battle.units.some((unit) => unit.player === "red");
   if (cyan && magenta) return battle;
@@ -60,22 +164,38 @@ function finishCombat(battle: Battle): Battle {
   return { ...battle, phase: "complete", winner, activation: null };
 }
 
-// Callers resolve targets against one snapshot before handing a wave to the executor.
-export function resolveDamageTransaction(
-  initial: Battle,
-  initiatingEffects: readonly DamageEffect[],
-  nextWave?: (resolved: DamageWave) => readonly DamageEffect[],
-): { state: Battle; waves: DamageWave[] } {
-  const waves: DamageWave[] = [];
-  if (initial.phase !== "combat" || !initiatingEffects.length) return { state: initial, waves };
+class ResolutionFailure extends Error {}
 
+export function resolveEffects(
+  initial: Battle,
+  initiatingEffects: readonly EffectRequest[],
+  nextWave?: (resolved: Wave) => readonly EffectRequest[],
+): { state: Battle; waves: Wave[]; events: ResolutionEvent[]; error?: string } {
+  const waves: Wave[] = [];
+  const events: ResolutionEvent[] = [];
+  if (initial.phase === "complete" || !initiatingEffects.length) return { state: initial, waves, events };
   let state = initial;
   let queued = initiatingEffects;
-  while (queued.length) {
-    const wave = resolveDamageWave(state, queued);
-    waves.push(wave);
-    state = wave.state;
-    queued = nextWave?.(wave) ?? [];
+  let effectCount = 0;
+
+  try {
+    while (queued.length) {
+      if (waves.length >= waveLimit || queued.length > effectLimit)
+        throw new ResolutionFailure("Effect resolution exceeded its safety limit.");
+      const effects = queued.flatMap((request) => bindTargets(state, request));
+      effectCount += effects.length;
+      if (effectCount > effectLimit) throw new ResolutionFailure("Effect resolution exceeded its safety limit.");
+      const wave = resolveWave(state, effects);
+      waves.push(wave);
+      events.push(...wave.events);
+      state = wave.state;
+      queued = [...wave.next, ...nextWave?.(wave) ?? []];
+    }
+    if (state.phase === "combat") state = finishCombat(state);
+    if (events.length) events[events.length - 1] = { ...events[events.length - 1], state };
+    return { state, waves, events };
+  } catch (error) {
+    if (!(error instanceof ResolutionFailure)) throw error;
+    return { state: initial, waves: [], events: [], error: error.message };
   }
-  return { state: finishCombat(state), waves };
 }

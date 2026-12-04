@@ -48,9 +48,11 @@ export type SceneMatch = {
   cardGhost?: Unit;
   cardObstacle?: Position;
   route?: Position[];
-  aim?: { from: Position; to: Position; amount?: number; current: number; remaining: number; knockout: boolean };
+  aim?: { from: Position; to: Position; amount?: number; current: number; remaining: number; knockout: boolean; absorbed?: number };
+  forecastLines: string[];
+  rallyPreview?: Position;
   event?: ResolutionEvent;
-  defeatedFighter?: string;
+  defeatedFighters: string[];
   eventMs: number;
   fast: boolean;
   resolving: boolean;

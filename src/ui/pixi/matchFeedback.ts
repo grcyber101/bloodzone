@@ -1,4 +1,4 @@
-import { same } from "../../engine/config";
+import { coordinate, same, teamName } from "../../engine/config";
 import { isAvailable } from "../../engine/resolve";
 import type { Action, Battle, ResolutionEvent, Unit } from "../../engine/types";
 import type { EditableDraft } from "./activationDraft";
@@ -28,15 +28,28 @@ export function attackForecast(draft: EditableDraft | null, shot?: Action) {
 
 export function playbackFrame(events: ResolutionEvent[], index: number) {
   const event = events[index];
-  if (event?.kind !== "damage" || !event.damage?.knockout) return event?.state;
-  // Keep the zero-Defence fighter on screen until the following knockout starts.
-  return { ...event.state, units: [...event.state.units, { ...event.damage.targetBefore, defence: 0 }] };
+  if (!event?.pendingKnockouts?.length) return event?.state;
+  return { ...event.state, units: [...event.state.units, ...event.pendingKnockouts] };
 }
 
-export function knockoutVictimId(event: ResolutionEvent | undefined, previousUnits: readonly Unit[]) {
-  if (event?.kind !== "knockout" || !event.damage?.knockout) return undefined;
-  const id = event.damage.targetId;
-  return previousUnits.some((unit) => unit.id === id) ? id : undefined;
+export function knockoutVictimIds(event: ResolutionEvent | undefined, previousUnits: readonly Unit[]) {
+  return event?.knockouts?.filter(({ id }) => previousUnits.some((unit) => unit.id === id)).map(({ id }) => id) ?? [];
+}
+
+export function abilityForecast(result: EditableDraft["confirmation"] | undefined): string[] {
+  if (!result) return [];
+  const lines = result.events.flatMap((event) => {
+    if (!event.trigger && !event.damage?.absorbed) return [];
+    const target = event.actions[0]?.to;
+    if (!target || event.kind === "knockout") return [];
+    const hit = event.damage;
+    const effect = event.trigger ? event.trigger.toUpperCase() + " · " : "";
+    return [effect + coordinate(target) + " " + (hit?.absorbed ? "SHIELD USED" :
+      hit ? `−${hit.actual} DEF → ${hit.knockout ? "KO" : hit.targetBefore.defence - hit.actual}` : event.feedback ?? "")];
+  });
+  const winner = result.state.winner;
+  if (winner) lines.push(winner === "draw" ? "MATCH DRAW" : `${teamName(winner).toUpperCase()} WINS`);
+  return lines;
 }
 
 const signals = { deploy: 14, confirm: 9, damage: 17, knockout: [18, 24, 26] };

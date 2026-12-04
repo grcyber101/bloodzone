@@ -1,6 +1,6 @@
 import { createResources } from "./cardDefinitions";
 import { RULES, key } from "./config";
-import type { Battle, Position } from "./types";
+import type { Battle, Deck, Position } from "./types";
 export const inBounds = (b: Pick<Battle, "width" | "height">, p: Position) =>
   Number.isInteger(p.x) &&
   Number.isInteger(p.y) &&
@@ -11,6 +11,7 @@ export const inBounds = (b: Pick<Battle, "width" | "height">, p: Position) =>
 export function createBattle(
   width: number = RULES.width,
   height: number = RULES.height,
+  deck: Deck = "prototype",
 ): Battle {
   if (
     !Number.isInteger(width) ||
@@ -30,7 +31,7 @@ export function createBattle(
       : [];
   return {
     phase: "setup",
-    resources: { blue: createResources("blue"), red: createResources("red") },
+    resources: { blue: createResources("blue", deck), red: createResources("red", deck) },
     setup: { blue: { plays: [], committed: false }, red: { plays: [], committed: false } },
     width, height, units: [], obstacles,
     turn: 1, firstTeam: "blue", activeTeam: "blue",

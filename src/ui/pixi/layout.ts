@@ -16,14 +16,15 @@ export const turnArea = {
 };
 export const cardFace = { x: -39, y: -59, width: 78, height: 111 };
 export const cardPreviewSize = { width: 256, height: 342 };
-export const fighterPreviewSize = { width: 202, height: 76 };
+export const fighterPreviewSize = { width: 242, height: 76 };
 export const cycleArea = { ...ownPlate, width: ownPlate.width - 64 };
 
-export function fighterPreviewPlacement(origin: Position): Position {
-  const { width, height } = fighterPreviewSize;
+export function fighterPreviewPlacement(origin: Position, height = fighterPreviewSize.height): Position {
+  const { width } = fighterPreviewSize;
+  const above = origin.y - height - 32;
   return {
     x: Math.max(8, Math.min(sceneWidth - width - 8, origin.x - width / 2)),
-    y: origin.y - height - 32,
+    y: above >= 0 ? above : Math.min(ownPlate.y - height - 8, origin.y + 26),
   };
 }
 

@@ -1,6 +1,6 @@
 import { UNIT_DEFINITIONS } from "./config";
 import type { AbilityDefinition } from "./abilities";
-import type { Attributes, CardDefinitionId, Player, Resources, UnitKind } from "./types";
+import type { Attributes, CardDefinitionId, CardInstance, Deck, Player, Resources, UnitKind } from "./types";
 
 export const ACTIONS = {
   starting: 5,
@@ -23,12 +23,12 @@ type CardDefinition = {
   effect: CardEffect;
 };
 
-function character(id: UnitKind, cost: number): CardDefinition {
+function character(id: UnitKind, cost: number, abilities?: readonly AbilityDefinition[]): CardDefinition {
   const { name, ...attributes } = UNIT_DEFINITIONS[id];
   return {
     id, name, cost, category: "Character",
     description: "Deploy on your home row. Combat reinforcements wait until your next turn.",
-    effect: { type: "deploy", kind: id, attributes },
+    effect: { type: "deploy", kind: id, attributes, ...(abilities && { abilities }) },
   };
 }
 
@@ -44,7 +44,7 @@ export const CARDS: Record<CardDefinitionId, CardDefinition> = {
   },
   armour: {
     id: "armour", name: "Armour", category: "Special", cost: 1,
-    description: "Permanently add 4 to a friendly character's current Defence.",
+    description: "Permanently add 4 to a friendly fighter's current and maximum Defence.",
     effect: { type: "boost", attribute: "defence", amount: 4 },
   },
   firepower: {
@@ -54,14 +54,33 @@ export const CARDS: Record<CardDefinitionId, CardDefinition> = {
   },
 };
 
+const mechanicsCards = {
+  ...CARDS,
+  runner: character("runner", 1, [{ kind: "shield", status: "shield" }]),
+  brawler: character("brawler", 2, [{
+    kind: "enrage", condition: "below-maximum-defence", modifier: { type: "attribute", attribute: "attack", amount: 2 },
+  }]),
+  gunner: character("gunner", 2, [{
+    kind: "aftershock", trigger: "knocked-out", targeting: { mode: "automatic", eligible: "enemy", condition: "adjacent", all: true },
+    effect: { type: "damage", amount: 3 },
+  }]),
+  enforcer: character("enforcer", 4, [
+    { kind: "counter", trigger: "survived-positive-attack", damage: 2 },
+    { kind: "rally", trigger: "played-from-hand", targeting: { mode: "manual", eligible: "friendly", excludeSelf: true },
+      effect: { type: "status", status: "shield" } },
+  ]),
+};
+
+export const cardDefinition = (card: CardInstance) => (card.deck === "mechanics" ? mechanicsCards : CARDS)[card.definitionId];
+
 const startingDeck: CardDefinitionId[] = [
   "runner", "runner", "brawler", "brawler", "gunner", "gunner",
   "enforcer", "barricade", "armour", "firepower",
 ];
 
-export function createResources(team: Player): Resources {
+export function createResources(team: Player, deck: Deck): Resources {
   return {
     actions: ACTIONS.starting,
-    hand: startingDeck.map((definitionId, i) => ({ id: `${team}-card-${i}`, definitionId })),
+    hand: startingDeck.map((definitionId, i) => ({ id: `${team}-card-${i}`, definitionId, ...(deck === "mechanics" && { deck }) })),
   };
 }

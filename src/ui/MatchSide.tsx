@@ -1,5 +1,6 @@
 import type { PointerEvent } from "react";
-import { CARDS } from "../engine/cardDefinitions";
+import { abilityDescription, effectiveAttribute } from "../engine/abilities";
+import { cardDefinition } from "../engine/cardDefinitions";
 import { coordinate, teamName, UNIT_DEFINITIONS as D } from "../engine/config";
 import type { CardDefinitionId, CardInstance, Player, Unit } from "../engine/types";
 import { Symbol } from "./Symbol";
@@ -29,7 +30,7 @@ const cardNames: Record<CardDefinitionId, string> = {
 };
 
 export function MatchSide({ team, unit, actions, count, hand, selectedCard, onCard, onCardPointerDown, locked, opponent, onTurn }: MatchSideProps) {
-  const selected = selectedCard && CARDS[selectedCard.definitionId];
+  const selected = selectedCard && cardDefinition(selectedCard);
   const attributes = unit ?? (selected?.effect.type === "deploy" ? selected.effect.attributes : undefined);
   const kind = unit?.kind ?? (selected?.effect.type === "deploy" ? selected.effect.kind : undefined);
   return (
@@ -56,7 +57,7 @@ export function MatchSide({ team, unit, actions, count, hand, selectedCard, onCa
             {stats.map(([field, label, abbreviation]) => (
               <div key={field}>
                 <dt><abbr title={label}>{abbreviation}</abbr></dt>
-                <dd>{attributes[field]}</dd>
+                <dd>{unit ? field === "defence" ? `${unit.defence}/${unit.maxDefence}` : effectiveAttribute(unit, field) : attributes[field]}</dd>
               </div>
             ))}
           </dl>
@@ -65,14 +66,14 @@ export function MatchSide({ team, unit, actions, count, hand, selectedCard, onCa
       {hand ? (
         <div className="hand" role="group" aria-label={`${teamName(team)} hand, ${hand.length} cards`}>
           {hand.map((instance) => {
-            const card = CARDS[instance.definitionId];
+            const card = cardDefinition(instance);
             const affordable = card.cost <= actions;
             return (
               <button key={instance.id} type="button"
                 className={`hand-card card-face category-${card.category.toLowerCase()}${affordable ? "" : " unaffordable"}`}
                 aria-label={`${card.name}, ${card.category}, ${card.cost} ${card.cost === 1 ? "Action" : "Actions"}${affordable ? "" : ", unaffordable"}`}
                 aria-pressed={selectedCard?.id === instance.id}
-                title={card.name}
+                title={[card.name, ...(card.effect.type === "deploy" ? card.effect.abilities?.map(abilityDescription) ?? [] : [])].join(" · ")}
                 disabled={locked}
                 onPointerDown={(event) => onCardPointerDown?.(event, instance.id, affordable)}
                 onClick={(event) => onCard?.(instance.id, event.detail > 0)}>

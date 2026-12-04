@@ -1,23 +1,23 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { playAIMatchTurn, playAISetup } from "../engine/ai";
 import { createBattle } from "../engine/battle";
-import { CARDS } from "../engine/cardDefinitions";
-import { canCommitSetup, cardTargets, isHomeRow, openingView, previewCard } from "../engine/cards";
+import { cardDefinition } from "../engine/cardDefinitions";
+import { canCommitSetup, cardTargets, isHomeRow, openingView, planCard } from "../engine/cards";
 import { attackTargets, attackVision } from "../engine/combat";
 import { coordinate, key, otherTeam, RULES, same, teamName, UNIT_DEFINITIONS as D } from "../engine/config";
 import { movementPaths } from "../engine/movement";
 import { previewActivation, targetsAfterMove, type ActivationCommand } from "../engine/preview";
 import { isAvailable, resolveAction } from "../engine/resolve";
-import type { Battle, Command, Player, Position, Resolution, ResolutionEvent } from "../engine/types";
+import type { Battle, Command, Deck, Player, Position, Resolution, ResolutionEvent } from "../engine/types";
 import { MatchSide } from "./MatchSide";
 import { Symbol } from "./Symbol";
 import { UnitActions } from "./UnitActions";
 import { PixiMatch } from "./pixi/PixiMatch";
 import { advanceActivation, type EditableDraft } from "./pixi/activationDraft";
-import { attackForecast, canConfirm, cancelVibration, fighterAvailability, hapticPreference, knockoutVictimId, nextReadyFighter, playbackFrame, vibrate } from "./pixi/matchFeedback";
+import { abilityForecast, attackForecast, canConfirm, cancelVibration, fighterAvailability, hapticPreference, knockoutVictimIds, nextReadyFighter, playbackFrame, vibrate } from "./pixi/matchFeedback";
 import type { MatchTile, SceneControl } from "./pixi/model";
 
-const eventLabels = { move: "Movement", shot: "Attack", damage: "Damage", knockout: "Knockout", card: "Card", setup: "Opening setup" };
+const eventLabels = { move: "Movement", shot: "Attack", damage: "Damage", knockout: "Knockout", card: "Card", setup: "Opening setup", ability: "Ability" };
 const appendLog = (old: ResolutionEvent[], events: ResolutionEvent[]) =>
   [...old, ...events].slice(-160);
 
@@ -36,7 +36,9 @@ function beginPlayback(
 
 export default function App() {
   const [battle, setBattle] = useState(() => createBattle());
-  const [cardDraft, setCardDraft] = useState<{ cardId: string; target?: Position } | null>(null);
+  const [deck, setDeck] = useState<Deck>("prototype");
+  const [cardDraft, setCardDraft] = useState<{ cardId: string; target?: Position; rallyTargetId?: string } | null>(null);
+  const [resolutionError, setResolutionError] = useState<string>();
   const [cardDrag, setCardDrag] = useState<CardDrag | null>(null);
   const [inspectedUnitId, setInspectedUnitId] = useState<string>();
   const [handover, setHandover] = useState<Player | null>(null);
@@ -78,11 +80,10 @@ export default function App() {
     () => setup && !handover ? openingView(battle, viewer) : battle,
     [battle, setup, viewer, handover],
   );
-  const playbackBoard = useMemo(() => pixi && playback ? playbackFrame(playback.result.events, playback.index) : event?.state,
-    [pixi, playback, event]);
-  const defeatedFighter = pixi && playback && event?.kind === "knockout"
-    ? knockoutVictimId(event, playbackFrame(playback.result.events, playback.index - 1)?.units ?? [])
-    : undefined;
+  const playbackBoard = useMemo(() => playback ? playbackFrame(playback.result.events, playback.index) : undefined, [playback]);
+  const defeatedFighters = playback && event?.kind === "knockout"
+    ? knockoutVictimIds(event, playbackFrame(playback.result.events, playback.index - 1)?.units ?? [])
+    : [];
   const shown = playbackBoard ?? draft?.state ?? visible;
   const cyanCount = shown.units.filter((unit) => unit.player === "blue").length;
   const magentaCount = shown.units.length - cyanCount;
@@ -94,14 +95,18 @@ export default function App() {
   const activeCardId = activeCard?.cardId;
   const cardTarget = activeCard?.target;
   const selectedCard = ownResources.hand.find((card) => card.id === activeCardId);
-  const definition = selectedCard && CARDS[selectedCard.definitionId];
-  const legalCardTiles = useMemo(
-    () => !frozen && activeCardId ? new Set(cardTargets(battle, activeCardId).map(key)) : new Set<string>(),
-    [battle, activeCardId, frozen],
-  );
+  const definition = selectedCard && cardDefinition(selectedCard);
+  const rallyTargetId = cardDrag ? undefined : cardDraft?.rallyTargetId;
   const proposal = useMemo(
-    () => activeCardId && cardTarget ? previewCard(battle, { cardId: activeCardId, target: cardTarget }) : undefined,
-    [battle, activeCardId, cardTarget],
+    () => activeCardId && cardTarget ? planCard(battle, { cardId: activeCardId, target: cardTarget, rallyTargetId }) : undefined,
+    [battle, activeCardId, cardTarget, rallyTargetId],
+  );
+  const choosingRally = !!cardDraft?.target && !!proposal?.rallyTargets.length;
+  const legalCardTiles = useMemo(
+    () => !frozen && activeCardId
+      ? new Set((choosingRally ? proposal!.rallyTargets : cardTargets(battle, activeCardId)).map(key))
+      : new Set<string>(),
+    [battle, activeCardId, frozen, choosingRally, proposal],
   );
   const setupReady = setup && !frozen && !activeCard && canCommitSetup(battle);
   const activation = shown.activation;
@@ -133,6 +138,7 @@ export default function App() {
   const shot = draft?.confirmation?.events.find((entry) => entry.kind === "shot")?.actions[0];
   const shotTarget = shot && shown.units.find((unit) => same(unit, shot.to));
   const forecast = attackForecast(draft, shot);
+  const absorbed = draft?.confirmation?.events.find((entry) => entry.kind === "damage" && entry.damage?.kind === "direct-attack")?.damage?.absorbed;
   const eventMs = speed === "fast" ? RULES.fastEventMs : RULES.normalEventMs;
   const playbackMs = pixi && event ? Math.round(eventMs * (event.kind === "shot" ? 0.64 : event.kind === "move" ? 0.77 : 1)) : eventMs;
 
@@ -169,6 +175,7 @@ export default function App() {
 
   function command(action: ActivationCommand | Extract<Command, { type: "cancel" }>) {
     if (frozen || activeCard || setup || (pixi && overlay)) return;
+    setResolutionError(undefined);
     if (action.type === "cancel") setDraft(null);
     else setDraft((old) => pixi ? advanceActivation(battle, old, action) : previewActivation(battle, old, action));
   }
@@ -176,8 +183,10 @@ export default function App() {
   function applyMatchCommand(action: Command) {
     if (frozen || draft || (activeCard && action.type !== "play-card")) return;
     const result = resolveAction(battle, action);
+    setResolutionError(result.error);
+    if (result.error) return;
     if (pixi && action.type === "play-card" && result.state !== battle &&
-        battle.resources[battle.activeTeam].hand.some((card) => card.id === action.cardId && CARDS[card.definitionId].effect.type === "deploy")) {
+        battle.resources[battle.activeTeam].hand.some((card) => card.id === action.cardId && cardDefinition(card).effect.type === "deploy")) {
       vibrate(haptics, "deploy");
     }
     if (result.state !== battle) setInspectedUnitId(undefined);
@@ -224,15 +233,22 @@ export default function App() {
     setCardDrag(null);
     setCardDraft(null);
     const target = drop ? tileAtPointer(event) : undefined;
-    if (target && !overlay) applyMatchCommand({ type: "play-card", cardId: press.cardId, target });
+    if (target && !overlay) dropCard(press.cardId, target);
+  }
+
+  function dropCard(cardId: string, target: Position) {
+    const play = { type: "play-card", cardId, target } as const;
+    const plan = planCard(battle, play);
+    if (plan?.rallyTargets.length && !plan.ready) setCardDraft({ cardId, target });
+    else applyMatchCommand(play);
   }
 
   function confirm() {
-    const pending = cardDraft?.target && proposal ? cardDraft : draft?.confirmation;
+    const pending = cardDraft?.target && proposal?.ready ? cardDraft : draft?.confirmation;
     if (!pending || !canConfirm(pending, lastConfirmation.current, frozen || (pixi && !!overlay))) return;
     lastConfirmation.current = pending;
-    if (cardDraft?.target && proposal) {
-      applyMatchCommand({ type: "play-card", cardId: cardDraft.cardId, target: cardDraft.target });
+    if (cardDraft?.target && proposal?.ready) {
+      applyMatchCommand({ type: "play-card", cardId: cardDraft.cardId, target: cardDraft.target, rallyTargetId });
       setCardDraft(null);
     } else if (draft?.confirmation) {
       setDraft(null);
@@ -251,13 +267,14 @@ export default function App() {
     setPlayback(null);
   }
 
-  function restart() {
+  function restart(nextDeck = deck) {
     setCardDraft(null);
     setHandover(null);
     setDraft(null);
     setInspectedUnitId(undefined);
     setPlayback(null);
-    setBattle(createBattle());
+    setResolutionError(undefined);
+    setBattle(createBattle(battle.width, battle.height, nextDeck));
     setLog([]);
   }
 
@@ -281,11 +298,13 @@ export default function App() {
   const inspectedUnit = (pixi ? !resolving : !frozen && !activeCard && !draft)
     ? shown.units.find((unit) => unit.id === inspectedUnitId) : undefined;
   const cardStatus = definition && (
-    cardDrag ? (proposal ? "Release to play" : "Drag to a target")
-      : proposal ? "Card preview" : definition.cost > ownResources.actions ? "Not enough Actions"
+    cardDrag ? (proposal?.rallyTargets.length ? "Release to choose a Rally target" : proposal?.ready ? "Release to play" : "Drag to a target")
+      : choosingRally && !proposal?.ready ? "Choose a friendly Rally target"
+      : proposal?.ready ? "Card preview" : definition.cost > ownResources.actions ? "Not enough Actions"
       : legalCardTiles.size ? "Choose a target" : "No legal targets"
   );
-  const status = event?.message ?? (
+  const planError = proposal?.error ?? draft?.error ?? resolutionError;
+  const status = event?.message ?? planError ?? (
     handover ? `Pass to ${teamName(handover)}.`
     : definition ? `${definition.name}. ${cardStatus}. ${cardMessage}`
     : setup ? (aiTurn ? "Opponent is planning privately." : "Plan your opening. Deploy at least one character, then commit setup.")
@@ -301,7 +320,7 @@ export default function App() {
     : stage === "review" ? [
         ghost ? `Move to ${coordinate(selected)}` : "Hold position",
         shot && shotTarget
-          ? `Attack ${coordinate(shotTarget)} (−${shot.amount} Defence${(shot.amount ?? 0) >= shotTarget.defence ? ", KO" : ""})`
+          ? `Attack ${coordinate(shotTarget)} (${absorbed ? `Shield absorbs ${absorbed}` : `Defence ${forecast?.current} to ${forecast?.knockout ? "KO" : forecast?.remaining}`})`
           : "No attack",
       ].join(" · ")
     : pixi ? "Tap a highlighted opponent to preview an attack."
@@ -321,7 +340,7 @@ export default function App() {
     const targetLater = !!(stage === "move" && unit && potentialTargets.has(unit.id) && !targetNow);
     const previewHit = !!(shotTarget && unit?.id === shotTarget.id);
     const cardTile = legalCardTiles.has(key(p));
-    const cardPreviewTile = !!(proposal && cardTarget && same(p, cardTarget));
+    const cardPreviewTile = !!(proposal && ((cardTarget && same(p, cardTarget)) || (unit && unit.id === rallyTargetId)));
     const waiting = !!unit && (unit.readyRound ?? 1) > shown.turn;
     const available = !!unit && isAvailable(shown, unit.id);
     const active = !!unit && unit.id === selected?.id;
@@ -337,7 +356,10 @@ export default function App() {
   function interactTile({ p, unit, move, attack, cardTile, disabled }: MatchTile) {
     if (disabled) return;
     setInspectedUnitId(undefined);
-    if (cardDraft && cardTile) setCardDraft({ ...cardDraft, target: p });
+    if (cardDraft && cardTile) {
+      if (choosingRally && unit) setCardDraft({ ...cardDraft, rallyTargetId: unit.id });
+      else setCardDraft({ cardId: cardDraft.cardId, target: p });
+    }
     else if (move) command({ type: "move", target: p });
     else if (unit) command({ type: attack ? "attack" : "select", unitId: unit.id });
   }
@@ -381,7 +403,7 @@ export default function App() {
     ? { label: "Ready", run: () => setHandover(null) }
     : battle.winner ? { label: "Rematch", run: endOrRestart, emphasis: true }
     : resolving && pixi ? { label: "Resolving", run: endOrRestart, disabled: true }
-    : !frozen && cardDraft ? { label: "Confirm", run: confirm, disabled: !proposal, emphasis: true }
+    : !frozen && cardDraft ? { label: choosingRally && !proposal?.ready ? "Aim Rally" : "Confirm", run: confirm, disabled: !proposal?.ready, emphasis: true }
     : setup ? { label: "Commit setup", run: commit, disabled: !setupReady }
     : !frozen && draft?.confirmation ? { label: "Confirm", run: confirm, emphasis: true }
     : !frozen && selected && stage === "move" ? { label: "Hold", run: () => command({ type: "hold" }) }
@@ -429,14 +451,17 @@ export default function App() {
         cardGhost: definition?.effect.type === "deploy" ? proposal?.unit : undefined,
         cardObstacle: definition?.effect.type === "barricade" && proposal ? cardTarget : undefined,
         route: ghost && draft ? [ghost, ...draft.movement.map((entry) => entry.actions[0].to)] : undefined,
-        aim: shot && forecast ? { ...shot, ...forecast } : undefined,
-        event, defeatedFighter, eventMs: playbackMs, fast: speed === "fast", resolving, confirmed: playback?.index === -1 && !aiTurn && !setup,
+        aim: shot && forecast ? { ...shot, ...forecast, absorbed } : undefined,
+        rallyPreview: proposal?.rallyTargets.find((unit) => unit.id === rallyTargetId),
+        forecastLines: planError ? [planError] : abilityForecast(draft?.confirmation ?? (proposal?.ready ? proposal : undefined)),
+        event, defeatedFighters, eventMs: playbackMs, fast: speed === "fast", resolving, confirmed: playback?.index === -1 && !aiTurn && !setup,
         handover, status, turnLabel: setup ? "OPENING SETUP" : `ROUND ${shown.turn} / ${teamName(shown.activeTeam)}`,
         turn: shown.phase === "setup" ? 0 : shown.turn, winner: battle.winner, controls, turnControl, cycleFighter,
         ready: shown.activeTeam === viewer ? ready : 0, manual,
         onTile: interactTile,
         onCard: (cardId) => {
           if (frozen || draft) return;
+          setResolutionError(undefined);
           setInspectedUnitId(undefined);
           setCardDraft((current) => current?.cardId === cardId && !current.target ? null : { cardId });
         },
@@ -459,7 +484,7 @@ export default function App() {
         },
         onDrop: (cardId, target) => {
           setCardDrag(null);
-          if (target && !overlay) applyMatchCommand({ type: "play-card", cardId, target });
+          if (target && !overlay) dropCard(cardId, target);
         },
         onFallback: () => { resetSceneInteraction(); setPixi(false); },
       }} /> : <>
@@ -588,7 +613,7 @@ export default function App() {
           ) : !frozen && cardDraft ? (
             <div className="activation-actions">
               <button onClick={cancelCard}>Cancel</button>
-              <button className="resolve-button" disabled={!proposal} onClick={confirm}>Confirm</button>
+              <button className="resolve-button" disabled={!proposal?.ready} onClick={confirm}>{choosingRally && !proposal?.ready ? "Aim Rally" : "Confirm"}</button>
             </div>
           ) : cardDrag ? null : !frozen && setup ? (
             <div className="activation-actions">
@@ -686,11 +711,17 @@ export default function App() {
                   <option value="fast">Fast</option>
                 </select>
               </label>
+              <label>Match deck
+                <select value={deck} onChange={(event) => setDeck(event.target.value === "mechanics" ? "mechanics" : "prototype")}>
+                  <option value="prototype">Prototype Deck</option>
+                  <option value="mechanics">Mechanics Test Deck</option>
+                </select>
+              </label>
               {pixi && <label><input type="checkbox" checked={haptics} onChange={(event) => setHaptics(event.target.checked)} /> Haptic feedback</label>}
               <button className="restart" onClick={() => {
                 restart();
                 dialogRef.current?.close();
-              }}>Rematch</button>
+              }}>{deck === "mechanics" ? "Start Mechanics Test Deck" : "Rematch"}</button>
               <div className="log-heading"><h3>Resolution journal</h3></div>
               <div className="event-log" tabIndex={0}>
                 {!log.length && <p>No actions resolved yet.</p>}

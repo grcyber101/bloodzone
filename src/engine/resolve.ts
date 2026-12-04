@@ -1,8 +1,9 @@
 import { assertValidBattle, inBounds } from "./battle";
+import { effectiveAttribute } from "./abilities";
 import { commitSetup, playCard, startTurn, undoSetup } from "./cards";
 import { canAttack } from "./combat";
 import { coordinate, key, otherTeam, UNIT_DEFINITIONS } from "./config";
-import { resolveDamageTransaction, type DamageResult } from "./effects";
+import { resolveEffects } from "./effects";
 import { movementPaths } from "./movement";
 import type { Action, Battle, Command, Player, Resolution, ResolutionEvent } from "./types";
 
@@ -53,9 +54,9 @@ export function resolveAction(
   if (!unit || !isAvailable(initial, unit.id)) return unchanged;
   const name = UNIT_DEFINITIONS[unit.kind].name;
   let state = initial;
-  const emit = (kind: ResolutionEvent["kind"], message: string, action: Action, damage?: DamageResult) => {
+  const emit = (kind: ResolutionEvent["kind"], message: string, action: Action) => {
     assertValidBattle(state);
-    events.push({ kind, message, actions: [action], state, ...(damage && { damage }) });
+    events.push({ kind, message, actions: [action], state });
   };
 
   if (command.type === "move" || command.type === "hold") {
@@ -92,17 +93,12 @@ export function resolveAction(
     unitId: unit.id,
     from: { x: unit.x, y: unit.y },
     to: { x: target.x, y: target.y },
-    amount: unit.attack,
+    amount: effectiveAttribute(unit, "attack"),
   };
-  emit("shot", `${name} attacks ${coordinate(target)}.`, action);
-
-  const resolved = resolveDamageTransaction({ ...initial, activation: null, completed }, [
-    { kind: "direct-attack", source: unit, targetId: target.id, amount: unit.attack },
+  const resolved = resolveEffects({ ...initial, activation: null, completed }, [
+    { kind: "direct-attack", source: unit, targetId: target.id, amount: action.amount },
   ]);
-  const [damage] = resolved.waves[0].damage;
-  state = resolved.waves[0].state;
-  emit("damage", `${coordinate(target)} takes ${unit.attack} damage.`, action, damage);
-  state = resolved.state;
-  if (damage.knockout) emit("knockout", `${UNIT_DEFINITIONS[target.kind].name} knocked out.`, action, damage);
-  return { state, events };
+  if (resolved.error) return { ...unchanged, error: resolved.error };
+  emit("shot", `${name} attacks ${coordinate(target)}.`, action);
+  return { state: resolved.state, events: [...events, ...resolved.events] };
 }

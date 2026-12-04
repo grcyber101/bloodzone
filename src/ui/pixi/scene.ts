@@ -1,5 +1,6 @@
 import { Application, Container, Graphics } from "pixi.js";
-import { CARDS } from "../../engine/cardDefinitions";
+import { effectiveAttribute, hasShield, isEnraged } from "../../engine/abilities";
+import { cardDefinition } from "../../engine/cardDefinitions";
 import { otherTeam, teamName } from "../../engine/config";
 import type { Position, ResolutionEvent, Unit } from "../../engine/types";
 import { arenaArt, cardArt, color, fighterInspection, insignia, inspectionArt, label, obstacleArt, plate, teamColor, teamStrip, turnSwitch } from "./art";
@@ -11,6 +12,7 @@ type UnitNode = {
   node: Container;
   defence: ReturnType<typeof label>;
   ring: Graphics;
+  status: Graphics;
   x: number;
   y: number;
   opacity: number;
@@ -32,9 +34,10 @@ const unitArt = (unit: Unit) => {
   defence.anchor.set(0.5);
   defence.position.set(14.5, 13);
   const ring = new Graphics();
+  const status = new Graphics();
   const node = new Container();
-  node.addChild(ring, body, mark, defence);
-  return { node, defence, ring };
+  node.addChild(ring, body, mark, defence, status);
+  return { node, defence, ring, status };
 };
 
 export async function createMatchScene(host: HTMLElement) {
@@ -130,7 +133,11 @@ export async function createMatchScene(host: HTMLElement) {
   const forecastBacking = new Graphics();
   const forecast = label("", 12, 0xffc1c6, "900");
   forecast.anchor.set(0.5);
-  effects.addChild(forecastBacking, forecast);
+  const abilitySummary = label("", 11, color.white, "800");
+  abilitySummary.style.wordWrap = true;
+  abilitySummary.style.wordWrapWidth = 280;
+  abilitySummary.anchor.set(0.5);
+  effects.addChild(forecastBacking, forecast, abilitySummary);
   const result = new Container();
   const resultBack = plate(new Graphics(), -179, -43, 358, 86, 10).fill(0x18141b).stroke({ color: color.red, width: 2 });
   const resultKicker = label("BLOODZONE  /  FINAL RESULT", 11, color.red, "900");
@@ -216,12 +223,13 @@ export async function createMatchScene(host: HTMLElement) {
   }
 
   function drawPreview(match: SceneMatch) {
-    const signature = JSON.stringify([match.ghost, match.cardGhost, match.cardObstacle, match.route, match.aim]);
+    const signature = JSON.stringify([match.ghost, match.cardGhost, match.cardObstacle, match.route, match.aim, match.forecastLines, match.rallyPreview]);
     if (previewDrawing === signature) return;
     previewDrawing = signature;
     orders.clear();
     forecastBacking.clear();
     forecast.visible = !!match.aim;
+    abilitySummary.visible = match.forecastLines.length > 0;
     for (const child of ghosts.removeChildren()) child.destroy({ children: true });
     for (const unit of [match.ghost, match.cardGhost]) {
       if (!unit) continue;
@@ -251,9 +259,10 @@ export async function createMatchScene(host: HTMLElement) {
       const b = tileCentre(match.aim.to);
       orders.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: 0xff596a, width: 2, alpha: 0.8 });
       orders.circle(b.x, b.y, 17).stroke({ color: 0xff596a, width: 2 });
-      const { current, remaining, knockout, amount } = match.aim;
-      forecast.text = `−${amount ?? 0}   DEF ${current} → ${knockout ? "KO" : remaining}`;
-      forecast.style.fill = knockout ? 0xffa2ad : 0xffd4d7;
+      const { current, remaining, knockout, amount, absorbed } = match.aim;
+      forecast.text = absorbed ? `SHIELD ABSORBS ${absorbed} · DEF ${current} → ${knockout ? "KO" : remaining}`
+        : `−${amount ?? 0}   DEF ${current} → ${knockout ? "KO" : remaining}`;
+      forecast.style.fill = absorbed ? 0x91defd : knockout ? 0xffa2ad : 0xffd4d7;
       const width = Math.ceil(forecast.width) + 16;
       const occupied = match.tiles.flatMap((tile) => tile.unit ? [tileCentre(tile.p)] : []);
       const candidates = [{ x: b.x, y: b.y - 32 }, { x: b.x + width / 2 + 20, y: b.y },
@@ -265,6 +274,22 @@ export async function createMatchScene(host: HTMLElement) {
       forecast.position.set(badge.x, badge.y);
       plate(forecastBacking, badge.x - width / 2, badge.y - 10, width, 20, 5)
         .fill(knockout ? 0x551b2b : 0x211821).stroke({ color: knockout ? 0xff596a : 0xb96472, width: 1 });
+    }
+    if (match.rallyPreview && match.cardGhost) {
+      const from = tileCentre(match.cardGhost);
+      const target = tileCentre(match.rallyPreview);
+      orders.moveTo(from.x, from.y).lineTo(target.x, target.y).stroke({ color: 0x91defd, width: 2, alpha: 0.8 });
+      orders.circle(target.x, target.y, 17).stroke({ color: 0x91defd, width: 2 });
+    }
+    if (abilitySummary.visible) {
+      abilitySummary.text = match.forecastLines.join("\n");
+      const y = match.aim && tileCentre(match.aim.to).y < (arena.y + ownPlate.y) / 2
+        ? ownPlate.y - abilitySummary.height / 2 - 26 : arena.y + abilitySummary.height / 2 + 12;
+      abilitySummary.position.set(sceneWidth / 2, y);
+      const width = abilitySummary.width + 20;
+      const height = abilitySummary.height + 12;
+      plate(forecastBacking, (sceneWidth - width) / 2, y - height / 2, width, height, 5)
+        .fill({ color: 0x191824, alpha: 0.94 }).stroke({ color: 0xb96472, width: 1 });
     }
   }
 
@@ -361,7 +386,7 @@ export async function createMatchScene(host: HTMLElement) {
       const held = peek?.cardId === instance.id;
       card.name.visible = match.hand.length < 8 || index === match.hand.length - 1 || !!drag;
       card.code.visible = !card.name.visible;
-      card.node.alpha = CARDS[instance.definitionId].cost <= match.ownActions ? 1 : 0.59;
+      card.node.alpha = cardDefinition(instance).cost <= match.ownActions ? 1 : 0.59;
       const parent = drag ? foreground : hands;
       if (card.node.parent !== parent) parent.addChild(card.node);
       card.order = drag ? 45 : held ? 20 : index;
@@ -376,7 +401,7 @@ export async function createMatchScene(host: HTMLElement) {
 
   function updateInspection(match: SceneMatch, peek: CardPeek | null) {
     const card = peek ? match.hand.find((entry) => entry.id === peek.cardId) : undefined;
-    const affordable = card ? CARDS[card.definitionId].cost <= match.ownActions : false;
+    const affordable = card ? cardDefinition(card).cost <= match.ownActions : false;
     const signature = card ? `${card.id}:${match.viewer}:${affordable}` : "";
     const position = peek && cardPreviewPlacement(peek.origin);
     if (signature === inspectionKey) {
@@ -409,8 +434,9 @@ export async function createMatchScene(host: HTMLElement) {
     fighterPeekArt?.destroy({ children: true });
     fighterPeekArt = undefined;
     if (!unit || !peek) return;
-    const position = fighterPreviewPlacement(peek.origin);
-    fighterPeekArt = fighterInspection(unit, tile.availability ?? "Unavailable");
+    const panel = fighterInspection(unit, tile.availability ?? "Unavailable");
+    const position = fighterPreviewPlacement(peek.origin, panel.height);
+    fighterPeekArt = panel.node;
     fighterPeekArt.position.set(position.x, position.y);
     fighterPeekArt.zIndex = 46;
     foreground.addChild(fighterPeekArt);
@@ -438,9 +464,17 @@ export async function createMatchScene(host: HTMLElement) {
       fighter.targetDefence = unit.defence;
       if (match.event?.kind !== "damage" || motion.matches) fighter.shownDefence = unit.defence;
       const flags = `${tile.active}${tile.available}${tile.waiting}${tile.attack}${tile.previewHit}${inspected}${tile.completed}`;
-      if (flags === fighter.flags) continue;
-      fighter.flags = flags;
+      const shielded = hasShield(unit);
+      const enrage = isEnraged(unit);
+      const statusFlags = `${flags}${shielded}${enrage}`;
+      if (statusFlags === fighter.flags) continue;
+      fighter.flags = statusFlags;
       fighter.ring.clear();
+      fighter.status.clear();
+      if (shielded) fighter.status.poly([8, -15, 16, -15, 16, -8, 12, -4, 8, -8])
+        .fill(0x192c3c).stroke({ color: 0x91defd, width: 1.5 });
+      if (enrage) fighter.status.moveTo(-14, -2).lineTo(-8, -8).lineTo(-14, -14)
+        .moveTo(-10, -2).lineTo(-4, -8).lineTo(-10, -14).stroke({ color: 0xffac63, width: 1.5 });
       if (tile.active || tile.available || tile.attack || tile.waiting || tile.previewHit || inspected || tile.completed) {
         const tint = tile.attack || tile.previewHit ? 0xff596a : tile.active || inspected ? teamColor[unit.player] : color.ready;
         if (tile.active || inspected || tile.attack || tile.previewHit) fighter.ring.circle(0, 0, 19)
@@ -459,7 +493,7 @@ export async function createMatchScene(host: HTMLElement) {
     }
     for (const [id, fighter] of units) {
       if (present.has(id)) continue;
-      if (id === match.defeatedFighter) continue;
+      if (match.defeatedFighters.includes(id)) continue;
       fighter.node.destroy({ children: true });
       units.delete(id);
     }
@@ -547,7 +581,7 @@ export async function createMatchScene(host: HTMLElement) {
     for (const [id, fighter] of units) {
       fighter.node.x += (fighter.x - fighter.node.x) * movementEase;
       fighter.node.y += (fighter.y - fighter.node.y) * movementEase;
-      const fallen = latest.defeatedFighter === id;
+      const fallen = latest.defeatedFighters.includes(id);
       const scale = fallen ? 0.43 : 0.79;
       fighter.node.scale.set(fighter.node.scale.x + (scale - fighter.node.scale.x) * ease);
       fighter.node.alpha += ((fallen ? 0 : fighter.opacity) - fighter.node.alpha) * ease;
@@ -612,7 +646,7 @@ export async function createMatchScene(host: HTMLElement) {
         const tint = 0xff9f76;
         const attacker = event.state.units.find((unit) => unit.id === action.unitId);
         const progress = motion.matches ? 1 : Math.min(1, phase * 2.7);
-        if (attacker?.range === 1) {
+        if (attacker && effectiveAttribute(attacker, "range") === 1) {
           const reach = motion.matches ? 1 : Math.sin(Math.PI * phase);
           const hitX = a.x + (p.x - a.x) * (0.62 + 0.38 * reach);
           const hitY = a.y + (p.y - a.y) * (0.62 + 0.38 * reach);
@@ -628,18 +662,29 @@ export async function createMatchScene(host: HTMLElement) {
           effectGraphics.circle(tipX, tipY, 2.6).fill({ color: color.white, alpha: 1 - phase });
           if (phase < 0.48) effectGraphics.circle(a.x, a.y, 8 * (1 - phase)).fill({ color: color.white, alpha: 0.8 });
         }
-      } else if (["damage", "knockout", "card"].includes(event.kind)) {
-        const tint = event.kind === "card" ? teamColor[latest.activeTeam] : 0xff6b76;
+      } else if (["damage", "knockout", "card", "ability"].includes(event.kind)) {
+        const tint = event.feedback?.includes("SHIELD") ? 0x91defd : event.trigger ? 0xffb46a
+          : event.kind === "card" ? teamColor[latest.activeTeam] : 0xff6b76;
         effectGraphics.circle(p.x, p.y, 9 + (motion.matches ? 0 : phase * 20)).stroke({ color: tint, width: 2, alpha: 1 - phase });
         if (event.kind !== "card" && phase < 0.45) effectGraphics.circle(p.x, p.y, 16).fill({ color: tint, alpha: 0.45 - phase });
         if (event.kind === "knockout") {
           const r = 7 + (motion.matches ? 0 : phase * 9);
-          effectGraphics.moveTo(p.x - r, p.y - r).lineTo(p.x + r, p.y + r)
-            .moveTo(p.x + r, p.y - r).lineTo(p.x - r, p.y + r).stroke({ color: tint, width: 2, alpha: 1 - phase });
+          for (const victim of event.knockouts ?? []) {
+            const { x, y } = tileCentre(victim);
+            effectGraphics.moveTo(x - r, y - r).lineTo(x + r, y + r)
+              .moveTo(x + r, y - r).lineTo(x - r, y + r).stroke({ color: tint, width: 2, alpha: 1 - phase });
+          }
+        } else if (event.trigger && event.kind === "damage") {
+          effectGraphics.moveTo(a.x, a.y).lineTo(p.x, p.y).stroke({ color: tint, width: 1.8, alpha: 1 - phase });
         }
-        effectText.text = event.kind === "knockout" ? "KO" : event.kind === "card" ? "✦" : `−${action.amount}`;
+        const impact = event.kind === "knockout" ? "KO" : event.kind === "card" ? "✦"
+          : [event.trigger?.toUpperCase(), event.kind === "damage" && !event.damage?.absorbed ? `−${action.amount}` : undefined,
+            event.feedback].filter(Boolean).join(" · ");
+        effectText.text = impact;
+        effectText.style.fontSize = impact.length > 8 ? 11 : 21;
         effectText.style.fill = tint;
-        effectText.position.set(p.x, p.y - 12 - (motion.matches ? 0 : phase * 13));
+        effectText.position.set(Math.max(effectText.width / 2 + 6, Math.min(sceneWidth - effectText.width / 2 - 6, p.x)),
+          p.y - 12 - (motion.matches ? 0 : phase * 13));
         effectText.alpha = 1 - phase * 0.5;
         effectText.visible = true;
       }

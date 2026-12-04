@@ -19,6 +19,7 @@ export function advanceActivation(battle: Battle, draft: EditableDraft | null, c
   const deselected = command.type === "attack" && command.unitId === draft.targetId;
   const targetId = deselected ? undefined : command.type === "attack" ? command.unitId : draft.targetId;
   const aimed = targetId && previewActivation(battle, positioned, { type: "attack", unitId: targetId });
+  if (aimed && aimed.error) return { ...aimed, destination };
   if (aimed && aimed.confirmation) return { ...aimed, destination, targetId };
   if (command.type === "attack" && !deselected) return draft;
   const planned = previewActivation(battle, positioned, { type: "pass" });

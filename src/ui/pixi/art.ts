@@ -1,5 +1,6 @@
 import { Container, FillGradient, Graphics, Text } from "pixi.js";
-import { CARDS } from "../../engine/cardDefinitions";
+import { abilityDescription, activeAbilities, effectiveAttribute, hasShield, isEnraged } from "../../engine/abilities";
+import { cardDefinition } from "../../engine/cardDefinitions";
 import { teamName, UNIT_DEFINITIONS } from "../../engine/config";
 import type { CardInstance, Player, Unit } from "../../engine/types";
 import { arena, cardPreviewSize, dockRail, fighterPreviewSize, sceneHeight, sceneWidth, type Bounds } from "./layout";
@@ -9,19 +10,27 @@ export const teamColor: Record<Player, number> = { blue: 0x37e4ed, red: 0xff42b5
 
 export function fighterInspection(unit: Unit, availability: string) {
   const tint = teamColor[unit.player];
-  const { width, height } = fighterPreviewSize;
+  const { width } = fighterPreviewSize;
+  const descriptions = activeAbilities(unit).map(abilityDescription);
+  const abilities = label(descriptions.join("\n"), 11, color.white, "600");
+  abilities.position.set(11, 69);
+  abilities.style.wordWrap = true;
+  abilities.style.wordWrapWidth = width - 22;
+  const height = descriptions.length ? 78 + abilities.height : fighterPreviewSize.height;
   const node = new Container();
   const background = plate(new Graphics(), 2, 3, width, height, 8).fill({ color: 0, alpha: 0.65 });
   plate(background, 0, 0, width, height, 8).fill(0x18161f).stroke({ color: tint, width: 1.2 });
   background.rect(11, 4, width - 17, 1).fill({ color: tint, alpha: 0.45 });
   const name = label(UNIT_DEFINITIONS[unit.kind].name.toUpperCase(), 16);
   name.position.set(11, 9);
-  const status = label(`${teamName(unit.player)} · ${availability}`.toUpperCase(), 10, tint);
+  const status = label([teamName(unit.player), availability, hasShield(unit) && "Shield", isEnraged(unit) && "Enraged"]
+    .filter(Boolean).join(" · ").toUpperCase(), 10, tint);
   status.position.set(11, 30);
-  const stats = label(`MOV ${unit.movement}   RNG ${unit.range}   ATK ${unit.attack}   DEF ${unit.defence}`, 12);
-  stats.position.set(11, 53);
+  const stats = label(`MOV ${effectiveAttribute(unit, "movement")}   RNG ${effectiveAttribute(unit, "range")}   ATK ${effectiveAttribute(unit, "attack")}   DEF ${unit.defence}/${unit.maxDefence}`, 12);
+  stats.position.set(11, 49);
   node.addChild(background, name, status, stats);
-  return node;
+  node.addChild(abilities);
+  return { node, height };
 }
 
 export function label(text: string, size: number, fill = color.white, weight: "600" | "800" | "900" = "800") {
@@ -131,7 +140,7 @@ export function obstacleArt(g: Graphics, x: number, y: number) {
 }
 
 export function cardArt(instance: CardInstance, tint: number) {
-  const card = CARDS[instance.definitionId];
+  const card = cardDefinition(instance);
   const node = new Container();
   const g = new Graphics();
   plate(g, -36, -55, 78, 111, 9).fill({ color: 0, alpha: 0.68 });
@@ -154,7 +163,7 @@ export function cardArt(instance: CardInstance, tint: number) {
 }
 
 export function inspectionArt(instance: CardInstance, tint: number, affordable: boolean) {
-  const card = CARDS[instance.definitionId];
+  const card = cardDefinition(instance);
   const accent = card.category === "Character" ? tint : card.category === "Arena" ? 0xf2c181 : 0xc997ec;
   const { width, height } = cardPreviewSize;
   const node = new Container();
@@ -176,10 +185,12 @@ export function inspectionArt(instance: CardInstance, tint: number, affordable: 
   name.position.set(19, 22);
   const type = label(`${card.category.toUpperCase()}  /  ACTIONS`, 12, accent);
   type.position.set(20, 54);
-  const description = label(card.description, 20, color.white, "600");
+  const abilities = card.effect.type === "deploy" ? card.effect.abilities?.map(abilityDescription) : undefined;
+  const description = label(abilities ? `${abilities.join("\n")}\nHome row · ready next turn in combat` : card.description,
+    abilities ? 15 : 20, color.white, "600");
   description.style.wordWrap = true;
   description.style.wordWrapWidth = width - 38;
-  description.style.lineHeight = 24;
+  description.style.lineHeight = abilities ? 19 : 24;
   const attributes = card.effect.type === "deploy" ? card.effect.attributes : undefined;
   description.position.set(19, attributes ? 211 : 179);
   if (attributes) {

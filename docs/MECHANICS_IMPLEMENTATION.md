@@ -1,30 +1,40 @@
 # BLOODZONE Mechanics Implementation
 
-## Phase 1 foundations
+## Phase 2 playtest
 
-- [Ability definitions](../src/engine/abilities.ts) model innate and granted abilities, numeric parameters, triggers, targeting, effect payloads, conditional modifiers, activation modifiers, statuses and auras. A character card can carry optional innate definitions. Deployed fighters can hold ability and status data. The existing cards carry neither.
-- [Fighter state](../src/engine/types.ts) uses `defence` for current Defence and `maxDefence` for its cap. Deployment initializes both from the card's Defence, Armour raises both equally and damage affects current Defence alone. This applies to private opening projections, combat card previews and committed play.
-- [Damage transactions](../src/engine/effects.ts) resolve the existing direct attack and record kind, source, target, attempted damage, actual Defence lost, absorbed damage and knockout. Actual damage is capped at the target's remaining Defence. Overkill is excess attempted damage. Absorbed damage stays at zero in Phase 1.
-- [Combat commands](../src/engine/resolve.ts) use the transaction for attacks and publish the existing shot, damage and knockout events, with structured damage records attached to the latter two. Editable activation previews and AI already call the command resolver. The PixiJS playback uses the captured victim to defer the scoreboard change until the knockout frame. A completed draw uses the existing result and rematch flow.
+The [Mechanics Library](MECHANICS.md) remains the approved design. Phase 2 makes Rally, Aftershock, Shield, Enrage and Counter playable. Charge, Momentum, Retreat, Freeze, Ensnare, Inspire, Fear and Cover remain pending.
 
-## Wave extension points
+Choose **Game menu → Match lab → Match deck → Mechanics Test Deck**, then **Start Mechanics Test Deck**. The same deck is used by both teams. Switching the selector configures the next match. The standard Prototype Deck is the default and remains selectable.
 
-The damage transaction accepts an initiating batch, then an optional function that can queue a follow-up batch. Each wave exposes its input snapshot, ordered damage records and resulting board. The damage record retains the source and the target immediately before the corresponding hit, including the victim's position, Defence and ability data. The board publishes all removals at the end of the wave. Follow-up targeting can use the resulting board as the common snapshot for the next batch. Only the finished combat transaction evaluates victory. Setup remains outside this combat pathway.
+| Card | Copies | Temporary ability |
+| --- | ---: | --- |
+| Runner | 2 | Deploys with Shield. |
+| Brawler | 2 | Enrage grants +2 Attack while below maximum Defence. |
+| Gunner | 2 | Aftershock deals 3 damage to all adjacent enemies, including diagonals. |
+| Enforcer | 1 | Counter 2. Rally applies Shield to another friendly fighter chosen by the player. |
+| Barricade, Armour and Firepower | 1 each | Existing effects. |
 
-The current executor uses caller-supplied order and skips a damage entry if its target is missing or already at zero within the batch. These are technical conventions for the Phase 1 damage executor and its synthetic fixtures. Future mechanics need an explicit targeting and conflict policy. A production follow-up producer will also need a reviewed termination strategy. The current game has no such producer.
+Costs, base attributes and deck quantities are shared with the Prototype Deck. If no other friendly fighter exists, Enforcer deploys without a Rally target. With an eligible ally, dropping or tapping the deployment tile starts the targeting step. Tap an ally and confirm to spend the card and Actions. Cancel abandons the whole draft.
 
-## Mechanics still pending
+## Shared resolution
 
-Rally, Aftershock, Shield, Enrage, Counter, Charge, Momentum, Retreat, Freeze, Ensnare, Inspire, Fear and Cover have no runtime behaviour in Phase 1. Ability damage and multi-wave draws are exercised by synthetic tests. The current card pool has no effects that invoke them. Healing, status expiry, aura derivation, triggered manual targeting and ability-aware AI remain future work.
+[Effects](../src/engine/effects.ts) extends the Phase 1 waves to handle attacks, ability damage, healing, Shield, grants and related triggers. Card planning and attack confirmation call the same engine as committed play. AI evaluates experimental attacks through that engine and picks a legal friendly target for manual Rally. The AI's movement and trading heuristics remain provisional.
 
-## Open implementation decisions
+At the start of each wave, the executor selects targets from the same snapshot. It applies the resulting effects in queue order. Damage records capture source and pre-hit target data and track attempted, absorbed and actual damage. Actual damage is capped at remaining Defence. Shield absorbs a positive damage event completely and is consumed before the next event. Independent damage events may therefore hit a fighter more than once in a wave.
 
-| Topic | Decision still needed |
-| --- | --- |
-| Deterministic automatic targeting | Choose tie-breaks when multiple targets satisfy the same criteria. |
-| Conflicting effects in a wave | Decide how conflicting effects are prioritised, including competition for a single protection event. |
-| Target invalidation | Decide whether an effect fails, retargets or uses captured information when its selected target becomes invalid between snapshot selection and application. |
-| Manual targeting and multi-stage resolution | Define how an own-turn decision pauses, previews and resumes resolution while keeping committed outcomes deterministic. |
-| Hostile opening Rally | Define ordering and snapshots for hostile effects after simultaneous reveal. |
-| Pathological effect chains | Decide how to detect and handle cycles or non-terminating resolution without silently changing outcomes. |
-| Momentum and Retreat activation planning | Define how optional chained attacks and post-attack movement fit into planning, preview, cancellation and confirmation. |
+Lethal hits capture the victim and mark it ineligible for later effects in that wave. Removals are published together at wave end. Aftershock uses the captured fighter and Counter uses a surviving defender. Both produce next-wave effects. Counter only reacts to positive direct attacks. Victory and draws are determined after the final wave. During setup, victory remains disabled until both formations are revealed and their deferred effects have resolved.
+
+PixiJS uses those records for preview, trigger playback and joint knockout frames. The scoreboard counts fighters until their knockout frame. The final result appears after playback ends.
+
+## Provisional conventions
+
+- Automatic single-target effects pick the first eligible fighter in row-major order. All-target effects use that same ordering. Conditions can test adjacency or missing Defence. An absent or already knocked-out target is skipped without replacement. Eligibility is checked at wave selection time.
+- Effect ordering uses the initiating request order, then target order and the order of abilities on the triggering fighter. Reactions are queued in the order of their originating damage events. Knockout capture uses the fighter immediately before the lethal hit, so a grant already active at that point can trigger Aftershock.
+- Friendly opening Rally resolves in the owner's private projection in deployment order. Undo and preview rebuild the projection from its original state and remaining card plays. Hostile opening Rally uses automatic targets and enters one initial reveal wave in Cyan then Magenta deployment order. Its targets are chosen only after both formations are present. The currently playable deck uses friendly Rally.
+- This phase supports one manual friendly Rally target per deployment. General manual interruption or resumption of an effect chain is still open. Enrage can modify Movement, Range or Attack and conditionally grant Rally, Aftershock or Counter. Temporary Defence modifiers and additional conditional grants require a later policy. Discrete grants can add Rally, Aftershock, Enrage or Counter, or apply Shield as a status. The current test deck grants Shield only.
+- The engine aborts atomically if a transaction exceeds 64 waves or 4,096 bound effects, or if it encounters an invalid amount or unsupported executable payload. It returns the input state, an error and no playback frames. Attack and card callers preserve the pre-command state, including resources. A reveal failure preserves the uncommitted opening so it can be revised.
+- Friendly opening Rally feedback appears in the private preview and projected board. The reveal plays deferred hostile effects, with no replay of each player's private planning steps.
+
+## Outstanding design decisions
+
+Review single-target tie-breaks, priority rules for conflicting effects, and target invalidation for future ability types before using them as permanent rules. More complex manual targeting, final hostile Rally ordering, more precise cycle diagnostics, conditional Defence, and activation planning for Momentum and Retreat remain open. The temporary deck values are for playtesting; standard card designs and balance are separate decisions.

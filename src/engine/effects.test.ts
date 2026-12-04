@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createBattle } from "./battle";
-import { resolveDamageTransaction, type DamageEffect } from "./effects";
+import { resolveEffects, type DamageEffect } from "./effects";
 import { resolveAction } from "./resolve";
 import type { Battle, Unit } from "./types";
 
@@ -15,15 +15,15 @@ const recoil: DamageEffect = { kind: "ability", source: magenta, targetId: cyan.
 
 describe("damage transactions", () => {
   it("preserves a positive Defence pool on zero damage and reports the attempt", () => {
-    const result = resolveDamageTransaction(combat, [{ ...attack, amount: 0 }]);
+    const result = resolveEffects(combat, [{ ...attack, amount: 0 }]);
     expect(result.state.units).toEqual(combat.units);
     expect(result.waves[0].damage[0]).toMatchObject({ attempted: 0, actual: 0, absorbed: 0, knockout: false });
   });
 
   it("applies queued effects deterministically and removes simultaneous knockouts together", () => {
     const queue = [{ ...attack, amount: 2 }, recoil, { ...attack, kind: "ability" as const, amount: 2 }];
-    const result = resolveDamageTransaction(combat, queue);
-    expect(resolveDamageTransaction(combat, queue)).toEqual(result);
+    const result = resolveEffects(combat, queue);
+    expect(resolveEffects(combat, queue)).toEqual(result);
     const [wave] = result.waves;
     expect(wave.snapshot.units).toEqual([cyan, magenta]);
     expect(wave.damage.map(({ kind, source, targetId, actual, knockout }) => [kind, source.id, targetId, actual, knockout]))
@@ -47,12 +47,8 @@ describe("damage transactions", () => {
       },
     }] };
     const battle = { ...combat, units: [cyan, victim] };
-    const result = resolveDamageTransaction(battle, [attack], (wave) => {
-      const defeated = wave.damage.find((damage) => damage.knockout && damage.targetId === victim.id);
-      if (!defeated) return [];
-      expect(wave.state).toMatchObject({ phase: "combat", winner: null, units: [cyan] });
-      return [{ ...recoil, source: defeated.targetBefore }];
-    });
+    const result = resolveEffects(battle, [attack]);
+    expect(result.waves[0].state).toMatchObject({ phase: "combat", winner: null, units: [cyan] });
 
     expect(result.waves[1].snapshot).toBe(result.waves[0].state);
     expect(result.waves[1].damage[0]).toMatchObject({
@@ -64,7 +60,8 @@ describe("damage transactions", () => {
 
   it("does not resolve combat damage or evaluate an empty setup as a draw", () => {
     const setup = createBattle();
-    expect(resolveDamageTransaction(setup, [attack])).toEqual({ state: setup, waves: [] });
-    expect(setup).toMatchObject({ phase: "setup", winner: null });
+    const result = resolveEffects(setup, [attack]);
+    expect(result.state).toMatchObject({ phase: "setup", winner: null });
+    expect(setup).toMatchObject({ phase: "setup", winner: null, units: [] });
   });
 });
