@@ -6,14 +6,13 @@ const tileSize = 40;
 export const arena = { x: (sceneWidth - 8 * tileSize) / 2, y: 110, tile: tileSize };
 export const opponentPlate = { x: 35, y: 70, width: 350, height: 26 };
 export const ownPlate = { ...opponentPlate, y: arena.y + 12 * arena.tile };
-export const promptRow = { x: 37, y: ownPlate.y + ownPlate.height + 4, height: 48 };
-export const dockButtonHeight = 28;
+export const dockRail = { ...ownPlate, y: ownPlate.y + ownPlate.height - 2, height: 29 };
+export const promptRow = { x: dockRail.x + 8, y: dockRail.y + 5, height: 21 };
 const turnWidth = 112;
 export const turnArea = {
-  x: ownPlate.x + ownPlate.width - turnWidth,
-  y: promptRow.y + (promptRow.height - dockButtonHeight) / 2,
+  ...promptRow,
+  x: dockRail.x + dockRail.width - turnWidth - 8,
   width: turnWidth,
-  height: dockButtonHeight,
 };
 export const cardFace = { x: -39, y: -59, width: 78, height: 111 };
 export const cardPreviewSize = { width: 256, height: 342 };
@@ -68,10 +67,10 @@ export function tileCentre(tile: Position): Position {
 
 export type Bounds = Position & { width: number; height: number };
 
-export function turnHitArea(scale: number): Bounds {
-  const height = Math.max(turnArea.height, 44 / scale);
-  const y = Math.max(ownPlate.y + ownPlate.height, turnArea.y + (turnArea.height - height) / 2);
-  return { ...turnArea, y, height };
+export function dockHitArea(area: Bounds, scale: number): Bounds {
+  const height = Math.max(area.height, 44 / scale);
+  const y = Math.max(ownPlate.y + ownPlate.height, area.y + (area.height - height) / 2);
+  return { ...area, y, height };
 }
 
 export function contains({ x, y, width, height }: Bounds, p: Position) {
@@ -96,6 +95,12 @@ export function handPlacement(index: number, count: number, handGap = 0) {
     rotation: edge * 0.32,
     scale: 1.04,
   };
+}
+
+export function liftedCardY(card: ReturnType<typeof handPlacement>, lift: number) {
+  const top = card.scale * (cardFace.y * Math.cos(card.rotation) - cardFace.width / 2 * Math.abs(Math.sin(card.rotation)));
+  const clearance = card.y + top - (dockRail.y + dockRail.height) - 4;
+  return card.y - Math.min(lift, Math.max(0, clearance));
 }
 
 export function opponentCardPlacement(index: number, count: number) {

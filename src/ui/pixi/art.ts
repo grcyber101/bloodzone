@@ -2,7 +2,7 @@ import { Container, FillGradient, Graphics, Text } from "pixi.js";
 import { CARDS } from "../../engine/cardDefinitions";
 import { teamName, UNIT_DEFINITIONS } from "../../engine/config";
 import type { CardInstance, Player, Unit } from "../../engine/types";
-import { arena, cardPreviewSize, fighterPreviewSize, sceneHeight, sceneWidth, type Bounds } from "./layout";
+import { arena, cardPreviewSize, dockRail, fighterPreviewSize, sceneHeight, sceneWidth, type Bounds } from "./layout";
 
 export const color = { black: 0x100e13, red: 0xed263d, steel: 0x36343b, white: 0xe4dfd9, muted: 0xaaa3a6, ready: 0xffdf79 };
 export const teamColor: Record<Player, number> = { blue: 0x37e4ed, red: 0xff42b5 };
@@ -49,8 +49,7 @@ export function teamStrip(g: Graphics, { x, y, width, height }: Bounds, tint: nu
 
 export function turnSwitch(g: Graphics, { x, y, width, height }: Bounds, disabled: boolean, emphasized: boolean) {
   const accent = disabled ? 0x66515a : emphasized ? 0xff6879 : 0xf15669;
-  plate(g, x, y + 2, width, height, 8).fill({ color: 0, alpha: 0.7 });
-  plate(g, x, y, width, height, 8)
+  plate(g, x, y, width, height, 6)
     .fill(disabled ? 0x241e25 : emphasized ? 0x851d31 : 0x601a2a)
     .stroke({ color: accent, width: emphasized && !disabled ? 1.5 : 1 });
   g.moveTo(x + 9, y + 2).lineTo(x + width - 2, y + 2)
@@ -93,7 +92,7 @@ export function arenaArt(width: number, height: number) {
   const g = new Graphics().rect(0, 0, sceneWidth, sceneHeight).fill(color.black);
   const w = width * arena.tile;
   const h = height * arena.tile;
-  const bottom = arena.y + h;
+  const bottom = dockRail.y + dockRail.height;
   const left = arena.x - 16;
   const top = arena.y - 16;
   const right = arena.x + w + 16;
@@ -102,10 +101,15 @@ export function arenaArt(width: number, height: number) {
     colorStops: [{ offset: 0, color: 0x605b64 }, { offset: 0.31, color: 0x333139 },
       { offset: 0.68, color: 0x26242b }, { offset: 1, color: 0x4d4852 }],
   });
-  g.roundRect(left + 2, top + 4, w + 32, h + 25, 4).fill({ color: 0, alpha: 0.60 });
-  g.roundRect(left, top, w + 32, h + 26, 4).fill(steel).stroke({ color: 0x77727d, width: 1.2 });
-  g.moveTo(left + 2, bottom + 8).lineTo(left + 2, top + 5).lineTo(right - 5, top + 2)
+  const frameHeight = bottom - top;
+  g.roundRect(left + 2, top + 4, w + 32, frameHeight - 1, 4).fill({ color: 0, alpha: 0.60 });
+  g.roundRect(left, top, w + 32, frameHeight, 4).fill(steel).stroke({ color: 0x77727d, width: 1.2 });
+  g.moveTo(left + 2, bottom - 5).lineTo(left + 2, top + 5).lineTo(right - 5, top + 2)
     .stroke({ color: 0xc1b7c4, alpha: 0.22, width: 1 });
+  plate(g, dockRail.x + 4, dockRail.y + 2, dockRail.width - 8, dockRail.height - 5, 5)
+    .fill(0x141318).stroke({ color: 0x4d4852, width: 1 });
+  g.moveTo(dockRail.x + 7, bottom - 1).lineTo(dockRail.x + dockRail.width - 7, bottom - 1)
+    .stroke({ color: 0xa299a9, alpha: 0.32, width: 1 });
   g.rect(arena.x - 2, arena.y - 2, w + 4, h + 4).fill(0x141318).stroke({ color: 0x57535c, width: 0.8 });
   for (let row = 0; row < height; row++) {
     for (let col = 0; col < width; col++) {

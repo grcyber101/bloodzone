@@ -3,7 +3,7 @@ import { CARDS } from "../../engine/cardDefinitions";
 import { otherTeam, teamName } from "../../engine/config";
 import type { Position, ResolutionEvent, Unit } from "../../engine/types";
 import { arenaArt, cardArt, color, fighterInspection, insignia, inspectionArt, label, obstacleArt, plate, teamColor, teamStrip, turnSwitch } from "./art";
-import { arena, cardContains, cardPreviewPlacement, cardPreviewSize, contains, cycleArea, dockButtonHeight, fighterPreviewPlacement, fitScene, handPlacement, opponentCardPlacement, opponentPlate, ownPlate, promptRow, sceneWidth, tileCentre, turnArea, turnHitArea, type Bounds } from "./layout";
+import { arena, cardContains, cardPreviewPlacement, cardPreviewSize, contains, cycleArea, dockHitArea, fighterPreviewPlacement, fitScene, handPlacement, liftedCardY, opponentCardPlacement, opponentPlate, ownPlate, promptRow, sceneWidth, tileCentre, turnArea, type Bounds } from "./layout";
 import type { CardPeek, FighterPeek, SceneControl, SceneMatch } from "./model";
 
 type CardNode = ReturnType<typeof cardArt> & { x: number; y: number; angle: number; scale: number; order: number };
@@ -367,7 +367,7 @@ export async function createMatchScene(host: HTMLElement) {
       card.order = drag ? 45 : held ? 20 : index;
       card.node.zIndex = card.order;
       card.x = drag ? Math.max(41, Math.min(379, drag.x + 12)) : x;
-      card.y = drag ? Math.max(53, drag.y - 72) : held ? y - 17 : selected ? y - 9 : y;
+      card.y = drag ? Math.max(53, drag.y - 72) : liftedCardY(rest, held ? 17 : selected ? 9 : 0);
       card.angle = drag ? -0.1 : angle;
       card.scale = drag ? 0.92 : scale;
       if (drag) card.node.position.set(card.x, card.y);
@@ -495,12 +495,10 @@ export async function createMatchScene(host: HTMLElement) {
         turnSwitch(graphics, area, !!action.disabled, !!action.emphasis);
       } else {
         const primary = action.label !== "Cancel";
-        const faceY = y + (height - dockButtonHeight) / 2;
-        const accent = action.disabled ? 0x4c4750 : primary ? 0xd57885 : 0x716a76;
-        plate(graphics, x, faceY + 2, width, dockButtonHeight, 7).fill({ color: 0, alpha: 0.58 });
-        plate(graphics, x, faceY, width, dockButtonHeight, 7).fill(!action.disabled && primary ? 0x5b2230 : 0x25222a)
+        const accent = action.disabled ? 0x4c4750 : primary ? 0xa76271 : 0x716a76;
+        plate(graphics, x, y, width, height, 6).fill(!action.disabled && primary ? 0x46202b : 0x25222a)
           .stroke({ color: accent, width: 1 });
-        graphics.moveTo(x + 9, faceY + 2).lineTo(x + width - 2, faceY + 2)
+        graphics.moveTo(x + 8, y + 2).lineTo(x + width - 2, y + 2)
           .stroke({ color: accent, alpha: 0.38, width: 1 });
       }
       text.text = action.label.toUpperCase();
@@ -665,8 +663,10 @@ export async function createMatchScene(host: HTMLElement) {
     controlAt(point: Position) {
       const dockControl = controlHits.find((control) => contains(control, point));
       if (dockControl) return dockControl.action;
-      if (latest && contains(turnHitArea(root.scale.x), point) && (latest.cardsLocked || !cardAt(point))) return latest.turnControl;
-      if (latest?.cycleFighter && contains({ ...cycleArea, height: Math.max(cycleArea.height, 44 / root.scale.x) }, point)) return latest.cycleFighter;
+      const paddedDockControl = controlHits.find((control) => contains(dockHitArea(control, root.scale.x), point));
+      if (paddedDockControl && (latest?.cardsLocked || !cardAt(point))) return paddedDockControl.action;
+      if (latest?.cycleFighter && contains({ ...cycleArea, height: Math.max(cycleArea.height, 44 / root.scale.x) }, point) &&
+          (latest.cardsLocked || !cardAt(point))) return latest.cycleFighter;
     },
     cardAt,
     destroy() {

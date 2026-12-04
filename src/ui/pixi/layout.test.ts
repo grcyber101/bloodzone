@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { arena, arenaTile, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
-  dockButtonHeight, fighterPreviewPlacement, fighterPreviewSize, isTap, opponentPlate, ownPlate, promptRow, sameCanvasBounds, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea, turnHitArea } from "./layout";
+  dockHitArea, dockRail, fighterPreviewPlacement, fighterPreviewSize, isTap, liftedCardY, opponentPlate, ownPlate, promptRow, sameCanvasBounds, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea } from "./layout";
 
 describe("Pixi match coordinates", () => {
   it("rejects a captured gesture when the canvas is resized or shifts before release", () => {
@@ -81,13 +81,15 @@ describe("Pixi match coordinates", () => {
     expect(cardPreviewPlacement({ x: 196, y: 672 }).x).toBe(196);
   });
 
-  it("matches the nameplate widths and aligns the turn switch with Undo below the board", () => {
+  it("joins the control rail to the nameplate and aligns both buttons within it", () => {
     expect(ownPlate.x).toBe(opponentPlate.x);
     expect(ownPlate.width).toBe(opponentPlate.width);
     expect(ownPlate.y).toBe(arena.y + 12 * arena.tile);
-    expect(turnArea.x + turnArea.width).toBe(ownPlate.x + ownPlate.width);
-    expect(turnArea.height).toBe(dockButtonHeight);
-    expect(turnArea.y + turnArea.height / 2).toBe(promptRow.y + promptRow.height / 2);
+    expect(dockRail.y).toBeLessThan(ownPlate.y + ownPlate.height);
+    expect(turnArea.x + turnArea.width).toBeLessThan(dockRail.x + dockRail.width);
+    expect(turnArea.y).toBe(promptRow.y);
+    expect(turnArea.height).toBe(promptRow.height);
+    expect(turnArea.y + turnArea.height).toBeLessThan(dockRail.y + dockRail.height);
   });
 
   it("keeps the opponent fan centred and tucks it behind its nameplate", () => {
@@ -122,7 +124,7 @@ describe("Pixi match coordinates", () => {
     expect(arena.tile).toBeGreaterThan(38);
     expect(fit.x + (arena.x + 8 * arena.tile) * fit.scale).toBeLessThan(width);
     expect(fit.y + (arena.y + 12 * arena.tile) * fit.scale).toBeLessThan(height);
-    const turnHit = turnHitArea(fit.scale);
+    const turnHit = dockHitArea(turnArea, fit.scale);
     expect(turnHit.y).toBeGreaterThanOrEqual(ownPlate.y + ownPlate.height);
     expect(turnHit.y).toBeLessThanOrEqual(turnArea.y);
     expect(turnHit.y + turnHit.height).toBeGreaterThanOrEqual(turnArea.y + turnArea.height);
@@ -131,6 +133,20 @@ describe("Pixi match coordinates", () => {
       const card = handPlacement(index, 10, fit.handGap);
       expect(card.y - 12).toBeGreaterThan(promptRow.y + promptRow.height);
       expect(card.y - 12).toBeGreaterThan(turnHit.y + turnHit.height);
+    }
+  });
+
+  it("keeps the entire card fan below the rail, including lifted cards in the shortest layout", () => {
+    const fit = fitScene(320, 524);
+    for (let count = 1; count <= 10; count++) {
+      for (let i = 0; i < count; i++) {
+        const card = handPlacement(i, count, fit.handGap);
+        for (const x of [cardFace.x, cardFace.x + cardFace.width]) {
+          const cornerY = liftedCardY(card, 17) + card.scale *
+            (x * Math.sin(card.rotation) + cardFace.y * Math.cos(card.rotation));
+          expect(cornerY).toBeGreaterThanOrEqual(dockRail.y + dockRail.height + 3.9);
+        }
+      }
     }
   });
 });
