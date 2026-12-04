@@ -3,8 +3,9 @@ import { cardDefinition } from "./cardDefinitions";
 import { cardTargets, openingView, planCard } from "./cards";
 import { attackTargets, canAttack } from "./combat";
 import { movementDistance } from "./config";
-import { movementPaths, retreatPaths } from "./movement";
+import { movementPaths, retreatPaths, tracePaths } from "./movement";
 import { isAvailable, resolveAction } from "./resolve";
+import { isEnsnared, isFrozen } from "./statuses";
 import type { Battle, CardDefinitionId, Command, Player, Position, Resolution, ResolutionEvent, Unit } from "./types";
 
 function chooseTarget(battle: Battle, unit: Unit): Unit | undefined {
@@ -28,7 +29,9 @@ function forecastShot(battle: Battle, unit: Unit, position: Position) {
     const remaining = new Map(preview.state.units.map((fighter) => [fighter.id, fighter]));
     const exchange = positioned.units.reduce((score, fighter) => {
       const after = remaining.get(fighter.id);
-      const loss = fighter.defence - (after?.defence ?? 0) + (after ? 0 : 100);
+      const statusCost = after ? Number(!isFrozen(fighter) && isFrozen(after)) * 3 +
+        Number(!isEnsnared(fighter) && isEnsnared(after)) : 0;
+      const loss = fighter.defence - (after?.defence ?? 0) + (after ? statusCost : 100);
       return score + (fighter.player === unit.player ? -loss : loss);
     }, 0);
     const advantage = (preview.state.winner === unit.player ? 1000 : preview.state.winner === "draw" ? -20
@@ -75,7 +78,7 @@ function chooseMovement(battle: Battle, unit: Unit): Command {
     // Only this turn's movement allowance is committed.
     let bestLength = Infinity;
     let bestDanger = Infinity;
-    for (const path of movementPaths(battle, unit, battle.width * battle.height).values()) {
+    for (const path of tracePaths(battle, unit, battle.width * battle.height).values()) {
       if (path.length > bestLength) break;
       const position = path[path.length - 1];
       if (!chooseTarget(battle, { ...unit, ...position })) continue;
@@ -175,6 +178,27 @@ export function playAISetup(initial: Battle, chooseFirst?: () => Player): Resolu
   return resolveAction(state, { type: "commit-setup" }, chooseFirst);
 }
 
+function playCryoBlast(battle: Battle): Resolution {
+  const team = battle.activeTeam;
+  const card = battle.resources[team].hand.find(({ definitionId }) => definitionId === "cryo-blast");
+  if (!card) return { state: battle, events: [] };
+  const allies = battle.units.filter((unit) => unit.player === team);
+  const threats = cardTargets(battle, card.id).flatMap((tile) => {
+    const enemy = battle.units.find((unit) => unit.x === tile.x && unit.y === tile.y)!;
+    const power = effectiveAttribute(enemy, "attack");
+    if (isFrozen(enemy) || !power) return [];
+    const direct = allies.filter((ally) => canAttack(battle, enemy, ally)).length;
+    const canApproach = !direct && [...movementPaths(battle, enemy).values()].some((path) => {
+      const moved = { ...enemy, ...path.at(-1)! };
+      return allies.some((ally) => canAttack(battle, moved, ally));
+    });
+    return direct || canApproach ? [{ tile, score: power * (direct ? 2 : 1) + direct }] : [];
+  });
+  const threat = threats.sort((a, b) => b.score - a.score || a.tile.y - b.tile.y || a.tile.x - b.tile.x)[0];
+  return threat ? resolveAction(battle, { type: "play-card", cardId: card.id, target: threat.tile })
+    : { state: battle, events: [] };
+}
+
 export function playAIMatchTurn(initial: Battle): Resolution {
   if (initial.phase !== "combat") return { state: initial, events: [] };
   let state = initial;
@@ -188,6 +212,9 @@ export function playAIMatchTurn(initial: Battle): Resolution {
       break;
     }
   }
+  const cryo = playCryoBlast(state);
+  state = cryo.state;
+  events.push(...cryo.events);
   for (const id of ["firepower", "armour"] as const) {
     const result = playFirstLegal(state, id);
     state = result.state;

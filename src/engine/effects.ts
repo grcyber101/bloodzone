@@ -1,12 +1,14 @@
 import { activeAbilities, eligibleFighters, hasShield, isEnraged, type EffectPayload, type Targeting } from "./abilities";
 import { coordinate, UNIT_DEFINITIONS } from "./config";
+import { applyTemporaryStatus, statusName, type StatusChange } from "./statuses";
 import type { Battle, MatchWinner, ResolutionEvent, Unit } from "./types";
 
 type TriggerName = NonNullable<ResolutionEvent["trigger"]>;
-type EffectTarget = { source: Readonly<Unit>; targetId: string; trigger?: TriggerName };
-export type DamageEffect = EffectTarget & { kind: "direct-attack" | "ability"; amount: number };
+type EffectTarget = { targetId: string; trigger?: TriggerName };
+export type DamageEffect = EffectTarget & { kind: "direct-attack" | "ability"; amount: number; source: Readonly<Unit> };
 type AppliedEffect = DamageEffect | (EffectTarget & {
   kind: "effect";
+  source: Readonly<Pick<Unit, "id" | "player" | "x" | "y">>;
   payload: Exclude<EffectPayload, { type: "damage" }>;
 });
 export type Trigger = {
@@ -31,10 +33,10 @@ export type DamageResult = {
 };
 
 type Wave = { snapshot: Battle; damage: DamageResult[]; state: Battle; events: ResolutionEvent[]; next: Trigger[] };
-type EffectRequest = AppliedEffect | Trigger;
+export type EffectRequest = AppliedEffect | Trigger;
 const waveLimit = 64;
 const effectLimit = 4096;
-const triggerName = { rally: "Rally", aftershock: "Aftershock", counter: "Counter" };
+const triggerName = { rally: "Rally", aftershock: "Aftershock", counter: "Counter", ensnare: "Ensnare" };
 
 function targets(battle: Battle, request: Trigger): string[] {
   const { targeting, source } = request;
@@ -62,7 +64,9 @@ function validAmount(amount: number) {
   return Number.isSafeInteger(amount) && amount >= 0;
 }
 
-function updateFighter(unit: Unit, effect: AppliedEffect): { unit: Unit; feedback?: string; damage?: DamageResult } {
+function updateFighter(battle: Battle, unit: Unit, effect: AppliedEffect): {
+  unit: Unit; feedback?: string; damage?: DamageResult; status?: StatusChange;
+} {
   if (effect.kind !== "effect") {
     if (!validAmount(effect.amount)) throw new ResolutionFailure("Invalid damage amount.");
     const absorbed = effect.amount > 0 && hasShield(unit) ? effect.amount : 0;
@@ -83,11 +87,16 @@ function updateFighter(unit: Unit, effect: AppliedEffect): { unit: Unit; feedbac
     const defence = Math.min(unit.maxDefence, unit.defence + payload.amount);
     return { unit: { ...unit, defence }, feedback: "+" + (defence - unit.defence) + " DEF" };
   }
+  if (payload.type === "status" && payload.status !== "shield") {
+    if (payload.status !== "freeze" && payload.status !== "ensnared") throw new ResolutionFailure("Unsupported status.");
+    const applied = applyTemporaryStatus(battle, unit, payload.status);
+    const refresh = applied.status.change === "refreshed" ? " REFRESHED" : "";
+    return { ...applied, feedback: statusName[payload.status].toUpperCase() + refresh };
+  }
   if (payload.type === "status" || (payload.type === "grant" && payload.ability.kind === "shield")) {
-    if (payload.type === "status" && payload.status !== "shield") throw new ResolutionFailure("Unsupported status.");
     return { unit: hasShield(unit) ? unit : { ...unit, statuses: [...unit.statuses ?? [], { kind: "shield" }] }, feedback: "SHIELD" };
   }
-  if (payload.type !== "grant" || !["rally", "aftershock", "enrage", "counter", "charge", "momentum", "retreat"].includes(payload.ability.kind))
+  if (payload.type !== "grant" || !["rally", "aftershock", "enrage", "counter", "charge", "momentum", "retreat", "ensnare"].includes(payload.ability.kind))
     throw new ResolutionFailure("Unsupported ability grant.");
   return {
     unit: { ...unit, abilities: [...unit.abilities ?? [], { origin: "granted", sourceId: effect.source.id, definition: payload.ability }] },
@@ -108,7 +117,7 @@ function resolveWave(snapshot: Battle, effects: readonly AppliedEffect[]): Wave 
   for (const effect of effects) {
     const target = working.get(effect.targetId);
     if (!target?.defence) continue;
-    const changed = updateFighter(target, effect);
+    const changed = updateFighter(snapshot, target, effect);
     working.set(target.id, changed.unit);
     const hit = changed.damage;
     if (hit) damage.push(hit);
@@ -122,6 +131,7 @@ function resolveWave(snapshot: Battle, effects: readonly AppliedEffect[]): Wave 
     events.push({
       kind: hit ? "damage" : "ability", message: label + coordinate(target) + impact + (enrage ? " " + enrage + "." : ""),
       state: board(), trigger: effect.trigger, feedback, damage: hit,
+      ...(changed.status && { status: changed.status }),
       pendingKnockouts: defeated.slice(),
       actions: [{ unitId: effect.source.id, from: effect.source, to: target, amount: hit?.actual }],
     });
@@ -139,6 +149,10 @@ function resolveWave(snapshot: Battle, effects: readonly AppliedEffect[]): Wave 
         });
       }
     } else if (hit.kind === "direct-attack" && hit.attempted > 0 && survivor?.defence) {
+      if (activeAbilities(hit.source).some((ability) => ability.kind === "ensnare")) next.push({
+        source: hit.source, trigger: "ensnare", targeting: { mode: "automatic", target: "attack-target" },
+        effect: { type: "status", status: "ensnared" }, attackTargetId: hit.targetId,
+      });
       for (const ability of activeAbilities(survivor)) {
         if (ability.kind === "counter") next.push({
           source: survivor, trigger: "counter", targeting: { mode: "automatic", target: "attacker" },

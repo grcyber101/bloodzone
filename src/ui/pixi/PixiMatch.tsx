@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { abilityDescription, activeAbilities, effectiveAttribute, hasShield, isEnraged } from "../../engine/abilities";
-import { cardDefinition } from "../../engine/cardDefinitions";
+import { cardAllowedInPhase, cardDefinition } from "../../engine/cardDefinitions";
 import { UNIT_DEFINITIONS } from "../../engine/config";
 import type { Position } from "../../engine/types";
 import { arenaTile, cardGestureDirection, isTap, sameCanvasBounds, scenePoint, skimCardIndex, tapWithinSlop, type CanvasBounds } from "./layout";
@@ -147,7 +147,8 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
       }
       const instance = match.hand.find((card) => card.id === gesture.card);
       if (!instance) return;
-      if (cardDefinition(instance).cost > match.ownActions) {
+      const card = cardDefinition(instance);
+      if (card.cost > match.ownActions || !cardAllowedInPhase(card, match.phase)) {
         if (gesture.mode === "pending") {
           gesture.mode = "preview";
           setPeek({ cardId: instance.id, origin: gesture.origin });
@@ -203,7 +204,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
   const inspectedDefinition = inspectedCard && cardDefinition(inspectedCard);
   const attributes = inspectedDefinition && inspectedDefinition.effect.type === "deploy" ? inspectedDefinition.effect.attributes : undefined;
   const fighter = match.inspectingUnit ?? match.selectedUnit;
-  const availability = match.tiles.find((tile) => tile.unit?.id === fighter?.id)?.availability;
+  const fighterTile = match.tiles.find((tile) => fighter && tile.unit?.id === fighter.id);
 
   return (
     <section ref={host} className="pixi-host" aria-label="PixiJS match" data-renderer={renderer}
@@ -230,8 +231,9 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
           {inspectedDefinition?.effect.type === "deploy" && inspectedDefinition.effect.abilities?.map((ability, i) =>
             <p key={i}>{abilityDescription(ability)}</p>)}
           {fighter && (
-            <p>{UNIT_DEFINITIONS[fighter.kind].name} · Movement {effectiveAttribute(fighter, "movement")} · Range {effectiveAttribute(fighter, "range")} · Attack {effectiveAttribute(fighter, "attack")} · Defence {fighter.defence}/{fighter.maxDefence} · {availability}
+            <p>{UNIT_DEFINITIONS[fighter.kind].name} · Movement {effectiveAttribute(fighter, "movement")} · Range {effectiveAttribute(fighter, "range")} · Attack {effectiveAttribute(fighter, "attack")} · Defence {fighter.defence}/{fighter.maxDefence} · {fighterTile?.availability}
               {hasShield(fighter) && " · Shield active"}{isEnraged(fighter) && " · Enraged"}
+              {fighterTile?.temporaryStatuses.map((status) => ` · ${status}`)}
               {activeAbilities(fighter).map((ability) => ` · ${abilityDescription(ability)}`)}</p>
           )}
           {match.hand.map((instance) => {

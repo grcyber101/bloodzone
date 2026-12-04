@@ -1,5 +1,6 @@
-import type { FighterAbility, FighterStatus } from "./abilities";
+import type { FighterAbility } from "./abilities";
 import type { DamageResult } from "./effects";
+import type { FighterStatus, StatusChange } from "./statuses";
 
 export type Player = "blue" | "red";
 export type MatchWinner = Player | "draw";
@@ -20,7 +21,7 @@ export type Unit = Position & Attributes & {
   statuses?: readonly FighterStatus[];
   readyRound?: number;
 };
-export type CardDefinitionId = UnitKind | "barricade" | "armour" | "firepower";
+export type CardDefinitionId = UnitKind | "barricade" | "armour" | "firepower" | "cryo-blast";
 export type Deck = "prototype" | "mechanics";
 export type CardInstance = { id: string; definitionId: CardDefinitionId; deck?: Deck };
 export type CardPlay = { cardId: string; target: Position; rallyTargetId?: string };
@@ -41,6 +42,7 @@ export type Battle = {
   units: Unit[];
   obstacles: Position[];
   turn: number;
+  teamTurns: Record<Player, number>;
   firstTeam: Player;
   activeTeam: Player;
   completed: string[];
@@ -72,7 +74,8 @@ export type ResolutionEvent = {
   actions: Action[];
   state: Battle;
   damage?: DamageResult;
-  trigger?: "rally" | "aftershock" | "counter";
+  trigger?: "rally" | "aftershock" | "counter" | "ensnare";
+  status?: StatusChange;
   feedback?: string;
   movement?: "retreat";
   // These fighters remain visible until the wave's joint knockout frame.

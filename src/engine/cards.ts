@@ -1,8 +1,8 @@
 import { assertValidBattle, inBounds } from "./battle";
 import { activeAbilities, eligibleFighters } from "./abilities";
-import { ACTIONS, cardDefinition } from "./cardDefinitions";
+import { ACTIONS, cardAllowedInPhase, cardDefinition } from "./cardDefinitions";
 import { coordinate, otherTeam, same, teamName } from "./config";
-import { finishCombat, resolveEffects, type Trigger } from "./effects";
+import { finishCombat, resolveEffects, type EffectRequest, type Trigger } from "./effects";
 import type { Battle, CardPlay, Player, Position, Resolution, ResolutionEvent, Unit } from "./types";
 
 export function isHomeRow(height: number, team: Player, tile: Position): boolean {
@@ -15,13 +15,14 @@ function playableDefinition(battle: Battle, team: Player, cardId: string) {
   const instance = hand.find((card) => card.id === cardId);
   if (!instance) return;
   const card = cardDefinition(instance);
-  if (card.cost <= actions) return card;
+  if (card.cost <= actions && cardAllowedInPhase(card, battle.phase)) return card;
 }
 
 function legalTarget(battle: Battle, team: Player, target: Position, effect: ReturnType<typeof cardDefinition>["effect"]): boolean {
   if (!inBounds(battle, target)) return false;
   const occupant = battle.units.find((unit) => same(unit, target));
   if (effect.type === "boost") return occupant?.player === team;
+  if (effect.type === "hostile-status") return !!occupant && occupant.player !== team;
   if (occupant || battle.obstacles.some((tile) => same(tile, target))) return false;
   if (effect.type === "deploy") return isHomeRow(battle.height, team, target);
   return battle.phase === "combat" || (team === "blue" ? target.y >= battle.height - 2 : target.y < 2);
@@ -49,6 +50,7 @@ function applyCard(battle: Battle, team: Player, play: CardPlay): CardPlan | und
   };
   let unit: Unit | undefined;
   let message: string;
+  let targetedEffect: EffectRequest | undefined;
   const effect = card.effect;
 
   switch (effect.type) {
@@ -68,6 +70,15 @@ function applyCard(battle: Battle, team: Player, play: CardPlay): CardPlan | und
       state = { ...state, obstacles: [...state.obstacles, target] };
       message = `Place Barricade at ${coordinate(target)}`;
       break;
+    case "hostile-status": {
+      const opponent = state.units.find((candidate) => same(candidate, target))!;
+      targetedEffect = {
+        kind: "effect", source: { ...target, id: play.cardId, player: team }, targetId: opponent.id,
+        payload: { type: "status", status: effect.status },
+      };
+      message = `${card.name} at ${coordinate(target)}`;
+      break;
+    }
     case "boost": {
       const friendly = state.units.find((candidate) => same(candidate, target))!;
       unit = { ...friendly, [effect.attribute]: friendly[effect.attribute] + effect.amount };
@@ -98,7 +109,7 @@ function applyCard(battle: Battle, team: Player, play: CardPlay): CardPlan | und
   const ready = play.rallyTargetId ? rallyTargets.some(({ id }) => id === play.rallyTargetId) : !rallyTargets.length;
   if (!ready) return { state, unit, message, ready, rallyTargets, deferred, events: [] };
 
-  const resolved = resolveEffects(state, rallies.filter((rally) => !deferred.includes(rally)));
+  const resolved = resolveEffects(state, targetedEffect ? [targetedEffect] : rallies.filter((rally) => !deferred.includes(rally)));
   return {
     state: resolved.error ? battle : resolved.state, message, unit, rallyTargets, deferred,
     ready: !resolved.error, error: resolved.error, events: resolved.error ? [] : [cardEvent, ...resolved.events],
@@ -196,6 +207,7 @@ export function startTurn(battle: Battle, team: Player, turn: number): Battle {
     ...battle,
     activeTeam: team,
     turn,
+    teamTurns: { ...battle.teamTurns, [team]: battle.teamTurns[team] + 1 },
     completed: [],
     activation: null,
     units: battle.units.map((unit) =>

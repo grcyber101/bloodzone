@@ -1,14 +1,11 @@
 import { movementDistance } from "./config";
-import type { Player, Unit } from "./types";
+import { limitMovement, statusName, type FighterStatus } from "./statuses";
+import type { Unit } from "./types";
 
 type NumericAttribute = "movement" | "range" | "attack";
 type AbilityKind =
   | "rally" | "aftershock" | "shield" | "enrage" | "counter" | "charge"
   | "momentum" | "retreat" | "freeze" | "ensnare" | "inspire" | "fear" | "cover";
-
-export type FighterStatus =
-  | { kind: "shield" }
-  | { kind: "freeze" | "ensnared"; expiresAfter: { team: Player; teamTurn: number } };
 
 export type AutomaticTargeting =
   | { mode: "automatic"; target: "self" | "attacker" | "attack-target" }
@@ -84,7 +81,7 @@ export function effectiveAttribute(unit: Readonly<Unit>, attribute: NumericAttri
         value += definition.modifier.amount;
     }
   }
-  return Math.max(attribute === "range" ? 1 : 0, value);
+  return Math.max(attribute === "range" ? 1 : 0, attribute === "movement" ? limitMovement(unit, value) : value);
 }
 
 export function eligibleFighters(units: readonly Unit[], source: Readonly<Unit>, targeting: Extract<Targeting, { eligible: string }>) {
@@ -102,6 +99,7 @@ export function abilityDescription(ability: AbilityDefinition): string {
     case "charge": return "Charge · May attack on deployment";
     case "momentum": return "Momentum · Attack again after a direct KO";
     case "retreat": return `Retreat ${ability.movement} · May move after attacking`;
+    case "ensnare": return "Ensnare · Hits cap enemy movement at 1";
     case "counter": return `Counter ${ability.damage} · On surviving a hit`;
     case "enrage": return ability.modifier.type === "attribute"
       ? `Enrage · ${ability.modifier.attribute.toUpperCase()} +${ability.modifier.amount} while hurt`
@@ -118,7 +116,7 @@ export function abilityDescription(ability: AbilityDefinition): string {
           : targeting.excludeSelf && targeting.eligible === "friendly" && !many ? " another ally" : ` ${whom}`) : "";
       if (effect.type === "damage") return `${name} · ${effect.amount} damage to${target || " target"}`;
       if (effect.type === "heal") return `${name} · Heal${target} +${effect.amount}`;
-      if (effect.type === "status") return `${name} · ${effect.status === "shield" ? "Shield" : effect.status}${target}`;
+      if (effect.type === "status") return `${name} · ${effect.status === "shield" ? "Shield" : statusName[effect.status]}${target}`;
       return `${name} · Grant ${effect.ability.kind}${target}`;
     }
     default: return ability.kind;

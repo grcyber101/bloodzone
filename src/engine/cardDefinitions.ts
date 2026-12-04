@@ -1,6 +1,7 @@
 import { UNIT_DEFINITIONS } from "./config";
 import type { AbilityDefinition } from "./abilities";
-import type { Attributes, CardDefinitionId, CardInstance, Deck, Player, Resources, UnitKind } from "./types";
+import type { TemporaryStatusKind } from "./statuses";
+import type { Attributes, Battle, CardDefinitionId, CardInstance, Deck, Player, Resources, UnitKind } from "./types";
 
 export const ACTIONS = {
   starting: 5,
@@ -12,6 +13,7 @@ export const ACTIONS = {
 type CardEffect =
   | { type: "deploy"; kind: UnitKind; attributes: Attributes; abilities?: readonly AbilityDefinition[] }
   | { type: "barricade" }
+  | { type: "hostile-status"; status: TemporaryStatusKind }
   | { type: "boost"; attribute: "defence" | "attack"; amount: number };
 
 type CardDefinition = {
@@ -52,12 +54,18 @@ export const CARDS: Record<CardDefinitionId, CardDefinition> = {
     description: "Permanently add 1 to a friendly character's Attack.",
     effect: { type: "boost", attribute: "attack", amount: 1 },
   },
+  "cryo-blast": {
+    id: "cryo-blast", name: "Cryo Blast", category: "Special", cost: 1,
+    description: "Freeze an opposing fighter through its next turn. Combat only.",
+    effect: { type: "hostile-status", status: "freeze" },
+  },
 };
 
 const mechanicsCards = {
   ...CARDS,
   runner: character("runner", 1, [
     { kind: "shield", status: "shield" }, { kind: "retreat", activation: "post-attack-move", movement: 2 },
+    { kind: "ensnare", trigger: "positive-attack" },
   ]),
   brawler: character("brawler", 2, [{
     kind: "enrage", condition: "below-maximum-defence", modifier: { type: "attribute", attribute: "attack", amount: 2 },
@@ -75,15 +83,19 @@ const mechanicsCards = {
 };
 
 export const cardDefinition = (card: CardInstance) => (card.deck === "mechanics" ? mechanicsCards : CARDS)[card.definitionId];
+export const cardAllowedInPhase = (card: CardDefinition, phase: Battle["phase"]) =>
+  phase === "combat" || (phase === "setup" && card.effect.type !== "hostile-status");
 
 const startingDeck: CardDefinitionId[] = [
   "runner", "runner", "brawler", "brawler", "gunner", "gunner",
   "enforcer", "barricade", "armour", "firepower",
 ];
+const mechanicsDeck = startingDeck.map((id) => id === "firepower" ? "cryo-blast" : id);
 
 export function createResources(team: Player, deck: Deck): Resources {
   return {
     actions: ACTIONS.starting,
-    hand: startingDeck.map((definitionId, i) => ({ id: `${team}-card-${i}`, definitionId, ...(deck === "mechanics" && { deck }) })),
+    hand: (deck === "mechanics" ? mechanicsDeck : startingDeck)
+      .map((definitionId, i) => ({ id: `${team}-card-${i}`, definitionId, ...(deck === "mechanics" && { deck }) })),
   };
 }

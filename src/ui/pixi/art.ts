@@ -8,10 +8,10 @@ import { arena, cardPreviewSize, dockRail, fighterPreviewSize, sceneHeight, scen
 export const color = { black: 0x100e13, red: 0xed263d, steel: 0x36343b, white: 0xe4dfd9, muted: 0xaaa3a6, ready: 0xffdf79 };
 export const teamColor: Record<Player, number> = { blue: 0x37e4ed, red: 0xff42b5 };
 
-export function fighterInspection(unit: Unit, availability: string) {
+export function fighterInspection(unit: Unit, availability: string, temporaryStatuses: string[]) {
   const tint = teamColor[unit.player];
   const { width } = fighterPreviewSize;
-  const descriptions = activeAbilities(unit).map(abilityDescription);
+  const descriptions = [...temporaryStatuses, ...activeAbilities(unit).map(abilityDescription)];
   const abilities = label(descriptions.join("\n"), 11, color.white, "600");
   abilities.position.set(11, 69);
   abilities.style.wordWrap = true;
@@ -90,11 +90,21 @@ export function insignia(g: Graphics, kind: string, tint: number) {
       g.circle(0, 0, 9).stroke({ color: tint, width: 2 });
       g.moveTo(0, -14).lineTo(0, 14).moveTo(-14, 0).lineTo(14, 0).stroke({ color: tint, width: 2 });
       break;
+    case "cryo-blast":
+      iceMark(g, 0, 0, 13, tint, 2);
+      break;
     default:
       g.poly([-9, -11, 9, -11, 13, -2, 8, 11, -8, 11, -13, -2]).fill(tint);
       g.moveTo(-8, -2).lineTo(8, -2).moveTo(-5, 5).lineTo(5, 5).stroke({ color: color.black, width: 3 });
   }
   return g;
+}
+
+export function iceMark(g: Graphics, x: number, y: number, r: number, tint: number, width: number) {
+  return g.moveTo(x, y - r).lineTo(x, y + r)
+    .moveTo(x - r * 0.86, y - r / 2).lineTo(x + r * 0.86, y + r / 2)
+    .moveTo(x - r * 0.86, y + r / 2).lineTo(x + r * 0.86, y - r / 2)
+    .stroke({ color: tint, width });
 }
 
 export function arenaArt(width: number, height: number) {
@@ -147,12 +157,13 @@ export function cardArt(instance: CardInstance, tint: number) {
   g.roundRect(-39, -59, 78, 111, 5).fill(0x3a363d).stroke({ color: tint, width: 1.15, alpha: 0.92 });
   g.rect(-33, -53, 66, 98).stroke({ color: 0xae9cae, width: 0.8, alpha: 0.38 });
   g.rect(-32, -36, 64, 55).fill(0x19181f).stroke({ color: 0x797582, width: 0.8 });
-  g.poly([-21, -24, 16, -25, 24, -5, 1, 12, -24, -6]).fill(0x596672);
+  if (card.id === "cryo-blast") iceMark(g, 0, -9, 16, 0xbceaff, 2);
+  else g.poly([-21, -24, 16, -25, 24, -5, 1, 12, -24, -6]).fill(0x596672);
   g.circle(-24, -43, 11).fill(0x18232b).stroke({ color: tint, width: 1.4 });
   const cost = label(String(card.cost), 14, color.white, "900");
   cost.anchor.set(0.5);
   cost.position.set(-24, -43);
-  const abbreviations = { runner: "RUN", brawler: "BRW", gunner: "GUN", enforcer: "ENF", barricade: "WALL", armour: "ARM", firepower: "FIRE" };
+  const abbreviations = { runner: "RUN", brawler: "BRW", gunner: "GUN", enforcer: "ENF", barricade: "WALL", armour: "ARM", firepower: "FIRE", "cryo-blast": "CRYO" };
   const code = label(abbreviations[card.id], 9, color.white, "900");
   code.position.set(-29, 24);
   const name = label(card.name.toUpperCase(), 9, color.white, "800");
@@ -162,7 +173,7 @@ export function cardArt(instance: CardInstance, tint: number) {
   return { node, code, name };
 }
 
-export function inspectionArt(instance: CardInstance, tint: number, affordable: boolean) {
+export function inspectionArt(instance: CardInstance, tint: number, affordable: boolean, allowed = true) {
   const card = cardDefinition(instance);
   const accent = card.category === "Character" ? tint : card.category === "Arena" ? 0xf2c181 : 0xc997ec;
   const { width, height } = cardPreviewSize;
@@ -198,7 +209,7 @@ export function inspectionArt(instance: CardInstance, tint: number, affordable: 
     statLine.position.set(19, 184);
     node.addChild(g, graphic, name, type, cost, statLine, description);
   } else node.addChild(g, graphic, name, type, cost, description);
-  const hint = label(affordable ? "DRAG TO PLAY" : "NOT ENOUGH ACTIONS", 11, affordable ? accent : color.ready);
+  const hint = label(!allowed ? "COMBAT ONLY" : affordable ? "DRAG TO PLAY" : "NOT ENOUGH ACTIONS", 11, affordable && allowed ? accent : color.ready);
   hint.position.set(19, 315);
   node.addChild(hint);
   return node;

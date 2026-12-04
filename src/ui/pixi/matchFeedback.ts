@@ -1,5 +1,6 @@
 import { coordinate, same, teamName } from "../../engine/config";
 import { chargeReady, isAvailable } from "../../engine/resolve";
+import { isFrozen, statusName } from "../../engine/statuses";
 import type { Action, Battle, ResolutionEvent, Unit } from "../../engine/types";
 import type { EditableDraft } from "../../engine/activationPlan";
 
@@ -12,11 +13,27 @@ export function nextReadyFighter(battle: Battle, draft: EditableDraft | null, bl
 }
 
 export function fighterAvailability(battle: Battle, unit: Unit) {
+  if (isFrozen(unit)) return "Frozen";
   if (battle.completed.includes(unit.id)) return "Spent";
   if (chargeReady(battle, unit)) return "Charge ready";
   if ((unit.readyRound ?? 1) > battle.turn) return "Reinforcing";
   if (isAvailable(battle, unit.id)) return "Ready";
   return battle.phase === "setup" ? "Deploying" : "Unavailable";
+}
+
+export function temporaryStatusDetails(battle: Battle, unit: Unit): string[] {
+  return (unit.statuses ?? []).flatMap((status) => {
+    if (status.kind === "shield") return [];
+    const { team, teamTurn } = status.expiresAfter;
+    const teamLabel = teamName(team);
+    const remaining = teamTurn - battle.teamTurns[team];
+    const expires = battle.phase === "setup" ? `After ${teamLabel}'s first combat turn`
+      : team === battle.activeTeam && remaining === 0 ? `After this ${teamLabel} turn`
+      : remaining > 1 ? `After ${remaining} more ${teamLabel} turns`
+      : `After ${teamLabel}'s next turn`;
+    const effect = status.kind === "freeze" ? "No movement or attacks" : "Move and Retreat max 1";
+    return [`${statusName[status.kind]} · ${effect}. ${expires}.`];
+  });
 }
 
 export function attackForecast(draft: EditableDraft | null, shot?: Action, planned = draft?.attacks?.at(-1)) {
@@ -41,11 +58,11 @@ export function knockoutVictimIds(event: ResolutionEvent | undefined, previousUn
 export function abilityForecast(result: EditableDraft["confirmation"] | undefined): string[] {
   if (!result) return [];
   const lines = result.events.flatMap((event) => {
-    if (!event.trigger && !event.damage?.absorbed) return [];
+    if (!event.trigger && !event.damage?.absorbed && !event.status) return [];
     const target = event.actions[0]?.to;
     if (!target || event.kind === "knockout") return [];
     const hit = event.damage;
-    const effect = event.trigger ? event.trigger.toUpperCase() + " · " : "";
+    const effect = event.trigger && event.trigger !== "ensnare" ? event.trigger.toUpperCase() + " · " : "";
     return [effect + coordinate(target) + " " + (hit?.absorbed ? "SHIELD USED" :
       hit ? `−${hit.actual} DEF → ${hit.knockout ? "KO" : hit.targetBefore.defence - hit.actual}` : event.feedback ?? "")];
   });

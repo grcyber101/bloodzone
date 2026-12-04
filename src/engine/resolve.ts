@@ -5,17 +5,18 @@ import { attackTargets, canAttack } from "./combat";
 import { coordinate, key, otherTeam, UNIT_DEFINITIONS } from "./config";
 import { resolveEffects } from "./effects";
 import { isReinforcing, movementPaths, retreatPaths } from "./movement";
+import { expireTemporaryStatuses, isFrozen } from "./statuses";
 import type { Action, Activation, Battle, Command, Player, Resolution, ResolutionEvent, Unit } from "./types";
 
 export function chargeReady(battle: Battle, unit: Unit): boolean {
-  return battle.phase === "combat" && unit.player === battle.activeTeam && isReinforcing(battle, unit) &&
+  return battle.phase === "combat" && unit.player === battle.activeTeam && isReinforcing(battle, unit) && !isFrozen(unit) &&
     !battle.completed.includes(unit.id) && activeAbilities(unit).some((ability) => ability.kind === "charge");
 }
 
 export function isAvailable(battle: Battle, unitId: string): boolean {
   return (
     battle.phase === "combat" &&
-    battle.units.some((unit) => unit.id === unitId && unit.player === battle.activeTeam &&
+    battle.units.some((unit) => unit.id === unitId && unit.player === battle.activeTeam && !isFrozen(unit) &&
       (!isReinforcing(battle, unit) || chargeReady(battle, unit))) &&
     !battle.completed.includes(unitId)
   );
@@ -46,7 +47,8 @@ export function resolveAction(
   if (initial.phase !== "combat") return unchanged;
 
   const activation = initial.activation;
-  const committed = activation !== null && activation.stage !== "move";
+  const unit = initial.units.find(({ id }) => id === activation?.unitId);
+  const committed = activation !== null && activation.stage !== "move" && !!unit && !isFrozen(unit);
   if (command.type === "select") {
     if (committed || !isAvailable(initial, command.unitId)) return unchanged;
     const unit = initial.units.find(({ id }) => id === command.unitId)!;
@@ -56,9 +58,10 @@ export function resolveAction(
   if (command.type === "end-turn") {
     if (committed) return unchanged;
     const activeTeam = otherTeam(initial.activeTeam);
+    const expired = expireTemporaryStatuses(initial);
     return {
-      state: startTurn(initial, activeTeam, initial.turn + Number(activeTeam === initial.firstTeam)),
-      events,
+      state: startTurn(expired.state, activeTeam, initial.turn + Number(activeTeam === initial.firstTeam)),
+      events: expired.events,
     };
   }
   if (!activation) return unchanged;
@@ -67,7 +70,6 @@ export function resolveAction(
     return { state: { ...initial, activation: null }, events };
   }
 
-  const unit = initial.units.find((u) => u.id === activation.unitId);
   if (!unit || !isAvailable(initial, unit.id)) return unchanged;
   const name = UNIT_DEFINITIONS[unit.kind].name;
   let state = initial;
@@ -123,7 +125,7 @@ export function resolveAction(
   emit("shot", `${name} attacks ${coordinate(target)}.`, action);
 
   const survivor = resolved.state.units.find(({ id }) => id === unit.id);
-  if (!survivor || resolved.state.winner) state = finishActivation(resolved.state, unit.id);
+  if (!survivor || resolved.state.winner || isFrozen(survivor)) state = finishActivation(resolved.state, unit.id);
   else {
     const retreatUnlocked = action.amount > 0 || !!activation.retreatUnlocked;
     const directKnockout = resolved.waves[0].damage.some((hit) =>

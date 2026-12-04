@@ -26,7 +26,7 @@ type MatchSideProps = {
 
 const cardNames: Record<CardDefinitionId, string> = {
   runner: "Runner", brawler: "Brawl", gunner: "Gun", enforcer: "Enf",
-  barricade: "Wall", armour: "Armour", firepower: "Power",
+  barricade: "Wall", armour: "Armour", firepower: "Power", "cryo-blast": "Cryo",
 };
 
 export function MatchSide({ team, unit, actions, count, hand, selectedCard, onCard, onCardPointerDown, locked, opponent, onTurn }: MatchSideProps) {

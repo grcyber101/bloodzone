@@ -34,7 +34,7 @@ export function createBattle(
     resources: { blue: createResources("blue", deck), red: createResources("red", deck) },
     setup: { blue: { plays: [], committed: false }, red: { plays: [], committed: false } },
     width, height, units: [], obstacles,
-    turn: 1, firstTeam: "blue", activeTeam: "blue",
+    turn: 1, teamTurns: { blue: 0, red: 0 }, firstTeam: "blue", activeTeam: "blue",
     completed: [], activation: null, winner: null,
   };
 }

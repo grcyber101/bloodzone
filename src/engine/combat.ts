@@ -1,5 +1,6 @@
 import { effectiveAttribute } from "./abilities";
 import { movementDistance, same } from "./config";
+import { isFrozen } from "./statuses";
 import type { Battle, Position, Unit } from "./types";
 
 // Trace the segment between tile centres. Compare boundary times using integers
@@ -47,7 +48,7 @@ function hasClearShot(battle: Battle, attacker: Unit, position: Position, target
 }
 
 export function canAttack(battle: Battle, attacker: Unit, target: Unit): boolean {
-  return attacker.player !== target.player && hasClearShot(battle, attacker, target, target);
+  return !isFrozen(attacker) && attacker.player !== target.player && hasClearShot(battle, attacker, target, target);
 }
 
 export function attackTargets(battle: Battle, attacker: Unit): Unit[] {
@@ -56,6 +57,7 @@ export function attackTargets(battle: Battle, attacker: Unit): Unit[] {
 
 export function attackVision(battle: Battle, attacker: Unit): Position[] {
   const tiles: Position[] = [];
+  if (isFrozen(attacker)) return tiles;
   const range = effectiveAttribute(attacker, "range");
   for (let y = Math.max(0, attacker.y - range); y <= Math.min(battle.height - 1, attacker.y + range); y++) {
     for (let x = Math.max(0, attacker.x - range); x <= Math.min(battle.width - 1, attacker.x + range); x++) {

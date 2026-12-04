@@ -2,19 +2,30 @@
 
 ## Mechanics playtest
 
-The [Mechanics Library](MECHANICS.md) remains the approved design. Rally, Aftershock, Shield, Enrage and Counter are playable from Phase 2. Phase 3 adds Charge, Momentum and Retreat. Freeze, Ensnare, Inspire, Fear and Cover remain pending.
+The [Mechanics Library](MECHANICS.md) remains the approved design. Rally, Aftershock, Shield, Enrage and Counter are playable from Phase 2. Phase 3 added Charge, Momentum and Retreat. Phase 4 adds Freeze and Ensnare. Inspire, Fear and Cover remain pending.
 
 Choose **Game menu → Match lab → Match deck → Mechanics Test Deck**, then **Start Mechanics Test Deck**. The same deck is used by both teams. Switching the selector configures the next match. The standard Prototype Deck is the default and remains selectable.
 
 | Card | Copies | Temporary ability |
 | --- | ---: | --- |
-| Runner | 2 | Shield and Retreat 2. |
+| Runner | 2 | Shield, Retreat 2 and Ensnare. |
 | Brawler | 2 | Momentum and Enrage (+2 Attack while below maximum Defence). |
 | Gunner | 2 | Aftershock deals 3 damage to all adjacent enemies, including diagonals. |
 | Enforcer | 1 | Charge and Counter 2. Rally applies Shield to another friendly fighter chosen by the player. |
-| Barricade, Armour and Firepower | 1 each | Existing effects. |
+| Barricade and Armour | 1 each | Existing effects. |
+| Cryo Blast | 1 | Combat-only Special. Spend 1 Action to Freeze an opposing fighter. |
 
-Costs, base attributes and deck quantities are shared with the Prototype Deck. If no other friendly fighter exists, Enforcer deploys without a Rally target. With an eligible ally, dropping or tapping the deployment tile starts the targeting step. Tap an ally and confirm to spend the card and Actions. Cancel abandons the whole draft.
+The Mechanics Test Deck replaces Firepower with Cryo Blast and still has ten cards. The Prototype Deck retains Firepower. Other card costs, base attributes and quantities are shared. If no other friendly fighter exists, Enforcer deploys without a Rally target. With an eligible ally, dropping or tapping the deployment tile starts the targeting step. Tap an ally and confirm to spend the card and Actions. Cancel abandons the whole draft.
+
+## Temporary statuses
+
+[Status handling](../src/engine/statuses.ts) records the affected team's expiry turn in authoritative fighter state. Each team has its own counter, incremented at the start of its combat turn. Setup starts with both counters at zero. A status applied during setup expires at the end of its target team's first combat turn. In combat, the expiry is the affected team's current counter plus one. That names the upcoming turn if the other team is active, or the following turn if the affected team is already active. The end-turn command expires matching statuses before starting the next turn. Reapplication keeps the later expiry and replaces the existing entry of that kind. Other statuses expire independently. Shield retains its separate event-based consumption.
+
+- Frozen fighters cannot start voluntary activations or move, attack, Charge, continue Momentum or Retreat. They still block tiles and line of sight and keep automatic abilities and other statuses. If Freeze lands during an attack's automatic effects, the effect chain finishes before the activation closes.
+- Ensnared caps effective Movement and the independent Retreat allowance at one tile. Movement zero stays zero. Attack, Range, Charge and Momentum remain available. The cap is reapplied when an edit rebuilds the activation. A previously planned Retreat destination can become illegal.
+- Ensnare queues an effect after a positive-power direct attack against a target that survives the wave, including hits absorbed by Shield. It queues before that hit's Counter. Damage from Counter or Aftershock cannot trigger the attack ability. Rally and Aftershock can apply either temporary status directly through effect definitions.
+
+Cryo Blast highlights enemy fighters during combat. Dropping it on an enemy opens the same editable preview as tap targeting. Confirm spends the card and Actions. PixiJS shows compact Freeze and Ensnare icons, effective Movement and expiry in fighter inspection, and feedback for application, refresh and expiry. The AI searches for opponents that can threaten its fighters now or after one legal move. It preserves Cryo Blast when the only threats are already Frozen or no threat is in reach.
 
 ## Extended activations
 
@@ -22,7 +33,7 @@ The [command resolver](../src/engine/resolve.ts) supports movement, attack, Mome
 
 - Charge makes a newly deployed fighter selectable in its own combat turn for an attack-only activation. Normal movement resumes on its following turn. Opening fighters start with normal movement. Charge can chain Momentum attacks, and deployment-turn reinforcements are ineligible for Retreat.
 - Momentum follows a direct knockout when the attacker survives the resulting effects, the match continues and a legal target remains. There is no separate chain length cap. Removed fighters stop blocking shots. Counter or Aftershock can end the activation by taking out the attacker. Damage from automatic effects can also activate Enrage, so later shots use fresh attributes.
-- Retreat is considered after the last attack or after the player chooses **Finish attacks**. A positive-power attack qualifies even when absorbed by Shield. Use the purple destination markers or choose **Stay**. Retreat uses its own allowance with the normal movement pathfinder. The allowance is the extension point for future Ensnare restrictions.
+- Retreat is considered after the last attack or after the player chooses **Finish attacks**. A positive-power attack qualifies even when absorbed by Shield. Use the purple destination markers or choose **Stay**. Retreat uses its own allowance with the normal movement pathfinder and the shared Ensnare cap.
 
 PixiJS marks Charge-ready fighters and numbers planned shots. During an extended activation, use **Edit shot** or **Edit shots** to revise targets on the board that existed before that shot. Use the **Shot n/N** control to cycle through the sequence, or tap the original target to remove that shot. **Edit move** switches from Retreat to initial movement. Tapping the fighter after choosing a Retreat destination removes that movement. The same dock confirms the whole sequence. Tapping away cancels the activation. The scoreboard follows committed playback.
 
@@ -47,6 +58,7 @@ PixiJS uses those records for preview, trigger playback and joint knockout frame
 - The engine aborts atomically if a transaction exceeds 64 waves or 4,096 bound effects, or if it encounters an invalid amount or unsupported executable payload. It returns the input state, an error and no playback frames. Attack and card callers preserve the pre-command state, including resources. A reveal failure preserves the uncommitted opening so it can be revised.
 - Friendly opening Rally feedback appears in the private preview and projected board. The reveal plays deferred hostile effects, with no replay of each player's private planning steps.
 - The planner drops illegal attacks and tests remaining targets in order. It does not fill in replacement targets. If there are no legal Retreat destinations, the activation finishes without a Stay prompt. If synthetic data grants multiple Retreat definitions, the first active definition supplies the allowance. Stacking or selecting between Retreat grants remains a design decision.
+- Zero-power attacks do not apply Ensnare in this playtest. The interaction remains open for design review. Cryo Blast is combat-only to preserve opening privacy. It is the only playable source of Freeze in this deck. Multi-status and automatic Freeze scenarios use synthetic fixtures.
 
 ## Outstanding design decisions
 

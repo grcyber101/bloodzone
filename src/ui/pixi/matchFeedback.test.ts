@@ -3,12 +3,27 @@ import { createBattle } from "../../engine/battle";
 import { resolveAction } from "../../engine/resolve";
 import type { Battle, Unit } from "../../engine/types";
 import { advanceActivation } from "../../engine/activationPlan";
-import { abilityForecast, attackForecast, canConfirm, cancelVibration, fighterAvailability, knockoutVictimIds, nextReadyFighter, playbackFrame, vibrate } from "./matchFeedback";
+import { abilityForecast, attackForecast, canConfirm, cancelVibration, fighterAvailability, knockoutVictimIds, nextReadyFighter, playbackFrame, temporaryStatusDetails, vibrate } from "./matchFeedback";
 
 describe("Pixi match feedback", () => {
   const fighter: Unit = { id: "cyan", player: "blue", kind: "brawler", x: 1, y: 1, movement: 2, range: 1, attack: 5, defence: 12, maxDefence: 12 };
   const opponent: Unit = { ...fighter, id: "magenta", player: "red", x: 2, defence: 5 };
   const battle: Battle = { ...createBattle(), phase: "combat", obstacles: [], units: [fighter, opponent] };
+
+  it("cycles past Frozen fighters and describes independent status expiry and restrictions", () => {
+    const frozen: Unit = { ...fighter, statuses: [
+      { kind: "freeze", expiresAfter: { team: "blue", teamTurn: 1 } },
+      { kind: "ensnared", expiresAfter: { team: "blue", teamTurn: 2 } },
+    ] };
+    const ready = { ...fighter, id: "ready", x: 0 };
+    const state = { ...battle, teamTurns: { blue: 1, red: 0 }, units: [frozen, ready, opponent] };
+    expect(nextReadyFighter(state, null, false)?.id).toBe(ready.id);
+    expect(fighterAvailability(state, frozen)).toBe("Frozen");
+    expect(temporaryStatusDetails(state, frozen)).toEqual([
+      "Frozen · No movement or attacks. After this Cyan turn.",
+      "Ensnared · Move and Retreat max 1. After Cyan's next turn.",
+    ]);
+  });
 
   it("permits each confirmation once and respects the interaction lock", () => {
     const plan = {};

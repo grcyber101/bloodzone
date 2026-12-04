@@ -1,4 +1,5 @@
-import type { CardInstance, MatchWinner, Player, Position, ResolutionEvent, Unit } from "../../engine/types";
+import type { Battle, CardInstance, MatchWinner, Player, Position, ResolutionEvent, Unit } from "../../engine/types";
+import type { TemporaryStatusKind } from "../../engine/statuses";
 
 export type MatchTile = {
   p: Position;
@@ -20,6 +21,8 @@ export type MatchTile = {
   active: boolean;
   completed: boolean;
   availability?: string;
+  temporaryStatuses: string[];
+  previewStatuses: TemporaryStatusKind[];
   disabled: boolean;
   label: string;
 };
@@ -32,6 +35,7 @@ export type SceneMatch = {
   tiles: MatchTile[];
   width: number;
   height: number;
+  phase: Battle["phase"];
   viewer: Player;
   activeTeam: Player;
   ownActions: number;

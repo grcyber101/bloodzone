@@ -1,20 +1,24 @@
 import { activeAbilities, effectiveAttribute } from "./abilities";
 import { inBounds } from "./battle";
 import { key, movementNeighbors } from "./config";
+import { isFrozen, limitMovement } from "./statuses";
 import type { Battle, Position, Unit } from "./types";
 
 export const isReinforcing = (battle: Battle, unit: Unit) => (unit.readyRound ?? 1) > battle.turn;
 
 export function retreatPaths(battle: Battle, unit: Unit): Map<string, Position[]> {
   const retreat = activeAbilities(unit).find((ability) => ability.kind === "retreat");
-  // Future movement restrictions on Retreat belong at this allowance boundary.
   return retreat && !isReinforcing(battle, unit)
     ? movementPaths(battle, unit, retreat.movement)
     : new Map();
 }
 
-// Eight-way BFS. Only empty floor tiles can be entered.
 export function movementPaths(battle: Battle, unit: Unit, allowance = effectiveAttribute(unit, "movement")): Map<string, Position[]> {
+  return isFrozen(unit) ? new Map() : tracePaths(battle, unit, limitMovement(unit, allowance));
+}
+
+// Eight-way BFS over empty floor. AI can explore future routes before choosing a legal step.
+export function tracePaths(battle: Battle, unit: Unit, allowance: number): Map<string, Position[]> {
   const blocked = new Set([...battle.units, ...battle.obstacles].map(key));
   blocked.add(key(unit));
   const paths = new Map<string, Position[]>();
