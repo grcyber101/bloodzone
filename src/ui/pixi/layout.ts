@@ -38,7 +38,13 @@ export function fitScene(width: number, height: number) {
     handGap: scale ? Math.min(115, spare * 0.56 / scale) : 0 };
 }
 
-export function scenePoint(pointer: Position, bounds: { width: number; height: number; left: number; top: number }): Position {
+export type CanvasBounds = { width: number; height: number; left: number; top: number };
+
+export function sameCanvasBounds(a: CanvasBounds, b: CanvasBounds) {
+  return a.width === b.width && a.height === b.height && a.left === b.left && a.top === b.top;
+}
+
+export function scenePoint(pointer: Position, bounds: CanvasBounds): Position {
   const fit = fitScene(bounds.width, bounds.height);
   return { x: (pointer.x - bounds.left - fit.x) / fit.scale, y: (pointer.y - bounds.top - fit.y) / fit.scale };
 }

@@ -16,10 +16,11 @@ export function advanceActivation(battle: Battle, draft: EditableDraft | null, c
   const positioned = previewActivation(battle, selected, moving ? { type: "move", target: destination } : { type: "hold" });
   if (!positioned || positioned === selected) return draft;
 
-  const targetId = command.type === "attack" ? command.unitId : draft.targetId;
+  const deselected = command.type === "attack" && command.unitId === draft.targetId;
+  const targetId = deselected ? undefined : command.type === "attack" ? command.unitId : draft.targetId;
   const aimed = targetId && previewActivation(battle, positioned, { type: "attack", unitId: targetId });
   if (aimed && aimed.confirmation) return { ...aimed, destination, targetId };
-  if (command.type === "attack") return draft;
+  if (command.type === "attack" && !deselected) return draft;
   const planned = previewActivation(battle, positioned, { type: "pass" });
   return planned && { ...planned, destination };
 }

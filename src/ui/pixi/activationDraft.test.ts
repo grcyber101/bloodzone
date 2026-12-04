@@ -43,6 +43,33 @@ describe("advancing a fighter activation", () => {
     expect(review?.confirmation?.events.map((event) => event.kind)).toEqual(["move", "shot", "damage"]);
   });
 
+  it("toggles the planned target off and restores the movement-only confirmation", () => {
+    const destination = { x: 2, y: 1 };
+    const move = advanceActivation(battle, selected, { type: "move", target: destination });
+    const attack = { type: "attack", unitId: opponent.id } as const;
+    const shot = advanceActivation(battle, move, attack);
+    expect(shot?.targetId).toBe(opponent.id);
+    expect(shot?.confirmation?.state.units[1].defence).toBe(7);
+
+    const cleared = advanceActivation(battle, shot, attack);
+    expect(cleared).toEqual(move);
+    expect(cleared?.confirmation?.state.units[1]).toEqual(opponent);
+    expect(advanceActivation(battle, cleared, attack)).toEqual(shot);
+    expect(battle.units).toEqual([fighter, opponent]);
+    expect(battle.completed).toEqual([]);
+  });
+
+  it("can deselect a stationary shot and confirm holding position", () => {
+    const adjacent = { ...opponent, x: 2 };
+    const field = { ...battle, units: [fighter, adjacent] };
+    const active = advanceActivation(field, null, { type: "select", unitId: fighter.id });
+    const attack = { type: "attack", unitId: opponent.id } as const;
+    const shot = advanceActivation(field, active, attack);
+    const cleared = advanceActivation(field, shot, attack);
+    expect(cleared).toEqual(advanceActivation(field, active, { type: "hold" }));
+    expect(cleared?.confirmation?.events).toEqual([]);
+  });
+
   it("rebuilds each revised destination from the starting square and can return there", () => {
     const first = advanceActivation(battle, selected, { type: "move", target: { x: 0, y: 1 } });
     const revised = advanceActivation(battle, first, { type: "move", target: { x: 2, y: 1 } });

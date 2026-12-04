@@ -131,7 +131,6 @@ export async function createMatchScene(host: HTMLElement) {
   const forecast = label("", 12, 0xffc1c6, "900");
   forecast.anchor.set(0.5);
   effects.addChild(forecastBacking, forecast);
-  const knockout = new Map<string, number>();
   const result = new Container();
   const resultBack = plate(new Graphics(), -179, -43, 358, 86, 10).fill(0x18141b).stroke({ color: color.red, width: 2 });
   const resultKicker = label("BLOODZONE  /  FINAL RESULT", 11, color.red, "900");
@@ -153,6 +152,7 @@ export async function createMatchScene(host: HTMLElement) {
   });
   const controlHits: (Bounds & { action: SceneControl })[] = [];
   const confirmGlow = new Graphics();
+  confirmGlow.visible = false;
   controls.addChild(confirmGlow);
   let controlDrawing = "";
   let dimensions = "";
@@ -459,12 +459,9 @@ export async function createMatchScene(host: HTMLElement) {
     }
     for (const [id, fighter] of units) {
       if (present.has(id)) continue;
-      if (match.event?.kind === "knockout" && match.event.actions.some((action) => action.unitId === id))
-        knockout.set(id, 1);
-      else {
-        fighter.node.destroy({ children: true });
-        units.delete(id);
-      }
+      if (id === match.defeatedFighter) continue;
+      fighter.node.destroy({ children: true });
+      units.delete(id);
     }
   }
 
@@ -523,7 +520,6 @@ export async function createMatchScene(host: HTMLElement) {
       eventAge = 0;
       effectGraphics.clear();
       effectText.visible = false;
-      knockout.clear();
     }
     const turn = `${match.turn}:${match.activeTeam}`;
     if (roundKey !== turn) {
@@ -553,7 +549,7 @@ export async function createMatchScene(host: HTMLElement) {
     for (const [id, fighter] of units) {
       fighter.node.x += (fighter.x - fighter.node.x) * movementEase;
       fighter.node.y += (fighter.y - fighter.node.y) * movementEase;
-      const fallen = knockout.has(id);
+      const fallen = latest.defeatedFighter === id;
       const scale = fallen ? 0.43 : 0.79;
       fighter.node.scale.set(fighter.node.scale.x + (scale - fighter.node.scale.x) * ease);
       fighter.node.alpha += ((fallen ? 0 : fighter.opacity) - fighter.node.alpha) * ease;
@@ -580,10 +576,11 @@ export async function createMatchScene(host: HTMLElement) {
       graphics.alpha += (1 - graphics.alpha) * ease;
       text.alpha = graphics.alpha;
     }
-    if (confirmFlash > 0) {
+    if (confirmFlash > 0 || confirmGlow.visible) {
       confirmFlash = Math.max(0, confirmFlash - dt / 190);
       confirmGlow.clear();
-      if (confirmFlash) plate(confirmGlow, turnArea.x, turnArea.y, turnArea.width, turnArea.height, 8)
+      confirmGlow.visible = confirmFlash > 0;
+      if (confirmGlow.visible) plate(confirmGlow, turnArea.x, turnArea.y, turnArea.width, turnArea.height, 8)
         .stroke({ color: 0xffd3d9, width: 2, alpha: motion.matches ? 0.8 : confirmFlash });
     }
     if (roundFlash > 0 || turnText.visible) {

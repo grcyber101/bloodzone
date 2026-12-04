@@ -1,14 +1,14 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { CARDS } from "../../engine/cardDefinitions";
 import { UNIT_DEFINITIONS } from "../../engine/config";
 import type { Position } from "../../engine/types";
-import { arenaTile, cardGestureDirection, isTap, scenePoint, skimCardIndex, tapWithinSlop } from "./layout";
+import { arenaTile, cardGestureDirection, isTap, sameCanvasBounds, scenePoint, skimCardIndex, tapWithinSlop, type CanvasBounds } from "./layout";
 import type { CardPeek, FighterPeek, SceneMatch } from "./model";
 import type { createMatchScene } from "./scene";
 
 type Scene = Awaited<ReturnType<typeof createMatchScene>>;
 type Press = {
-  id: number; origin: Position; card?: string; control?: string; timer?: number;
+  id: number; origin: Position; bounds: CanvasBounds; card?: string; control?: string; timer?: number;
   mode: "pending" | "preview" | "skim" | "drag" | "moved";
 };
 const inspectionDelay = 175;
@@ -21,39 +21,42 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
   const [peek, setPeek] = useState<CardPeek | null>(null);
   const [fighterPeek, setFighterPeek] = useState<FighterPeek | null>(null);
   const [renderer, setRenderer] = useState<"loading" | "ready" | "failed">("loading");
+
+  const abortPress = useCallback(() => {
+    const gesture = press.current;
+    press.current = null;
+    if (gesture) {
+      window.clearTimeout(gesture.timer);
+      const canvas = scene.current?.canvas;
+      if (canvas?.hasPointerCapture(gesture.id)) canvas.releasePointerCapture(gesture.id);
+    }
+    setPeek(null);
+    setFighterPeek(null);
+    const match = recent.current;
+    if (gesture?.mode === "drag" || match.drag || match.inspectingUnit) match.onAbortGesture();
+  }, []);
+
   useLayoutEffect(() => {
     recent.current = match;
-    if (match.interactionBlocked || match.resolving) {
-      window.clearTimeout(press.current?.timer);
-      press.current = null;
-      if (peek) setPeek(null);
-      if (fighterPeek) setFighterPeek(null);
-    }
-    scene.current?.sync(match, match.interactionBlocked ? null : peek, match.interactionBlocked || match.resolving ? null : fighterPeek);
-  }, [match, peek, fighterPeek]);
+    const blocked = match.interactionBlocked || match.resolving;
+    if (blocked && (press.current || peek || fighterPeek || match.drag || match.inspectingUnit)) abortPress();
+    scene.current?.sync(match, blocked ? null : peek, blocked ? null : fighterPeek);
+  }, [match, peek, fighterPeek, abortPress]);
 
   useEffect(() => {
     const element = host.current!;
     let width = element.clientWidth;
     let height = element.clientHeight;
-    const abortPress = () => {
-      const gesture = press.current;
-      if (!gesture) return;
-      window.clearTimeout(gesture.timer);
-      press.current = null;
-      setPeek(null);
-      setFighterPeek(null);
-      if (gesture.mode === "drag" && gesture.card) recent.current.onDrop(gesture.card);
-    };
     const resize = new ResizeObserver(() => {
       if (width === element.clientWidth && height === element.clientHeight) return;
       width = element.clientWidth;
       height = element.clientHeight;
       abortPress();
-      if (recent.current.selectedCardId || recent.current.inspectingUnit) recent.current.onDismiss();
     });
     resize.observe(element);
+    const handleVisibility = () => { if (document.hidden) abortPress(); };
     window.addEventListener("blur", abortPress);
+    document.addEventListener("visibilitychange", handleVisibility);
     let disposed = false;
     let created: Scene | undefined;
     const failed = () => {
@@ -78,30 +81,38 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
       press.current = null;
       resize.disconnect();
       window.removeEventListener("blur", abortPress);
+      document.removeEventListener("visibilitychange", handleVisibility);
       created?.canvas.removeEventListener("webglcontextlost", failed);
       created?.destroy();
       scene.current = null;
     };
-  }, []);
+  }, [abortPress]);
 
-  function point(event: PointerEvent) {
-    return scenePoint({ x: event.clientX, y: event.clientY }, scene.current!.canvas.getBoundingClientRect());
+  function point(event: PointerEvent, bounds: CanvasBounds) {
+    return scenePoint({ x: event.clientX, y: event.clientY }, bounds);
+  }
+
+  function pressFitsCanvas(gesture: Press, canvas: HTMLCanvasElement) {
+    if (sameCanvasBounds(gesture.bounds, canvas.getBoundingClientRect())) return true;
+    abortPress();
+    return false;
   }
 
   function pointerDown(event: PointerEvent) {
     const stage = scene.current;
     if (!stage || match.interactionBlocked || event.target !== stage.canvas || !event.isPrimary || event.button !== 0 || press.current) return;
-    const origin = point(event);
+    const bounds = stage.canvas.getBoundingClientRect();
+    const origin = point(event, bounds);
     const control = stage.controlAt(origin)?.label;
     const card = control || match.cardsLocked ? undefined : stage.cardAt(origin);
     const tile = !control && !card && arenaTile(origin, match.width, match.height);
     const fighter = tile ? match.tiles[tile.y * match.width + tile.x].unit : undefined;
-    const gesture: Press = { id: event.pointerId, origin, card, control, mode: "pending" };
+    const gesture: Press = { id: event.pointerId, origin, bounds, card, control, mode: "pending" };
     press.current = gesture;
     stage.canvas.setPointerCapture(event.pointerId);
     if (card || (fighter && !match.resolving)) gesture.timer = window.setTimeout(() => {
       if (press.current !== gesture || gesture.mode !== "pending" || recent.current.interactionBlocked) return;
-      if (card && recent.current.cardsLocked) return;
+      if ((card && recent.current.cardsLocked) || !pressFitsCanvas(gesture, stage.canvas)) return;
       gesture.mode = "preview";
       if (card) setPeek({ cardId: card, origin });
       else if (fighter) setFighterPeek({ unitId: fighter.id, origin });
@@ -110,8 +121,9 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
 
   function pointerMove(event: PointerEvent) {
     const gesture = press.current;
-    if (!gesture || gesture.id !== event.pointerId || match.interactionBlocked) return;
-    const cursor = point(event);
+    const stage = scene.current;
+    if (!gesture || !stage || gesture.id !== event.pointerId || match.interactionBlocked || !pressFitsCanvas(gesture, stage.canvas)) return;
+    const cursor = point(event, gesture.bounds);
     if (!gesture.card) {
       if (gesture.mode === "pending" && !tapWithinSlop(gesture.origin, cursor)) {
         window.clearTimeout(gesture.timer);
@@ -151,19 +163,24 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
     const gesture = press.current;
     const stage = scene.current;
     if (!stage || !gesture || gesture.id !== event.pointerId) return;
+    if (cancelled || match.interactionBlocked) {
+      abortPress();
+      return;
+    }
+    if (!pressFitsCanvas(gesture, stage.canvas)) return;
     press.current = null;
     window.clearTimeout(gesture.timer);
     if (gesture.mode !== "pending") {
       setPeek(null);
       setFighterPeek(null);
     }
-    const cursor = point(event);
+    const cursor = point(event, gesture.bounds);
     const target = arenaTile(cursor, match.width, match.height);
     if (gesture.mode === "drag" && gesture.card) {
-      match.onDrop(gesture.card, cancelled || match.cardsLocked || match.interactionBlocked ? undefined : target);
+      match.onDrop(gesture.card, match.cardsLocked ? undefined : target);
       return;
     }
-    if (match.interactionBlocked || !isTap(gesture.mode, cancelled, gesture.origin, cursor)) return;
+    if (!isTap(gesture.mode, false, gesture.origin, cursor)) return;
     if (gesture.control) {
       const control = stage.controlAt(cursor);
       if (control?.label === gesture.control && !control.disabled) control.run();

@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { arena, arenaTile, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
-  fighterPreviewPlacement, fighterPreviewSize, isTap, opponentPlate, ownPlate, promptRow, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea, turnHitArea } from "./layout";
+  fighterPreviewPlacement, fighterPreviewSize, isTap, opponentPlate, ownPlate, promptRow, sameCanvasBounds, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea, turnHitArea } from "./layout";
 
 describe("Pixi match coordinates", () => {
+  it("rejects a captured gesture when the canvas is resized or shifts before release", () => {
+    const bounds = { width: 320, height: 524, left: 4, top: 44 };
+    expect(sameCanvasBounds(bounds, { ...bounds })).toBe(true);
+    expect(sameCanvasBounds(bounds, { ...bounds, width: 321 })).toBe(false);
+    expect(sameCanvasBounds(bounds, { ...bounds, top: 43 })).toBe(false);
+  });
   it("keeps a held fighter inspection on screen and suppresses the release tap", () => {
     const origin = { x: arena.x, y: arena.y };
     const panel = fighterPreviewPlacement(origin);

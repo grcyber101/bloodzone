@@ -50,6 +50,7 @@ export type SceneMatch = {
   route?: Position[];
   aim?: { from: Position; to: Position; amount?: number; current: number; remaining: number; knockout: boolean };
   event?: ResolutionEvent;
+  defeatedFighter?: string;
   eventMs: number;
   fast: boolean;
   resolving: boolean;
@@ -67,6 +68,7 @@ export type SceneMatch = {
   onTile: (tile: MatchTile) => void;
   onCard: (cardId: string) => void;
   onDismiss: () => void;
+  onAbortGesture: () => void;
   onInspectUnit: (unit: Unit) => void;
   onDrag: (cardId: string, point: Position, target?: Position) => void;
   onDrop: (cardId: string, target?: Position) => void;

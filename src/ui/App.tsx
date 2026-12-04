@@ -14,7 +14,7 @@ import { Symbol } from "./Symbol";
 import { UnitActions } from "./UnitActions";
 import { PixiMatch } from "./pixi/PixiMatch";
 import { advanceActivation, type EditableDraft } from "./pixi/activationDraft";
-import { attackForecast, canConfirm, fighterAvailability, hapticPreference, nextReadyFighter, playbackFrame, vibrate } from "./pixi/matchFeedback";
+import { attackForecast, canConfirm, cancelVibration, fighterAvailability, hapticPreference, knockoutVictimId, nextReadyFighter, playbackFrame, vibrate } from "./pixi/matchFeedback";
 import type { MatchTile, SceneControl } from "./pixi/model";
 
 const eventLabels = { move: "Movement", shot: "Attack", damage: "Damage", knockout: "Knockout", card: "Card", setup: "Opening setup" };
@@ -58,6 +58,7 @@ export default function App() {
   const lastImpactSignal = useRef<ResolutionEvent>(undefined);
 
   useEffect(() => {
+    if (!haptics) cancelVibration();
     try { localStorage.setItem(hapticPreference, haptics ? "on" : "off"); } catch { /* Session preference still applies. */ }
   }, [haptics]);
 
@@ -79,6 +80,9 @@ export default function App() {
   );
   const playbackBoard = useMemo(() => pixi && playback ? playbackFrame(playback.result.events, playback.index) : event?.state,
     [pixi, playback, event]);
+  const defeatedFighter = pixi && playback && event?.kind === "knockout"
+    ? knockoutVictimId(event, playbackFrame(playback.result.events, playback.index - 1)?.units ?? [])
+    : undefined;
   const shown = playbackBoard ?? draft?.state ?? visible;
   const cyanCount = shown.units.filter((unit) => unit.player === "blue").length;
   const magentaCount = shown.units.length - cyanCount;
@@ -425,7 +429,7 @@ export default function App() {
         cardObstacle: definition?.effect.type === "barricade" && proposal ? cardTarget : undefined,
         route: ghost && draft ? [ghost, ...draft.movement.map((entry) => entry.actions[0].to)] : undefined,
         aim: shot && forecast ? { ...shot, ...forecast } : undefined,
-        event, eventMs: playbackMs, fast: speed === "fast", resolving, confirmed: playback?.index === -1 && !aiTurn && !setup,
+        event, defeatedFighter, eventMs: playbackMs, fast: speed === "fast", resolving, confirmed: playback?.index === -1 && !aiTurn && !setup,
         handover, status, turnLabel: setup ? "OPENING SETUP" : `ROUND ${shown.turn} / ${teamName(shown.activeTeam)}`,
         turn: shown.phase === "setup" ? 0 : shown.turn, winner: battle.winner, controls, turnControl, cycleFighter,
         ready: shown.activeTeam === viewer ? ready : 0, manual,
@@ -439,6 +443,10 @@ export default function App() {
           dismissInspection();
           if (draft) command({ type: "cancel" });
         },
+        onAbortGesture: () => {
+          setCardDrag(null);
+          setInspectedUnitId(undefined);
+        },
         onInspectUnit: (unit) => {
           if (!overlay) setInspectedUnitId((previous) => previous === unit.id ? undefined : unit.id);
         },
@@ -450,7 +458,7 @@ export default function App() {
         },
         onDrop: (cardId, target) => {
           setCardDrag(null);
-          if (target) applyMatchCommand({ type: "play-card", cardId, target });
+          if (target && !overlay) applyMatchCommand({ type: "play-card", cardId, target });
         },
         onFallback: () => { resetSceneInteraction(); setPixi(false); },
       }} /> : <>
@@ -651,7 +659,7 @@ export default function App() {
             <div className="how-to">
               <p>{pixi && "Hold a card to preview it, then slide left or right to browse. Pull the previewed card towards the arena to drag it. "}Drag a card onto a highlighted target and release to play it. For tap play, select the card, then tap a target and confirm. Deploy at least one character on your home row before committing your private setup.</p>
               <p>{pixi
-                ? "Tap a fighter to plan or hold your touch to inspect. Tap destinations and highlighted enemies in any order to revise your plan. Tap the starting square to return there. The dock confirms the plan, and tapping away cancels it. Tap your team's nameplate to cycle ready fighters."
+                ? "Tap a fighter to plan or hold your touch to inspect. Tap destinations and highlighted enemies in any order to revise your plan. Tap the selected enemy again to clear the shot, or tap the starting square to return there. The dock confirms the plan, and tapping away cancels it. Tap your team's nameplate to cycle ready fighters."
                 : "Activate characters in any order. Choose a destination or Hold, then target an enemy or choose Skip attack. The controls beside the character let you confirm the preview or cancel."} Each character can activate once per team turn.</p>
               <p>Diagonal moves cost one tile. Range 1 reaches all adjacent tiles. Solid obstacles and intervening characters block shots, including when the line of sight clips a corner of their tile. Attacks reduce Defence and knock out characters at zero.</p>
               <p>Confirm or cancel the current selection to return to End Turn. The first team to eliminate its opponents wins.</p>

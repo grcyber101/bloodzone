@@ -35,11 +35,22 @@ export function playbackFrame(events: ResolutionEvent[], index: number) {
   return { ...event.state, units: [...event.state.units, { ...victim, defence: 0 }] };
 }
 
+export function knockoutVictimId(event: ResolutionEvent | undefined, previousUnits: readonly Unit[]) {
+  if (event?.kind !== "knockout") return undefined;
+  return previousUnits.find((unit) =>
+    event.actions.some((action) => same(unit, action.to)) &&
+    !event.state.units.some((survivor) => survivor.id === unit.id))?.id;
+}
+
 const signals = { deploy: 14, confirm: 9, damage: 17, knockout: [18, 24, 26] };
 export const hapticPreference = "bloodzone.haptics";
 
 export function vibrate(enabled: boolean, signal: keyof typeof signals) {
   if (enabled) navigator.vibrate?.(signals[signal]);
+}
+
+export function cancelVibration() {
+  navigator.vibrate?.(0);
 }
 
 export function canConfirm(pending: object | undefined | null, previous: object | undefined, blocked: boolean) {
