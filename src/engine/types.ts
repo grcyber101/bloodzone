@@ -26,6 +26,11 @@ export type CardInstance = { id: string; definitionId: CardDefinitionId; deck?: 
 export type CardPlay = { cardId: string; target: Position; rallyTargetId?: string };
 export type Resources = { actions: number; hand: CardInstance[] };
 export type OpeningPlan = { plays: CardPlay[]; committed: boolean };
+export type Activation = {
+  unitId: string;
+  stage: "move" | "attack" | "momentum" | "retreat";
+  retreatUnlocked?: true;
+};
 
 export type Battle = {
   phase: "setup" | "combat" | "complete";
@@ -39,13 +44,14 @@ export type Battle = {
   firstTeam: Player;
   activeTeam: Player;
   completed: string[];
-  activation: { unitId: string; stage: "move" | "attack" } | null;
+  activation: Activation | null;
   winner: MatchWinner | null;
 };
 export type Command =
   | { type: "select"; unitId: string }
   | { type: "attack"; unitId: string }
   | { type: "move"; target: Position }
+  | { type: "retreat"; target: Position }
   | { type: "cancel" }
   | { type: "hold" }
   | { type: "pass" }
@@ -68,6 +74,7 @@ export type ResolutionEvent = {
   damage?: DamageResult;
   trigger?: "rally" | "aftershock" | "counter";
   feedback?: string;
+  movement?: "retreat";
   // These fighters remain visible until the wave's joint knockout frame.
   pendingKnockouts?: readonly Unit[];
   knockouts?: readonly Unit[];

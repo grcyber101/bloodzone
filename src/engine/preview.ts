@@ -2,13 +2,14 @@ import { attackTargets } from "./combat";
 import { resolveAction } from "./resolve";
 import type { Battle, Command, Position, Resolution, ResolutionEvent, Unit } from "./types";
 
-export type ActivationCommand = Extract<Command, { type: "select" | "move" | "hold" | "attack" | "pass" }>;
+export type ActivationCommand = Extract<Command, { type: "select" | "move" | "hold" | "attack" | "pass" | "retreat" }>;
 
 export type ActivationDraft = {
   state: Battle;
   movement: ResolutionEvent[];
   confirmation?: Resolution;
   error?: string;
+  events?: ResolutionEvent[];
 };
 
 export function previewActivation(
@@ -22,12 +23,16 @@ export function previewActivation(
   if (result.error && draft) return { ...draft, error: result.error, confirmation: undefined };
   if (result.state === current) return draft;
 
-  if (command.type === "attack" || command.type === "pass") {
+  const events = [...(draft?.events ?? draft?.movement ?? []), ...result.events];
+  if (!result.state.activation) {
     return {
       state: current,
       movement: draft?.movement ?? [],
-      confirmation: { state: result.state, events: [...(draft?.movement ?? []), ...result.events] },
+      confirmation: { state: result.state, events },
     };
+  }
+  if (command.type === "attack" || command.type === "pass") {
+    return { state: result.state, movement: draft?.movement ?? [], events };
   }
   return { state: result.state, movement: result.events };
 }

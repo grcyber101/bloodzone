@@ -87,7 +87,7 @@ function updateFighter(unit: Unit, effect: AppliedEffect): { unit: Unit; feedbac
     if (payload.type === "status" && payload.status !== "shield") throw new ResolutionFailure("Unsupported status.");
     return { unit: hasShield(unit) ? unit : { ...unit, statuses: [...unit.statuses ?? [], { kind: "shield" }] }, feedback: "SHIELD" };
   }
-  if (payload.type !== "grant" || !["rally", "aftershock", "enrage", "counter"].includes(payload.ability.kind))
+  if (payload.type !== "grant" || !["rally", "aftershock", "enrage", "counter", "charge", "momentum", "retreat"].includes(payload.ability.kind))
     throw new ResolutionFailure("Unsupported ability grant.");
   return {
     unit: { ...unit, abilities: [...unit.abilities ?? [], { origin: "granted", sourceId: effect.source.id, definition: payload.ability }] },

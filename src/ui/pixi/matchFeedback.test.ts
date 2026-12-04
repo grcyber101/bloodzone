@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createBattle } from "../../engine/battle";
 import { resolveAction } from "../../engine/resolve";
 import type { Battle, Unit } from "../../engine/types";
-import { advanceActivation } from "./activationDraft";
+import { advanceActivation } from "../../engine/activationPlan";
 import { abilityForecast, attackForecast, canConfirm, cancelVibration, fighterAvailability, knockoutVictimIds, nextReadyFighter, playbackFrame, vibrate } from "./matchFeedback";
 
 describe("Pixi match feedback", () => {

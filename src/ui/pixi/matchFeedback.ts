@@ -1,10 +1,10 @@
 import { coordinate, same, teamName } from "../../engine/config";
-import { isAvailable } from "../../engine/resolve";
+import { chargeReady, isAvailable } from "../../engine/resolve";
 import type { Action, Battle, ResolutionEvent, Unit } from "../../engine/types";
-import type { EditableDraft } from "./activationDraft";
+import type { EditableDraft } from "../../engine/activationPlan";
 
 export function nextReadyFighter(battle: Battle, draft: EditableDraft | null, blocked: boolean) {
-  if (blocked || draft?.confirmation) return undefined;
+  if (blocked || draft?.choices || draft?.confirmation) return undefined;
   const ready = battle.units.filter((unit) => isAvailable(battle, unit.id));
   if (!ready.length) return undefined;
   const index = ready.findIndex((unit) => unit.id === draft?.state.activation?.unitId);
@@ -12,17 +12,19 @@ export function nextReadyFighter(battle: Battle, draft: EditableDraft | null, bl
 }
 
 export function fighterAvailability(battle: Battle, unit: Unit) {
-  if ((unit.readyRound ?? 1) > battle.turn) return "Reinforcing";
   if (battle.completed.includes(unit.id)) return "Spent";
+  if (chargeReady(battle, unit)) return "Charge ready";
+  if ((unit.readyRound ?? 1) > battle.turn) return "Reinforcing";
   if (isAvailable(battle, unit.id)) return "Ready";
   return battle.phase === "setup" ? "Deploying" : "Unavailable";
 }
 
-export function attackForecast(draft: EditableDraft | null, shot?: Action) {
-  if (!draft?.confirmation || !shot) return undefined;
-  const target = draft.state.units.find((unit) => same(unit, shot.to));
+export function attackForecast(draft: EditableDraft | null, shot?: Action, planned = draft?.attacks?.at(-1)) {
+  const after = planned?.events.at(-1)?.state ?? draft?.confirmation?.state;
+  if (!draft || !after || !shot) return undefined;
+  const target = (planned?.before ?? draft.state).units.find((unit) => same(unit, shot.to));
   if (!target) return undefined;
-  const remaining = draft.confirmation.state.units.find((unit) => unit.id === target.id);
+  const remaining = after.units.find((unit) => unit.id === target.id);
   return { current: target.defence, remaining: remaining?.defence ?? 0, knockout: !remaining };
 }
 

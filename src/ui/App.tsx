@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { playAIMatchTurn, playAISetup } from "../engine/ai";
+import { advanceActivation, type EditableDraft } from "../engine/activationPlan";
 import { createBattle } from "../engine/battle";
 import { cardDefinition } from "../engine/cardDefinitions";
 import { canCommitSetup, cardTargets, isHomeRow, openingView, planCard } from "../engine/cards";
 import { attackTargets, attackVision } from "../engine/combat";
 import { coordinate, key, otherTeam, RULES, same, teamName, UNIT_DEFINITIONS as D } from "../engine/config";
-import { movementPaths } from "../engine/movement";
-import { previewActivation, targetsAfterMove, type ActivationCommand } from "../engine/preview";
-import { isAvailable, resolveAction } from "../engine/resolve";
+import { isReinforcing, movementPaths, retreatPaths } from "../engine/movement";
+import { targetsAfterMove, type ActivationCommand } from "../engine/preview";
+import { chargeReady, isAvailable, resolveAction } from "../engine/resolve";
 import type { Battle, Command, Deck, Player, Position, Resolution, ResolutionEvent } from "../engine/types";
 import { MatchSide } from "./MatchSide";
 import { Symbol } from "./Symbol";
 import { UnitActions } from "./UnitActions";
 import { PixiMatch } from "./pixi/PixiMatch";
-import { advanceActivation, type EditableDraft } from "./pixi/activationDraft";
 import { abilityForecast, attackForecast, canConfirm, cancelVibration, fighterAvailability, hapticPreference, knockoutVictimIds, nextReadyFighter, playbackFrame, vibrate } from "./pixi/matchFeedback";
 import type { MatchTile, SceneControl } from "./pixi/model";
 
@@ -43,6 +43,7 @@ export default function App() {
   const [inspectedUnitId, setInspectedUnitId] = useState<string>();
   const [handover, setHandover] = useState<Player | null>(null);
   const [draft, setDraft] = useState<EditableDraft | null>(null);
+  const [editStep, setEditStep] = useState<"move" | number>();
   const [manual, setManual] = useState(false);
   const [pixi, setPixi] = useState(() => new URLSearchParams(window.location.search).get("renderer") !== "html");
   const [speed, setSpeed] = useState<"normal" | "fast">("normal");
@@ -84,9 +85,12 @@ export default function App() {
   const defeatedFighters = playback && event?.kind === "knockout"
     ? knockoutVictimIds(event, playbackFrame(playback.result.events, playback.index - 1)?.units ?? [])
     : [];
-  const shown = playbackBoard ?? draft?.state ?? visible;
-  const cyanCount = shown.units.filter((unit) => unit.player === "blue").length;
-  const magentaCount = shown.units.length - cyanCount;
+  const editIndex = typeof editStep === "number" ? editStep : undefined;
+  const editedAttack = editIndex === undefined ? undefined : draft?.attacks?.[editIndex];
+  const shown = playbackBoard ?? (draft && (editStep === "move" ? battle : editedAttack?.before ?? draft.state)) ?? visible;
+  const counted = playbackBoard ?? visible;
+  const cyanCount = counted.units.filter((unit) => unit.player === "blue").length;
+  const magentaCount = counted.units.length - cyanCount;
   const aiTurn = !manual && battle.activeTeam === "red" && !battle.winner;
   const frozen = resolving || aiTurn || !!handover || !!battle.winner;
   const ownResources = shown.resources[viewer];
@@ -110,35 +114,43 @@ export default function App() {
   );
   const setupReady = setup && !frozen && !activeCard && canCommitSetup(battle);
   const activation = shown.activation;
-  const stage = draft?.confirmation ? "review" : activation?.stage;
-  const selected = shown.units.find((unit) => unit.id === activation?.unitId);
-  const origin = draft && selected ? battle.units.find((unit) => unit.id === selected.id) : undefined;
+  const stage = editStep === "move" ? "move" : editedAttack ? "attack" : draft?.confirmation ? "review" : activation?.stage;
+  const selectedId = draft?.state.activation?.unitId ?? draft?.attacks?.[0]?.before.activation?.unitId ?? activation?.unitId;
+  const origin = draft ? battle.units.find((unit) => unit.id === selectedId) : undefined;
+  const selected = shown.units.find((unit) => unit.id === selectedId) ?? (draft ? origin : undefined);
+  const chargeOnly = !!origin && chargeReady(battle, origin);
+  const choosingRetreat = !!draft?.retreatFrom && editStep === undefined;
+  const retreat = choosingRetreat && selected ? retreatPaths(draft.retreatFrom!, selected) : undefined;
   const ghost = origin && selected && !same(origin, selected) ? origin : undefined;
   const movement = useMemo(
-    () => frozen ? null : pixi && origin ? movementPaths(battle, origin)
-      : selected && stage === "move" ? movementPaths(shown, selected) : null,
-    [battle, origin, pixi, shown, frozen, selected, stage],
+    () => frozen || choosingRetreat || chargeOnly || editedAttack ? null
+      : origin && (pixi || stage === "move") ? movementPaths(battle, origin) : null,
+    [battle, origin, pixi, frozen, stage, choosingRetreat, chargeOnly, editedAttack],
   );
+  const canAim = !choosingRetreat && editStep !== "move" && !(stage === "review" && (draft?.attacks?.length ?? 0) > 1);
   const targets = useMemo(
-    () => !frozen && selected && (pixi || stage !== "review")
+    () => !frozen && selected && canAim
       ? new Set(attackTargets(shown, selected).map((unit) => unit.id))
       : new Set<string>(),
-    [shown, frozen, selected, stage, pixi],
+    [shown, frozen, selected, canAim],
   );
   const potentialTargets = useMemo(
     () => !pixi && movement && selected ? targetsAfterMove(shown, selected, movement.values()) : new Set<string>(),
     [pixi, shown, movement, selected],
   );
   const firingTiles = useMemo(
-    () => pixi && !frozen && selected
+    () => pixi && !frozen && selected && canAim
       ? new Set(attackVision(shown, selected).map(key))
       : undefined,
-    [pixi, frozen, selected, shown],
+    [pixi, frozen, selected, shown, canAim],
   );
-  const shot = draft?.confirmation?.events.find((entry) => entry.kind === "shot")?.actions[0];
-  const shotTarget = shot && shown.units.find((unit) => same(unit, shot.to));
-  const forecast = attackForecast(draft, shot);
-  const absorbed = draft?.confirmation?.events.find((entry) => entry.kind === "damage" && entry.damage?.kind === "direct-attack")?.damage?.absorbed;
+  const plannedAttack = editedAttack ?? draft?.attacks?.at(-1);
+  const shot = plannedAttack?.events.find((entry) => entry.kind === "shot")?.actions[0];
+  const shotTarget = shot && plannedAttack?.before.units.find((unit) => same(unit, shot.to));
+  const forecast = attackForecast(draft, shot, plannedAttack);
+  const absorbed = plannedAttack?.events.find((entry) => entry.damage?.kind === "direct-attack")?.damage?.absorbed;
+  const projectedShots = draft?.attacks?.flatMap((attack) => attack.events) ?? [];
+  const previewResult = draft?.confirmation ?? (projectedShots.length ? { state: draft!.state, events: projectedShots } : undefined);
   const eventMs = speed === "fast" ? RULES.fastEventMs : RULES.normalEventMs;
   const playbackMs = pixi && event ? Math.round(eventMs * (event.kind === "shot" ? 0.64 : event.kind === "move" ? 0.77 : 1)) : eventMs;
 
@@ -177,7 +189,10 @@ export default function App() {
     if (frozen || activeCard || setup || (pixi && overlay)) return;
     setResolutionError(undefined);
     if (action.type === "cancel") setDraft(null);
-    else setDraft((old) => pixi ? advanceActivation(battle, old, action) : previewActivation(battle, old, action));
+    else if (action.type === "attack" && editIndex !== undefined)
+      setDraft((old) => advanceActivation(battle, old, { type: "edit-attack", index: editIndex, unitId: action.unitId }));
+    else setDraft((old) => advanceActivation(battle, old, action));
+    setEditStep(undefined);
   }
 
   function applyMatchCommand(action: Command) {
@@ -244,6 +259,7 @@ export default function App() {
   }
 
   function confirm() {
+    if (editStep !== undefined) return;
     const pending = cardDraft?.target && proposal?.ready ? cardDraft : draft?.confirmation;
     if (!pending || !canConfirm(pending, lastConfirmation.current, frozen || (pixi && !!overlay))) return;
     lastConfirmation.current = pending;
@@ -271,6 +287,7 @@ export default function App() {
     setCardDraft(null);
     setHandover(null);
     setDraft(null);
+    setEditStep(undefined);
     setInspectedUnitId(undefined);
     setPlayback(null);
     setResolutionError(undefined);
@@ -313,16 +330,23 @@ export default function App() {
     : aiTurn ? "Magenta is taking its turn."
     : resolving ? "Resolving activation."
     : !selected ? "Select an available character or end your turn."
+    : editedAttack ? `Editing attack ${editIndex! + 1}. Tap the same target to remove it, or choose a replacement.`
+    : editStep === "move" ? "Choose a new initial destination, or Hold."
+    : stage === "momentum" ? "Momentum. Choose another target or finish attacks."
+    : stage === "retreat" ? "Retreat. Choose a highlighted tile or Stay."
     : stage === "move" ? (
       (movement?.size ? "Tap a highlighted tile to move, or choose Hold." : "No legal destinations. Choose Hold to continue.") +
       (pixi && targets.size ? " Tap a highlighted enemy to preview an attack from here." : "")
     )
+    : stage === "review" && (choosingRetreat || (draft?.attacks?.length ?? 0) > 1)
+      ? `${draft?.attacks?.length ?? 0} planned attacks${draft?.choices?.retreat ? ` · Retreat to ${coordinate(draft.choices.retreat)}` : ""}. Confirm to play the sequence.`
     : stage === "review" ? [
         ghost ? `Move to ${coordinate(selected)}` : "Hold position",
         shot && shotTarget
           ? `Attack ${coordinate(shotTarget)} (${absorbed ? `Shield absorbs ${absorbed}` : `Defence ${forecast?.current} to ${forecast?.knockout ? "KO" : forecast?.remaining}`})`
           : "No attack",
       ].join(" · ")
+    : chargeOnly ? "Charge. Choose a target or skip the attack."
     : pixi ? "Tap a highlighted opponent to preview an attack."
     : targets.size ? "Tap a highlighted opponent to preview an attack, or choose Skip attack."
     : "No enemies in range with a clear shot. Choose Skip attack to continue."
@@ -335,31 +359,35 @@ export default function App() {
     const deployment = showsDeployment && !obstacle && isHomeRow(shown.height, viewer, p);
     const move = (!!movement?.has(key(p)) || !!(pixi && ghost && same(p, ghost))) && !(pixi && selected && same(p, selected));
     const targetNow = !!(stage === "move" && unit && targets.has(unit.id));
-    const attack = !!(unit && targets.has(unit.id) && (pixi || stage === "attack"));
+    const attack = !!(unit && targets.has(unit.id) && (pixi || stage !== "move"));
+    const retreatTile = !!retreat?.has(key(p));
     const firingTile = firingTiles?.has(key(p)) ?? false;
     const targetLater = !!(stage === "move" && unit && potentialTargets.has(unit.id) && !targetNow);
     const previewHit = !!(shotTarget && unit?.id === shotTarget.id);
     const cardTile = legalCardTiles.has(key(p));
     const cardPreviewTile = !!(proposal && ((cardTarget && same(p, cardTarget)) || (unit && unit.id === rallyTargetId)));
-    const waiting = !!unit && (unit.readyRound ?? 1) > shown.turn;
+    const charge = !!unit && chargeReady(shown, unit);
+    const waiting = !!unit && isReinforcing(shown, unit) && !charge && !shown.completed.includes(unit.id);
     const available = !!unit && isAvailable(shown, unit.id);
     const active = !!unit && unit.id === selected?.id;
     const completed = !!unit && shown.completed.includes(unit.id);
     return {
-      p, unit, obstacle, deployment, move, attack, firingTile, targetNow, targetLater, previewHit, cardTile, cardPreviewTile, waiting, available, active, completed,
+      p, unit, obstacle, deployment, move, retreat: retreatTile, charge, attack, firingTile, targetNow, targetLater, previewHit, cardTile, cardPreviewTile, waiting, available, active, completed,
       availability: unit && (active && !resolving ? "Selected" : fighterAvailability(shown, unit)),
-      disabled: frozen || !!cardDrag || (cardDraft ? !cardTile : !(move || attack ||
-        (available && (pixi ? !draft?.confirmation : stage === "move" || !stage)))),
-      label: `${coordinate(p)}${obstacle ? ", solid obstacle" : ""}${unit ? `, ${teamName(unit.player)} ${D[unit.kind].name}, Defence ${unit.defence}` : ""}${move ? ", move available" : attack ? ", attack available" : previewHit ? `, proposed attack, ${shot?.amount} damage` : targetNow ? ", in range from here" : targetLater ? ", attack possible after moving" : active ? ", active" : completed ? ", completed" : available ? ", available" : waiting ? ", ready next turn" : ""}${cardTile ? ", legal card target" : ""}`,
+      disabled: frozen || !!cardDrag || (cardDraft ? !cardTile : !(move || retreatTile || attack ||
+        (active && choosingRetreat && !!draft?.choices?.retreat) || (available && !draft?.choices && editStep === undefined))),
+      label: `${coordinate(p)}${obstacle ? ", solid obstacle" : ""}${unit ? `, ${teamName(unit.player)} ${D[unit.kind].name}, Defence ${unit.defence}` : ""}${retreatTile ? ", retreat available" : move ? ", move available" : attack ? ", attack available" : previewHit ? `, proposed attack, ${shot?.amount} damage` : targetNow ? ", in range from here" : targetLater ? ", attack possible after moving" : active ? ", active" : completed ? ", completed" : charge ? ", Charge ready" : available ? ", available" : waiting ? ", ready next turn" : ""}${cardTile ? ", legal card target" : ""}`,
     };
   });
-  function interactTile({ p, unit, move, attack, cardTile, disabled }: MatchTile) {
+  function interactTile({ p, unit, move, retreat, attack, cardTile, disabled }: MatchTile) {
     if (disabled) return;
     setInspectedUnitId(undefined);
     if (cardDraft && cardTile) {
       if (choosingRally && unit) setCardDraft({ ...cardDraft, rallyTargetId: unit.id });
       else setCardDraft({ cardId: cardDraft.cardId, target: p });
     }
+    else if (retreat) command({ type: "retreat", target: p });
+    else if (choosingRetreat && unit?.id === selectedId) command({ type: "pass" });
     else if (move) command({ type: "move", target: p });
     else if (unit) command({ type: attack ? "attack" : "select", unitId: unit.id });
   }
@@ -370,7 +398,7 @@ export default function App() {
     : setup ? (setupReady ? "Opening setup" : "Deploy a character")
     : resultLabel ? resultLabel
     : aiTurn ? "Opponent turn"
-    : selected ? (stage === "review" ? "Preview" : stage === "move" ? "Movement" : "Attack")
+    : selected ? (stage === "review" ? "Preview" : stage === "move" ? "Movement" : stage === "momentum" ? "Momentum" : stage === "retreat" ? "Retreat" : "Attack")
     : `${ready} available`;
   const toggleSpeed = () => setSpeed(speed === "normal" ? "fast" : "normal");
   const endOrRestart = () => battle.winner ? restart() : applyMatchCommand({ type: "end-turn" });
@@ -386,13 +414,19 @@ export default function App() {
     dismissInspection();
     setCardDrag(null);
     setDraft(null);
+    setEditStep(undefined);
   };
+  const plannedCount = draft?.attacks?.length ?? 0;
+  const phaseControl: SceneControl = editedAttack
+    ? { label: "Back", run: () => setEditStep(undefined) }
+    : editStep === "move" ? { label: "Hold", run: () => command({ type: "hold" }) }
+    : draft?.confirmation ? { label: "Confirm", run: confirm, emphasis: true }
+    : stage === "move" ? { label: "Hold", run: () => command({ type: "hold" }) }
+    : { label: stage === "momentum" ? "Finish attacks" : stage === "retreat" ? "Stay" : "Skip attack",
+      run: () => command({ type: "pass" }) };
   const unitControls: SceneControl[] = !frozen && selected ? [
     { label: "Cancel", run: () => command({ type: "cancel" }) },
-    {
-      label: stage === "review" ? "Confirm" : stage === "move" ? "Hold" : "Skip attack",
-      run: () => stage === "review" ? confirm() : command({ type: stage === "move" ? "hold" : "pass" }),
-    },
+    phaseControl,
   ] : [];
   const cycleTarget = pixi ? nextReadyFighter(battle, draft, frozen || !!activeCard || !!overlay) : undefined;
   const cycleFighter = cycleTarget ? { label: "Select next fighter", run: () => {
@@ -405,11 +439,19 @@ export default function App() {
     : resolving && pixi ? { label: "Resolving", run: endOrRestart, disabled: true }
     : !frozen && cardDraft ? { label: choosingRally && !proposal?.ready ? "Aim Rally" : "Confirm", run: confirm, disabled: !proposal?.ready, emphasis: true }
     : setup ? { label: "Commit setup", run: commit, disabled: !setupReady }
-    : !frozen && draft?.confirmation ? { label: "Confirm", run: confirm, emphasis: true }
-    : !frozen && selected && stage === "move" ? { label: "Hold", run: () => command({ type: "hold" }) }
+    : !frozen && draft ? phaseControl
     : { label: "End Turn", run: endOrRestart, disabled: frozen || !!draft || !!activeCard, emphasis: ready === 0 };
+  const extendedControls: SceneControl[] = [];
+  if (editedAttack && plannedCount > 1)
+    extendedControls.push({ label: `Shot ${editIndex! + 1}/${plannedCount}`, run: () => setEditStep((editIndex! + 1) % plannedCount) });
+  if (editStep === "move") extendedControls.push({ label: "Back", run: () => setEditStep(undefined) });
+  if (editStep === undefined && choosingRetreat && !chargeOnly)
+    extendedControls.push({ label: "Edit move", run: () => setEditStep("move") });
+  if (editStep === undefined && (choosingRetreat || stage === "momentum" || plannedCount > 1))
+    extendedControls.push({ label: plannedCount > 1 ? "Edit shots" : "Edit shot", run: () => setEditStep(0) });
   const controls: SceneControl[] = aiTurn || resolving ? []
     : !frozen && cardDraft ? [{ label: "Cancel", run: cancelCard }]
+    : draft ? extendedControls
     : cardDrag || selected ? []
     : setup && hasSetupPlays ? [{ label: "Undo", run: undo }] : [];
 
@@ -450,10 +492,19 @@ export default function App() {
         selectedUnit: selected, ghost,
         cardGhost: definition?.effect.type === "deploy" ? proposal?.unit : undefined,
         cardObstacle: definition?.effect.type === "barricade" && proposal ? cardTarget : undefined,
-        route: ghost && draft ? [ghost, ...draft.movement.map((entry) => entry.actions[0].to)] : undefined,
+        route: !editedAttack && draft?.movement.length ? [draft.movement[0].actions[0].from, ...draft.movement.map((entry) => entry.actions[0].to)] : undefined,
+        retreatRoute: choosingRetreat && draft?.retreatMovement?.length ? [draft.retreatMovement[0].actions[0].from,
+          ...draft.retreatMovement.map((entry) => entry.actions[0].to)] : undefined,
+        attackOrder: draft?.attacks?.flatMap((attack, index) => {
+          const aim = attack.events[0]?.actions[0];
+          if (!aim || (editedAttack && index !== editIndex)) return [];
+          return [{ ...aim, index: index + 1, knockouts: attack.events.flatMap((entry) => entry.knockouts ?? []) }];
+        }),
+        activationTag: editedAttack ? `EDIT SHOT ${editIndex! + 1}` : editStep === "move" ? "EDIT MOVE"
+          : stage === "momentum" ? "MOMENTUM" : choosingRetreat ? "RETREAT" : chargeOnly ? "CHARGE" : undefined,
         aim: shot && forecast ? { ...shot, ...forecast, absorbed } : undefined,
         rallyPreview: proposal?.rallyTargets.find((unit) => unit.id === rallyTargetId),
-        forecastLines: planError ? [planError] : abilityForecast(draft?.confirmation ?? (proposal?.ready ? proposal : undefined)),
+        forecastLines: planError ? [planError] : abilityForecast(previewResult ?? (proposal?.ready ? proposal : undefined)),
         event, defeatedFighters, eventMs: playbackMs, fast: speed === "fast", resolving, confirmed: playback?.index === -1 && !aiTurn && !setup,
         handover, status, turnLabel: setup ? "OPENING SETUP" : `ROUND ${shown.turn} / ${teamName(shown.activeTeam)}`,
         turn: shown.phase === "setup" ? 0 : shown.turn, winner: battle.winner, controls, turnControl, cycleFighter,
@@ -505,10 +556,10 @@ export default function App() {
               } as React.CSSProperties}>
                 <div className="tiles" ref={tilesRef} style={columns}>
                   {tiles.map((tile, i) => {
-                    const { p, obstacle, deployment, move, attack, targetNow, targetLater, previewHit, cardTile, cardPreviewTile, active } = tile;
+                    const { p, obstacle, deployment, move, retreat, attack, targetNow, targetLater, previewHit, cardTile, cardPreviewTile, active } = tile;
                     return (
                       <button key={i} type="button"
-                        className={`tile ${(p.x + p.y) % 2 ? "alternate" : ""} ${obstacle ? "obstacle" : ""} ${deployment ? `deployment-zone ${viewer}` : ""} ${move ? "legal move" : attack ? "legal attack" : ""} ${active ? "selected" : ""} ${cardTile ? "card-target" : ""} ${cardPreviewTile ? "card-preview" : ""} ${targetNow || previewHit ? "shot-in-range" : targetLater ? "shot-after-move" : ""}`}
+                        className={`tile ${(p.x + p.y) % 2 ? "alternate" : ""} ${obstacle ? "obstacle" : ""} ${deployment ? `deployment-zone ${viewer}` : ""} ${move || retreat ? "legal move" : attack ? "legal attack" : ""} ${active ? "selected" : ""} ${cardTile ? "card-target" : ""} ${cardPreviewTile ? "card-preview" : ""} ${targetNow || previewHit ? "shot-in-range" : targetLater ? "shot-after-move" : ""}`}
                         disabled={tile.disabled}
                         aria-label={tile.label}
                         onClick={() => interactTile(tile)}
@@ -572,7 +623,7 @@ export default function App() {
                 )}
                 {!frozen && selected && (
                   <UnitActions unit={selected} width={shown.width} height={shown.height}
-                    targets={movement ? Array.from(movement.values(), (path) => path[path.length - 1])
+                    targets={retreat || movement ? Array.from((retreat ?? movement)!.values(), (path) => path[path.length - 1])
                       : shown.units.filter((unit) => stage === "attack" ? targets.has(unit.id) : unit.id === shotTarget?.id)}
                     action={unitControls[1].label}
                     onCancel={unitControls[0].run}
@@ -631,6 +682,9 @@ export default function App() {
               </button>
               <button className="resolve-button" onClick={skip}>Skip to end</button>
             </div>
+          ) : !frozen && draft && extendedControls.length ? (
+            <div className="activation-actions">{extendedControls.map((control) =>
+              <button key={control.label} onClick={control.run}>{control.label}</button>)}</div>
           ) : !aiTurn && !selected && (
             <button className="resolve-button"
               onClick={endOrRestart}>
@@ -698,7 +752,7 @@ export default function App() {
                 Use PixiJS renderer
               </label>
               <label className="check">
-                <input type="checkbox" checked={manual} disabled={resolving || !!cardDraft || !!handover || stage === "attack" || stage === "review" || (setup && battle.setup.blue.committed)}
+                <input type="checkbox" checked={manual} disabled={resolving || !!cardDraft || !!handover || !!draft || (setup && battle.setup.blue.committed)}
                   onChange={(e) => {
                     setDraft(null);
                     setManual(e.target.checked);

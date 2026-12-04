@@ -6,6 +6,8 @@ export type MatchTile = {
   obstacle: boolean;
   deployment: boolean;
   move: boolean;
+  retreat: boolean;
+  charge: boolean;
   attack: boolean;
   firingTile: boolean;
   targetNow: boolean;
@@ -48,6 +50,9 @@ export type SceneMatch = {
   cardGhost?: Unit;
   cardObstacle?: Position;
   route?: Position[];
+  retreatRoute?: Position[];
+  attackOrder?: { from: Position; to: Position; index: number; knockouts: Position[] }[];
+  activationTag?: string;
   aim?: { from: Position; to: Position; amount?: number; current: number; remaining: number; knockout: boolean; absorbed?: number };
   forecastLines: string[];
   rallyPreview?: Position;

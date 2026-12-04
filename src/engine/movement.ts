@@ -1,7 +1,17 @@
-import { effectiveAttribute } from "./abilities";
+import { activeAbilities, effectiveAttribute } from "./abilities";
 import { inBounds } from "./battle";
 import { key, movementNeighbors } from "./config";
 import type { Battle, Position, Unit } from "./types";
+
+export const isReinforcing = (battle: Battle, unit: Unit) => (unit.readyRound ?? 1) > battle.turn;
+
+export function retreatPaths(battle: Battle, unit: Unit): Map<string, Position[]> {
+  const retreat = activeAbilities(unit).find((ability) => ability.kind === "retreat");
+  // Future movement restrictions on Retreat belong at this allowance boundary.
+  return retreat && !isReinforcing(battle, unit)
+    ? movementPaths(battle, unit, retreat.movement)
+    : new Map();
+}
 
 // Eight-way BFS. Only empty floor tiles can be entered.
 export function movementPaths(battle: Battle, unit: Unit, allowance = effectiveAttribute(unit, "movement")): Map<string, Position[]> {

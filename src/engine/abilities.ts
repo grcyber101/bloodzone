@@ -99,6 +99,9 @@ export function eligibleFighters(units: readonly Unit[], source: Readonly<Unit>,
 export function abilityDescription(ability: AbilityDefinition): string {
   switch (ability.kind) {
     case "shield": return "Shield · Absorbs one hit";
+    case "charge": return "Charge · May attack on deployment";
+    case "momentum": return "Momentum · Attack again after a direct KO";
+    case "retreat": return `Retreat ${ability.movement} · May move after attacking`;
     case "counter": return `Counter ${ability.damage} · On surviving a hit`;
     case "enrage": return ability.modifier.type === "attribute"
       ? `Enrage · ${ability.modifier.attribute.toUpperCase()} +${ability.modifier.amount} while hurt`

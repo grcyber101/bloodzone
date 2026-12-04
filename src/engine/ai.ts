@@ -3,7 +3,7 @@ import { cardDefinition } from "./cardDefinitions";
 import { cardTargets, openingView, planCard } from "./cards";
 import { attackTargets, canAttack } from "./combat";
 import { movementDistance } from "./config";
-import { movementPaths } from "./movement";
+import { movementPaths, retreatPaths } from "./movement";
 import { isAvailable, resolveAction } from "./resolve";
 import type { Battle, CardDefinitionId, Command, Player, Position, Resolution, ResolutionEvent, Unit } from "./types";
 
@@ -19,7 +19,8 @@ function forecastShot(battle: Battle, unit: Unit, position: Position) {
   const moved = { ...unit, x: position.x, y: position.y };
   const positioned: Battle = {
     ...battle, units: battle.units.map((fighter) => fighter.id === unit.id ? moved : fighter),
-    activation: { unitId: unit.id, stage: "attack" },
+    activation: battle.activation?.unitId === unit.id && battle.activation.stage === "momentum"
+      ? battle.activation : { unitId: unit.id, stage: "attack" },
   };
   return attackTargets(positioned, moved).flatMap((target) => {
     const preview = resolveAction(positioned, { type: "attack", unitId: target.id });
@@ -38,12 +39,16 @@ function forecastShot(battle: Battle, unit: Unit, position: Position) {
     movementDistance(moved, a.target) - movementDistance(moved, b.target) || a.target.y - b.target.y || a.target.x - b.target.x)[0];
 }
 
+function dangerAt(battle: Battle, unit: Unit, position: Position) {
+  return battle.units.reduce((total, enemy) => total +
+    (enemy.player !== unit.player && canAttack(battle, enemy, { ...unit, ...position })
+      ? effectiveAttribute(enemy, "attack") : 0), 0);
+}
+
 function chooseMovement(battle: Battle, unit: Unit): Command {
   const paths = [...movementPaths(battle, unit).values()];
   const mechanics = battle.units.some((fighter) => fighter.abilities?.length || fighter.statuses?.length);
-  const exposure = (p: Position, projected = battle) => projected.units.reduce((total, enemy) =>
-    total + (enemy.player !== unit.player && canAttack(projected, enemy, { ...unit, ...p })
-      ? effectiveAttribute(enemy, "attack") : 0), 0);
+  const exposure = (p: Position, projected = battle) => dangerAt(projected, unit, p);
 
   const shots = [[], ...paths].flatMap((path) => {
     const position = path.at(-1) ?? unit;
@@ -85,16 +90,31 @@ function chooseMovement(battle: Battle, unit: Unit): Command {
   return destination ? { type: "move", target: { x: destination.x, y: destination.y } } : { type: "hold" };
 }
 
+function chooseRetreat(battle: Battle, unit: Unit): Command {
+  let best = dangerAt(battle, unit, unit);
+  let target: Position | undefined;
+  for (const path of retreatPaths(battle, unit).values()) {
+    const end = path.at(-1)!;
+    const danger = dangerAt(battle, unit, end);
+    if (danger >= best) continue;
+    best = danger;
+    target = end;
+  }
+  return target ? { type: "retreat", target } : { type: "pass" };
+}
+
 export function playAITurn(initial: Battle): Resolution {
   let state = initial;
   const events: ResolutionEvent[] = [];
   const apply = (command: Command) => {
+    const before = state;
     const result = resolveAction(state, command);
     state = result.state;
     events.push(...result.events);
+    return state !== before;
   };
 
-  const committed = initial.activation?.stage === "attack" ? initial.activation.unitId : null;
+  const committed = initial.activation?.unitId;
   const roster = initial.units
     .filter((unit) => unit.player === initial.activeTeam)
     .sort((a, b) => Number(b.id === committed) - Number(a.id === committed) || a.y - b.y || a.x - b.x);
@@ -103,15 +123,20 @@ export function playAITurn(initial: Battle): Resolution {
     if (state.winner) break;
     if (!isAvailable(state, entry.id)) continue;
     const unit = state.units.find(({ id }) => id === entry.id)!;
-    if (state.activation?.stage !== "attack") {
-      apply({ type: "select", unitId: unit.id });
-      apply(chooseMovement(state, unit));
+    if (state.activation?.unitId !== unit.id) apply({ type: "select", unitId: unit.id });
+    if (state.activation?.stage === "move") apply(chooseMovement(state, unit));
+    while (state.activation?.unitId === unit.id && !state.winner) {
+      const moved = state.units.find((fighter) => fighter.id === unit.id);
+      if (!moved) break;
+      if (state.activation.stage === "retreat") {
+        if (!apply(chooseRetreat(state, moved))) apply({ type: "pass" });
+        break;
+      }
+      const mechanics = state.units.some((fighter) => fighter.abilities?.length || fighter.statuses?.length);
+      const forecast = mechanics ? forecastShot(state, moved, moved) : undefined;
+      const target = mechanics ? (forecast && forecast.advantage >= 0 ? forecast.target : undefined) : chooseTarget(state, moved);
+      if ((!target || !apply({ type: "attack", unitId: target.id })) && !apply({ type: "pass" })) break;
     }
-    const moved = state.units.find((u) => u.id === unit.id)!;
-    const mechanics = state.units.some((fighter) => fighter.abilities?.length || fighter.statuses?.length);
-    const forecast = mechanics ? forecastShot(state, moved, moved) : undefined;
-    const target = mechanics ? (forecast && forecast.advantage >= 0 ? forecast.target : undefined) : chooseTarget(state, moved);
-    apply(target ? { type: "attack", unitId: target.id } : { type: "pass" });
   }
 
   apply({ type: "end-turn" });

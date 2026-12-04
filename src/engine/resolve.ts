@@ -1,19 +1,34 @@
 import { assertValidBattle, inBounds } from "./battle";
-import { effectiveAttribute } from "./abilities";
+import { activeAbilities, effectiveAttribute } from "./abilities";
 import { commitSetup, playCard, startTurn, undoSetup } from "./cards";
-import { canAttack } from "./combat";
+import { attackTargets, canAttack } from "./combat";
 import { coordinate, key, otherTeam, UNIT_DEFINITIONS } from "./config";
 import { resolveEffects } from "./effects";
-import { movementPaths } from "./movement";
-import type { Action, Battle, Command, Player, Resolution, ResolutionEvent } from "./types";
+import { isReinforcing, movementPaths, retreatPaths } from "./movement";
+import type { Action, Activation, Battle, Command, Player, Resolution, ResolutionEvent, Unit } from "./types";
+
+export function chargeReady(battle: Battle, unit: Unit): boolean {
+  return battle.phase === "combat" && unit.player === battle.activeTeam && isReinforcing(battle, unit) &&
+    !battle.completed.includes(unit.id) && activeAbilities(unit).some((ability) => ability.kind === "charge");
+}
 
 export function isAvailable(battle: Battle, unitId: string): boolean {
   return (
     battle.phase === "combat" &&
     battle.units.some((unit) => unit.id === unitId && unit.player === battle.activeTeam &&
-      (unit.readyRound ?? 1) <= battle.turn) &&
+      (!isReinforcing(battle, unit) || chargeReady(battle, unit))) &&
     !battle.completed.includes(unitId)
   );
+}
+
+function finishActivation(battle: Battle, unitId: string): Battle {
+  return { ...battle, activation: null, completed: [...battle.completed, unitId] };
+}
+
+function finishAttacks(battle: Battle, unit: Unit, retreatUnlocked: boolean): Battle {
+  return retreatUnlocked && retreatPaths(battle, unit).size
+    ? { ...battle, activation: { unitId: unit.id, stage: "retreat" } }
+    : finishActivation(battle, unit.id);
 }
 
 export function resolveAction(
@@ -31,10 +46,12 @@ export function resolveAction(
   if (initial.phase !== "combat") return unchanged;
 
   const activation = initial.activation;
-  const committed = activation?.stage === "attack";
+  const committed = activation !== null && activation.stage !== "move";
   if (command.type === "select") {
     if (committed || !isAvailable(initial, command.unitId)) return unchanged;
-    return { state: { ...initial, activation: { unitId: command.unitId, stage: "move" } }, events };
+    const unit = initial.units.find(({ id }) => id === command.unitId)!;
+    const stage = chargeReady(initial, unit) ? "attack" : "move";
+    return { state: { ...initial, activation: { unitId: command.unitId, stage } }, events };
   }
   if (command.type === "end-turn") {
     if (committed) return unchanged;
@@ -54,38 +71,42 @@ export function resolveAction(
   if (!unit || !isAvailable(initial, unit.id)) return unchanged;
   const name = UNIT_DEFINITIONS[unit.kind].name;
   let state = initial;
-  const emit = (kind: ResolutionEvent["kind"], message: string, action: Action) => {
+  const emit = (kind: ResolutionEvent["kind"], message: string, action: Action, movement?: "retreat") => {
     assertValidBattle(state);
-    events.push({ kind, message, actions: [action], state });
+    events.push({ kind, message, actions: [action], state, ...(movement && { movement }) });
   };
 
-  if (command.type === "move" || command.type === "hold") {
-    if (committed) return unchanged;
-    const attackStage = { ...activation, stage: "attack" as const };
+  if (command.type === "move" || command.type === "hold" || command.type === "retreat") {
+    const retreating = command.type === "retreat";
+    if (activation.stage !== (retreating ? "retreat" : "move")) return unchanged;
+    const attackStage: Activation = { unitId: unit.id, stage: "attack" };
     if (command.type === "hold")
       return { state: { ...initial, activation: attackStage }, events };
     if (!inBounds(initial, command.target)) return unchanged;
-    const path = movementPaths(initial, unit).get(key(command.target));
+    const path = (retreating ? retreatPaths(initial, unit) : movementPaths(initial, unit)).get(key(command.target));
     if (!path) return unchanged;
 
     let from = { x: unit.x, y: unit.y };
     for (const to of path) {
       state = {
         ...state,
-        activation: attackStage,
+        activation: retreating ? activation : attackStage,
         units: state.units.map((u) => u.id === unit.id ? { ...u, ...to } : u),
       };
-      emit("move", `${name} moves to ${coordinate(to)}.`, { unitId: unit.id, from, to });
+      if (retreating && to === path.at(-1)) state = finishActivation(state, unit.id);
+      emit("move", `${name} ${retreating ? "retreats" : "moves"} to ${coordinate(to)}.`,
+        { unitId: unit.id, from, to }, retreating ? "retreat" : undefined);
       from = to;
     }
     return { state, events };
   }
 
   if (!committed) return unchanged;
-  const completed = [...initial.completed, unit.id];
   if (command.type === "pass")
-    return { state: { ...initial, activation: null, completed }, events };
-  if (command.type !== "attack") return unchanged;
+    return { state: activation.stage === "momentum"
+      ? finishAttacks(initial, unit, !!activation.retreatUnlocked)
+      : finishActivation(initial, unit.id), events };
+  if (command.type !== "attack" || activation.stage === "retreat") return unchanged;
 
   const target = initial.units.find((u) => u.id === command.unitId);
   if (!target || !canAttack(initial, unit, target)) return unchanged;
@@ -95,10 +116,25 @@ export function resolveAction(
     to: { x: target.x, y: target.y },
     amount: effectiveAttribute(unit, "attack"),
   };
-  const resolved = resolveEffects({ ...initial, activation: null, completed }, [
+  const resolved = resolveEffects(initial, [
     { kind: "direct-attack", source: unit, targetId: target.id, amount: action.amount },
   ]);
   if (resolved.error) return { ...unchanged, error: resolved.error };
   emit("shot", `${name} attacks ${coordinate(target)}.`, action);
-  return { state: resolved.state, events: [...events, ...resolved.events] };
+
+  const survivor = resolved.state.units.find(({ id }) => id === unit.id);
+  if (!survivor || resolved.state.winner) state = finishActivation(resolved.state, unit.id);
+  else {
+    const retreatUnlocked = action.amount > 0 || !!activation.retreatUnlocked;
+    const directKnockout = resolved.waves[0].damage.some((hit) =>
+      hit.kind === "direct-attack" && hit.source.id === unit.id && hit.knockout);
+    const momentum = directKnockout && activeAbilities(survivor).some((ability) => ability.kind === "momentum") &&
+      attackTargets(resolved.state, survivor).length > 0;
+    state = momentum
+      ? { ...resolved.state, activation: { unitId: unit.id, stage: "momentum", ...(retreatUnlocked && { retreatUnlocked: true }) } }
+      : finishAttacks(resolved.state, survivor, retreatUnlocked);
+  }
+  const frames = [...events, ...resolved.events];
+  frames[frames.length - 1] = { ...frames[frames.length - 1], state };
+  return { state, events: frames };
 }

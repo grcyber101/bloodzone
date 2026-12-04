@@ -52,7 +52,7 @@ describe("Rally card planning", () => {
     expect(result.state).toEqual(preview.state);
     expect(result.events.map(({ kind, trigger }) => [kind, trigger])).toEqual([["card", undefined], ["ability", "rally"]]);
     expect(hasShield(find(result.state, blue.id))).toBe(true);
-    expect(activeAbilities(find(result.state, command.cardId)).map(({ kind }) => kind)).toEqual(["counter", "rally"]);
+    expect(activeAbilities(find(result.state, command.cardId)).map(({ kind }) => kind)).toEqual(["counter", "rally", "charge"]);
     expect(state.resources.blue.actions).toBe(5);
     expect(result.state.resources.blue.actions).toBe(1);
     expect(result.state.resources.blue.hand).toHaveLength(9);

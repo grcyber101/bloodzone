@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createBattle } from "../../engine/battle";
 import { previewActivation } from "../../engine/preview";
 import type { Battle, Unit } from "../../engine/types";
-import { advanceActivation } from "./activationDraft";
+import { advanceActivation } from "../../engine/activationPlan";
 
 describe("advancing a fighter activation", () => {
   const fighter: Unit = { id: "cyan", player: "blue", kind: "brawler", x: 1, y: 1, movement: 2, range: 1, attack: 5, defence: 12, maxDefence: 12 };
@@ -48,7 +48,7 @@ describe("advancing a fighter activation", () => {
     const move = advanceActivation(battle, selected, { type: "move", target: destination });
     const attack = { type: "attack", unitId: opponent.id } as const;
     const shot = advanceActivation(battle, move, attack);
-    expect(shot?.targetId).toBe(opponent.id);
+    expect(shot?.attacks?.[0]?.targetId).toBe(opponent.id);
     expect(shot?.confirmation?.state.units[1].defence).toBe(7);
 
     const cleared = advanceActivation(battle, shot, attack);
@@ -89,12 +89,12 @@ describe("advancing a fighter activation", () => {
     const moved = advanceActivation(field, active, { type: "move", target: { x: 2, y: 1 } });
     const shot = advanceActivation(field, moved, { type: "attack", unitId: opponent.id });
     const revised = advanceActivation(field, shot, { type: "move", target: { x: 2, y: 2 } });
-    expect(revised?.targetId).toBe(opponent.id);
+    expect(revised?.attacks?.[0]?.targetId).toBe(opponent.id);
     const retargeted = advanceActivation(field, revised, { type: "attack", unitId: second.id });
-    expect(retargeted?.targetId).toBe(second.id);
+    expect(retargeted?.attacks?.[0]?.targetId).toBe(second.id);
     expect(retargeted?.confirmation?.state.units.map((unit) => unit.defence)).toEqual([12, 12, 7]);
     const cleared = advanceActivation(field, retargeted, { type: "move", target: { x: 1, y: 1 } });
-    expect(cleared?.targetId).toBeUndefined();
+    expect(cleared?.attacks?.[0]?.targetId).toBeUndefined();
     expect(cleared?.confirmation?.events).toEqual([]);
     // Cancelling drops the draft and leaves the input battle intact.
     expect(field.units).toEqual([fighter, opponent, second]);
