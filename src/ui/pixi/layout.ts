@@ -10,6 +10,16 @@ export const turnArea = { x: 273, y: ownPlate.y, width: 112, height: ownPlate.he
 export const promptRow = { x: 37, y: ownPlate.y + ownPlate.height + 4, height: 48 };
 export const cardFace = { x: -39, y: -59, width: 78, height: 111 };
 export const cardPreviewSize = { width: 256, height: 342 };
+export const fighterPreviewSize = { width: 202, height: 76 };
+export const cycleArea = { ...ownPlate, width: ownPlate.width - 64 };
+
+export function fighterPreviewPlacement(origin: Position): Position {
+  const { width, height } = fighterPreviewSize;
+  return {
+    x: Math.max(8, Math.min(sceneWidth - width - 8, origin.x - width / 2)),
+    y: origin.y - height - 32,
+  };
+}
 
 export function cardPreviewPlacement(origin: Position) {
   const scale = 0.85;
@@ -51,6 +61,14 @@ export function turnHitArea(scale: number): Bounds {
 
 export function contains({ x, y, width, height }: Bounds, p: Position) {
   return p.x >= x && p.y >= y && p.x < x + width && p.y < y + height;
+}
+
+export function tapWithinSlop(origin: Position, cursor: Position) {
+  return Math.hypot(cursor.x - origin.x, cursor.y - origin.y) < 9;
+}
+
+export function isTap(mode: string, cancelled: boolean, origin: Position, cursor: Position) {
+  return mode === "pending" && !cancelled && tapWithinSlop(origin, cursor);
 }
 
 export function handPlacement(index: number, count: number, handGap = 0) {

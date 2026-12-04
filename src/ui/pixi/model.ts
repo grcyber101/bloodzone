@@ -17,12 +17,14 @@ export type MatchTile = {
   available: boolean;
   active: boolean;
   completed: boolean;
+  availability?: string;
   disabled: boolean;
   label: string;
 };
 
 export type SceneControl = { label: string; run: () => void; disabled?: boolean; emphasis?: boolean };
 export type CardPeek = { cardId: string; origin: Position };
+export type FighterPeek = { unitId: string; origin: Position };
 
 export type SceneMatch = {
   tiles: MatchTile[];
@@ -46,15 +48,21 @@ export type SceneMatch = {
   cardGhost?: Unit;
   cardObstacle?: Position;
   route?: Position[];
-  aim?: { from: Position; to: Position; amount?: number };
+  aim?: { from: Position; to: Position; amount?: number; current: number; remaining: number; knockout: boolean };
   event?: ResolutionEvent;
   eventMs: number;
+  fast: boolean;
+  resolving: boolean;
+  confirmed: boolean;
   handover: Player | null;
   status: string;
   turnLabel: string;
   turn: number;
   winner: Player | null;
   turnControl: SceneControl;
+  cycleFighter?: SceneControl;
+  ready: number;
+  manual: boolean;
   controls: SceneControl[];
   onTile: (tile: MatchTile) => void;
   onCard: (cardId: string) => void;

@@ -1,10 +1,28 @@
 import { Container, FillGradient, Graphics, Text } from "pixi.js";
 import { CARDS } from "../../engine/cardDefinitions";
-import type { CardInstance, Player } from "../../engine/types";
-import { arena, cardPreviewSize, sceneHeight, sceneWidth, type Bounds } from "./layout";
+import { teamName, UNIT_DEFINITIONS } from "../../engine/config";
+import type { CardInstance, Player, Unit } from "../../engine/types";
+import { arena, cardPreviewSize, fighterPreviewSize, sceneHeight, sceneWidth, type Bounds } from "./layout";
 
 export const color = { black: 0x100e13, red: 0xed263d, steel: 0x36343b, white: 0xe4dfd9, muted: 0xaaa3a6, ready: 0xffdf79 };
 export const teamColor: Record<Player, number> = { blue: 0x37e4ed, red: 0xff42b5 };
+
+export function fighterInspection(unit: Unit, availability: string) {
+  const tint = teamColor[unit.player];
+  const { width, height } = fighterPreviewSize;
+  const node = new Container();
+  const background = plate(new Graphics(), 2, 3, width, height, 8).fill({ color: 0, alpha: 0.65 });
+  plate(background, 0, 0, width, height, 8).fill(0x18161f).stroke({ color: tint, width: 1.2 });
+  background.rect(11, 4, width - 17, 1).fill({ color: tint, alpha: 0.45 });
+  const name = label(UNIT_DEFINITIONS[unit.kind].name.toUpperCase(), 16);
+  name.position.set(11, 9);
+  const status = label(`${teamName(unit.player)} · ${availability}`.toUpperCase(), 10, tint);
+  status.position.set(11, 30);
+  const stats = label(`MOV ${unit.movement}   RNG ${unit.range}   ATK ${unit.attack}   DEF ${unit.defence}`, 12);
+  stats.position.set(11, 53);
+  node.addChild(background, name, status, stats);
+  return node;
+}
 
 export function label(text: string, size: number, fill = color.white, weight: "600" | "800" | "900" = "800") {
   return new Text({

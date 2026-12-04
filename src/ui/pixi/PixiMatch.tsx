@@ -2,15 +2,16 @@ import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 
 import { CARDS } from "../../engine/cardDefinitions";
 import { UNIT_DEFINITIONS } from "../../engine/config";
 import type { Position } from "../../engine/types";
-import { arenaTile, cardGestureDirection, scenePoint, skimCardIndex } from "./layout";
-import type { CardPeek, SceneMatch } from "./model";
+import { arenaTile, cardGestureDirection, isTap, scenePoint, skimCardIndex, tapWithinSlop } from "./layout";
+import type { CardPeek, FighterPeek, SceneMatch } from "./model";
 import type { createMatchScene } from "./scene";
 
 type Scene = Awaited<ReturnType<typeof createMatchScene>>;
 type Press = {
   id: number; origin: Position; card?: string; control?: string; timer?: number;
-  mode: "pending" | "preview" | "skim" | "drag";
+  mode: "pending" | "preview" | "skim" | "drag" | "moved";
 };
+const inspectionDelay = 175;
 
 export function PixiMatch({ match }: { match: SceneMatch }) {
   const host = useRef<HTMLElement>(null);
@@ -18,16 +19,18 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
   const recent = useRef(match);
   const press = useRef<Press | null>(null);
   const [peek, setPeek] = useState<CardPeek | null>(null);
+  const [fighterPeek, setFighterPeek] = useState<FighterPeek | null>(null);
   const [renderer, setRenderer] = useState<"loading" | "ready" | "failed">("loading");
   useLayoutEffect(() => {
     recent.current = match;
-    if (match.interactionBlocked) {
+    if (match.interactionBlocked || match.resolving) {
       window.clearTimeout(press.current?.timer);
       press.current = null;
       if (peek) setPeek(null);
+      if (fighterPeek) setFighterPeek(null);
     }
-    scene.current?.sync(match, match.interactionBlocked ? null : peek);
-  }, [match, peek]);
+    scene.current?.sync(match, match.interactionBlocked ? null : peek, match.interactionBlocked || match.resolving ? null : fighterPeek);
+  }, [match, peek, fighterPeek]);
 
   useEffect(() => {
     const element = host.current!;
@@ -39,6 +42,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
       window.clearTimeout(gesture.timer);
       press.current = null;
       setPeek(null);
+      setFighterPeek(null);
       if (gesture.mode === "drag" && gesture.card) recent.current.onDrop(gesture.card);
     };
     const resize = new ResizeObserver(() => {
@@ -90,20 +94,32 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
     const origin = point(event);
     const control = stage.controlAt(origin)?.label;
     const card = control || match.cardsLocked ? undefined : stage.cardAt(origin);
+    const tile = !control && !card && arenaTile(origin, match.width, match.height);
+    const fighter = tile ? match.tiles[tile.y * match.width + tile.x].unit : undefined;
     const gesture: Press = { id: event.pointerId, origin, card, control, mode: "pending" };
     press.current = gesture;
     stage.canvas.setPointerCapture(event.pointerId);
-    if (card) gesture.timer = window.setTimeout(() => {
-      if (press.current !== gesture || gesture.mode !== "pending" || recent.current.cardsLocked) return;
+    if (card || (fighter && !match.resolving)) gesture.timer = window.setTimeout(() => {
+      if (press.current !== gesture || gesture.mode !== "pending" || recent.current.interactionBlocked) return;
+      if (card && recent.current.cardsLocked) return;
       gesture.mode = "preview";
-      setPeek({ cardId: card, origin });
-    }, 175);
+      if (card) setPeek({ cardId: card, origin });
+      else if (fighter) setFighterPeek({ unitId: fighter.id, origin });
+    }, inspectionDelay);
   }
 
   function pointerMove(event: PointerEvent) {
     const gesture = press.current;
-    if (!gesture?.card || gesture.id !== event.pointerId || match.cardsLocked || match.interactionBlocked) return;
+    if (!gesture || gesture.id !== event.pointerId || match.interactionBlocked) return;
     const cursor = point(event);
+    if (!gesture.card) {
+      if (gesture.mode === "pending" && !tapWithinSlop(gesture.origin, cursor)) {
+        window.clearTimeout(gesture.timer);
+        gesture.mode = "moved";
+      }
+      return;
+    }
+    if (match.cardsLocked) return;
     if (gesture.mode !== "drag") {
       const direction = cardGestureDirection(gesture.origin, cursor, gesture.mode === "skim");
       if (direction === "pending") return;
@@ -137,14 +153,17 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
     if (!stage || !gesture || gesture.id !== event.pointerId) return;
     press.current = null;
     window.clearTimeout(gesture.timer);
-    if (gesture.mode !== "pending") setPeek(null);
+    if (gesture.mode !== "pending") {
+      setPeek(null);
+      setFighterPeek(null);
+    }
     const cursor = point(event);
     const target = arenaTile(cursor, match.width, match.height);
     if (gesture.mode === "drag" && gesture.card) {
       match.onDrop(gesture.card, cancelled || match.cardsLocked || match.interactionBlocked ? undefined : target);
       return;
     }
-    if (cancelled || gesture.mode !== "pending" || match.interactionBlocked || Math.hypot(cursor.x - gesture.origin.x, cursor.y - gesture.origin.y) >= 9) return;
+    if (match.interactionBlocked || !isTap(gesture.mode, cancelled, gesture.origin, cursor)) return;
     if (gesture.control) {
       const control = stage.controlAt(cursor);
       if (control?.label === gesture.control && !control.disabled) control.run();
@@ -159,14 +178,14 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
     const start = arenaTile(gesture.origin, match.width, match.height);
     if (tile && (start?.x !== tile.p.x || start?.y !== tile.p.y)) return;
     if (tile && !tile.disabled) match.onTile(tile);
-    else if (tile?.unit && !match.cardsLocked && !match.selectedCardId) match.onInspectUnit(tile.unit);
-    else if (match.inspectingUnit || (match.selectedUnit && !tile?.active && !tile?.firingTile)) match.onDismiss();
+    else if (match.inspectingUnit || match.selectedCardId || (match.selectedUnit && !tile?.active && !tile?.firingTile)) match.onDismiss();
   }
 
   const inspectedCard = match.hand.find((card) => card.id === (peek?.cardId ?? match.selectedCardId));
   const inspectedDefinition = inspectedCard && CARDS[inspectedCard.definitionId];
   const attributes = inspectedDefinition && inspectedDefinition.effect.type === "deploy" ? inspectedDefinition.effect.attributes : undefined;
-  const fighter = match.selectedUnit ?? match.inspectingUnit;
+  const fighter = match.inspectingUnit ?? match.selectedUnit;
+  const availability = match.tiles.find((tile) => tile.unit?.id === fighter?.id)?.availability;
 
   return (
     <section ref={host} className="pixi-host" aria-label="PixiJS match" data-renderer={renderer}
@@ -190,7 +209,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
           {inspectedDefinition && inspectedDefinition.cost > match.ownActions && <p>Not enough Actions to play this card.</p>}
           {attributes && <p>Movement {attributes.movement} · Range {attributes.range} · Attack {attributes.attack} · Defence {attributes.defence}</p>}
           {fighter && (
-            <p>{UNIT_DEFINITIONS[fighter.kind].name} · Movement {fighter.movement} · Range {fighter.range} · Attack {fighter.attack} · Defence {fighter.defence}</p>
+            <p>{UNIT_DEFINITIONS[fighter.kind].name} · Movement {fighter.movement} · Range {fighter.range} · Attack {fighter.attack} · Defence {fighter.defence} · {availability}</p>
           )}
           {match.hand.map(({ id, definitionId }) => {
             const card = CARDS[definitionId];
@@ -202,9 +221,10 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
           {match.tiles.filter((tile) => !tile.disabled).map((tile) => (
             <button type="button" key={tile.label} onClick={() => match.onTile(tile)}>{tile.label}</button>
           ))}
-          {!match.cardsLocked && !match.selectedCardId && match.tiles.map((tile) => tile.unit && tile.disabled && (
+          {!match.resolving && match.tiles.map((tile) => tile.unit && (
             <button type="button" key={tile.unit.id} onClick={() => match.onInspectUnit(tile.unit!)}>Inspect {tile.label}</button>
           ))}
+          {match.cycleFighter && <button type="button" onClick={match.cycleFighter.run}>{match.cycleFighter.label}</button>}
           {[...match.controls, match.turnControl].map((control) => (
             <button type="button" key={control.label} disabled={control.disabled} onClick={control.run}>{control.label}</button>
           ))}

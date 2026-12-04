@@ -34,13 +34,44 @@ describe("advancing a fighter activation", () => {
       .toEqual(["move", "shot", "damage"]);
   });
 
-  it("waits for the player's target when a move opens a shot", () => {
+  it("prepares a movement-only confirmation even when a move opens a shot", () => {
     const moved = advanceActivation(battle, selected, { type: "move", target: { x: 2, y: 1 } });
     expect(moved?.state.activation?.stage).toBe("attack");
-    expect(moved?.confirmation).toBeUndefined();
+    expect(moved?.confirmation?.events.map((event) => event.kind)).toEqual(["move"]);
     const review = advanceActivation(battle, moved, { type: "attack", unitId: opponent.id });
     expect(review?.confirmation).toBeDefined();
     expect(review?.confirmation?.events.map((event) => event.kind)).toEqual(["move", "shot", "damage"]);
+  });
+
+  it("rebuilds each revised destination from the starting square and can return there", () => {
+    const first = advanceActivation(battle, selected, { type: "move", target: { x: 0, y: 1 } });
+    const revised = advanceActivation(battle, first, { type: "move", target: { x: 2, y: 1 } });
+    expect(revised?.state.units[0]).toMatchObject({ x: 2, y: 1 });
+    expect(revised?.movement.map((event) => event.actions[0].from)).toEqual([{ x: 1, y: 1 }]);
+    const returned = advanceActivation(battle, revised, { type: "move", target: { x: 1, y: 1 } });
+    expect(returned?.state.units[0]).toEqual(fighter);
+    expect(returned?.confirmation?.events).toEqual([]);
+    expect(battle.units[0]).toEqual(fighter);
+    expect(battle.completed).toEqual([]);
+  });
+
+  it("keeps a legal shot after a move, accepts a new target, and clears a shot that goes out of range", () => {
+    const second = { ...opponent, id: "second", x: 2, y: 3 };
+    const field = { ...battle, units: [fighter, opponent, second] };
+    const active = advanceActivation(field, null, { type: "select", unitId: fighter.id });
+    const moved = advanceActivation(field, active, { type: "move", target: { x: 2, y: 1 } });
+    const shot = advanceActivation(field, moved, { type: "attack", unitId: opponent.id });
+    const revised = advanceActivation(field, shot, { type: "move", target: { x: 2, y: 2 } });
+    expect(revised?.targetId).toBe(opponent.id);
+    const retargeted = advanceActivation(field, revised, { type: "attack", unitId: second.id });
+    expect(retargeted?.targetId).toBe(second.id);
+    expect(retargeted?.confirmation?.state.units.map((unit) => unit.defence)).toEqual([12, 12, 7]);
+    const cleared = advanceActivation(field, retargeted, { type: "move", target: { x: 1, y: 1 } });
+    expect(cleared?.targetId).toBeUndefined();
+    expect(cleared?.confirmation?.events).toEqual([]);
+    // Cancelling drops the draft and leaves the input battle intact.
+    expect(field.units).toEqual([fighter, opponent, second]);
+    expect(field.completed).toEqual([]);
   });
 
   it("goes straight to confirmation after moving or holding without a legal shot", () => {

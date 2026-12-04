@@ -1,0 +1,47 @@
+import { same } from "../../engine/config";
+import { isAvailable } from "../../engine/resolve";
+import type { Action, Battle, ResolutionEvent, Unit } from "../../engine/types";
+import type { EditableDraft } from "./activationDraft";
+
+export function nextReadyFighter(battle: Battle, draft: EditableDraft | null, blocked: boolean) {
+  if (blocked || draft?.confirmation) return undefined;
+  const ready = battle.units.filter((unit) => isAvailable(battle, unit.id));
+  if (!ready.length) return undefined;
+  const index = ready.findIndex((unit) => unit.id === draft?.state.activation?.unitId);
+  return ready[(index + 1) % ready.length];
+}
+
+export function fighterAvailability(battle: Battle, unit: Unit) {
+  if ((unit.readyRound ?? 1) > battle.turn) return "Reinforcing";
+  if (battle.completed.includes(unit.id)) return "Spent";
+  if (isAvailable(battle, unit.id)) return "Ready";
+  return battle.phase === "setup" ? "Deploying" : "Unavailable";
+}
+
+export function attackForecast(draft: EditableDraft | null, shot?: Action) {
+  if (!draft?.confirmation || !shot) return undefined;
+  const target = draft.state.units.find((unit) => same(unit, shot.to));
+  if (!target) return undefined;
+  const remaining = draft.confirmation.state.units.find((unit) => unit.id === target.id);
+  return { current: target.defence, remaining: remaining?.defence ?? 0, knockout: !remaining };
+}
+
+export function playbackFrame(events: ResolutionEvent[], index: number) {
+  const event = events[index];
+  if (!event || event.kind !== "damage" || events[index + 1]?.kind !== "knockout") return event?.state;
+  const victim = events[index - 1]?.state.units.find((unit) => same(unit, event.actions[0].to));
+  if (!victim) return event.state;
+  // Keep the zero-Defence fighter on screen until the following knockout starts.
+  return { ...event.state, units: [...event.state.units, { ...victim, defence: 0 }] };
+}
+
+const signals = { deploy: 14, confirm: 9, damage: 17, knockout: [18, 24, 26] };
+export const hapticPreference = "bloodzone.haptics";
+
+export function vibrate(enabled: boolean, signal: keyof typeof signals) {
+  if (enabled) navigator.vibrate?.(signals[signal]);
+}
+
+export function canConfirm(pending: object | undefined | null, previous: object | undefined, blocked: boolean) {
+  return !!pending && !blocked && pending !== previous;
+}

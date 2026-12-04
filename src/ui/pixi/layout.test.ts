@@ -1,8 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { arena, arenaTile, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
-  opponentPlate, ownPlate, promptRow, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea, turnHitArea } from "./layout";
+  fighterPreviewPlacement, fighterPreviewSize, isTap, opponentPlate, ownPlate, promptRow, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea, turnHitArea } from "./layout";
 
 describe("Pixi match coordinates", () => {
+  it("keeps a held fighter inspection on screen and suppresses the release tap", () => {
+    const origin = { x: arena.x, y: arena.y };
+    const panel = fighterPreviewPlacement(origin);
+    expect(panel.x).toBeGreaterThanOrEqual(0);
+    expect(panel.y).toBeGreaterThanOrEqual(0);
+    expect(panel.y + fighterPreviewSize.height).toBeLessThan(origin.y);
+    expect(isTap("preview", false, origin, origin)).toBe(false);
+    expect(isTap("moved", false, origin, origin)).toBe(false);
+    expect(isTap("pending", true, origin, origin)).toBe(false);
+    expect(isTap("pending", false, origin, origin)).toBe(true);
+  });
   it.each([[360, 800], [393, 873], [412, 915], [320, 568]])("maps every tile centre at %i × %i", (width, height) => {
     const fit = fitScene(width, height);
     const bounds = { width, height, left: 17, top: 48 };

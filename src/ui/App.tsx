@@ -6,14 +6,15 @@ import { canCommitSetup, cardTargets, isHomeRow, openingView, previewCard } from
 import { attackTargets, attackVision } from "../engine/combat";
 import { coordinate, key, otherTeam, RULES, same, teamName, UNIT_DEFINITIONS as D } from "../engine/config";
 import { movementPaths } from "../engine/movement";
-import { previewActivation, targetsAfterMove, type ActivationCommand, type ActivationDraft } from "../engine/preview";
+import { previewActivation, targetsAfterMove, type ActivationCommand } from "../engine/preview";
 import { isAvailable, resolveAction } from "../engine/resolve";
 import type { Battle, Command, Player, Position, Resolution, ResolutionEvent } from "../engine/types";
 import { MatchSide } from "./MatchSide";
 import { Symbol } from "./Symbol";
 import { UnitActions } from "./UnitActions";
 import { PixiMatch } from "./pixi/PixiMatch";
-import { advanceActivation } from "./pixi/activationDraft";
+import { advanceActivation, type EditableDraft } from "./pixi/activationDraft";
+import { attackForecast, canConfirm, fighterAvailability, hapticPreference, nextReadyFighter, playbackFrame, vibrate } from "./pixi/matchFeedback";
 import type { MatchTile, SceneControl } from "./pixi/model";
 
 const eventLabels = { move: "Movement", shot: "Attack", damage: "Damage", knockout: "Knockout", card: "Card", setup: "Opening setup" };
@@ -39,10 +40,13 @@ export default function App() {
   const [cardDrag, setCardDrag] = useState<CardDrag | null>(null);
   const [inspectedUnitId, setInspectedUnitId] = useState<string>();
   const [handover, setHandover] = useState<Player | null>(null);
-  const [draft, setDraft] = useState<ActivationDraft | null>(null);
+  const [draft, setDraft] = useState<EditableDraft | null>(null);
   const [manual, setManual] = useState(false);
   const [pixi, setPixi] = useState(() => new URLSearchParams(window.location.search).get("renderer") !== "html");
   const [speed, setSpeed] = useState<"normal" | "fast">("normal");
+  const [haptics, setHaptics] = useState(() => {
+    try { return localStorage.getItem(hapticPreference) !== "off"; } catch { return true; }
+  });
   const [playback, setPlayback] = useState<Playback | null>(null);
   const [log, setLog] = useState<ResolutionEvent[]>([]);
   const [overlay, setOverlay] = useState<"menu" | "help" | "lab" | null>(null);
@@ -50,6 +54,12 @@ export default function App() {
   const tilesRef = useRef<HTMLDivElement>(null);
   const cardPress = useRef<CardPress | null>(null);
   const suppressCardClick = useRef(false);
+  const lastConfirmation = useRef<object>(undefined);
+  const lastImpactSignal = useRef<ResolutionEvent>(undefined);
+
+  useEffect(() => {
+    try { localStorage.setItem(hapticPreference, haptics ? "on" : "off"); } catch { /* Session preference still applies. */ }
+  }, [haptics]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -67,7 +77,9 @@ export default function App() {
     () => setup && !handover ? openingView(battle, viewer) : battle,
     [battle, setup, viewer, handover],
   );
-  const shown = event?.state ?? draft?.state ?? visible;
+  const playbackBoard = useMemo(() => pixi && playback ? playbackFrame(playback.result.events, playback.index) : event?.state,
+    [pixi, playback, event]);
+  const shown = playbackBoard ?? draft?.state ?? visible;
   const cyanCount = shown.units.filter((unit) => unit.player === "blue").length;
   const magentaCount = shown.units.length - cyanCount;
   const aiTurn = !manual && battle.activeTeam === "red" && !battle.winner;
@@ -91,31 +103,42 @@ export default function App() {
   const activation = shown.activation;
   const stage = draft?.confirmation ? "review" : activation?.stage;
   const selected = shown.units.find((unit) => unit.id === activation?.unitId);
-  const movement = useMemo(
-    () => !frozen && selected && stage === "move" ? movementPaths(shown, selected) : null,
-    [shown, frozen, selected, stage],
-  );
-  const targets = useMemo(
-    () => !frozen && selected && stage !== "review"
-      ? new Set(attackTargets(shown, selected).map((unit) => unit.id))
-      : new Set<string>(),
-    [shown, frozen, selected, stage],
-  );
-  const potentialTargets = useMemo(
-    () => movement && selected ? targetsAfterMove(shown, selected, movement.values()) : new Set<string>(),
-    [shown, movement, selected],
-  );
-  const firingTiles = useMemo(
-    () => pixi && !frozen && selected && stage === "attack"
-      ? new Set(attackVision(shown, selected).map(key))
-      : undefined,
-    [pixi, frozen, selected, stage, shown],
-  );
   const origin = draft && selected ? battle.units.find((unit) => unit.id === selected.id) : undefined;
   const ghost = origin && selected && !same(origin, selected) ? origin : undefined;
+  const movement = useMemo(
+    () => frozen ? null : pixi && origin ? movementPaths(battle, origin)
+      : selected && stage === "move" ? movementPaths(shown, selected) : null,
+    [battle, origin, pixi, shown, frozen, selected, stage],
+  );
+  const targets = useMemo(
+    () => !frozen && selected && (pixi || stage !== "review")
+      ? new Set(attackTargets(shown, selected).map((unit) => unit.id))
+      : new Set<string>(),
+    [shown, frozen, selected, stage, pixi],
+  );
+  const potentialTargets = useMemo(
+    () => !pixi && movement && selected ? targetsAfterMove(shown, selected, movement.values()) : new Set<string>(),
+    [pixi, shown, movement, selected],
+  );
+  const firingTiles = useMemo(
+    () => pixi && !frozen && selected
+      ? new Set(attackVision(shown, selected).map(key))
+      : undefined,
+    [pixi, frozen, selected, shown],
+  );
   const shot = draft?.confirmation?.events.find((entry) => entry.kind === "shot")?.actions[0];
   const shotTarget = shot && shown.units.find((unit) => same(unit, shot.to));
+  const forecast = attackForecast(draft, shot);
   const eventMs = speed === "fast" ? RULES.fastEventMs : RULES.normalEventMs;
+  const playbackMs = pixi && event ? Math.round(eventMs * (event.kind === "shot" ? 0.64 : event.kind === "move" ? 0.77 : 1)) : eventMs;
+
+  useEffect(() => {
+    if (!pixi || !event || lastImpactSignal.current === event) return;
+    if (event.kind === "damage" || event.kind === "knockout") {
+      lastImpactSignal.current = event;
+      vibrate(haptics, event.kind);
+    }
+  }, [event, pixi, haptics]);
 
   useEffect(() => {
     if (!playback) return;
@@ -128,9 +151,9 @@ export default function App() {
       } else {
         setPlayback({ result, index: index + 1 });
       }
-    }, index < 0 ? 80 : eventMs);
+    }, index < 0 ? (pixi && !result.events.length ? 180 : 80) : playbackMs);
     return () => window.clearTimeout(timer);
-  }, [playback, eventMs]);
+  }, [playback, playbackMs, pixi]);
 
   useEffect(() => {
     if (!aiTurn || resolving) return;
@@ -141,7 +164,7 @@ export default function App() {
   }, [aiTurn, battle, resolving, setup]);
 
   function command(action: ActivationCommand | Extract<Command, { type: "cancel" }>) {
-    if (frozen || activeCard || setup) return;
+    if (frozen || activeCard || setup || (pixi && overlay)) return;
     if (action.type === "cancel") setDraft(null);
     else setDraft((old) => pixi ? advanceActivation(battle, old, action) : previewActivation(battle, old, action));
   }
@@ -149,6 +172,10 @@ export default function App() {
   function applyMatchCommand(action: Command) {
     if (frozen || draft || (activeCard && action.type !== "play-card")) return;
     const result = resolveAction(battle, action);
+    if (pixi && action.type === "play-card" && result.state !== battle &&
+        battle.resources[battle.activeTeam].hand.some((card) => card.id === action.cardId && CARDS[card.definitionId].effect.type === "deploy")) {
+      vibrate(haptics, "deploy");
+    }
     if (result.state !== battle) setInspectedUnitId(undefined);
     if (manual && result.state !== battle && (action.type === "commit-setup" || action.type === "end-turn"))
       setHandover(result.state.activeTeam);
@@ -197,13 +224,19 @@ export default function App() {
   }
 
   function confirm() {
-    if (frozen) return;
+    const pending = cardDraft?.target && proposal ? cardDraft : draft?.confirmation;
+    if (!pending || !canConfirm(pending, lastConfirmation.current, frozen || (pixi && !!overlay))) return;
+    lastConfirmation.current = pending;
     if (cardDraft?.target && proposal) {
       applyMatchCommand({ type: "play-card", cardId: cardDraft.cardId, target: cardDraft.target });
       setCardDraft(null);
     } else if (draft?.confirmation) {
       setDraft(null);
-      beginPlayback(draft.confirmation, setBattle, setPlayback);
+      if (pixi) {
+        vibrate(haptics, "confirm");
+        setPlayback({ result: draft.confirmation, index: -1 });
+      }
+      else beginPlayback(draft.confirmation, setBattle, setPlayback);
     }
   }
 
@@ -239,7 +272,7 @@ export default function App() {
   const columns = { gridTemplateColumns: `repeat(${shown.width}, 1fr)` };
   const showsDeployment = !frozen && (definition ? definition.effect.type === "deploy" : setup);
   const cardMessage = proposal?.message ?? definition?.description;
-  const inspectedUnit = !frozen && !activeCard && !draft
+  const inspectedUnit = (pixi ? !resolving : !frozen && !activeCard && !draft)
     ? shown.units.find((unit) => unit.id === inspectedUnitId) : undefined;
   const cardStatus = definition && (
     cardDrag ? (proposal ? "Release to play" : "Drag to a target")
@@ -274,21 +307,23 @@ export default function App() {
     const unit = shown.units.find((u) => same(p, u));
     const obstacle = obstacles.has(key(p));
     const deployment = showsDeployment && !obstacle && isHomeRow(shown.height, viewer, p);
-    const move = !!movement?.has(key(p));
+    const move = (!!movement?.has(key(p)) || !!(pixi && ghost && same(p, ghost))) && !(pixi && selected && same(p, selected));
     const targetNow = !!(stage === "move" && unit && targets.has(unit.id));
-    const attack = !!((pixi && targetNow) || (stage === "attack" && unit && targets.has(unit.id)));
+    const attack = !!(unit && targets.has(unit.id) && (pixi || stage === "attack"));
     const firingTile = firingTiles?.has(key(p)) ?? false;
     const targetLater = !!(stage === "move" && unit && potentialTargets.has(unit.id) && !targetNow);
     const previewHit = !!(shotTarget && unit?.id === shotTarget.id);
     const cardTile = legalCardTiles.has(key(p));
     const cardPreviewTile = !!(proposal && cardTarget && same(p, cardTarget));
-    const waiting = unit?.readyRound !== undefined;
+    const waiting = !!unit && (unit.readyRound ?? 1) > shown.turn;
     const available = !!unit && isAvailable(shown, unit.id);
     const active = !!unit && unit.id === selected?.id;
     const completed = !!unit && shown.completed.includes(unit.id);
     return {
       p, unit, obstacle, deployment, move, attack, firingTile, targetNow, targetLater, previewHit, cardTile, cardPreviewTile, waiting, available, active, completed,
-      disabled: frozen || !!cardDrag || (cardDraft ? !cardTile : !(move || attack || (available && (stage === "move" || !stage)))),
+      availability: unit && (active && !resolving ? "Selected" : fighterAvailability(shown, unit)),
+      disabled: frozen || !!cardDrag || (cardDraft ? !cardTile : !(move || attack ||
+        (available && (pixi ? !draft?.confirmation : stage === "move" || !stage)))),
       label: `${coordinate(p)}${obstacle ? ", solid obstacle" : ""}${unit ? `, ${teamName(unit.player)} ${D[unit.kind].name}, Defence ${unit.defence}` : ""}${move ? ", move available" : attack ? ", attack available" : previewHit ? `, proposed attack, ${shot?.amount} damage` : targetNow ? ", in range from here" : targetLater ? ", attack possible after moving" : active ? ", active" : completed ? ", completed" : available ? ", available" : waiting ? ", ready next turn" : ""}${cardTile ? ", legal card target" : ""}`,
     };
   });
@@ -330,9 +365,16 @@ export default function App() {
       run: () => stage === "review" ? confirm() : command({ type: stage === "move" ? "hold" : "pass" }),
     },
   ] : [];
+  const cycleTarget = pixi ? nextReadyFighter(battle, draft, frozen || !!activeCard || !!overlay) : undefined;
+  const cycleFighter = cycleTarget ? { label: "Select next fighter", run: () => {
+    setInspectedUnitId(undefined);
+    command({ type: "select", unitId: cycleTarget.id });
+  } } : undefined;
   const turnControl: SceneControl = handover && !resolving
     ? { label: "Ready", run: () => setHandover(null) }
     : battle.winner ? { label: "Rematch", run: endOrRestart, emphasis: true }
+    : resolving && pixi ? { label: "Resolving", run: endOrRestart, disabled: true }
+    : !frozen && cardDraft ? { label: "Confirm", run: confirm, disabled: !proposal, emphasis: true }
     : setup ? { label: "Commit setup", run: commit, disabled: !setupReady }
     : !frozen && draft?.confirmation ? { label: "Confirm", run: confirm, emphasis: true }
     : !frozen && selected && stage === "move" ? { label: "Hold", run: () => command({ type: "hold" }) }
@@ -340,7 +382,7 @@ export default function App() {
   const controls: SceneControl[] = aiTurn ? []
     : resolving
     ? [{ label: speed === "normal" ? "1×" : "3×", run: toggleSpeed }, { label: "Skip to end", run: skip }]
-    : !frozen && cardDraft ? [{ label: "Cancel", run: cancelCard }, { label: "Confirm", run: confirm, disabled: !proposal }]
+    : !frozen && cardDraft ? [{ label: "Cancel", run: cancelCard }]
     : cardDrag || selected ? []
     : setup && hasSetupPlays ? [{ label: "Undo", run: undo }] : [];
 
@@ -363,7 +405,7 @@ export default function App() {
         <div className="header-tools">
           {!pixi && <span className="live-bug"><i aria-hidden="true" /> LIVE</span>}
           <button className="menu-toggle" aria-label="Game menu" aria-haspopup="dialog"
-            onClick={() => { if (pixi) resetSceneInteraction(); setOverlay("menu"); }}>
+            onClick={() => { if (pixi) setCardDrag(null); setOverlay("menu"); }}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
@@ -382,8 +424,11 @@ export default function App() {
         cardGhost: definition?.effect.type === "deploy" ? proposal?.unit : undefined,
         cardObstacle: definition?.effect.type === "barricade" && proposal ? cardTarget : undefined,
         route: ghost && draft ? [ghost, ...draft.movement.map((entry) => entry.actions[0].to)] : undefined,
-        aim: shot, event, eventMs, handover, status, turnLabel: setup ? "OPENING SETUP" : `ROUND ${shown.turn} / ${teamName(shown.activeTeam)}`,
-        turn: setup ? 0 : shown.turn, winner: battle.winner, controls, turnControl,
+        aim: shot && forecast ? { ...shot, ...forecast } : undefined,
+        event, eventMs: playbackMs, fast: speed === "fast", resolving, confirmed: playback?.index === -1 && !aiTurn && !setup,
+        handover, status, turnLabel: setup ? "OPENING SETUP" : `ROUND ${shown.turn} / ${teamName(shown.activeTeam)}`,
+        turn: shown.phase === "setup" ? 0 : shown.turn, winner: battle.winner, controls, turnControl, cycleFighter,
+        ready: shown.activeTeam === viewer ? ready : 0, manual,
         onTile: interactTile,
         onCard: (cardId) => {
           if (frozen || draft) return;
@@ -395,7 +440,7 @@ export default function App() {
           if (draft) command({ type: "cancel" });
         },
         onInspectUnit: (unit) => {
-          if (!frozen && !activeCard && !draft) setInspectedUnitId((previous) => previous === unit.id ? undefined : unit.id);
+          if (!overlay) setInspectedUnitId((previous) => previous === unit.id ? undefined : unit.id);
         },
         onDrag: (cardId, point, target) => {
           if (frozen || draft || overlay) return;
@@ -606,7 +651,7 @@ export default function App() {
             <div className="how-to">
               <p>{pixi && "Hold a card to preview it, then slide left or right to browse. Pull the previewed card towards the arena to drag it. "}Drag a card onto a highlighted target and release to play it. For tap play, select the card, then tap a target and confirm. Deploy at least one character on your home row before committing your private setup.</p>
               <p>{pixi
-                ? "Select a fighter, then tap a destination or choose Hold in the turn dock. Tap a brightly highlighted enemy to preview a shot, including directly from your starting square. The dock shows Confirm when the activation is ready. Tap away from the action to cancel."
+                ? "Tap a fighter to plan or hold your touch to inspect. Tap destinations and highlighted enemies in any order to revise your plan. Tap the starting square to return there. The dock confirms the plan, and tapping away cancels it. Tap your team's nameplate to cycle ready fighters."
                 : "Activate characters in any order. Choose a destination or Hold, then target an enemy or choose Skip attack. The controls beside the character let you confirm the preview or cancel."} Each character can activate once per team turn.</p>
               <p>Diagonal moves cost one tile. Range 1 reaches all adjacent tiles. Solid obstacles and intervening characters block shots, including when the line of sight clips a corner of their tile. Attacks reduce Defence and knock out characters at zero.</p>
               <p>Confirm or cancel the current selection to return to End Turn. The first team to eliminate its opponents wins.</p>
@@ -632,6 +677,7 @@ export default function App() {
                   <option value="fast">Fast</option>
                 </select>
               </label>
+              {pixi && <label><input type="checkbox" checked={haptics} onChange={(event) => setHaptics(event.target.checked)} /> Haptic feedback</label>}
               <button className="restart" onClick={() => {
                 restart();
                 dialogRef.current?.close();
