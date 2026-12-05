@@ -4,7 +4,7 @@ import { auraArea, effectiveAttribute } from "../../engine/auras";
 import { cardAllowedInPhase, cardDefinition } from "../../engine/cardDefinitions";
 import { otherTeam, teamName } from "../../engine/config";
 import type { CardDefinitionId, Position, ResolutionEvent, Unit } from "../../engine/types";
-import { arenaArt, color, label, obstacleArt, plate, teamColor, teamStrip, turnSwitch } from "./art";
+import { arenaArt, broadcastPlate, color, displayFont, label, obstacleArt, plate, resultPlate, teamColor, teamStrip, turnSwitch } from "./art";
 import { arena, cardContains, cardPreviewPlacement, cardPreviewSize, contains, cycleArea, dockHitArea, fighterCardPlacement, fitScene, handPlacement, liftedCardY, opponentCardPlacement, opponentPlate, ownPlate, promptRow, sceneWidth, tileCentre, turnArea, type Bounds } from "./layout";
 import type { CardPeek, FighterPeek, SceneControl, SceneMatch } from "./model";
 import type { FighterReadout } from "./fighterReadout";
@@ -119,14 +119,17 @@ export async function createMatchScene(host: HTMLElement) {
   function teamDisplay(bounds: Bounds) {
     const { x, y, width, height } = bounds;
     const midY = y + height / 2;
-    const count = label("", 16, color.white, "900");
-    count.style.fontFamily = "ui-monospace, monospace";
+    const count = label("", 17, color.white, "900");
+    count.style.fontFamily = displayFont;
+    count.style.fontStyle = "italic";
     count.anchor.set(0.5);
     count.position.set(x + width - 46, midY);
     const resource = label("ACT", 8, color.muted);
     resource.anchor.set(0.5);
     resource.position.set(x + width - 22, midY);
-    const team = label("", 12, color.white, "900");
+    const team = label("", 14, color.white, "900");
+    team.style.fontFamily = displayFont;
+    team.style.fontStyle = "italic";
     team.style.letterSpacing = 0.65;
     team.anchor.set(0, 0.5);
     team.position.set(x + 15, midY);
@@ -148,8 +151,11 @@ export async function createMatchScene(host: HTMLElement) {
   const effectText = label("", 21, color.white, "900");
   effectText.anchor.set(0.5);
   const turnGraphic = new Graphics();
+  turnGraphic.visible = false;
+  let turnGraphicTint = -1;
   const turnText = label("", 21, color.white, "900");
-  turnText.style.fontFamily = "Impact, 'Arial Narrow', sans-serif";
+  turnText.style.fontFamily = displayFont;
+  turnText.style.fontStyle = "italic";
   turnText.style.letterSpacing = 2;
   turnText.anchor.set(0.5);
   effects.addChild(effectGraphics, effectText, turnGraphic, turnText);
@@ -162,11 +168,14 @@ export async function createMatchScene(host: HTMLElement) {
   abilitySummary.anchor.set(0.5);
   effects.addChild(forecastBacking, forecast, abilitySummary);
   const result = new Container();
-  const resultBack = plate(new Graphics(), -179, -43, 358, 86, 10).fill(0x18141b).stroke({ color: color.red, width: 2 });
-  const resultKicker = label("BLOODZONE  /  FINAL RESULT", 11, color.red, "900");
+  const resultBack = resultPlate(new Graphics());
+  const resultKicker = label("BLOODZONE  /  FINAL RESULT", 11, 0xff879a, "900");
   resultKicker.anchor.set(0.5);
   resultKicker.y = -20;
   const resultTitle = label("", 32, color.white, "900");
+  resultTitle.style.fontFamily = displayFont;
+  resultTitle.style.fontStyle = "italic";
+  resultTitle.style.letterSpacing = 1.5;
   resultTitle.anchor.set(0.5);
   resultTitle.y = 10;
   result.addChild(resultBack, resultKicker, resultTitle);
@@ -601,11 +610,9 @@ export async function createMatchScene(host: HTMLElement) {
         turnSwitch(graphics, area, !!action.disabled, !!action.emphasis);
       } else {
         const primary = action.label !== "Cancel";
-        const accent = action.disabled ? 0x4c4750 : primary ? 0xa76271 : 0x716a76;
-        plate(graphics, x, y, width, height, 6).fill(!action.disabled && primary ? 0x46202b : 0x25222a)
-          .stroke({ color: accent, width: 1 });
-        graphics.moveTo(x + 8, y + 2).lineTo(x + width - 2, y + 2)
-          .stroke({ color: accent, alpha: 0.38, width: 1 });
+        const accent = primary ? 0xe76b87 : 0xa599ae;
+        broadcastPlate(graphics, area, !action.disabled && primary ? 0x38202f : 0x201c27,
+          accent, action.disabled ? 0.45 : 0.85);
       }
       text.text = action.label.toUpperCase();
       text.style.fontSize = turn && action.label.length > 9 ? 10 : 12;
@@ -741,14 +748,16 @@ export async function createMatchScene(host: HTMLElement) {
     }
     if (roundFlash > 0 || turnText.visible) {
       roundFlash = Math.max(0, roundFlash - dt / (latest.fast ? 175 : 500));
-      turnGraphic.clear();
-      turnText.visible = roundFlash > 0 && !latest.winner;
+      turnGraphic.visible = turnText.visible = roundFlash > 0 && !latest.winner;
       if (turnText.visible) {
         const tint = teamColor[latest.activeTeam];
         const x = motion.matches ? 52 : 52 - Math.max(0, roundFlash - 0.78) * 86;
-        plate(turnGraphic, x, arena.y + 7, 316, 33, 12).fill({ color: color.black, alpha: 0.95 })
-          .stroke({ color: tint, width: 1.3 });
-        turnGraphic.rect(x + 17, arena.y + 15, 3, 17).fill(tint);
+        if (turnGraphicTint !== tint) {
+          turnGraphicTint = tint;
+          broadcastPlate(turnGraphic.clear(), { x: 0, y: arena.y + 7, width: 316, height: 33 }, 0x150e1b, tint);
+          turnGraphic.rect(17, arena.y + 15, 3, 17).fill(tint);
+        }
+        turnGraphic.x = x;
         turnText.position.set(x + 158, arena.y + 23);
         const ownership = latest.manual ? `${teamName(latest.activeTeam).toUpperCase()} TURN`
           : latest.activeTeam === latest.viewer ? "YOUR TURN" : "OPPONENT TURN";

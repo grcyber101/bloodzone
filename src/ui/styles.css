@@ -9,6 +9,10 @@
 }
 .app.pixi-app {
   --pixi-gutter: max(4px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --broadcast-panel:
+    repeating-linear-gradient(0deg, #f8cde808 0 1px, transparent 1px 4px),
+    linear-gradient(155deg, #302431, #1b1522 38%, #120e18 78%);
+  --hazard-trim: repeating-linear-gradient(125deg, #f4446a 0 4px, #451527 4px 8px);
   height: 100vh;
   height: 100dvh;
   max-width: 680px;
@@ -38,10 +42,14 @@
 .score-team b {
   min-width: 1.65em;
   padding: 0.2em 0.22em;
-  border: 1px solid color-mix(in srgb, var(--team) 32%, var(--gunmetal));
-  background: color-mix(in srgb, var(--team) 9%, var(--broadcast-black));
+  border: 1px solid color-mix(in srgb, var(--team) 74%, #eee3e8);
+  background:
+    repeating-linear-gradient(0deg, #ead0e614 0 1px, transparent 1px 3px),
+    linear-gradient(155deg, color-mix(in srgb, var(--team) 19%, #19111e), #100c17 61%);
+  box-shadow: inset 0 0 0 1px #ebd0dd42, inset 0 -2px color-mix(in srgb, var(--team) 46%, #160c1b);
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
   text-align: center;
-  font: 800 clamp(0.86rem, 3.8vw, 1.1rem)/1 ui-monospace, monospace;
+  font: italic 900 clamp(0.86rem, 3.8vw, 1.1rem)/1 system-ui, sans-serif;
 }
 .score-divider {
   color: var(--chrome);
@@ -51,25 +59,57 @@
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   padding-inline: 10px 2px;
+  position: relative;
   border: none;
-  background: transparent;
+  background: var(--broadcast-panel);
+  box-shadow: inset 0 1px #dfb9d02b, inset 0 -1px #d62e5866;
+}
+.pixi-app .match-header::after {
+  content: "";
+  position: absolute;
+  inset-inline: 8%;
+  bottom: 0;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #e64770 26%, #825465 50%, #e64770 74%, transparent);
+  opacity: .56;
 }
 .rally-focus-header > :is(.live-bug, .match-scoreboard) {
   opacity: 0.4;
 }
 .pixi-app .live-bug {
-  color: var(--brand);
+  justify-self: start;
+  padding: 4px 6px;
+  color: #ffb0bb;
+  background: #401326;
+  box-shadow: inset 0 0 0 1px #d8406380;
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
 }
 .pixi-app .live-bug i {
-  border-radius: 50%;
+  transform: rotate(45deg);
   width: 5px;
   height: 5px;
+  background: #ff5976;
 }
 .pixi-app .header-tools {
   justify-self: end;
 }
 .pixi-app .menu-toggle {
   border: none;
+  position: relative;
+  color: #f3dce6;
+  isolation: isolate;
+}
+.pixi-app .menu-toggle::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: -1;
+  background: var(--broadcast-panel);
+  border: 1px solid #a77187;
+  box-shadow: inset 0 0 0 1px #ecd4df33, inset 0 -2px #cf315e70;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+  pointer-events: none;
 }
 .pixi-host {
   position: relative;
@@ -128,11 +168,11 @@
   overflow: auto;
   overscroll-behavior: contain;
   box-sizing: border-box;
-  background: #19171e;
+  background: var(--broadcast-panel);
   color: var(--chrome);
-  border: 1px solid #5c575f;
+  border: 1px solid #8b6d80;
   border-top: 2px solid var(--fighter-team);
-  box-shadow: 0 5px 16px #000b;
+  box-shadow: 0 5px 16px #000b, inset 0 0 0 1px #ead2dd26;
   padding: 8px 10px;
   font: 400 12px/1.32 system-ui, sans-serif;
 }
@@ -146,7 +186,7 @@
   top: -8px;
   z-index: 1;
   color: var(--chrome);
-  background: #19171e;
+  background: #1b1420;
   margin-bottom: 5px;
 }
 .fighter-inspection-identity strong { color: var(--fighter-team); }
@@ -1053,6 +1093,33 @@ h3 {
 }
 .game-dialog::backdrop {
   background: #080b12bf;
+}
+.pixi-app .game-dialog {
+  background:
+    var(--hazard-trim) left 14px top 0 / calc(100% - 28px) 4px no-repeat,
+    var(--broadcast-panel);
+  border: 1px solid #b38194;
+  border-block-start-color: #ff809e;
+  box-shadow: inset 0 0 0 2px #e4adc234, 0 8px 24px #0009;
+}
+.pixi-app .game-dialog::backdrop { background: #100912cf; }
+.pixi-app .dialog-heading { border-bottom-color: #c4597b76; }
+.pixi-app .game-dialog :is(button, select),
+.pixi-app .fighter-inspection-identity button {
+  color: #f5e5ec;
+  background: linear-gradient(167deg, #42293b, #241723 65%);
+  border-color: #95647b;
+  box-shadow: inset 0 0 0 1px #d6a2bd26;
+}
+.pixi-app .game-menu button {
+  font-family: var(--display-font);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  border-inline-start: 3px solid #f44570;
+}
+.pixi-app .build-info {
+  border-top-color: #95647b80;
+  color: #c5b3c1;
 }
 .dialog-heading {
   display: flex;
