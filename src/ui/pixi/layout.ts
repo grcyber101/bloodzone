@@ -1,4 +1,5 @@
 import type { Position } from "../../engine/types";
+import { cardSize } from "./cardPresentation";
 
 export const sceneWidth = 420;
 export const sceneHeight = 800;
@@ -15,28 +16,31 @@ export const turnArea = {
   x: dockRail.x + dockRail.width - turnWidth - 8,
   width: turnWidth,
 };
-export const cardFace = { x: -39, y: -59, width: 78, height: 111 };
-export const cardPreviewSize = { width: 256, height: 342 };
+export const cardHandScale = 78 / cardSize.width;
+export const cardFace = { x: -39, y: -59, width: 78, height: cardSize.height * cardHandScale };
+export const cardPreviewSize = cardSize;
 export const cycleArea = { ...ownPlate, width: ownPlate.width - 64 };
+
+export function fighterCardPlacement(origin: Position) {
+  const scale = 1.05;
+  const x = Math.max(162, Math.min(sceneWidth - 162, sceneWidth - origin.x));
+  const y = (origin.y <= arena.y + arena.tile * 2 ? 51 : 24) + cardSize.height * scale;
+  return { x, y, scale };
+}
 
 export function fighterPreviewPlacement(origin: Position, viewport: { width: number; height: number }) {
   const fit = fitScene(viewport.width, viewport.height);
-  const width = Math.min(420, viewport.width - 16);
-  const x = Math.max(8, Math.min(viewport.width - width - 8, fit.x + origin.x * fit.scale - width / 2));
-  const focusY = fit.y + origin.y * fit.scale;
-  const bottom = Math.min(viewport.height - 8, fit.y + ownPlate.y * fit.scale - 5);
-  const gap = arena.tile * fit.scale / 2 + 4;
-  const preferredSpace = 320;
-  const below = bottom - focusY - gap;
-  const above = focusY - gap - 8;
-  if (above >= preferredSpace) return { left: x, width, bottom: viewport.height - focusY + gap, maxHeight: above };
-  if (below >= preferredSpace) return { left: x, width, top: focusY + gap, maxHeight: below };
-  // Centre rows need the room above the dock, even if the panel overlaps part of the grid.
-  return { left: x, width, top: 8, maxHeight: Math.max(0, bottom - 8) };
+  const card = fighterCardPlacement(origin);
+  const width = Math.min(viewport.width - 16, 420, 370 * fit.scale);
+  const top = fit.y + (card.y + 8) * fit.scale;
+  const dockY = fit.y + ownPlate.y * fit.scale;
+  const left = Math.max(8, Math.min(viewport.width - width - 8, fit.x + card.x * fit.scale - width / 2));
+  // A scrollable tray keeps full details reachable on short phones.
+  return { left, width, top, maxHeight: Math.max(0, dockY - top - 3) };
 }
 
 export function cardPreviewPlacement(origin: Position) {
-  const scale = 0.85;
+  const scale = 1.12;
   const halfWidth = cardPreviewSize.width * scale / 2;
   return {
     x: Math.max(halfWidth + 8, Math.min(sceneWidth - halfWidth - 8, origin.x)),

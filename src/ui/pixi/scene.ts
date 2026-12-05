@@ -4,21 +4,15 @@ import { auraArea, effectiveAttribute } from "../../engine/auras";
 import { cardAllowedInPhase, cardDefinition } from "../../engine/cardDefinitions";
 import { otherTeam, teamName } from "../../engine/config";
 import type { CardDefinitionId, Position, ResolutionEvent, Unit } from "../../engine/types";
-import { arenaArt, cardArt, color, insignia, inspectionArt, label, obstacleArt, plate, teamColor, teamStrip, turnSwitch } from "./art";
-import { arena, cardContains, cardPreviewPlacement, cardPreviewSize, contains, cycleArea, dockHitArea, fitScene, handPlacement, liftedCardY, opponentCardPlacement, opponentPlate, ownPlate, promptRow, sceneWidth, tileCentre, turnArea, type Bounds } from "./layout";
+import { arenaArt, color, label, obstacleArt, plate, teamColor, teamStrip, turnSwitch } from "./art";
+import { arena, cardContains, cardPreviewPlacement, cardPreviewSize, contains, cycleArea, dockHitArea, fighterCardPlacement, fitScene, handPlacement, liftedCardY, opponentCardPlacement, opponentPlate, ownPlate, promptRow, sceneWidth, tileCentre, turnArea, type Bounds } from "./layout";
 import type { CardPeek, FighterPeek, SceneControl, SceneMatch } from "./model";
-import { compactIndicators, type FighterReadout, type Indicator } from "./fighterReadout";
-import { mechanicIcons } from "./mechanicIcons";
+import type { FighterReadout } from "./fighterReadout";
+import { compactCard, drawStatusSymbol, fullCard, handCard, loadCardTextures, opponentBack } from "./cardArt";
+import { battlefieldEffects, deployedPresentation, handPresentation } from "./cardPresentation";
 
-type CardNode = ReturnType<typeof cardArt> & { definitionId: CardDefinitionId; x: number; y: number; angle: number; scale: number; order: number };
-type UnitNode = {
-  node: Container;
-  attack: ReturnType<typeof label>;
-  defence: ReturnType<typeof label>;
-  statPlates: Graphics;
-  ring: Graphics;
-  status: Graphics;
-  overflow: ReturnType<typeof label>;
+type CardNode = ReturnType<typeof handCard> & { definitionId: CardDefinitionId; team: SceneMatch["viewer"]; x: number; y: number; angle: number; scale: number; order: number };
+type UnitNode = ReturnType<typeof compactCard> & {
   x: number;
   y: number;
   opacity: number;
@@ -26,80 +20,45 @@ type UnitNode = {
   shownDefence: number;
   targetDefence: number;
 };
+const deployedScale = 0.84;
 
-const unitArt = (unit: Unit, readout?: FighterReadout) => {
-  const tint = teamColor[unit.player];
-  const body = new Graphics().ellipse(1, 12, 17, 8).fill({ color: 0, alpha: 0.64 });
-  plate(body, -15, -15, 31, 30, 5).fill(0x100e13).stroke({ color: tint, width: 1.3 });
-  plate(body, -12, -12, 24, 22, 4).fill({ color: tint, alpha: 0.15 });
-  const mark = insignia(new Graphics(), unit.kind, tint);
-  mark.scale.set(0.7);
-  mark.y = -3;
-  const attack = label("", 17, 0xffa3a2, "900");
-  attack.anchor.set(0.5);
-  attack.position.set(-12, 12);
-  const defence = label(String(unit.defence), 17, 0xd3e8ff, "900");
-  defence.anchor.set(0.5);
-  defence.position.set(12, 12);
-  const ring = new Graphics();
-  const statPlates = new Graphics();
-  const status = new Graphics();
-  const overflow = label("", 11, color.white, "900");
-  overflow.anchor.set(0.5);
-  const node = new Container();
-  node.addChild(ring, body, mark, statPlates, attack, defence, status, overflow);
-  const art = { node, attack, defence, statPlates, ring, status, overflow };
-  updateStats(art, unit, readout);
-  return art;
-};
-
-function updateStats(fighter: ReturnType<typeof unitArt>, unit: Unit, readout?: FighterReadout) {
-  const attack = String(readout?.attack ?? unit.attack);
+function updateCompactCard(fighter: ReturnType<typeof compactCard>, unit: Unit, readout?: FighterReadout,
+  effects = battlefieldEffects(readout), chargeReady = false) {
   const change = readout?.attackChange ?? 0;
-  const stroke = change > 0 ? 0xffae74 : change < 0 ? 0xc7abf6 : 0x9f535d;
-  fighter.attack.text = attack;
-  fighter.attack.style.fill = change > 0 ? 0xffc196 : change < 0 ? 0xdac3ff : 0xffa3a2;
-  const g = fighter.statPlates.clear();
-  plate(g, -22, 3, 20, 18, 4).fill(0x2b161d).stroke({ color: stroke, width: 1.15 });
-  plate(g, 2, 3, 20, 18, 4).fill(0x1b2638).stroke({ color: 0x7797ba, width: 1.15 });
-  if (change) g.moveTo(-22, change > 0 ? 2 : -1).lineTo(-18, change > 0 ? -2 : 3)
-    .lineTo(-14, change > 0 ? 2 : -1).stroke({ color: stroke, width: 1.65 });
-}
+  fighter.attack.text = String(readout?.attack ?? unit.attack);
+  fighter.attack.style.fill = change > 0 ? 0xffdf8b : change < 0 ? 0xe3baff : 0xffdbd3;
+  const trim = fighter.trim.clear();
+  if (change) trim.moveTo(-15, change > 0 ? 4 : 0).lineTo(-12, change > 0 ? 0 : 4)
+    .lineTo(-9, change > 0 ? 4 : 0).stroke({ color: change > 0 ? 0xffdf8b : 0xe3baff, width: 1.5 });
 
-const indicatorColors: Record<Indicator["tone"], number> = {
-  possessed: 0xa9a1af, active: 0xffbe7b, benefit: 0xb5e6b4, harm: 0xffb28c,
-  status: 0xc1dafe, suppressed: 0xd7aff7, preview: 0x9cb4ce,
-};
-
-function drawIndicators(fighter: ReturnType<typeof unitArt>, indicators: Indicator[]) {
-  const { visible, overflow } = compactIndicators(indicators);
   const g = fighter.status.clear();
-  const total = visible.length + Number(overflow > 0);
-  const start = -(total * 15 - 1) / 2;
-  visible.forEach(({ kind, tone }, index) => {
-    const x = start + index * 15;
-    const tint = indicatorColors[tone];
-    plate(g, x, -25, 14, 14, 3)
-      .fill(tone === "possessed" ? 0x15131a : 0x292332)
-      .stroke({ color: tint, width: tone === "possessed" || tone === "preview" ? 0.8 : 1.35 });
-    for (const path of mechanicIcons[kind].strokes) {
-      g.moveTo(x + 2 + path[0] * 0.62, -23 + path[1] * 0.62);
-      for (let i = 2; i < path.length; i += 2)
-        g.lineTo(x + 2 + path[i] * 0.62, -23 + path[i + 1] * 0.62);
-      g.stroke({ color: tint, width: 1.45, cap: "round", join: "round" });
-    }
-    if (tone === "suppressed") g.moveTo(x + 2, -12).lineTo(x + 13, -25).stroke({ color: tint, width: 1 });
-  });
-  fighter.overflow.visible = overflow > 0;
-  if (overflow) {
-    const x = start + visible.length * 15;
-    plate(g, x, -25, 14, 14, 3).fill(0x1c1921).stroke({ color: 0x8e8494, width: 0.8 });
-    fighter.overflow.text = "+" + overflow;
-    fighter.overflow.position.set(x + 7, -18);
+  if (effects.cover) {
+    g.moveTo(-13, -19).lineTo(-23, -13).lineTo(-23, 4)
+      .moveTo(13, -19).lineTo(23, -13).lineTo(23, 4).stroke({ color: 0xb5c8e5, width: 3 });
   }
+  if (effects.shield) {
+    g.moveTo(-25, 8).quadraticCurveTo(-28, -19, -12, -25).quadraticCurveTo(0, -30, 12, -25)
+      .quadraticCurveTo(28, -19, 25, 8).stroke({ color: 0x9ef5ff, width: 1.8, alpha: 0.97 });
+  }
+  if (effects.enrage) g.moveTo(-15, -21).lineTo(0, -23).lineTo(15, -21)
+    .stroke({ color: 0xff914b, width: 2.5 });
+  if (effects.freeze || effects.previewFreeze) {
+    const tint = effects.freeze ? 0xcdf5ff : 0x86a6be;
+    g.poly([-20,-20, -4,-20, -13,-11, -12,-4, -20,3]).fill({ color: tint, alpha: effects.freeze ? 0.36 : 0.16 });
+    drawStatusSymbol(g, "freeze", -16, -15, tint);
+  }
+  if (effects.ensnare || effects.previewEnsnare) {
+    const tint = effects.ensnare ? 0xead1ff : 0xb298ce;
+    g.moveTo(-20, -2).lineTo(-8, 0).moveTo(9, 0).lineTo(20, -2).stroke({ color: tint, width: 1.6 });
+    drawStatusSymbol(g, "ensnare", 16, -9, tint);
+  }
+  if (effects.inspire) drawStatusSymbol(g, "inspire", 16, -21, 0xc7f59d);
+  if (effects.fear) drawStatusSymbol(g, "fear", -16, -3, 0xffb37d);
+  if (chargeReady) drawStatusSymbol(g, "charge", 0, -21, color.ready);
 }
 
 export async function createMatchScene(host: HTMLElement) {
+  const textures = await loadCardTextures();
   const app = new Application();
   try {
     await app.init({
@@ -301,10 +260,11 @@ export async function createMatchScene(host: HTMLElement) {
     for (const unit of [match.ghost, match.cardGhost]) {
       if (!unit) continue;
       const isOrigin = unit === match.ghost;
-      const art = unitArt(unit, isOrigin ? match.ghostReadout : match.cardGhostReadout);
-      if (!isOrigin) drawIndicators(art, match.cardGhostReadout?.indicators ?? []);
+      const readout = isOrigin ? match.ghostReadout : match.cardGhostReadout;
+      const art = compactCard(textures, unit, readout);
+      if (!isOrigin) updateCompactCard(art, unit, readout);
       const ghost = art.node;
-      ghost.scale.set(0.86);
+      ghost.scale.set(deployedScale);
       const p = tileCentre(unit);
       ghost.position.set(p.x, p.y);
       ghost.alpha = isOrigin ? 0.32 : 0.65;
@@ -442,14 +402,9 @@ export async function createMatchScene(host: HTMLElement) {
     for (const child of backing.removeChildren()) child.destroy({ children: true });
     for (let index = 0; index < match.opposingCount; index++) {
       const { x, y, rotation } = opponentCardPlacement(index, match.opposingCount);
-      const back = new Container({ x, y, rotation });
-      const tint = teamColor[enemy];
-      const shell = new Graphics().roundRect(-26, -32, 52, 65, 4).fill(0x321d2c).stroke({ color: tint, alpha: 0.54, width: 1.2 });
-      shell.roundRect(-21, -27, 42, 55, 2).fill(0x19151d).stroke({ color: tint, alpha: 0.28, width: 1.1 });
-      const mark = label("B", 19, tint, "900");
-      mark.anchor.set(0.5);
-      mark.alpha = 0.62;
-      back.addChild(shell, mark);
+      const back = opponentBack(textures, teamColor[enemy]);
+      back.position.set(x, y);
+      back.rotation = rotation;
       backing.addChild(back);
     }
   }
@@ -466,14 +421,14 @@ export async function createMatchScene(host: HTMLElement) {
       const rest = handPlacement(index, match.hand.length, handGap);
       const { x, y, rotation: angle, scale } = rest;
       let card = cards.get(instance.id);
-      if (!card || card.definitionId !== instance.definitionId) {
+      if (!card || card.definitionId !== instance.definitionId || card.team !== match.viewer) {
         card?.node.destroy({ children: true });
-        const art = cardArt(instance, teamColor[match.viewer]);
+        const art = handCard(textures, instance, match.viewer);
         const { node } = art;
         node.position.set(x, y);
         node.rotation = angle;
         node.scale.set(scale);
-        card = { ...art, definitionId: instance.definitionId, x, y, angle, scale, order: index };
+        card = { ...art, definitionId: instance.definitionId, team: match.viewer, x, y, angle, scale, order: index };
         hands.addChild(node);
         cards.set(instance.id, card);
       }
@@ -496,12 +451,17 @@ export async function createMatchScene(host: HTMLElement) {
     });
   }
 
-  function updateInspection(match: SceneMatch, peek: CardPeek | null) {
+  function updateInspection(match: SceneMatch, peek: CardPeek | null, fighterPeek: FighterPeek | null) {
     const card = peek ? match.hand.find((entry) => entry.id === peek.cardId) : undefined;
     const affordable = card ? cardDefinition(card).cost <= match.ownActions : false;
     const allowed = !!card && cardAllowedInPhase(cardDefinition(card), match.phase);
-    const signature = card ? `${card.id}:${card.definitionId}:${card.deck}:${match.viewer}:${affordable}:${allowed}` : "";
-    const position = peek && cardPreviewPlacement(peek.origin);
+    const tile = fighterPeek && match.tiles.find(({ unit }) => unit?.id === fighterPeek.unitId);
+    const unit = tile?.unit;
+    const readout = unit && (match.inspectProjection(unit) ?? tile.readout);
+    const fighter = unit && readout && deployedPresentation(unit, readout);
+    const signature = card ? `${card.id}:${card.definitionId}:${card.deck}:${match.viewer}:${affordable}:${allowed}`
+      : fighter && unit ? JSON.stringify([unit.id, fighter]) : "";
+    const position = peek ? cardPreviewPlacement(peek.origin) : fighterPeek && fighterCardPlacement(fighterPeek.origin);
     if (signature === inspectionKey) {
       if (inspection && position) inspection.position.set(position.x, position.y);
       return;
@@ -510,8 +470,11 @@ export async function createMatchScene(host: HTMLElement) {
     const wasVisible = !!inspection;
     inspection?.destroy({ children: true });
     inspection = undefined;
-    if (!card || !position) return;
-    inspection = inspectionArt(card, teamColor[match.viewer], affordable, allowed);
+    if (!position) return;
+    if (card) inspection = fullCard(textures, handPresentation(card, match.viewer),
+      !allowed ? "COMBAT ONLY" : !affordable ? "NOT ENOUGH ACTIONS" : undefined).node;
+    else if (fighter) inspection = fullCard(textures, fighter).node;
+    else return;
     inspection.zIndex = 40;
     inspectionScale = position.scale;
     inspection.pivot.set(cardPreviewSize.width / 2, cardPreviewSize.height);
@@ -565,9 +528,9 @@ export async function createMatchScene(host: HTMLElement) {
       present.add(unit.id);
       let fighter = units.get(unit.id);
       if (!fighter) {
-        fighter = { ...unitArt(unit, tile.readout), x, y, opacity: 1, flags: "", shownDefence: unit.defence, targetDefence: unit.defence };
+        fighter = { ...compactCard(textures, unit, tile.readout), x, y, opacity: 1, flags: "", shownDefence: unit.defence, targetDefence: unit.defence };
         fighter.node.position.set(x, y);
-        fighter.node.scale.set(motion.matches ? 0.86 : 0.48);
+        fighter.node.scale.set(motion.matches ? deployedScale : 0.48);
         fighters.addChild(fighter.node);
         units.set(unit.id, fighter);
       }
@@ -578,15 +541,12 @@ export async function createMatchScene(host: HTMLElement) {
       fighter.targetDefence = unit.defence;
       if (match.event?.kind !== "damage" || motion.matches) fighter.shownDefence = unit.defence;
       const flags = `${tile.active}${tile.available}${tile.waiting}${tile.charge}${tile.attack}${tile.previewHit}${inspected}${tile.completed}`;
-      const indicators = [...tile.previewStatuses.map((kind): Indicator => ({
-        kind: kind === "ensnared" ? "ensnare" : kind, tone: "preview",
-      })), ...tile.readout?.indicators ?? []];
-      const statusFlags = JSON.stringify([flags, tile.readout?.attack, tile.readout?.attackChange, indicators]);
+      const effects = battlefieldEffects(tile.readout, tile.previewStatuses);
+      const statusFlags = JSON.stringify([flags, tile.readout?.attack, tile.readout?.attackChange, effects]);
       if (statusFlags === fighter.flags) continue;
       fighter.flags = statusFlags;
       fighter.ring.clear();
-      updateStats(fighter, unit, tile.readout);
-      drawIndicators(fighter, indicators);
+      updateCompactCard(fighter, unit, tile.readout, effects, tile.charge);
       if (tile.active || tile.available || tile.attack || tile.waiting || tile.previewHit || inspected || tile.completed) {
         const tint = tile.attack || tile.previewHit ? 0xff596a : tile.active || inspected ? teamColor[unit.player] : color.ready;
         if (tile.active || inspected || tile.attack || tile.previewHit) fighter.ring.circle(0, 0, 19)
@@ -725,7 +685,7 @@ export async function createMatchScene(host: HTMLElement) {
     drawPreview(match);
     drawTeams(match);
     updateCards(match, latestPeek);
-    updateInspection(match, latestPeek);
+    updateInspection(match, latestPeek, fighterPeek);
     updateUnits(match);
     updateControls(match);
     drawRallyFocus(match);
@@ -746,7 +706,7 @@ export async function createMatchScene(host: HTMLElement) {
       fighter.node.x += (fighter.x - fighter.node.x) * movementEase;
       fighter.node.y += (fighter.y - fighter.node.y) * movementEase;
       const fallen = latest.defeatedFighters.includes(id);
-      const scale = fallen ? 0.43 : 0.86;
+      const scale = fallen ? 0.43 : deployedScale;
       fighter.node.scale.set(fighter.node.scale.x + (scale - fighter.node.scale.x) * ease);
       fighter.node.alpha += ((fallen ? 0 : fighter.opacity) - fighter.node.alpha) * ease;
       fighter.shownDefence += (fighter.targetDefence - fighter.shownDefence) * (motion.matches ? 1 : 1 - Math.exp(-dt / 36));

@@ -5,11 +5,13 @@ import type { Battle, Unit } from "../../engine/types";
 import { fighterAvailability, temporaryStatusReadout } from "./matchFeedback";
 import { mechanicIcons, type Mechanic } from "./mechanicIcons";
 
-export type Indicator = {
+type Effect = {
   kind: Mechanic;
-  tone: "possessed" | "active" | "benefit" | "harm" | "status" | "suppressed" | "preview";
+  tone: "active" | "benefit" | "harm" | "status" | "suppressed";
+  name: string;
+  detail: string;
+  sourceId?: string;
 };
-type Effect = Indicator & { name: string; detail: string; sourceId?: string };
 const origins = { innate: "Innate", granted: "Permanently granted", conditional: "Conditionally granted", aura: "Aura-granted" };
 export const attributeLabels = { movement: "Movement", range: "Range", attack: "Attack" };
 const signed = (amount: number) => amount < 0 ? `−${Math.abs(amount)}` : `+${amount}`;
@@ -84,26 +86,11 @@ export function fighterReadout(battle: Battle, unit: Unit, traits = fighterTrait
     });
   }
   const availability = fighterAvailability(battle, unit);
-  const indicators: Indicator[] = [
-    ...effects.map(({ kind, tone }) => ({ kind, tone })),
-    ...(availability === "Charge ready" ? [{ kind: "charge", tone: "active" } as const] : []),
-    ...traits.abilities.flatMap(({ definition }) => {
-      if (definition.kind === "shield" || effects.some(({ kind }) => kind === definition.kind && !["fear", "inspire", "cover"].includes(kind))) return [];
-      return [{ kind: definition.kind, tone: "possessed" } as const];
-    }),
-  ];
   return {
-    name: UNIT_DEFINITIONS[unit.kind].name, team: teamName(unit.player), availability, attributes, abilities, effects, indicators,
+    name: UNIT_DEFINITIONS[unit.kind].name, team: teamName(unit.player), availability, attributes, abilities, effects,
     attack: traits.attributes.attack, attackChange: Math.sign(traits.attributes.attack - unit.attack),
     defence: unit.defence, maxDefence: unit.maxDefence,
   };
 }
 
 export type FighterReadout = ReturnType<typeof fighterReadout>;
-
-export function compactIndicators(indicators: Indicator[]) {
-  const unique = indicators.filter(({ kind, tone }, i) =>
-    indicators.findIndex((entry) => entry.kind === kind && entry.tone === tone) === i);
-  const visible = unique.slice(0, unique.length > 3 ? 2 : 3);
-  return { visible, overflow: unique.length - visible.length };
-}

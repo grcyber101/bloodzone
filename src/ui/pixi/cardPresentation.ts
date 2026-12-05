@@ -1,0 +1,65 @@
+import { abilityDescription } from "../../engine/abilities";
+import { CARDS, cardDefinition } from "../../engine/cardDefinitions";
+import type { Attributes, CardDefinitionId, CardInstance, Player, Unit } from "../../engine/types";
+import type { FighterReadout } from "./fighterReadout";
+import type { Mechanic } from "./mechanicIcons";
+
+export const statOrder = ["attack", "movement", "range", "defence"] as const;
+export type Crest = "cost" | typeof statOrder[number];
+export const cardSize = { width: 240, height: 342 };
+export const portraitBounds = { x: 16, y: 16, width: 208, height: 160 };
+
+export type CardPresentation = {
+  id: CardDefinitionId;
+  name: string;
+  category: "Character" | "Arena" | "Special";
+  team: Player;
+  cost: number;
+  description: string;
+  abilities: { kind: Mechanic; name: string; detail?: string; suppressed?: boolean }[];
+  attributes?: Attributes;
+  adjustments?: Partial<Attributes>;
+};
+
+export function handPresentation(instance: CardInstance, team: Player): CardPresentation {
+  const { id, name, category, cost, description, effect } = cardDefinition(instance);
+  return {
+    id, name, category, team, cost, description,
+    abilities: effect.type === "deploy" ? (effect.abilities ?? []).map((ability) => {
+      const [name, detail] = abilityDescription(ability).split(" · ");
+      return { kind: ability.kind, name, detail };
+    }) : [],
+    attributes: effect.type === "deploy" ? effect.attributes : undefined,
+  };
+}
+
+export function deployedPresentation(unit: Unit, readout: FighterReadout): CardPresentation {
+  const { cost, category } = CARDS[unit.kind];
+  const attributes: Attributes = { attack: readout.attack, movement: unit.movement, range: unit.range, defence: readout.defence };
+  const adjustments: Partial<Attributes> = {};
+  for (const { field, value, permanent } of readout.attributes) {
+    attributes[field] = value;
+    adjustments[field] = Math.sign(value - permanent);
+  }
+  return {
+    id: unit.kind, name: readout.name, team: unit.player, category, cost,
+    description: "Deployed fighter",
+    attributes, adjustments,
+    abilities: readout.abilities.map(({ kind, name, detail, status }) => ({ kind, name, detail, suppressed: status?.startsWith("Suppressed") })),
+  };
+}
+
+export function battlefieldEffects(readout?: FighterReadout, previews: readonly ("freeze" | "ensnared")[] = []) {
+  const effects = readout?.effects ?? [];
+  return {
+    shield: effects.some(({ kind }) => kind === "shield"),
+    freeze: effects.some(({ kind }) => kind === "freeze"),
+    ensnare: effects.some(({ kind }) => kind === "ensnare"),
+    enrage: effects.some(({ kind }) => kind === "enrage"),
+    cover: effects.some(({ kind }) => kind === "cover"),
+    inspire: effects.some(({ kind }) => kind === "inspire"),
+    fear: effects.some(({ kind }) => kind === "fear"),
+    previewFreeze: previews.includes("freeze"),
+    previewEnsnare: previews.includes("ensnared"),
+  };
+}

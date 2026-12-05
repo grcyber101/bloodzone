@@ -85,8 +85,11 @@ Review single-target tie-breaks, priority rules for conflicting effects, wave au
 - Inspection lists actual ability origins, current effects and team-turn expiry. It identifies aura sources and ability grantors when the current state still identifies them. Existing Shield and temporary status records do not store who applied them. Changed fighter details from a valid card proposal are labelled **Card preview**. Combat playback uses the board of the current event.
 - Aura inspection shows the surrounding tiles and marks recipients with active effects from the focused source. Inspection outside a tactical plan also shows unobstructed attack tiles using the current effective Range. During planning the existing targeting and forecast overlays take priority.
 
+## Unified card presentation
+
+The [card presentation guide](CARD_PRESENTATION.md) documents the shared PixiJS card template and replacement assets. The Phase 6A icon rail has been replaced by on-card treatments for current effects. Intrinsic abilities and exact modifier details remain available on the enlarged card and its supplementary inspection area.
+
 ## Deferred presentation requirements
 
 - Higher overall visual fidelity.
-- Further tactical information hierarchy and richer card presentation.
-- Premium card and battlefield presentation.
+- Final card illustrations and a separate battlefield materials pass.

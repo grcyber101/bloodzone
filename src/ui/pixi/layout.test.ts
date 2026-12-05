@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { arena, arenaFrame, arenaTile, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
-  dockHitArea, dockRail, fighterPreviewPlacement, isTap, liftedCardY, opponentPlate, ownPlate, promptRow, sameCanvasBounds, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea } from "./layout";
+  dockHitArea, dockRail, fighterCardPlacement, fighterPreviewPlacement, isTap, liftedCardY, opponentPlate, ownPlate, promptRow, sameCanvasBounds, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea } from "./layout";
 
 describe("Pixi match coordinates", () => {
   it("rejects a captured gesture when the canvas is resized or shifts before release", () => {
@@ -12,13 +12,14 @@ describe("Pixi match coordinates", () => {
   it.each([[320, 524], [360, 756], [393, 829], [412, 871]])("keeps fighter inspection inside a %i×%i game viewport and above the dock", (width, height) => {
     const fit = fitScene(width, height);
     for (const tile of [{ x: 0, y: 0 }, { x: 7, y: 11 }, { x: 3, y: 5 }]) {
-      const panel = fighterPreviewPlacement(tileCentre(tile), { width, height });
-      const top = panel.top ?? height - panel.bottom! - panel.maxHeight;
+      const origin = tileCentre(tile);
+      const card = fighterCardPlacement(origin);
+      const panel = fighterPreviewPlacement(origin, { width, height });
       expect(panel.left).toBeGreaterThanOrEqual(8);
       expect(panel.left + panel.width).toBeLessThanOrEqual(width - 8);
-      expect(top).toBeGreaterThanOrEqual(7.99);
-      expect(top + panel.maxHeight).toBeLessThan(fit.y + ownPlate.y * fit.scale);
-      expect(panel.maxHeight).toBeGreaterThanOrEqual(300);
+      expect(panel.top).toBeGreaterThan(fit.y + card.y * fit.scale);
+      expect(panel.top + panel.maxHeight).toBeLessThan(fit.y + ownPlate.y * fit.scale);
+      expect(panel.maxHeight).toBeGreaterThan(44);
     }
   });
   it("suppresses the release tap after inspection or cancellation", () => {

@@ -247,7 +247,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
       {renderer === "ready" && <>
         <div className="sr-only" role="status">{match.turnLabel}. {match.status}</div>
         {fighterTile?.unit && fighterTile.readout && inspectionStyle && <FighterInspection
-          key={fighterTile.unit.id} readout={differs ? projected : fighterTile.readout} kind={fighterTile.unit.kind}
+          key={fighterTile.unit.id} readout={differs ? projected : fighterTile.readout}
           selected={fighterTile.active} projected={differs} panel={inspectionPanel}
           style={inspectionStyle} close={accessiblePeek ? closeInspection : undefined} />}
         <details className="pixi-access" hidden={!!accessiblePeek}>

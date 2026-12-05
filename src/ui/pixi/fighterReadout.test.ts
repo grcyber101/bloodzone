@@ -4,7 +4,9 @@ import { advanceActivation } from "../../engine/activationPlan";
 import { createBattle } from "../../engine/battle";
 import { planCard } from "../../engine/cards";
 import type { Battle, Player, Unit } from "../../engine/types";
-import { compactIndicators, fighterReadout } from "./fighterReadout";
+import { battlefieldEffects, cardSize, deployedPresentation, handPresentation, statOrder } from "./cardPresentation";
+import { fighterReadout } from "./fighterReadout";
+import { cardFace, cardHandScale, cardPreviewSize } from "./layout";
 import { playbackFrame } from "./matchFeedback";
 import { mechanicIcons } from "./mechanicIcons";
 
@@ -51,7 +53,7 @@ describe("fighter readouts", () => {
       expect.objectContaining({ kind: "freeze", detail: expect.stringContaining("After this Cyan turn") }),
       expect.objectContaining({ kind: "ensnare", detail: expect.stringContaining("After Cyan's next turn") }),
     ]);
-    expect(readout.indicators).not.toContainEqual(expect.objectContaining({ kind: "shield" }));
+    expect(battlefieldEffects(readout)).toMatchObject({ shield: false, freeze: true, ensnare: true, enrage: false });
     expect(readout.abilities).toContainEqual(expect.objectContaining({ kind: "shield", status: "No active Shield" }));
     expect(readout.abilities).toContainEqual(expect.objectContaining({ kind: "enrage", status: "Inactive" }));
   });
@@ -89,7 +91,9 @@ describe("fighter readouts", () => {
     const card = state.resources.blue.hand.find(({ definitionId }) => definitionId === "gunner")!;
     const preview = planCard(state, { cardId: card.id, target: { x: 3, y: 11 } })!;
     expect(preview.ready).toBe(true);
-    expect(fighterReadout(preview.state, preview.unit!).indicators).toContainEqual({ kind: "inspire", tone: "possessed" });
+    expect(fighterReadout(preview.state, preview.unit!).abilities).toContainEqual(expect.objectContaining({ kind: "inspire" }));
+    expect(battlefieldEffects(fighterReadout(preview.state, preview.unit!)).inspire).toBe(false);
+    expect(battlefieldEffects(fighterReadout(preview.state, ally)).inspire).toBe(true);
     expect(fighterReadout(preview.state, ally).attack).toBe(6);
     expect(fighterReadout(state, ally).attack).toBe(5);
   });
@@ -113,13 +117,26 @@ describe("fighter readouts", () => {
     expect(at(retaliation, blue.id)).toMatchObject({ defence: 10, attack: 7 });
   });
 
-  it("reserves the compact rail for priority effects and counts unique hidden indicators", () => {
-    const freeze = { kind: "freeze", tone: "status" } as const;
-    const ensnare = { kind: "ensnare", tone: "status" } as const;
-    const possession = { kind: "cover", tone: "possessed" } as const;
-    const benefit = { kind: "cover", tone: "benefit" } as const;
-    expect(compactIndicators([freeze, freeze, ensnare, possession, benefit])).toEqual({ visible: [freeze, ensnare], overflow: 2 });
-    expect(compactIndicators([possession, benefit])).toEqual({ visible: [possession, benefit], overflow: 0 });
+  it("composes active effects without displaying intrinsically possessed abilities", () => {
+    const blue = { ...fighter("a", "blue", 3, 3, shield, enrage, counter), defence: 11, statuses: [{ kind: "shield" } as const] };
+    const protector = fighter("cover", "blue", 3, 4, cover);
+    const readout = fighterReadout(arena(blue, protector), blue);
+    expect(battlefieldEffects(readout, ["freeze"])).toMatchObject({
+      shield: true, freeze: false, previewFreeze: true, cover: true, enrage: true,
+    });
+    expect(battlefieldEffects(fighterReadout(arena(blue, protector), protector)).cover).toBe(false);
     expect(Object.values(mechanicIcons)).toHaveLength(13);
+  });
+
+  it("shares the full-card proportions and art identity across hand and deployed inspections", () => {
+    const inHand = handPresentation({ id: "test", definitionId: "gunner", deck: "mechanics" }, "red");
+    const deployed = { ...fighter("deployed", "red", 2, 4, enrage), kind: "gunner", defence: 7 } as const;
+    const inspected = deployedPresentation(deployed, fighterReadout(arena(deployed), deployed));
+    expect(cardFace.width / cardFace.height).toBeCloseTo(cardPreviewSize.width / cardPreviewSize.height);
+    expect(statOrder).toEqual(["attack", "movement", "range", "defence"]);
+    expect(cardFace.height).toBe(cardSize.height * cardHandScale);
+    expect(inHand).toMatchObject({ id: "gunner", cost: 2, team: "red", attributes: { attack: 4, movement: 2, range: 4, defence: 9 } });
+    expect(inspected).toMatchObject({ id: inHand.id, cost: inHand.cost, team: inHand.team, attributes: { attack: 7, defence: 7 } });
+    expect(handPresentation({ id: "other", definitionId: "cryo-blast" }, "blue").attributes).toBeUndefined();
   });
 });

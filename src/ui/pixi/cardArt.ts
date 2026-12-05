@@ -1,0 +1,236 @@
+import { Assets, Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js";
+import type { CardDefinitionId, CardInstance, Player, Unit, UnitKind } from "../../engine/types";
+import { color, insignia, label, plate, teamColor } from "./art";
+import { cardSize, handPresentation, portraitBounds, statOrder, type CardPresentation, type Crest } from "./cardPresentation";
+import type { FighterReadout } from "./fighterReadout";
+import { cardFace, cardHandScale } from "./layout";
+import { mechanicIcons } from "./mechanicIcons";
+
+const panels = ["fighter-frame", "nameplate", "ability-panel", "compact-frame", "card-back",
+  "crest-cost", "crest-attack", "crest-movement", "crest-range", "crest-defence"] as const;
+type Panel = typeof panels[number];
+const assetUrl = (name: string) => `${import.meta.env.BASE_URL}assets/cards/${name}`;
+let assetCache: Promise<CardTextures> | undefined;
+
+interface CardTextures {
+  panels: Record<Panel, Texture>;
+  portraits: Record<UnitKind, { full: Texture; compact: Texture }>;
+}
+
+async function loadPortrait(kind: UnitKind) {
+  const compact = await Assets.load<Texture>(assetUrl(kind + ".webp"));
+  const height = compact.width * portraitBounds.height / portraitBounds.width;
+  const frame = new Rectangle(0, (compact.height - height) * 0.28, compact.width, height);
+  return [kind, { compact, full: new Texture({ source: compact.source, frame }) }] as const;
+}
+
+export function loadCardTextures() {
+  return assetCache ??= (async () => {
+    const kinds = ["runner", "brawler", "gunner", "enforcer"] as const;
+    const [chrome, portraits] = await Promise.all([
+      Promise.all(panels.map(async (name) => [name, await Assets.load<Texture>(assetUrl(name + ".svg"))] as const)),
+      Promise.all(kinds.map(loadPortrait)),
+    ]);
+    return { panels: Object.fromEntries(chrome) as CardTextures["panels"],
+      portraits: Object.fromEntries(portraits) as CardTextures["portraits"] };
+  })().catch((error: unknown) => {
+    assetCache = undefined;
+    throw error;
+  });
+}
+
+function sprite(texture: Texture, x: number, y: number, width: number, height: number) {
+  const node = new Sprite({ texture, x, y });
+  node.setSize(width, height);
+  return node;
+}
+
+const inscriptions = { cost: "ACT", attack: "ATTACK", movement: "MOVEMENT", range: "RANGE", defence: "DEFENCE" };
+const statColors = { cost: 0xb7faff, attack: 0xffdbd3, movement: 0xd9ffc6, range: 0xffe9b2, defence: 0xddeeff };
+
+function crest(textures: CardTextures, kind: Crest, value: number, x: number, y: number, width: number, height: number, caption: boolean) {
+  const node = new Container({ x, y });
+  const backing = sprite(textures.panels[`crest-${kind}`], 0, 0, width, height);
+  const number = label(String(value), caption ? (kind === "cost" ? 33 : 25) : 16.5, statColors[kind], "900");
+  number.style.fontFamily = "Impact, Arial Narrow, system-ui, sans-serif";
+  number.style.stroke = { color: 0x0a0710, width: caption ? 2 : 1.25 };
+  number.anchor.set(0.5);
+  number.position.set(width * 0.5, height * (kind === "cost" ? 0.44 : caption ? 0.55 : 0.60));
+  node.addChild(backing, number);
+  if (caption) {
+    const tag = label(inscriptions[kind], kind === "movement" ? 7.5 : 8.6, statColors[kind], "900");
+    tag.anchor.set(0.5);
+    tag.position.set(width / 2, height * (kind === "cost" ? 0.76 : 0.84));
+    node.addChild(tag);
+  }
+  return { node, number };
+}
+
+const shortNames: Record<CardDefinitionId, string> = {
+  runner: "RUN", brawler: "BRW", gunner: "GUN", enforcer: "ENF",
+  barricade: "WALL", armour: "ARM", firepower: "FIRE", "cryo-blast": "CRYO",
+};
+
+const escapeTags = (text: string) => text.replaceAll("<", "‹").replaceAll(">", "›");
+
+function abilityArtwork(card: CardPresentation) {
+  const { abilities } = card;
+  const body = new Container();
+  if (!abilities.length) {
+    const rules = label(card.description, card.attributes ? 14 : 17, 0xece0e9, "600");
+    rules.style.wordWrap = true;
+    rules.style.wordWrapWidth = 194;
+    rules.style.lineHeight = card.attributes ? 17 : 21;
+    rules.position.set(23, 212);
+    body.addChild(rules);
+    return body;
+  }
+  const roomy = abilities.length <= 2;
+  const iconSize = roomy ? 25 : 12;
+  const x = roomy ? 59 : 40;
+  const graphics = new Graphics();
+  body.addChild(graphics);
+  const rows = abilities.map(({ kind, name, detail, suppressed }) => {
+    const tint = suppressed ? 0xa992ae : kind === "inspire" ? 0x9cff95 : kind === "aftershock" ? 0xffab68 : 0xff8eb4;
+    const text = roomy
+      ? `<ability>${escapeTags(name.toUpperCase())}</ability>${detail ? "\n" + escapeTags(detail) : ""}`
+      : `<ability>${escapeTags(name)}</ability>${detail ? "  " + escapeTags(detail) : ""}`;
+    const row = label(text, roomy ? 12.5 : 11.8, 0xeee1eb, "600");
+    row.style.tagStyles = { ability: { fontWeight: "900", fontStyle: roomy ? "italic" : "normal", fill: tint,
+      ...(roomy && { fontSize: 16 }) } };
+    row.style.wordWrap = true;
+    row.style.wordWrapWidth = 215 - x;
+    row.style.lineHeight = roomy ? 13 : 12;
+    return { kind, tint, row, height: roomy ? 38 : Math.max(14, row.height + 2) };
+  });
+  const scale = Math.min(1, 75 / rows.reduce((sum, entry) => sum + entry.height, 0));
+  let y = roomy ? 207 : 209;
+  rows.forEach(({ kind, tint, row, height }, i) => {
+    traceMechanic(graphics, kind, 23, y + (roomy ? 3 : 1), iconSize * scale, tint, roomy ? 2.5 : 1.45);
+    row.position.set(x, y);
+    row.scale.set(Math.min(scale, (height * scale - 1) / row.height));
+    body.addChild(row);
+    y += height * scale;
+    if (i < rows.length - 1) graphics.moveTo(22, y - 1).lineTo(218, y - 1)
+      .stroke({ color: roomy ? 0x6f9ea7 : 0x6c4b60, width: 0.8, alpha: 0.55 });
+  });
+  return body;
+}
+
+export function fullCard(textures: CardTextures, card: CardPresentation, hint?: string) {
+  const { width, height } = cardSize;
+  const node = new Container();
+  const categoryTint = card.category === "Arena" ? 0xffcb87 : card.category === "Special" ? 0xe3a8fc : teamColor[card.team];
+  const shadow = plate(new Graphics(), 3, 5, width - 2, height - 1, 17).fill({ color: 0, alpha: 0.8 });
+  node.addChild(shadow);
+  const art = textures.portraits[card.id as UnitKind];
+  const { x, y, width: artWidth, height: artHeight } = portraitBounds;
+  if (art) {
+    node.addChild(sprite(art.full, x, y, artWidth, artHeight));
+  } else {
+    const metal = new Graphics().rect(x, y, artWidth, artHeight).fill(0x211b27);
+    for (let i = -120; i < artWidth; i += 12) metal.moveTo(x + i, y + artHeight).lineTo(x + i + 120, y)
+      .stroke({ color: categoryTint, width: 2, alpha: 0.12 });
+    metal.circle(120, 98, 49).fill(0x130d19).stroke({ color: categoryTint, width: 3 });
+    metal.circle(120, 98, 56).stroke({ color: categoryTint, width: 1, alpha: 0.52 });
+    const mark = insignia(new Graphics(), card.id, categoryTint);
+    mark.position.set(120, 98);
+    mark.scale.set(2.6);
+    const picture = new Container();
+    picture.addChild(metal, mark);
+    const mask = new Graphics().rect(x, y, artWidth, artHeight).fill(0xffffff);
+    node.addChild(picture, mask);
+    picture.mask = mask;
+  }
+  node.addChild(sprite(textures.panels["fighter-frame"], 0, 0, width, height),
+    sprite(textures.panels.nameplate, 8, 169, 224, 34),
+    sprite(textures.panels["ability-panel"], 15, 203, 210, card.attributes ? 84 : 111));
+  const rails = new Graphics().moveTo(18, 5).lineTo(222, 5).lineTo(233, 16)
+    .moveTo(7, 74).lineTo(7, 159).moveTo(233, 156).lineTo(233, 106)
+    .moveTo(22, 337).lineTo(218, 337).stroke({ color: categoryTint, width: 1.8, alpha: 0.86 });
+  node.addChild(rails);
+  const title = label(card.name.toUpperCase(), 26, 0xf0e7ee, "900");
+  title.style.fontFamily = "Impact, Arial Narrow, system-ui, sans-serif";
+  title.style.fontStyle = "italic";
+  title.style.letterSpacing = 1.4;
+  title.anchor.set(0.5);
+  title.position.set(width / 2, 185);
+  const code = label(shortNames[card.id], 22, 0xf0e7ee, "900");
+  code.anchor.set(0, 0.5);
+  code.position.set(17, 185);
+  code.visible = false;
+  node.addChild(title, code, crest(textures, "cost", card.cost, 1, 1, 62, 62, true).node);
+  const type = label(card.category.toUpperCase(), 10, categoryTint, "900");
+  type.style.letterSpacing = 1.9;
+  type.anchor.set(1, 0);
+  type.position.set(216, 24);
+  const typeBacking = plate(new Graphics(), 216 - type.width - 7, 21, type.width + 13, 17, 4)
+    .fill({ color: 0x100b16, alpha: 0.9 }).stroke({ color: categoryTint, width: 0.9, alpha: 0.72 });
+  node.addChild(typeBacking, type);
+  node.addChild(abilityArtwork(card));
+  if (card.attributes) statOrder.forEach((stat, i) => {
+    const badge = crest(textures, stat, card.attributes![stat], 7 + i * 57, 285, 55, 55, true);
+    const change = card.adjustments?.[stat];
+    if (change) {
+      badge.number.style.fill = change > 0 ? 0xc7ff95 : 0xecb5ff;
+      const marker = label(change > 0 ? "▲" : "▼", 9, badge.number.style.fill as number, "900");
+      marker.position.set(41, 8);
+      badge.node.addChild(marker);
+    }
+    node.addChild(badge.node);
+  });
+  if (hint) {
+    const note = label(hint, 11, color.ready, "900");
+    note.anchor.set(0.5);
+    note.position.set(width / 2, 154);
+    node.addChild(plate(new Graphics(), width / 2 - note.width / 2 - 7, 145, note.width + 14, 18, 4)
+      .fill(0x21131b).stroke({ color: 0xa86a53, width: 1 }), note);
+  }
+  return { node, name: title, code };
+}
+
+export function handCard(textures: CardTextures, instance: CardInstance, team: Player) {
+  const art = fullCard(textures, handPresentation(instance, team));
+  const node = new Container();
+  art.node.position.set(cardFace.x, cardFace.y);
+  art.node.scale.set(cardHandScale);
+  node.addChild(art.node);
+  return { ...art, node };
+}
+
+export function opponentBack(textures: CardTextures, tint: number) {
+  const node = new Container();
+  const back = sprite(textures.panels["card-back"], -25, -34, 50, 69);
+  const trim = plate(new Graphics(), -24, -33, 48, 67, 7).stroke({ color: tint, alpha: 0.7, width: 1.2 });
+  node.addChild(back, trim);
+  return node;
+}
+
+export function compactCard(textures: CardTextures, unit: Unit, readout?: FighterReadout) {
+  const node = new Container();
+  const ring = new Graphics();
+  const trim = new Graphics();
+  const status = new Graphics();
+  const portrait = sprite(textures.portraits[unit.kind].compact, -19, -19, 38, 38);
+  const frame = sprite(textures.panels["compact-frame"], -23, -24, 46, 46);
+  const outline = plate(new Graphics(), -21, -22, 42, 43, 5)
+    .stroke({ color: teamColor[unit.player], width: 1.7 });
+  const defence = crest(textures, "defence", unit.defence, 0, 1, 23, 24, false);
+  const attack = crest(textures, "attack", readout?.attack ?? unit.attack, -23, 1, 23, 24, false);
+  node.addChild(ring, portrait, frame, outline, status, attack.node, defence.node, trim);
+  return { node, ring, status, trim, attack: attack.number, defence: defence.number };
+}
+
+export function drawStatusSymbol(g: Graphics, mechanic: keyof typeof mechanicIcons, x: number, y: number, tint: number) {
+  g.circle(x, y, 5.9).fill({ color: 0x18141e, alpha: 0.93 }).stroke({ color: tint, width: 1 });
+  traceMechanic(g, mechanic, x - 4, y - 4, 8, tint, 1);
+}
+
+function traceMechanic(g: Graphics, mechanic: keyof typeof mechanicIcons, x: number, y: number, size: number, tint: number, width: number) {
+  const scale = size / 16;
+  for (const path of mechanicIcons[mechanic].strokes) {
+    g.moveTo(x + path[0] * scale, y + path[1] * scale);
+    for (let i = 2; i < path.length; i += 2) g.lineTo(x + path[i] * scale, y + path[i + 1] * scale);
+    g.stroke({ color: tint, width, cap: "round", join: "round" });
+  }
+}

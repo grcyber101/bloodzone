@@ -142,18 +142,16 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--fighter-team);
+  position: sticky;
+  top: -8px;
+  z-index: 1;
+  color: var(--chrome);
+  background: #19171e;
   margin-bottom: 5px;
 }
-.fighter-inspection-identity > svg {
-  width: 34px;
-  height: 34px;
-  background: #100e13;
-  border: 1px solid #53505a;
-}
+.fighter-inspection-identity strong { color: var(--fighter-team); }
 .fighter-inspection h2, .fighter-inspection h3, .fighter-inspection p,
 .fighter-inspection dl, .fighter-inspection dd, .fighter-inspection ul { margin: 0; }
-.fighter-inspection h2 { font-size: 18px; line-height: 1.08; text-transform: uppercase; }
 .fighter-inspection h3 {
   margin-top: 6px;
   color: #ded5dc;
@@ -167,17 +165,6 @@
   min-height: 44px;
   font-size: 22px;
 }
-.fighter-inspection-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-}
-.fighter-inspection-stats div { padding: 2px 2px 3px; text-align: center; background: #26232c; border-top: 1px solid #615b66; }
-.fighter-inspection-stats dt { font-size: 11px; }
-.fighter-inspection-stats dd { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.fighter-inspection-stats [data-stat="attack"] { color: #ffa3a2; border-color: #a35a63; }
-.fighter-inspection-stats [data-stat="defence"] { color: #d3e8ff; border-color: #7797ba; }
-.fighter-inspection-stats small { font-size: 12px; font-weight: 600; }
 .fighter-inspection-breakdown, .fighter-inspection-list { padding: 0; list-style: none; }
 .fighter-inspection .fighter-inspection-breakdown { padding-top: 4px; color: #dfd5df; }
 .fighter-inspection-list li {

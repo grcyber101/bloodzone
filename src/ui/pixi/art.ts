@@ -1,8 +1,6 @@
-import { Container, FillGradient, Graphics, Text } from "pixi.js";
-import { abilityDescription } from "../../engine/abilities";
-import { cardDefinition } from "../../engine/cardDefinitions";
-import type { CardInstance, Player } from "../../engine/types";
-import { arena, arenaFrame, cardPreviewSize, dockRail, sceneHeight, sceneWidth, type Bounds } from "./layout";
+import { FillGradient, Graphics, Text } from "pixi.js";
+import type { Player } from "../../engine/types";
+import { arena, arenaFrame, dockRail, sceneHeight, sceneWidth, type Bounds } from "./layout";
 
 export const color = { black: 0x100e13, red: 0xed263d, steel: 0x36343b, white: 0xe4dfd9, muted: 0xaaa3a6, ready: 0xffdf79 };
 export const teamColor: Record<Player, number> = { blue: 0x37e4ed, red: 0xff42b5 };
@@ -121,71 +119,4 @@ export function obstacleArt(g: Graphics, x: number, y: number) {
   g.rect(x - 12, y - 12, 28, 28).fill({ color: 0, alpha: 0.4 });
   g.rect(x - 14, y - 14, 28, 28).fill(0x57535d).stroke({ color: 0x938b99, width: 1.3 });
   g.moveTo(x - 10, y + 9).lineTo(x + 9, y - 10).stroke({ color: 0x242229, width: 4 });
-}
-
-export function cardArt(instance: CardInstance, tint: number) {
-  const card = cardDefinition(instance);
-  const node = new Container();
-  const g = new Graphics();
-  plate(g, -36, -55, 78, 111, 9).fill({ color: 0, alpha: 0.68 });
-  g.roundRect(-39, -59, 78, 111, 5).fill(0x3a363d).stroke({ color: tint, width: 1.15, alpha: 0.92 });
-  g.rect(-33, -53, 66, 98).stroke({ color: 0xae9cae, width: 0.8, alpha: 0.38 });
-  g.rect(-32, -36, 64, 55).fill(0x19181f).stroke({ color: 0x797582, width: 0.8 });
-  if (card.id === "cryo-blast") iceMark(g, 0, -9, 16, 0xbceaff, 2);
-  else g.poly([-21, -24, 16, -25, 24, -5, 1, 12, -24, -6]).fill(0x596672);
-  g.circle(-24, -43, 11).fill(0x18232b).stroke({ color: tint, width: 1.4 });
-  const cost = label(String(card.cost), 14, color.white, "900");
-  cost.anchor.set(0.5);
-  cost.position.set(-24, -43);
-  const abbreviations = { runner: "RUN", brawler: "BRW", gunner: "GUN", enforcer: "ENF", barricade: "WALL", armour: "ARM", firepower: "FIRE", "cryo-blast": "CRYO" };
-  const code = label(abbreviations[card.id], 9, color.white, "900");
-  code.position.set(-29, 24);
-  const name = label(card.name.toUpperCase(), 9, color.white, "800");
-  name.anchor.set(0.5, 0);
-  name.position.set(0, 26);
-  node.addChild(g, code, name, cost);
-  return { node, code, name };
-}
-
-export function inspectionArt(instance: CardInstance, tint: number, affordable: boolean, allowed = true) {
-  const card = cardDefinition(instance);
-  const accent = card.category === "Character" ? tint : card.category === "Arena" ? 0xf2c181 : 0xc997ec;
-  const { width, height } = cardPreviewSize;
-  const node = new Container();
-  const g = new Graphics();
-  plate(g, 5, 9, width, height, 15).fill({ color: 0, alpha: 0.7 });
-  plate(g, 0, 0, width, height, 15).fill(0x232028).stroke({ color: accent, width: 2.5 });
-  plate(g, 9, 9, width - 18, height - 18, 11).fill(0x15141a).stroke({ color: 0x80737b, width: 1.2 });
-  plate(g, 18, 76, width - 36, 87, 7).fill(0x342c38).stroke({ color: accent, width: 1 });
-  for (let y = 80; y < 162; y += 5) g.rect(20, y, width - 40, 1).fill({ color: accent, alpha: 0.11 });
-  g.circle(128, 119, 31).stroke({ color: accent, width: 1.3 });
-  g.circle(213, 39, 21).fill(accent);
-  const graphic = insignia(new Graphics(), card.id, accent);
-  graphic.position.set(128, 119);
-  graphic.scale.set(1.8);
-  const cost = label(String(card.cost), 25, color.black, "900");
-  cost.anchor.set(0.5);
-  cost.position.set(213, 39);
-  const name = label(card.name, 26, color.white, "900");
-  name.position.set(19, 22);
-  const type = label(`${card.category.toUpperCase()}  /  ACTIONS`, 12, accent);
-  type.position.set(20, 54);
-  const abilities = card.effect.type === "deploy" ? card.effect.abilities?.map(abilityDescription) : undefined;
-  const compact = (abilities?.length ?? 0) >= 3;
-  const description = label(abilities ? `${abilities.join("\n")}\nHome row · ready next turn in combat` : card.description,
-    compact ? 13 : abilities ? 15 : 20, color.white, "600");
-  description.style.wordWrap = true;
-  description.style.wordWrapWidth = width - 38;
-  description.style.lineHeight = compact ? 16 : abilities ? 19 : 24;
-  const attributes = card.effect.type === "deploy" ? card.effect.attributes : undefined;
-  description.position.set(19, attributes ? 211 : 179);
-  if (attributes) {
-    const statLine = label(`MOV ${attributes.movement}   RNG ${attributes.range}   ATK ${attributes.attack}   DEF ${attributes.defence}`, 15, accent, "900");
-    statLine.position.set(19, 184);
-    node.addChild(g, graphic, name, type, cost, statLine, description);
-  } else node.addChild(g, graphic, name, type, cost, description);
-  const hint = label(!allowed ? "COMBAT ONLY" : affordable ? "DRAG TO PLAY" : "NOT ENOUGH ACTIONS", 11, affordable && allowed ? accent : color.ready);
-  hint.position.set(19, 315);
-  node.addChild(hint);
-  return node;
 }

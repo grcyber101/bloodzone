@@ -1,6 +1,4 @@
 import { useEffect, type CSSProperties, type RefObject } from "react";
-import type { UnitKind } from "../../engine/types";
-import { Symbol } from "../Symbol";
 import type { FighterReadout } from "./fighterReadout";
 import { mechanicIcons, type Mechanic } from "./mechanicIcons";
 
@@ -11,9 +9,8 @@ function MechanicIcon({ kind }: { kind: Mechanic }) {
   </svg>;
 }
 
-export function FighterInspection({ readout, kind, style, selected, projected, panel, close }: {
+export function FighterInspection({ readout, style, selected, projected, panel, close }: {
   readout: FighterReadout;
-  kind: UnitKind;
   style: CSSProperties;
   selected: boolean;
   projected: boolean;
@@ -31,11 +28,13 @@ export function FighterInspection({ readout, kind, style, selected, projected, p
         close();
       } : undefined}>
       <div className="fighter-inspection-identity">
-        <Symbol kind={kind} />
-        <div><h2>{name}</h2><p>{team} · {availability}{selected && " · Selected"}{projected && " · Card preview"}</p></div>
+        <div><h2 className="sr-only">{name}</h2>
+          <p><strong>{team}</strong> · {availability}{selected && " · Selected"}{projected && " · Card preview"}</p>
+          <p>{defence}/{maxDefence} Defence</p>
+        </div>
         {close && <button type="button" onClick={close} aria-label="Close fighter inspection">×</button>}
       </div>
-      <dl className="fighter-inspection-stats">
+      <dl className="sr-only">
         {attributes.map(({ field, label, value }) => <div key={field} data-stat={field}><dt>{label}</dt><dd>{value}</dd></div>)}
         <div data-stat="defence"><dt>Defence</dt><dd>{defence}<small>/{maxDefence}</small></dd></div>
       </dl>
@@ -58,7 +57,7 @@ export function FighterInspection({ readout, kind, style, selected, projected, p
             <MechanicIcon kind={kind} />
             <div><b>{name}</b><span className="fighter-inspection-origin"> · {origin}{source && ` by ${source}`}</span>
               {status && <span className="fighter-inspection-state"> · {status}</span>}
-              {detail && <span className="fighter-inspection-description"> · {detail}</span>}
+              {detail && <span className="sr-only"> · {detail}</span>}
             </div>
           </li>)}
       </ul> : <p className="fighter-inspection-empty">None</p>}
