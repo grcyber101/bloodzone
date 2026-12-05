@@ -10,12 +10,12 @@ describe("Pixi match coordinates", () => {
     expect(attackBadgePosition(target, 120, [target, ...neighbors])).toEqual({ x: target.x, y: ownPlate.y - 11 });
   });
   it("rejects a captured gesture when the canvas is resized or shifts before release", () => {
-    const bounds = { width: 320, height: 524, left: 4, top: 44 };
+    const bounds = { width: 320, height: 534, left: 4, top: 34 };
     expect(sameCanvasBounds(bounds, { ...bounds })).toBe(true);
     expect(sameCanvasBounds(bounds, { ...bounds, width: 321 })).toBe(false);
     expect(sameCanvasBounds(bounds, { ...bounds, top: 43 })).toBe(false);
   });
-  it.each([[320, 524], [360, 756], [393, 829], [412, 871]])("keeps fighter inspection inside a %i×%i game viewport and above the dock", (width, height) => {
+  it.each([[320, 534], [360, 766], [393, 839], [412, 881]])("keeps fighter inspection inside a %i×%i game viewport and above the dock", (width, height) => {
     const fit = fitScene(width, height);
     for (const tile of [{ x: 0, y: 0 }, { x: 7, y: 11 }, { x: 3, y: 5 }]) {
       const origin = tileCentre(tile);
@@ -54,9 +54,11 @@ describe("Pixi match coordinates", () => {
     expect(arenaTile({ x: arena.x + arena.tile, y: arena.y }, 8, 12)).toEqual({ x: 1, y: 0 });
   });
 
-  it("uses the thinner rim for playable tiles while preserving the outer frame and dock", () => {
+  it("preserves tile geometry and seats the taller rails outside the battlefield", () => {
     expect(arenaFrame).toEqual({ x: 34, y: 94, width: 352 });
-    expect(dockRail.y).toBe(614);
+    expect(dockRail.y).toBe(618);
+    expect(ownPlate.height).toBe(opponentPlate.height);
+    expect(promptRow.height).toBe(29);
     expect(arena.tile).toBeGreaterThan(40);
     expect(arenaTile({ x: 49, y: 108 }, 8, 12)).toEqual({ x: 0, y: 0 });
     expect(arenaTile({ x: 371, y: 588 }, 8, 12)).toEqual({ x: 7, y: 11 });
@@ -128,7 +130,7 @@ describe("Pixi match coordinates", () => {
     }
   });
 
-  it.each([[320, 524], [360, 756], [393, 829], [412, 871]])("fits the wide hand within the %i × %i arena host", (width, height) => {
+  it.each([[320, 534], [360, 766], [393, 839], [412, 881]])("fits the wide hand within the %i × %i arena host", (width, height) => {
     const fit = fitScene(width, height);
     for (const index of [0, 9]) {
       const card = handPlacement(index, 10, fit.handGap);
@@ -144,7 +146,7 @@ describe("Pixi match coordinates", () => {
     }
   });
 
-  it.each([[320, 524], [360, 756], [393, 829], [412, 871]])("fits larger tiles and a full size turn hit area in a %i × %i host", (width, height) => {
+  it.each([[320, 534], [360, 766], [393, 839], [412, 881]])("fits larger tiles and a full size turn hit area in a %i × %i host", (width, height) => {
     const fit = fitScene(width, height);
     expect(arena.tile).toBeGreaterThan(38);
     expect(fit.x + (arena.x + 8 * arena.tile) * fit.scale).toBeLessThan(width);
@@ -162,7 +164,7 @@ describe("Pixi match coordinates", () => {
   });
 
   it("keeps the entire card fan below the rail, including lifted cards in the shortest layout", () => {
-    const fit = fitScene(320, 524);
+    const fit = fitScene(320, 534);
     for (let count = 1; count <= 10; count++) {
       for (let i = 0; i < count; i++) {
         const card = handPlacement(i, count, fit.handGap);

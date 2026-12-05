@@ -57,7 +57,7 @@
 .score-digits {
   display: block;
   width: clamp(24px, 7vw, 30px);
-  height: 26px;
+  height: 24px;
   padding: 2px;
 }
 .score-digits .led-on { fill: currentColor; }
@@ -119,9 +119,11 @@
   background: #947283;
 }
 .pixi-app .match-header {
+  --header-inset: clamp(4px, 1.4vw, 9px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  padding-inline: clamp(4px, 1.4vw, 9px);
+  height: 34px;
+  padding-inline: var(--header-inset);
   position: relative;
   gap: 0;
   border: none;
@@ -157,19 +159,32 @@
   box-shadow: inset 0 1px #ffe4ec99, 0 0 0 2px #110d17, 0 0 7px #ff456ca6;
 }
 .pixi-app .header-tools {
-  justify-self: end;
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: var(--header-inset);
+  z-index: 1;
 }
 .pixi-app .menu-toggle {
+  /* The visible switch fits the bar. The touch target extends into the gallery. */
+  height: 44px;
+  align-content: start;
+  padding-top: 8px;
   border: none;
   position: relative;
   color: #f3dce6;
   isolation: isolate;
 }
-.pixi-app .menu-toggle:focus-visible { outline-offset: -3px; }
+.pixi-app .menu-toggle:focus-visible {
+  outline: none;
+}
+.pixi-app .menu-toggle:focus-visible::before {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
 .pixi-app .menu-toggle::before {
   content: "";
   position: absolute;
-  inset: 8px 7px;
+  inset: 5px 7px 15px;
   z-index: -1;
   background: linear-gradient(#19141e, #2e2532);
   border: 1px solid #74596e;

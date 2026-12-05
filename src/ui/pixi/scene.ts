@@ -406,8 +406,9 @@ export async function createMatchScene(host: HTMLElement) {
     availabilityText.text = "";
     const showReady = !!match.turn && !match.winner && !match.handover;
     const x = ownPlate.x + ownPlate.width / 2;
-    const y = ownPlate.y + 19;
-    bottomTeam.status.y = ownPlate.y + (showReady ? 8 : 13);
+    const centreY = ownPlate.y + ownPlate.height / 2;
+    const y = centreY + 6;
+    bottomTeam.status.y = showReady ? centreY - 5 : centreY;
     if (showReady) {
       const tint = teamColor[match.viewer];
       if (match.ownUnits > 7) {
@@ -641,7 +642,7 @@ export async function createMatchScene(host: HTMLElement) {
           accent, action.disabled ? 0.45 : 0.85);
       }
       text.text = action.label.toUpperCase();
-      text.style.fontSize = turn && action.label.length > 9 ? 10 : 12;
+      text.style.fontSize = turn && action.label.length > 9 ? 11 : 13;
       text.style.letterSpacing = turn ? 0.55 : 0.35;
       text.style.fill = action.disabled ? color.muted : color.white;
       text.position.set(x + width / 2 - (turn ? 9 : 0), y + height / 2);
