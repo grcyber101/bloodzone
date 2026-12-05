@@ -434,7 +434,7 @@ export async function createMatchScene(host: HTMLElement) {
       card.order = drag ? 45 : held ? 20 : index;
       card.node.zIndex = card.order;
       card.x = drag ? Math.max(41, Math.min(379, drag.x + 12)) : x;
-      card.y = drag ? Math.max(53, drag.y - 72) : liftedCardY(rest, held ? 17 : selected ? 9 : 0);
+      card.y = drag ? Math.max(53, drag.y - 84) : liftedCardY(rest, held ? 17 : selected ? 9 : 0);
       card.angle = drag ? -0.1 : angle;
       card.scale = drag ? 0.92 : scale;
       if (drag) card.node.position.set(card.x, card.y);
