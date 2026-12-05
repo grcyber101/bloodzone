@@ -6,13 +6,13 @@ Cards in hand use printed attributes. Deployed inspections use the effective att
 
 ## Replacing graphical assets
 
-The chrome, nameplate, rules panel, square frame, card back and five crest backgrounds are separate SVG files in [public/assets/cards](../public/assets/cards). Keep each asset's viewBox and transparency when replacing it. The main frame leaves an opening for the portrait and the crest backgrounds leave space for the number and caption.
+The chrome, nameplate, rules panel, square frame, card back and five crest backgrounds are separate SVG files in [public/assets/cards](../public/assets/cards). Keep each asset's viewBox and transparency when replacing it. The main frame leaves an opening for the portrait. Each attribute crest leaves a dark area below its symbol for the live number.
 
 Replace a fighter's named WebP with a square image framed around the head and upper torso. The current files are 480×480. The compact tile uses the square artwork. The full-card window takes a 208×160 crop from the same image with a slight upward bias. Keep the face and any signature features toward the upper middle. Both views update together. PixiJS caches the loaded textures and uses the Vite base path for development and Pages. Changing any gameplay information belongs in the existing game data and readouts.
 
 ## Gunner reference
 
-The reference guides the scratched chrome surround, red hazard bands, overlapping cyan cost crest, portrait framing, illustrated ability rows and Attack–Movement–Range–Defence order. The implementation uses a slightly narrower card to fit the existing fan. Neon highlights stay within the card and the attribute crests carry small labels to aid mobile identification. The concept's values are illustrative. Gunner displays the values for the current deck and board, including the printed 4 Attack. The four portraits are placeholders. Arena and Special cards use equipment emblems and category accents.
+The reference guides the scratched chrome surround, red hazard bands, overlapping cyan cost crest, portrait framing, illustrated ability rows and Attack–Movement–Range–Defence order. Crossed blades, double chevrons, a crosshair and a shield identify the four attributes. Accessible inspection still names the attributes. The implementation uses a slightly narrower card to fit the existing fan. Neon highlights stay within the card. The concept's values are illustrative. Gunner displays the values for the current deck and board, including the printed 4 Attack. The four portraits are placeholders. Arena and Special cards use equipment emblems and category accents.
 
 ## Placeholder artwork prompts
 

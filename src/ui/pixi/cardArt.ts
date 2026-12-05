@@ -45,22 +45,21 @@ function sprite(texture: Texture, x: number, y: number, width: number, height: n
   return node;
 }
 
-const inscriptions = { cost: "ACT", attack: "ATTACK", movement: "MOVEMENT", range: "RANGE", defence: "DEFENCE" };
-const statColors = { cost: 0xb7faff, attack: 0xffdbd3, movement: 0xd9ffc6, range: 0xffe9b2, defence: 0xddeeff };
+const statColors = { cost: 0xb7faff, attack: 0xffede8, movement: 0xe6ffd7, range: 0xfff2cf, defence: 0xe8f4ff };
 
-function crest(textures: CardTextures, kind: Crest, value: number, x: number, y: number, width: number, height: number, caption: boolean) {
+function crest(textures: CardTextures, kind: Crest, value: number, x: number, y: number, width: number, height: number, fullSize: boolean) {
   const node = new Container({ x, y });
   const backing = sprite(textures.panels[`crest-${kind}`], 0, 0, width, height);
-  const number = label(String(value), caption ? (kind === "cost" ? 33 : 25) : 16.5, statColors[kind], "900");
+  const number = label(String(value), fullSize ? (kind === "cost" ? 33 : 29) : 16.5, statColors[kind], "900");
   number.style.fontFamily = "Impact, Arial Narrow, system-ui, sans-serif";
-  number.style.stroke = { color: 0x0a0710, width: caption ? 2 : 1.25 };
+  number.style.stroke = { color: 0x0a0710, width: fullSize ? 2 : 1.4 };
   number.anchor.set(0.5);
-  number.position.set(width * 0.5, height * (kind === "cost" ? 0.44 : caption ? 0.55 : 0.60));
+  number.position.set(width * 0.5, height * (kind === "cost" ? 0.44 : 0.65));
   node.addChild(backing, number);
-  if (caption) {
-    const tag = label(inscriptions[kind], kind === "movement" ? 7.5 : 8.6, statColors[kind], "900");
+  if (kind === "cost") {
+    const tag = label("ACT", 8.6, statColors.cost, "900");
     tag.anchor.set(0.5);
-    tag.position.set(width / 2, height * (kind === "cost" ? 0.76 : 0.84));
+    tag.position.set(width / 2, height * 0.76);
     node.addChild(tag);
   }
   return { node, number };
@@ -174,7 +173,7 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
     if (change) {
       badge.number.style.fill = change > 0 ? 0xc7ff95 : 0xecb5ff;
       const marker = label(change > 0 ? "▲" : "▼", 9, badge.number.style.fill as number, "900");
-      marker.position.set(41, 8);
+      marker.position.set(40, 26);
       badge.node.addChild(marker);
     }
     node.addChild(badge.node);
