@@ -45,19 +45,25 @@ function sprite(texture: Texture, x: number, y: number, width: number, height: n
   return node;
 }
 
-const statColors = { cost: 0xb7faff, attack: 0xffede8, movement: 0xe6ffd7, range: 0xfff2cf, defence: 0xe8f4ff };
+const fighterRulesTop = 195;
+const fighterCrestTop = 266;
+const fighterCrestHeight = 68;
 
 function crest(textures: CardTextures, kind: Crest, value: number, x: number, y: number, width: number, height: number, fullSize: boolean) {
   const node = new Container({ x, y });
   const backing = sprite(textures.panels[`crest-${kind}`], 0, 0, width, height);
-  const number = label(String(value), fullSize ? (kind === "cost" ? 33 : 29) : 16.5, statColors[kind], "900");
-  number.style.fontFamily = "Impact, Arial Narrow, system-ui, sans-serif";
-  number.style.stroke = { color: 0x0a0710, width: fullSize ? 2 : 1.4 };
+  const cost = kind === "cost";
+  const numeralColor = cost ? 0xb7faff : 0xfff5e9;
+  const number = label(String(value), fullSize ? 33 : 16.5, numeralColor, "900");
+  number.style.fontFamily = fullSize && !cost ? "Arial Black, Impact, system-ui, sans-serif" : "Impact, Arial Narrow, system-ui, sans-serif";
+  if (fullSize && !cost) number.style.fontStyle = "italic";
+  number.style.stroke = { color: 0x0a0710, width: fullSize ? 1.5 : 1.4 };
   number.anchor.set(0.5);
-  number.position.set(width * 0.5, height * (kind === "cost" ? 0.44 : 0.65));
+  number.position.set(width * 0.5, height * (cost ? 0.44 : fullSize ? 0.58 : 0.68));
+  if (fullSize && !cost) number.scale.x = Math.min(1, width * 0.69 / number.width);
   node.addChild(backing, number);
-  if (kind === "cost") {
-    const tag = label("ACT", 8.6, statColors.cost, "900");
+  if (cost) {
+    const tag = label("ACT", 8.6, numeralColor, "900");
     tag.anchor.set(0.5);
     tag.position.set(width / 2, height * 0.76);
     node.addChild(tag);
@@ -74,13 +80,14 @@ const escapeTags = (text: string) => text.replaceAll("<", "‹").replaceAll(">",
 
 function abilityArtwork(card: CardPresentation) {
   const { abilities } = card;
+  const top = card.attributes ? fighterRulesTop : 203;
   const body = new Container();
   if (!abilities.length) {
     const rules = label(card.description, card.attributes ? 14 : 17, 0xece0e9, "600");
     rules.style.wordWrap = true;
     rules.style.wordWrapWidth = 194;
     rules.style.lineHeight = card.attributes ? 17 : 21;
-    rules.position.set(23, 212);
+    rules.position.set(23, top + 9);
     body.addChild(rules);
     return body;
   }
@@ -100,10 +107,10 @@ function abilityArtwork(card: CardPresentation) {
     row.style.wordWrap = true;
     row.style.wordWrapWidth = 215 - x;
     row.style.lineHeight = roomy ? 13 : 12;
-    return { kind, tint, row, height: roomy ? 38 : Math.max(14, row.height + 2) };
+    return { kind, tint, row, height: roomy ? 34 : Math.max(14, row.height + 2) };
   });
-  const scale = Math.min(1, 75 / rows.reduce((sum, entry) => sum + entry.height, 0));
-  let y = roomy ? 207 : 209;
+  const scale = Math.min(1, (fighterCrestTop - top - 7) / rows.reduce((sum, entry) => sum + entry.height, 0));
+  let y = top + 5;
   rows.forEach(({ kind, tint, row, height }, i) => {
     traceMechanic(graphics, kind, 23, y + (roomy ? 3 : 1), iconSize * scale, tint, roomy ? 2.5 : 1.45);
     row.position.set(x, y);
@@ -119,6 +126,7 @@ function abilityArtwork(card: CardPresentation) {
 export function fullCard(textures: CardTextures, card: CardPresentation, hint?: string) {
   const { width, height } = cardSize;
   const node = new Container();
+  const rulesTop = card.attributes ? fighterRulesTop : 203;
   const categoryTint = card.category === "Arena" ? 0xffcb87 : card.category === "Special" ? 0xe3a8fc : teamColor[card.team];
   const shadow = plate(new Graphics(), 3, 5, width - 2, height - 1, 17).fill({ color: 0, alpha: 0.8 });
   node.addChild(shadow);
@@ -142,8 +150,8 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
     picture.mask = mask;
   }
   node.addChild(sprite(textures.panels["fighter-frame"], 0, 0, width, height),
-    sprite(textures.panels.nameplate, 8, 169, 224, 34),
-    sprite(textures.panels["ability-panel"], 15, 203, 210, card.attributes ? 84 : 111));
+    sprite(textures.panels.nameplate, 8, rulesTop - 34, 224, 34),
+    sprite(textures.panels["ability-panel"], 15, rulesTop, 210, card.attributes ? fighterCrestTop - rulesTop + 3 : 111));
   const rails = new Graphics().moveTo(18, 5).lineTo(222, 5).lineTo(233, 16)
     .moveTo(7, 74).lineTo(7, 159).moveTo(233, 156).lineTo(233, 106)
     .moveTo(22, 337).lineTo(218, 337).stroke({ color: categoryTint, width: 1.8, alpha: 0.86 });
@@ -153,10 +161,10 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
   title.style.fontStyle = "italic";
   title.style.letterSpacing = 1.4;
   title.anchor.set(0.5);
-  title.position.set(width / 2, 185);
+  title.position.set(width / 2, rulesTop - 18);
   const code = label(shortNames[card.id], 22, 0xf0e7ee, "900");
   code.anchor.set(0, 0.5);
-  code.position.set(17, 185);
+  code.position.set(17, rulesTop - 18);
   code.visible = false;
   node.addChild(title, code, crest(textures, "cost", card.cost, 1, 1, 62, 62, true).node);
   const type = label(card.category.toUpperCase(), 10, categoryTint, "900");
@@ -168,12 +176,12 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
   node.addChild(typeBacking, type);
   node.addChild(abilityArtwork(card));
   if (card.attributes) statOrder.forEach((stat, i) => {
-    const badge = crest(textures, stat, card.attributes![stat], 7 + i * 57, 285, 55, 55, true);
+    const badge = crest(textures, stat, card.attributes![stat], 7 + i * 57, fighterCrestTop, 55, fighterCrestHeight, true);
     const change = card.adjustments?.[stat];
     if (change) {
       badge.number.style.fill = change > 0 ? 0xc7ff95 : 0xecb5ff;
       const marker = label(change > 0 ? "▲" : "▼", 9, badge.number.style.fill as number, "900");
-      marker.position.set(40, 26);
+      marker.position.set(38, 26);
       badge.node.addChild(marker);
     }
     node.addChild(badge.node);

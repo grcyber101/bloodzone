@@ -6,7 +6,7 @@ Cards in hand use printed attributes. Deployed inspections use the effective att
 
 ## Replacing graphical assets
 
-The chrome, nameplate, rules panel, square frame, card back and five crest backgrounds are separate SVG files in [public/assets/cards](../public/assets/cards). Keep each asset's viewBox and transparency when replacing it. The main frame leaves an opening for the portrait. Each attribute crest leaves a dark area below its symbol for the live number.
+The chrome, nameplate, rules panel, square frame, card back and five crest backgrounds are separate SVG files in [public/assets/cards](../public/assets/cards). Keep each asset's viewBox and transparency when replacing it. The four attribute crests follow the same tall, pointed shield profile traced from the concept. Their bright rims and etched textures are part of the SVG, with a dark area below each symbol for the live number.
 
 Replace a fighter's named WebP with a square image framed around the head and upper torso. The current files are 480×480. The compact tile uses the square artwork. The full-card window takes a 208×160 crop from the same image with a slight upward bias. Keep the face and any signature features toward the upper middle. Both views update together. PixiJS caches the loaded textures and uses the Vite base path for development and Pages. Changing any gameplay information belongs in the existing game data and readouts.
 
