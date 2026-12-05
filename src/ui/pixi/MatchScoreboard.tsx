@@ -1,30 +1,5 @@
 import type { Battle, MatchWinner, Player } from "../../engine/types";
 
-const glyphs = {
-  A: [14, 17, 17, 31, 17, 17, 17],
-  C: [14, 17, 16, 16, 16, 17, 14],
-  E: [31, 16, 16, 30, 16, 16, 31],
-  G: [14, 17, 16, 23, 17, 17, 15],
-  M: [17, 27, 21, 21, 17, 17, 17],
-  N: [17, 25, 21, 19, 17, 17, 17],
-  T: [31, 4, 4, 4, 4, 4, 4],
-  Y: [17, 17, 10, 4, 4, 4, 4],
-};
-
-const matrixWidth = 41;
-const teamDot = (x: number, y: number) => `M${x + 0.5} ${y + 0.5}h.01`;
-const unlitMatrix = Array.from({ length: matrixWidth * 7 }, (_, i) => teamDot(i % matrixWidth, Math.floor(i / matrixWidth))).join("");
-
-function teamMatrix(name: string, start: number) {
-  return Array.from(name as Iterable<keyof typeof glyphs>, (letter, i) =>
-    glyphs[letter].flatMap((row, y) =>
-      Array.from({ length: 5 }, (_, x) => row & (16 >> x) ? teamDot(start + i * 6 + x, y) : ""),
-    ).join(""),
-  ).join("");
-}
-
-const teamLamps = { cyan: teamMatrix("CYAN", 18), magenta: teamMatrix("MAGENTA", 0) };
-
 const segments = {
   a: "M3 1h10l1.6 1.5L13 4H3L1.4 2.5Z",
   b: "M13 5l1.7-1.6L16 5v6.2l-1.5 1.5-1.5-1.5Z",
@@ -66,15 +41,6 @@ function ScoreSparks() {
   );
 }
 
-function TeamMatrix({ team }: { team: keyof typeof teamLamps }) {
-  return (
-    <svg className="score-matrix" viewBox={`0 0 ${matrixWidth} 7`} fill="none" strokeWidth=".82" strokeLinecap="round">
-      <path d={unlitMatrix} stroke="#746676" opacity=".19" />
-      <path d={teamLamps[team]} stroke="currentColor" className="led-on" />
-    </svg>
-  );
-}
-
 function ScoreTeam({ team, count, phase, winner }: {
   team: Player;
   count: number;
@@ -85,7 +51,7 @@ function ScoreTeam({ team, count, phase, winner }: {
   const state = count === 0 && winner === "draw" ? "draw"
     : count === 0 && winner && winner !== team ? "eliminated"
     : phase === "combat" && !winner && count === 1 ? "danger" : "normal";
-  const name = <TeamMatrix team={cyan ? "cyan" : "magenta"} />;
+  const name = <span className="score-team-name">{cyan ? "Cyan" : "Magenta"}</span>;
   return (
     <span className={`score-team ${team}`} data-led-state={state} aria-hidden="true">
       {cyan && name}

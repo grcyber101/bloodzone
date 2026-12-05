@@ -22,16 +22,19 @@
 }
 .match-scoreboard {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 8px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 9px minmax(0, 1fr);
   align-items: center;
-  gap: clamp(2px, .9vw, 5px);
-  width: clamp(176px, 58vw, 240px);
+  gap: 3px;
+  width: clamp(166px, 54vw, 234px);
   margin: 0;
-  padding: 4px clamp(4px, 1.35vw, 8px);
-  border: 1px solid #855b72;
-  background: linear-gradient(#251a28, #100a14 24%, #120b17 80%, #291b2a);
-  box-shadow: inset 0 0 0 1px #d090a62d, inset 0 1px #fbb9d24f, 0 2px 4px #0009;
-  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  padding: 2px 6px;
+  border: 1px solid #735d70;
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(0deg, #d6adc605 0 1px, transparent 1px 3px),
+    linear-gradient(110deg, #46ddeb14, transparent 44% 56%, #ff42b51a),
+    #100d15;
+  box-shadow: inset 0 2px 3px #000b, 0 1px #b18d9e42;
 }
 .score-team {
   display: grid;
@@ -42,18 +45,20 @@
 .score-team:last-child {
   grid-template-columns: auto minmax(0, 1fr);
 }
-.score-matrix {
-  display: block;
-  width: 100%;
-  height: auto;
+.score-team-name {
+  font: 850 clamp(9px, 2.65vw, 12px)/1 var(--display-font);
+  letter-spacing: .035em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.score-team:is([data-led-state="eliminated"], [data-led-state="draw"]) .score-team-name {
+  opacity: .42;
 }
 .score-digits {
   display: block;
-  width: clamp(23px, 7vw, 30px);
-  height: clamp(22px, 6.8vw, 29px);
+  width: clamp(24px, 7vw, 30px);
+  height: 26px;
   padding: 2px;
-  background: #09060e;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--team) 22%, #231628);
 }
 .score-digits .led-on { fill: currentColor; }
 .score-digits .led-off { fill: color-mix(in srgb, var(--team) 16%, #130b18); }
@@ -108,47 +113,48 @@
   100% { opacity: 0; transform: translate(-50%, -54%) scale(1.18); }
 }
 .score-divider {
-  width: 2px;
-  height: 2px;
+  width: 6px;
+  height: 1px;
   justify-self: center;
-  background: #ffb077;
-  box-shadow: -3px 0 #e17d57, 3px 0 #e17d57, 0 0 3px #ce683d6e;
+  background: #947283;
 }
 .pixi-app .match-header {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  padding-inline: 10px 2px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  padding-inline: clamp(4px, 1.4vw, 9px);
   position: relative;
+  gap: 0;
   border: none;
-  background: var(--broadcast-panel);
-  box-shadow: inset 0 1px #dfb9d02b, inset 0 -1px #d62e5866;
+  background:
+    repeating-linear-gradient(0deg, #e6c4db07 0 1px, transparent 1px 3px),
+    linear-gradient(105deg, #302a38, #201a26 24%, #322633 78%, #25202b),
+    #211a26;
+  box-shadow: inset 0 1px #ae92a45c, inset 0 -1px #a77d93, inset 1px 0 #8e6b81, inset -1px 0 #8e6b81;
 }
 .pixi-app .match-header::after {
   content: "";
   position: absolute;
-  inset-inline: 8%;
-  bottom: 0;
-  height: 2px;
+  inset-inline: 1px;
+  bottom: 1px;
+  height: 3px;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent, #e64770 26%, #825465 50%, #e64770 74%, transparent);
-  opacity: .56;
+  background: linear-gradient(90deg, #eb377b9c, #432739 19% 81%, #eb377b9c);
 }
 .rally-focus-header > :is(.live-bug, .match-scoreboard) {
   opacity: 0.4;
 }
 .pixi-app .live-bug {
   justify-self: start;
-  padding: 4px 6px;
-  color: #ffb0bb;
-  background: #401326;
-  box-shadow: inset 0 0 0 1px #d8406380;
-  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+  gap: 5px;
+  padding-left: clamp(4px, 2vw, 10px);
+  color: #ffd9df;
 }
 .pixi-app .live-bug i {
-  transform: rotate(45deg);
-  width: 5px;
-  height: 5px;
-  background: #ff5976;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff6989;
+  box-shadow: inset 0 1px #ffe4ec99, 0 0 0 2px #110d17, 0 0 7px #ff456ca6;
 }
 .pixi-app .header-tools {
   justify-self: end;
@@ -159,15 +165,16 @@
   color: #f3dce6;
   isolation: isolate;
 }
+.pixi-app .menu-toggle:focus-visible { outline-offset: -3px; }
 .pixi-app .menu-toggle::before {
   content: "";
   position: absolute;
-  inset: 6px;
+  inset: 8px 7px;
   z-index: -1;
-  background: var(--broadcast-panel);
-  border: 1px solid #a77187;
-  box-shadow: inset 0 0 0 1px #ecd4df33, inset 0 -2px #cf315e70;
-  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+  background: linear-gradient(#19141e, #2e2532);
+  border: 1px solid #74596e;
+  border-radius: 2px;
+  box-shadow: inset 0 2px 3px #08050caa, 0 1px #cf9fb23d;
   pointer-events: none;
 }
 .pixi-host {
