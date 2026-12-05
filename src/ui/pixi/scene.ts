@@ -10,7 +10,7 @@ import type { CardPeek, FighterPeek, SceneControl, SceneMatch } from "./model";
 import type { FighterReadout } from "./fighterReadout";
 import { compactCard, drawStatusSymbol, fullCard, handCard, loadCardTextures, opponentBack, updateCompactNumber } from "./cardArt";
 import { battlefieldEffects, deployedPresentation, handPresentation } from "./cardPresentation";
-import { arenaEnvironment, loadArenaEnvironment } from "./arenaEnvironment";
+import { arenaEnvironment, loadArenaEnvironment, loadArenaFloor } from "./arenaEnvironment";
 
 type CardNode = ReturnType<typeof handCard> & { definitionId: CardDefinitionId; team: SceneMatch["viewer"]; x: number; y: number; angle: number; scale: number; order: number };
 type UnitNode = ReturnType<typeof compactCard> & {
@@ -59,7 +59,7 @@ function updateCompactCard(fighter: ReturnType<typeof compactCard>, unit: Unit, 
 }
 
 export async function createMatchScene(host: HTMLElement) {
-  const [textures, surroundings] = await Promise.all([loadCardTextures(), loadArenaEnvironment()]);
+  const [textures, surroundings, floor] = await Promise.all([loadCardTextures(), loadArenaEnvironment(), loadArenaFloor()]);
   const app = new Application();
   try {
     await app.init({
@@ -115,6 +115,15 @@ export async function createMatchScene(host: HTMLElement) {
   observer.observe(host);
 
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let inView = false;
+  const pauseAtmosphere = () => environment.updateAtmosphere(0, false, false);
+  const visibility = new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    if (!inView) pauseAtmosphere();
+  });
+  visibility.observe(host);
+  document.addEventListener("visibilitychange", pauseAtmosphere);
+  motion.addEventListener("change", pauseAtmosphere);
   const cards = new Map<string, CardNode>();
   const units = new Map<string, UnitNode>();
   const backing = new Container();
@@ -219,8 +228,8 @@ export async function createMatchScene(host: HTMLElement) {
   function drawTerrain(match: SceneMatch) {
     const size = `${match.width}:${match.height}`;
     if (dimensions !== size) {
-      for (const child of terrain.removeChildren()) child.destroy();
-      terrain.addChild(arenaArt(match.width, match.height));
+      for (const child of terrain.removeChildren()) child.destroy({ children: true });
+      terrain.addChild(arenaArt(match.width, match.height, floor));
       dimensions = size;
     }
     const state = match.tiles.map((t) => +t.obstacle + 2 * +t.deployment + 4 * +t.move + 8 * +(t.attack || t.previewHit)
@@ -703,6 +712,8 @@ export async function createMatchScene(host: HTMLElement) {
   app.ticker.add((tick) => {
     if (!latest) return;
     const dt = Math.min(40, tick.deltaMS);
+    const ambientVisible = inView && !document.hidden && !motion.matches && !latest.interactionBlocked && !latest.handover;
+    environment.updateAtmosphere(dt, ambientVisible, latest.resolving);
     const ease = motion.matches ? 1 : 1 - Math.exp(-dt / 58);
     const movementEase = event?.kind === "move" && !motion.matches ? 1 - Math.exp(-dt / (latest.eventMs / 4)) : ease;
     for (const [id, fighter] of units) {
@@ -850,6 +861,9 @@ export async function createMatchScene(host: HTMLElement) {
     cardAt,
     destroy() {
       observer.disconnect();
+      visibility.disconnect();
+      document.removeEventListener("visibilitychange", pauseAtmosphere);
+      motion.removeEventListener("change", pauseAtmosphere);
       app.destroy({ removeView: true }, { children: true });
     },
   };

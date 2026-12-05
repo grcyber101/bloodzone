@@ -1,4 +1,5 @@
 import { Assets, Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js";
+import { arenaAtmosphere } from "./arenaAtmosphere";
 import { arenaFrame, dockRail, sceneWidth, type fitScene } from "./layout";
 
 const splitY = dockRail.y + dockRail.height;
@@ -6,6 +7,10 @@ const sideWidth = arenaFrame.x;
 
 export function loadArenaEnvironment() {
   return Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/arena-surround.webp`).catch(() => undefined);
+}
+
+export function loadArenaFloor() {
+  return Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/arena-floor.webp`).catch(() => undefined);
 }
 
 function drawCardBay(g: Graphics, width: number, depth: number, trim: number) {
@@ -57,6 +62,8 @@ export function arenaEnvironment(texture?: Texture) {
     }
   }
 
+  const atmosphere = arenaAtmosphere(!!texture);
+  layer.addChild(atmosphere.layer);
   const visitor = drawCardBay(new Graphics(), 218, 72, 0xb86a84);
   visitor.position.set((sceneWidth - 218) / 2, 5);
   const home = drawCardBay(new Graphics(), 398, 148, 0xa0647a);
@@ -79,7 +86,8 @@ export function arenaEnvironment(texture?: Texture) {
       deck.setSize(sceneWidth + 2 * overhang, bottom - splitY);
     }
     home.position.set((sceneWidth - 398) / 2, splitY + fit.handGap + 4);
+    atmosphere.resize(height, fit);
   }
 
-  return { layer, resize };
+  return { layer, resize, updateAtmosphere: atmosphere.update };
 }

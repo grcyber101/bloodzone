@@ -1,4 +1,4 @@
-import { FillGradient, Graphics, Text } from "pixi.js";
+import { Container, FillGradient, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import type { Player } from "../../engine/types";
 import { arena, arenaFrame, dockRail, type Bounds } from "./layout";
 
@@ -108,8 +108,10 @@ export function iceMark(g: Graphics, x: number, y: number, r: number, tint: numb
     .stroke({ color: tint, width });
 }
 
-export function arenaArt(width: number, height: number) {
+export function arenaArt(width: number, height: number, floor?: Texture) {
+  const layer = new Container({ eventMode: "none" });
   const g = new Graphics();
+  layer.addChild(g);
   const w = width * arena.tile;
   const h = height * arena.tile;
   const bottom = dockRail.y + dockRail.height;
@@ -142,24 +144,46 @@ export function arenaArt(width: number, height: number) {
   hazard(g, dockRail.x + 229, bottom - 4.3, 105, 2.7, color.red, 0.85);
   hazard(g, dockRail.x + 13, bottom - 4.3, 86, 2.7, color.red, 0.70);
   g.rect(arena.x - 3, arena.y - 2, w + 6, h + 4).fill(0x120d18).stroke({ color: 0x82717f, width: 0.85 });
-  const tileFloor = [0x211e29, 0x25222c, 0x211d27, 0x24202b];
+  g.rect(arena.x, arena.y, w, h).fill(0x25242c);
+  if (floor) {
+    const surface = new Sprite({ texture: floor, alpha: 0.74 });
+    surface.position.set(arena.x, arena.y);
+    surface.setSize(w, h);
+    layer.addChild(surface);
+  }
+
+  // The team colours are pinned to the physical deployment ends.
+  const endLight = new FillGradient({
+    type: "linear", textureSpace: "local", start: { x: 0, y: 0 }, end: { x: 0, y: 1 },
+    colorStops: [{ offset: 0, color: "#ff42b526" }, { offset: 0.22, color: "#ff42b500" },
+      { offset: 0.78, color: "#37e4ed00" }, { offset: 1, color: "#37e4ed26" }],
+  });
+  const railLight = new FillGradient({
+    type: "linear", textureSpace: "local", start: { x: 0, y: 0 }, end: { x: 1, y: 0 },
+    colorStops: [{ offset: 0, color: "#f18cb71a" }, { offset: 0.11, color: "#f18cb700" },
+      { offset: 0.89, color: "#9c9fff00" }, { offset: 1, color: "#9c9fff1a" }],
+  });
+  const seams = new Graphics();
+  seams.rect(arena.x, arena.y, w, h).fill(endLight)
+    .rect(arena.x, arena.y, w, h).fill(railLight);
   for (let row = 0; row < height; row++) {
     for (let col = 0; col < width; col++) {
       const x = arena.x + col * arena.tile;
       const y = arena.y + row * arena.tile;
-      const tile = (row * 7 + col * 13) % tileFloor.length;
-      g.rect(x, y, arena.tile, arena.tile).fill(tileFloor[tile]);
-      g.moveTo(x + 0.9, y + arena.tile - 1).lineTo(x + 0.9, y + 0.9).lineTo(x + arena.tile - 1, y + 0.9)
-        .stroke({ color: 0x766678, alpha: 0.37, width: 0.6 });
-      g.moveTo(x, y + arena.tile).lineTo(x, y).lineTo(x + arena.tile, y).stroke({ color: 0x554b5b, width: 0.8 });
-      const wear = (row * 13 + col * 19) % 22;
-      g.moveTo(x + 5 + wear, y + 29 - wear * 0.3).lineTo(x + 12 + wear, y + 28 - wear * 0.3)
-        .stroke({ color: 0xa294a5, width: 0.7, alpha: 0.085 });
+      seams.moveTo(x, y + arena.tile).lineTo(x, y).lineTo(x + arena.tile, y)
+        .stroke({ color: 0x110e16, width: 1.25, alpha: 0.86 });
+      seams.moveTo(x + 0.9, y + arena.tile - 1).lineTo(x + 0.9, y + 0.9).lineTo(x + arena.tile - 1, y + 0.9)
+        .stroke({ color: 0x958c9a, alpha: 0.48, width: 0.75 });
     }
   }
-  g.rect(arena.x, arena.y, w, h).stroke({ color: 0x716372, width: 0.75 });
+  seams.rect(arena.x, arena.y, w, h).stroke({ color: 0x716372, width: 0.75 });
+  seams.once("destroyed", () => {
+    endLight.destroy();
+    railLight.destroy();
+  });
   g.once("destroyed", () => steel.destroy());
-  return g;
+  layer.addChild(seams);
+  return layer;
 }
 
 export function obstacleArt(g: Graphics, x: number, y: number) {
