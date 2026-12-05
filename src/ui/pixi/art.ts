@@ -1,6 +1,6 @@
 import { FillGradient, Graphics, Text } from "pixi.js";
 import type { Player } from "../../engine/types";
-import { arena, arenaFrame, dockRail, sceneHeight, sceneWidth, type Bounds } from "./layout";
+import { arena, arenaFrame, dockRail, type Bounds } from "./layout";
 
 export const color = { black: 0x100e13, red: 0xed263d, steel: 0x36343b, white: 0xe4dfd9, muted: 0xaaa3a6, ready: 0xffdf79 };
 export const teamColor: Record<Player, number> = { blue: 0x37e4ed, red: 0xff42b5 };
@@ -109,7 +109,7 @@ export function iceMark(g: Graphics, x: number, y: number, r: number, tint: numb
 }
 
 export function arenaArt(width: number, height: number) {
-  const g = new Graphics().rect(0, 0, sceneWidth, sceneHeight).fill(color.black);
+  const g = new Graphics();
   const w = width * arena.tile;
   const h = height * arena.tile;
   const bottom = dockRail.y + dockRail.height;

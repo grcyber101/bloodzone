@@ -10,6 +10,7 @@ import type { CardPeek, FighterPeek, SceneControl, SceneMatch } from "./model";
 import type { FighterReadout } from "./fighterReadout";
 import { compactCard, drawStatusSymbol, fullCard, handCard, loadCardTextures, opponentBack } from "./cardArt";
 import { battlefieldEffects, deployedPresentation, handPresentation } from "./cardPresentation";
+import { arenaEnvironment, loadArenaEnvironment } from "./arenaEnvironment";
 
 type CardNode = ReturnType<typeof handCard> & { definitionId: CardDefinitionId; team: SceneMatch["viewer"]; x: number; y: number; angle: number; scale: number; order: number };
 type UnitNode = ReturnType<typeof compactCard> & {
@@ -58,7 +59,7 @@ function updateCompactCard(fighter: ReturnType<typeof compactCard>, unit: Unit, 
 }
 
 export async function createMatchScene(host: HTMLElement) {
-  const textures = await loadCardTextures();
+  const [textures, surroundings] = await Promise.all([loadCardTextures(), loadArenaEnvironment()]);
   const app = new Application();
   try {
     await app.init({
@@ -76,6 +77,7 @@ export async function createMatchScene(host: HTMLElement) {
   canvas.setAttribute("aria-hidden", "true");
   host.prepend(canvas);
   const root = new Container();
+  const environment = arenaEnvironment(surroundings);
   const terrain = new Container();
   const obstacles = new Graphics();
   const highlights = new Graphics();
@@ -91,7 +93,7 @@ export async function createMatchScene(host: HTMLElement) {
   const controls = new Container();
   const rallyShade = new Graphics({ eventMode: "none" });
   const cardAim = new Graphics({ eventMode: "none" });
-  root.addChild(terrain, auraField, obstacles, highlights, orders, ghosts, fighters, orderLabels, broadcast, effects, hands, controls, rallyShade, foreground, cardAim);
+  root.addChild(environment.layer, terrain, auraField, obstacles, highlights, orders, ghosts, fighters, orderLabels, broadcast, effects, hands, controls, rallyShade, foreground, cardAim);
   app.stage.addChild(root);
   let handGap = 0;
   const resize = () => {
@@ -102,6 +104,7 @@ export async function createMatchScene(host: HTMLElement) {
     root.position.set(fit.x, fit.y);
     root.scale.set(fit.scale);
     handGap = fit.handGap;
+    environment.resize(h, fit);
     if (latest) {
       updateControls(latest);
       updateCards(latest, latestPeek);

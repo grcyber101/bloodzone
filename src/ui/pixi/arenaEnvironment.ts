@@ -1,0 +1,85 @@
+import { Assets, Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js";
+import { arenaFrame, dockRail, sceneWidth, type fitScene } from "./layout";
+
+const splitY = dockRail.y + dockRail.height;
+const sideWidth = arenaFrame.x;
+
+export function loadArenaEnvironment() {
+  return Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/arena-surround.webp`).catch(() => undefined);
+}
+
+function drawCardBay(g: Graphics, width: number, depth: number, trim: number) {
+  const bevel = Math.min(19, depth * 0.24);
+  const profile = (inset: number, drop = 0) => {
+    const end = width - inset;
+    const bottom = depth - inset + drop;
+    const top = inset + drop;
+    return g.moveTo(inset, top + bevel * 1.7)
+      .lineTo(inset + bevel, top + bevel * 0.7)
+      .quadraticCurveTo(width / 2, top - bevel * 0.55, end - bevel, top + bevel * 0.7)
+      .lineTo(end, top + bevel * 1.7).lineTo(end, bottom - bevel)
+      .lineTo(end - bevel, bottom).lineTo(inset + bevel, bottom).lineTo(inset, bottom - bevel).closePath();
+  };
+  profile(1, 4).fill({ color: 0x08040b, alpha: 0.7 });
+  profile(0).fill({ color: 0x211925, alpha: 0.82 }).stroke({ color: 0x9b7c88, alpha: 0.85, width: 1.1 });
+  profile(4).fill({ color: 0x0a0710, alpha: 0.79 }).stroke({ color: trim, alpha: 0.54, width: 0.9 });
+  g.moveTo(12, bevel * 1.65).lineTo(bevel + 7, bevel * 0.75)
+    .quadraticCurveTo(width / 2, -bevel * 0.26, width - bevel - 7, bevel * 0.75)
+    .lineTo(width - 12, bevel * 1.65).stroke({ color: 0xe3bec8, alpha: 0.48, width: 0.9 });
+  for (const x of [8, width - 8]) {
+    for (const y of [bevel * 2.2, depth - bevel * 0.72]) {
+      g.circle(x, y, 1.65).fill(0x997b87).stroke({ color: 0x160d19, width: 0.85 });
+    }
+  }
+  return g;
+}
+
+export function arenaEnvironment(texture?: Texture) {
+  const layer = new Container({ eventMode: "none" });
+  const sprites: Sprite[] = [];
+  if (texture) {
+    // Stretch the exposed wings and service deck independently. Keep the arena cutout pinned.
+    const left = Math.round(texture.width * 0.088);
+    const right = texture.width - left;
+    const end = Math.round(texture.height * 0.765);
+    const regions = [
+      new Rectangle(0, 0, left, end),
+      new Rectangle(left, 0, right - left, end),
+      new Rectangle(right, 0, left, end),
+      new Rectangle(0, end, texture.width, texture.height - end),
+    ];
+    for (const frame of regions) {
+      const section = new Texture({ source: texture.source, frame });
+      const art = new Sprite({ texture: section });
+      art.once("destroyed", () => section.destroy());
+      layer.addChild(art);
+      sprites.push(art);
+    }
+  }
+
+  const visitor = drawCardBay(new Graphics(), 218, 72, 0xb86a84);
+  visitor.position.set((sceneWidth - 218) / 2, 5);
+  const home = drawCardBay(new Graphics(), 398, 148, 0xa0647a);
+  layer.addChild(visitor, home);
+
+  function resize(height: number, fit: ReturnType<typeof fitScene>) {
+    // A wide viewport gets dark outer margins instead of pulling spectators out of proportion.
+    const overhang = Math.min(fit.x / fit.scale, 26);
+    const top = -fit.y / fit.scale;
+    const bottom = (height - fit.y) / fit.scale;
+    if (sprites.length) {
+      const [west, centre, east, deck] = sprites;
+      west.position.set(-overhang, top);
+      west.setSize(sideWidth + overhang, splitY - top);
+      centre.position.set(sideWidth, top);
+      centre.setSize(sceneWidth - 2 * sideWidth, splitY - top);
+      east.position.set(sceneWidth - sideWidth, top);
+      east.setSize(sideWidth + overhang, splitY - top);
+      deck.position.set(-overhang, splitY);
+      deck.setSize(sceneWidth + 2 * overhang, bottom - splitY);
+    }
+    home.position.set((sceneWidth - 398) / 2, splitY + fit.handGap + 4);
+  }
+
+  return { layer, resize };
+}
