@@ -5,7 +5,7 @@ import { auraNotes } from "./matchFeedback";
 import { cardDefinition } from "../../engine/cardDefinitions";
 import { teamName, UNIT_DEFINITIONS } from "../../engine/config";
 import type { CardInstance, Player, Unit } from "../../engine/types";
-import { arena, cardPreviewSize, dockRail, fighterPreviewSize, sceneHeight, sceneWidth, type Bounds } from "./layout";
+import { arena, arenaFrame, cardPreviewSize, dockRail, fighterPreviewSize, sceneHeight, sceneWidth, type Bounds } from "./layout";
 
 export const color = { black: 0x100e13, red: 0xed263d, steel: 0x36343b, white: 0xe4dfd9, muted: 0xaaa3a6, ready: 0xffdf79 };
 export const teamColor: Record<Player, number> = { blue: 0x37e4ed, red: 0xff42b5 };
@@ -115,17 +115,17 @@ export function arenaArt(width: number, height: number) {
   const w = width * arena.tile;
   const h = height * arena.tile;
   const bottom = dockRail.y + dockRail.height;
-  const left = arena.x - 16;
-  const top = arena.y - 16;
-  const right = arena.x + w + 16;
+  const { x: left, y: top } = arenaFrame;
+  const frameWidth = arenaFrame.width + (width - 8) * arena.tile;
+  const right = left + frameWidth;
   const steel = new FillGradient({
     type: "linear", textureSpace: "local", start: { x: 0, y: 0 }, end: { x: 1, y: 0.72 },
     colorStops: [{ offset: 0, color: 0x605b64 }, { offset: 0.31, color: 0x333139 },
       { offset: 0.68, color: 0x26242b }, { offset: 1, color: 0x4d4852 }],
   });
   const frameHeight = bottom - top;
-  g.roundRect(left + 2, top + 4, w + 32, frameHeight - 1, 4).fill({ color: 0, alpha: 0.60 });
-  g.roundRect(left, top, w + 32, frameHeight, 4).fill(steel).stroke({ color: 0x77727d, width: 1.2 });
+  g.roundRect(left + 2, top + 4, frameWidth, frameHeight - 1, 4).fill({ color: 0, alpha: 0.60 });
+  g.roundRect(left, top, frameWidth, frameHeight, 4).fill(steel).stroke({ color: 0x77727d, width: 1.2 });
   g.moveTo(left + 2, bottom - 5).lineTo(left + 2, top + 5).lineTo(right - 5, top + 2)
     .stroke({ color: 0xc1b7c4, alpha: 0.22, width: 1 });
   plate(g, dockRail.x + 4, dockRail.y + 2, dockRail.width - 8, dockRail.height - 5, 5)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arena, arenaTile, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
+import { arena, arenaFrame, arenaTile, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
   dockHitArea, dockRail, fighterPreviewPlacement, fighterPreviewSize, isTap, liftedCardY, opponentPlate, ownPlate, promptRow, sameCanvasBounds, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea } from "./layout";
 
 describe("Pixi match coordinates", () => {
@@ -10,7 +10,7 @@ describe("Pixi match coordinates", () => {
     expect(sameCanvasBounds(bounds, { ...bounds, top: 43 })).toBe(false);
   });
   it("keeps a held fighter inspection on screen and suppresses the release tap", () => {
-    const origin = { x: arena.x, y: arena.y };
+    const origin = tileCentre({ x: 0, y: 0 });
     const panel = fighterPreviewPlacement(origin);
     expect(panel.x).toBeGreaterThanOrEqual(0);
     expect(panel.y).toBeGreaterThanOrEqual(0);
@@ -37,6 +37,16 @@ describe("Pixi match coordinates", () => {
     expect(arenaTile({ x: arena.x - 0.01, y: arena.y }, 8, 12)).toBeUndefined();
     expect(arenaTile({ x: arena.x, y: arena.y + 12 * arena.tile }, 8, 12)).toBeUndefined();
     expect(arenaTile({ x: arena.x + arena.tile, y: arena.y }, 8, 12)).toEqual({ x: 1, y: 0 });
+  });
+
+  it("uses the thinner rim for playable tiles while preserving the outer frame and dock", () => {
+    expect(arenaFrame).toEqual({ x: 34, y: 94, width: 352 });
+    expect(dockRail.y).toBe(614);
+    expect(arena.tile).toBeGreaterThan(40);
+    expect(arenaTile({ x: 49, y: 108 }, 8, 12)).toEqual({ x: 0, y: 0 });
+    expect(arenaTile({ x: 371, y: 588 }, 8, 12)).toEqual({ x: 7, y: 11 });
+    expect(arenaTile({ x: 45, y: 108 }, 8, 12)).toBeUndefined();
+    expect(arena.y).toBeGreaterThanOrEqual(opponentPlate.y + opponentPlate.height);
   });
 
   it("exposes a separate grab point for every card in every hand size", () => {

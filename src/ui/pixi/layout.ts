@@ -2,10 +2,11 @@ import type { Position } from "../../engine/types";
 
 export const sceneWidth = 420;
 export const sceneHeight = 800;
-const tileSize = 40;
-export const arena = { x: (sceneWidth - 8 * tileSize) / 2, y: 110, tile: tileSize };
+const tileSize = 41;
+export const arenaFrame = { x: 34, y: 94, width: 352 };
 export const opponentPlate = { x: 35, y: 70, width: 350, height: 26 };
-export const ownPlate = { ...opponentPlate, y: arena.y + 12 * arena.tile };
+export const ownPlate = { ...opponentPlate, y: 590 };
+export const arena = { x: (sceneWidth - 8 * tileSize) / 2, y: ownPlate.y - 12 * tileSize, tile: tileSize };
 export const dockRail = { ...ownPlate, y: ownPlate.y + ownPlate.height - 2, height: 29 };
 export const promptRow = { x: dockRail.x + 8, y: dockRail.y + 5, height: 21 };
 const turnWidth = 112;
