@@ -508,6 +508,10 @@ export default function App() {
         ownUnits: viewer === "blue" ? cyanCount : magentaCount,
         opposingUnits: viewer === "blue" ? magentaCount : cyanCount,
         cardsLocked: frozen || !!draft || !!overlay, selectedCardId: activeCardId, drag: cardDrag,
+        cardAim: cardDrag?.target && !frozen && !overlay ? {
+          tile: cardDrag.target,
+          valid: legalCardTiles.has(key(cardDrag.target)) && !!proposal && !proposal.error,
+        } : undefined,
         inspectingUnit: inspectedUnit, interactionBlocked: !!overlay,
         selectedUnit: selected, ghost,
         cardGhost: definition?.effect.type === "deploy" ? proposal?.unit : undefined,

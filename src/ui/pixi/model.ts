@@ -51,6 +51,7 @@ export type SceneMatch = {
   inspectingUnit?: Unit;
   interactionBlocked: boolean;
   drag?: { cardId: string; x: number; y: number } | null;
+  cardAim?: { tile: Position; valid: boolean };
   selectedUnit?: Unit;
   ghost?: Unit;
   cardGhost?: Unit;

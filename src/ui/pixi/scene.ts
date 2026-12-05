@@ -78,7 +78,8 @@ export async function createMatchScene(host: HTMLElement) {
   const foreground = new Container({ sortableChildren: true });
   const controls = new Container();
   const rallyShade = new Graphics({ eventMode: "none" });
-  root.addChild(terrain, auraField, obstacles, highlights, orders, ghosts, fighters, orderLabels, broadcast, effects, hands, controls, rallyShade, foreground);
+  const cardAim = new Graphics({ eventMode: "none" });
+  root.addChild(terrain, auraField, obstacles, highlights, orders, ghosts, fighters, orderLabels, broadcast, effects, hands, controls, rallyShade, foreground, cardAim);
   app.stage.addChild(root);
   let handGap = 0;
   const resize = () => {
@@ -648,6 +649,40 @@ export async function createMatchScene(host: HTMLElement) {
     }
   }
 
+  let cardAimKey = "";
+  function drawCardAim(aim: SceneMatch["cardAim"]) {
+    const signature = aim ? `${aim.tile.x},${aim.tile.y}:${aim.valid}` : "";
+    if (signature === cardAimKey) return;
+    cardAimKey = signature;
+    cardAim.clear();
+    if (!aim) return;
+
+    const { x, y } = tileCentre(aim.tile);
+    const half = arena.tile / 2 + 2;
+    if (aim.valid) {
+      cardAim.rect(x - half + 2, y - half + 2, arena.tile, arena.tile)
+        .fill({ color: color.ready, alpha: 0.15 });
+      const corners = () => {
+        for (const dx of [-1, 1]) for (const dy of [-1, 1]) {
+          const cx = x + half * dx;
+          const cy = y + half * dy;
+          cardAim.moveTo(cx - 10 * dx, cy).lineTo(cx, cy).lineTo(cx, cy - 10 * dy);
+        }
+        return cardAim;
+      };
+      corners().stroke({ color: color.black, width: 5, join: "round" });
+      corners().stroke({ color: color.ready, width: 2.4, join: "round" });
+    } else {
+      const tint = 0xa59aa4;
+      const bx = x + half;
+      const by = y + half;
+      cardAim.roundRect(x - half, y - half, half * 2, half * 2, 3).stroke({ color: tint, width: 1.5 });
+      cardAim.circle(bx, by, 6).fill(color.black).stroke({ color: tint, width: 1.2 });
+      cardAim.moveTo(bx - 2.3, by - 2.3).lineTo(bx + 2.3, by + 2.3)
+        .moveTo(bx - 2.3, by + 2.3).lineTo(bx + 2.3, by - 2.3).stroke({ color: tint, width: 1.5 });
+    }
+  }
+
   function sync(match: SceneMatch, peek: CardPeek | null = null, fighterPeek: FighterPeek | null = null) {
     if (match.confirmed && !latest?.confirmed) confirmFlash = 1;
     latest = match;
@@ -673,6 +708,7 @@ export async function createMatchScene(host: HTMLElement) {
     updateUnits(match);
     updateControls(match);
     drawRallyFocus(match);
+    drawCardAim(match.cardAim);
     result.visible = !!match.winner;
     if (match.winner) {
       resultTitle.text = match.winner === "draw" ? "DRAW" : `${teamName(match.winner).toUpperCase()} WINS`;
