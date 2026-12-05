@@ -15,6 +15,7 @@ import type { Battle, Command, Deck, Player, Position, Resolution, ResolutionEve
 import { MatchSide } from "./MatchSide";
 import { Symbol } from "./Symbol";
 import { UnitActions } from "./UnitActions";
+import { MatchScoreboard } from "./pixi/MatchScoreboard";
 import { PixiMatch } from "./pixi/PixiMatch";
 import { abilityForecast, attackForecast, canConfirm, cancelVibration, hapticPreference, knockoutVictimIds, nextReadyFighter, playbackFrame, temporaryStatusDetails, vibrate } from "./pixi/matchFeedback";
 import { fighterReadout } from "./pixi/fighterReadout";
@@ -484,11 +485,7 @@ export default function App() {
       onLostPointerCapture={(event) => finishCardPress(event, false)}>
       <header className={rallyFocus ? "match-header rally-focus-header" : "match-header"}>
         {pixi && <span className="live-bug"><i aria-hidden="true" /> LIVE</span>}
-        {pixi ? <h1 className="match-scoreboard" aria-label={`Fighters on the board. Cyan ${cyanCount}, Magenta ${magentaCount}.`}>
-          <span className="score-team blue" aria-hidden="true">{teamName("blue")} <b>{cyanCount}</b></span>
-          <span className="score-divider" aria-hidden="true">–</span>
-          <span className="score-team red" aria-hidden="true"><b>{magentaCount}</b> {teamName("red")}</span>
-        </h1> : <div className="brand">
+        {pixi ? <MatchScoreboard cyan={cyanCount} magenta={magentaCount} /> : <div className="brand">
           <h1 className="wordmark">BLOODZONE</h1>
           <p className="brand-tagline">PRIME TIME. NO MERCY.</p>
         </div>}
