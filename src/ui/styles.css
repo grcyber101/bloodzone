@@ -54,6 +54,9 @@
   border: none;
   background: transparent;
 }
+.rally-focus-header > :is(.live-bug, .match-scoreboard) {
+  opacity: 0.4;
+}
 .pixi-app .live-bug {
   color: var(--brand);
 }

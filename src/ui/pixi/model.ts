@@ -62,6 +62,7 @@ export type SceneMatch = {
   aim?: { from: Position; to: Position; amount?: number; current: number; remaining: number; knockout: boolean; absorbed?: number };
   forecastLines: string[];
   rallyPreview?: Position;
+  rallyFocus: boolean;
   event?: ResolutionEvent;
   defeatedFighters: string[];
   eventMs: number;

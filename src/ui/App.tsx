@@ -109,6 +109,7 @@ export default function App() {
   );
   const hostileCard = definition?.effect.type === "hostile-status";
   const choosingRally = !!cardDraft?.target && !!proposal?.rallyTargets.length;
+  const rallyFocus = pixi && choosingRally && !frozen && !overlay;
   const legalCardTiles = useMemo(
     () => !frozen && activeCardId
       ? new Set((choosingRally ? proposal!.rallyTargets : cardTargets(battle, activeCardId)).map(key))
@@ -480,7 +481,7 @@ export default function App() {
       onPointerUp={(event) => finishCardPress(event, true)}
       onPointerCancel={(event) => finishCardPress(event, false)}
       onLostPointerCapture={(event) => finishCardPress(event, false)}>
-      <header className="match-header">
+      <header className={rallyFocus ? "match-header rally-focus-header" : "match-header"}>
         {pixi && <span className="live-bug"><i aria-hidden="true" /> LIVE</span>}
         {pixi ? <h1 className="match-scoreboard" aria-label={`Fighters on the board. Cyan ${cyanCount}, Magenta ${magentaCount}.`}>
           <span className="score-team blue" aria-hidden="true">{teamName("blue")} <b>{cyanCount}</b></span>
@@ -523,6 +524,7 @@ export default function App() {
           : stage === "momentum" ? "MOMENTUM" : choosingRetreat ? "RETREAT" : chargeOnly ? "CHARGE" : undefined,
         aim: shot && forecast ? { ...shot, ...forecast, absorbed } : undefined,
         rallyPreview: proposal?.rallyTargets.find((unit) => unit.id === rallyTargetId),
+        rallyFocus,
         forecastLines: planError ? [planError] : [coverNotice, draft?.notice, ...abilityForecast(previewResult ??
           (proposal?.ready ? proposal : undefined))].filter((line): line is string => !!line),
         event, defeatedFighters, eventMs: playbackMs, fast: speed === "fast", resolving, confirmed: playback?.index === -1 && !aiTurn && !setup,

@@ -77,7 +77,8 @@ export async function createMatchScene(host: HTMLElement) {
   const hands = new Container({ sortableChildren: true });
   const foreground = new Container({ sortableChildren: true });
   const controls = new Container();
-  root.addChild(terrain, auraField, obstacles, highlights, orders, ghosts, fighters, orderLabels, broadcast, effects, hands, controls, foreground);
+  const rallyShade = new Graphics({ eventMode: "none" });
+  root.addChild(terrain, auraField, obstacles, highlights, orders, ghosts, fighters, orderLabels, broadcast, effects, hands, controls, rallyShade, foreground);
   app.stage.addChild(root);
   let handGap = 0;
   const resize = () => {
@@ -91,6 +92,7 @@ export async function createMatchScene(host: HTMLElement) {
     if (latest) {
       updateControls(latest);
       updateCards(latest, latestPeek);
+      drawRallyFocus(latest);
     }
   };
   const observer = new ResizeObserver(resize);
@@ -630,6 +632,22 @@ export async function createMatchScene(host: HTMLElement) {
     });
   }
 
+  function drawRallyFocus(match: SceneMatch) {
+    rallyShade.visible = match.rallyFocus;
+    if (!match.rallyFocus) return;
+    const scale = root.scale.x;
+    rallyShade.clear().rect(-root.x / scale, -root.y / scale, app.screen.width / scale, app.screen.height / scale)
+      .fill({ color: color.black, alpha: 0.68 });
+    for (const tile of match.tiles) {
+      if (!tile.cardTile || tile.disabled) continue;
+      const { x, y } = tileCentre(tile.p);
+      rallyShade.roundRect(x - arena.tile / 2 + 1, y - arena.tile / 2 + 1, arena.tile - 2, arena.tile - 2, 4).cut();
+    }
+    for (const { x, y, width, height, action } of controlHits) {
+      if (!action.disabled) rallyShade.roundRect(x - 1, y - 1, width + 2, height + 2, 3).cut();
+    }
+  }
+
   function sync(match: SceneMatch, peek: CardPeek | null = null, fighterPeek: FighterPeek | null = null) {
     if (match.confirmed && !latest?.confirmed) confirmFlash = 1;
     latest = match;
@@ -654,6 +672,7 @@ export async function createMatchScene(host: HTMLElement) {
     updateFighterInspection(match, fighterPeek);
     updateUnits(match);
     updateControls(match);
+    drawRallyFocus(match);
     result.visible = !!match.winner;
     if (match.winner) {
       resultTitle.text = match.winner === "draw" ? "DRAW" : `${teamName(match.winner).toUpperCase()} WINS`;
