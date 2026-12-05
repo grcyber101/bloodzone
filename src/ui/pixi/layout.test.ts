@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { arena, arenaFrame, arenaTile, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
-  dockHitArea, dockRail, fighterPreviewPlacement, fighterPreviewSize, isTap, liftedCardY, opponentPlate, ownPlate, promptRow, sameCanvasBounds, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea } from "./layout";
+  dockHitArea, dockRail, fighterPreviewPlacement, isTap, liftedCardY, opponentPlate, ownPlate, promptRow, sameCanvasBounds, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea } from "./layout";
 
 describe("Pixi match coordinates", () => {
   it("rejects a captured gesture when the canvas is resized or shifts before release", () => {
@@ -9,12 +9,20 @@ describe("Pixi match coordinates", () => {
     expect(sameCanvasBounds(bounds, { ...bounds, width: 321 })).toBe(false);
     expect(sameCanvasBounds(bounds, { ...bounds, top: 43 })).toBe(false);
   });
-  it("keeps a held fighter inspection on screen and suppresses the release tap", () => {
+  it.each([[320, 524], [360, 756], [393, 829], [412, 871]])("keeps fighter inspection inside a %i×%i game viewport and above the dock", (width, height) => {
+    const fit = fitScene(width, height);
+    for (const tile of [{ x: 0, y: 0 }, { x: 7, y: 11 }, { x: 3, y: 5 }]) {
+      const panel = fighterPreviewPlacement(tileCentre(tile), { width, height });
+      const top = panel.top ?? height - panel.bottom! - panel.maxHeight;
+      expect(panel.left).toBeGreaterThanOrEqual(8);
+      expect(panel.left + panel.width).toBeLessThanOrEqual(width - 8);
+      expect(top).toBeGreaterThanOrEqual(7.99);
+      expect(top + panel.maxHeight).toBeLessThan(fit.y + ownPlate.y * fit.scale);
+      expect(panel.maxHeight).toBeGreaterThanOrEqual(300);
+    }
+  });
+  it("suppresses the release tap after inspection or cancellation", () => {
     const origin = tileCentre({ x: 0, y: 0 });
-    const panel = fighterPreviewPlacement(origin);
-    expect(panel.x).toBeGreaterThanOrEqual(0);
-    expect(panel.y).toBeGreaterThanOrEqual(0);
-    expect(panel.y + fighterPreviewSize.height).toBeLessThan(origin.y);
     expect(isTap("preview", false, origin, origin)).toBe(false);
     expect(isTap("moved", false, origin, origin)).toBe(false);
     expect(isTap("pending", true, origin, origin)).toBe(false);

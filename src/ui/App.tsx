@@ -16,7 +16,8 @@ import { MatchSide } from "./MatchSide";
 import { Symbol } from "./Symbol";
 import { UnitActions } from "./UnitActions";
 import { PixiMatch } from "./pixi/PixiMatch";
-import { abilityForecast, attackForecast, canConfirm, cancelVibration, fighterAvailability, hapticPreference, knockoutVictimIds, nextReadyFighter, playbackFrame, temporaryStatusDetails, vibrate } from "./pixi/matchFeedback";
+import { abilityForecast, attackForecast, canConfirm, cancelVibration, hapticPreference, knockoutVictimIds, nextReadyFighter, playbackFrame, temporaryStatusDetails, vibrate } from "./pixi/matchFeedback";
+import { fighterReadout } from "./pixi/fighterReadout";
 import type { MatchTile, SceneControl } from "./pixi/model";
 
 const eventLabels = { move: "Movement", shot: "Attack", damage: "Damage", knockout: "Knockout", card: "Card", setup: "Opening setup", ability: "Ability" };
@@ -126,6 +127,8 @@ export default function App() {
   const choosingRetreat = !!draft?.retreatFrom && editStep === undefined;
   const retreat = choosingRetreat && selected ? retreatPaths(draft.retreatFrom!, selected) : undefined;
   const ghost = origin && selected && !same(origin, selected) ? origin : undefined;
+  const cardGhost = definition?.effect.type === "deploy" && proposal
+    ? proposal.state.units.find(({ id }) => id === proposal.unit?.id) ?? proposal.unit : undefined;
   const movement = useMemo(
     () => frozen || choosingRetreat || chargeOnly || editedAttack ? null
       : origin && (pixi || stage === "move") ? movementPaths(battle, origin) : null,
@@ -384,19 +387,17 @@ export default function App() {
     const available = !!unit && isAvailable(shown, unit.id);
     const active = !!unit && unit.id === selected?.id;
     const completed = !!unit && shown.completed.includes(unit.id);
-    const temporaryStatuses = unit ? temporaryStatusDetails(shown, unit) : [];
     const traits = unit && fighterTraits(shown, unit);
+    const readout = unit && fighterReadout(shown, unit, traits);
     const previewStatuses = [...new Set(predictedStatuses.flatMap((entry) =>
       entry.status && entry.actions.some(({ to }) => same(p, to)) ? [entry.status.kind] : [],
     ))];
     return {
       p, unit, obstacle, deployment, move, retreat: retreatTile, charge, attack, firingTile, targetNow, targetLater, previewHit, cardTile, cardPreviewTile, waiting, available, active, completed,
-      availability: unit && (active && !resolving ? "Selected" : fighterAvailability(shown, unit)),
-      temporaryStatuses, previewStatuses,
-      traits,
+      previewStatuses, traits, readout,
       disabled: frozen || !!cardDrag || (cardDraft ? !cardTile : !(move || retreatTile || attack ||
         (active && choosingRetreat && !!draft?.choices?.retreat) || (available && !draft?.choices && editStep === undefined))),
-      label: `${coordinate(p)}${obstacle ? ", solid obstacle" : ""}${unit ? `, ${teamName(unit.player)} ${D[unit.kind].name}, Defence ${unit.defence}${isFrozen(unit) ? ", Frozen" : ""}${isEnsnared(unit) ? ", Ensnared" : ""}${traits?.protectedBy ? ", protected from direct attacks" : ""}` : ""}${retreatTile ? ", retreat available" : move ? ", move available" : attack ? ", attack available" : previewHit ? `, proposed attack, ${shot?.amount} damage` : targetNow ? ", in range from here" : targetLater ? ", attack possible after moving" : active ? ", active" : completed ? ", completed" : charge ? ", Charge ready" : available ? ", available" : waiting ? ", ready next turn" : ""}${cardTile ? ", legal card target" : ""}`,
+      label: `${coordinate(p)}${obstacle ? ", solid obstacle" : ""}${unit ? `, ${teamName(unit.player)} ${D[unit.kind].name}, Attack ${traits?.attributes.attack}, Defence ${unit.defence}${isFrozen(unit) ? ", Frozen" : ""}${isEnsnared(unit) ? ", Ensnared" : ""}${traits?.protectedBy ? ", protected from direct attacks" : ""}` : ""}${retreatTile ? ", retreat available" : move ? ", move available" : attack ? ", attack available" : previewHit ? `, proposed attack, ${shot?.amount} damage` : targetNow ? ", in range from here" : targetLater ? ", attack possible after moving" : active ? ", active" : completed ? ", completed" : charge ? ", Charge ready" : available ? ", available" : waiting ? ", ready next turn" : ""}${cardTile ? ", legal card target" : ""}`,
     };
   });
   function interactTile({ p, unit, move, retreat, attack, cardTile, disabled }: MatchTile) {
@@ -513,8 +514,8 @@ export default function App() {
           valid: legalCardTiles.has(key(cardDrag.target)) && !!proposal && !proposal.error,
         } : undefined,
         inspectingUnit: inspectedUnit, interactionBlocked: !!overlay,
-        selectedUnit: selected, ghost,
-        cardGhost: definition?.effect.type === "deploy" ? proposal?.unit : undefined,
+        selectedUnit: selected, ghost, ghostReadout: ghost && fighterReadout(battle, ghost),
+        cardGhost, cardGhostReadout: cardGhost && proposal && fighterReadout(proposal.state, cardGhost),
         cardObstacle: definition?.effect.type === "barricade" && proposal ? cardTarget : undefined,
         route: !editedAttack && draft?.movement.length ? [draft.movement[0].actions[0].from, ...draft.movement.map((entry) => entry.actions[0].to)] : undefined,
         retreatRoute: choosingRetreat && draft?.retreatMovement?.length ? [draft.retreatMovement[0].actions[0].from,
@@ -552,6 +553,12 @@ export default function App() {
         },
         onInspectUnit: (unit) => {
           if (!overlay) setInspectedUnitId((previous) => previous === unit.id ? undefined : unit.id);
+        },
+        inspectVision: (unit) => attackVision(shown, unit),
+        inspectProjection: (unit) => {
+          if (resolving || !proposal?.ready) return undefined;
+          const projected = proposal.state.units.find(({ id }) => id === unit.id);
+          return projected && fighterReadout(proposal.state, projected);
         },
         onDrag: (cardId, point, target) => {
           if (frozen || draft || overlay) return;

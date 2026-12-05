@@ -77,10 +77,16 @@ PixiJS uses those records for preview, trigger playback and joint knockout frame
 
 Review single-target tie-breaks, priority rules for conflicting effects, wave aura timing, movement budgeting and same-kind aura grants before using them as permanent rules. More complex manual targeting, final hostile Rally ordering, more precise cycle diagnostics and conditional Defence remain open. Continuously modifying Defence and advanced formation-building AI are outside this phase. The bounded AI smoke matches check resolution and turn completion. They do not establish balance. The temporary deck values are for playtesting. Standard card designs and balance are separate decisions.
 
+## Phase 6A battlefield readouts
+
+- PixiJS fighters show effective Attack and current Defence throughout planning and playback. A chevron marks changes from permanent Attack. The existing availability marks remain separate.
+- The engine's trait evaluator exposes contributing Enrage and aura modifiers, their selected aura sources, attribute floors, the Ensnare cap and the source of ability suppression. Equal-strength aura ties show the first provider in the existing row-major ordering. This readout does not affect resolution.
+- The arena and inspection share vector symbols for all thirteen mechanics. The compact arena rail shows up to three badges, or two and an overflow count. Active effects take priority over possessed abilities. Hold any fighter for full details, drag vertically while holding to scroll a longer panel, or use **Inspect** in Accessible match controls. Inspection leaves the tactical plan intact.
+- Inspection lists actual ability origins, current effects and team-turn expiry. It identifies aura sources and ability grantors when the current state still identifies them. Existing Shield and temporary status records do not store who applied them. Changed fighter details from a valid card proposal are labelled **Card preview**. Combat playback uses the board of the current event.
+- Aura inspection shows the surrounding tiles and marks recipients with active effects from the focused source. Inspection outside a tactical plan also shows unobstructed attack tiles using the current effective Range. During planning the existing targeting and forecast overlays take priority.
+
 ## Deferred presentation requirements
 
 - Higher overall visual fidelity.
-- Permanently visible effective Attack and current Defence on battlefield fighters.
-- Compact ability and status indicators.
-- Improved tactical information hierarchy.
+- Further tactical information hierarchy and richer card presentation.
 - Premium card and battlefield presentation.

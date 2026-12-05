@@ -1,40 +1,11 @@
 import { Container, FillGradient, Graphics, Text } from "pixi.js";
-import { abilityDescription, hasShield } from "../../engine/abilities";
-import type { FighterTraits } from "../../engine/auras";
-import { auraNotes } from "./matchFeedback";
+import { abilityDescription } from "../../engine/abilities";
 import { cardDefinition } from "../../engine/cardDefinitions";
-import { teamName, UNIT_DEFINITIONS } from "../../engine/config";
-import type { CardInstance, Player, Unit } from "../../engine/types";
-import { arena, arenaFrame, cardPreviewSize, dockRail, fighterPreviewSize, sceneHeight, sceneWidth, type Bounds } from "./layout";
+import type { CardInstance, Player } from "../../engine/types";
+import { arena, arenaFrame, cardPreviewSize, dockRail, sceneHeight, sceneWidth, type Bounds } from "./layout";
 
 export const color = { black: 0x100e13, red: 0xed263d, steel: 0x36343b, white: 0xe4dfd9, muted: 0xaaa3a6, ready: 0xffdf79 };
 export const teamColor: Record<Player, number> = { blue: 0x37e4ed, red: 0xff42b5 };
-
-export function fighterInspection(unit: Unit, traits: FighterTraits, availability: string, temporaryStatuses: string[]) {
-  const tint = teamColor[unit.player];
-  const { width } = fighterPreviewSize;
-  const descriptions = [...temporaryStatuses, ...auraNotes(traits), ...traits.abilities.map(({ definition }) => abilityDescription(definition))];
-  const abilities = label(descriptions.join("\n"), 11, color.white, "600");
-  abilities.position.set(11, 69);
-  abilities.style.wordWrap = true;
-  abilities.style.wordWrapWidth = width - 22;
-  const height = descriptions.length ? 78 + abilities.height : fighterPreviewSize.height;
-  const node = new Container();
-  const background = plate(new Graphics(), 2, 3, width, height, 8).fill({ color: 0, alpha: 0.65 });
-  plate(background, 0, 0, width, height, 8).fill(0x18161f).stroke({ color: tint, width: 1.2 });
-  background.rect(11, 4, width - 17, 1).fill({ color: tint, alpha: 0.45 });
-  const name = label(UNIT_DEFINITIONS[unit.kind].name.toUpperCase(), 16);
-  name.position.set(11, 9);
-  const status = label([teamName(unit.player), availability, hasShield(unit) && "Shield", traits.enraged && "Enraged"]
-    .filter(Boolean).join(" · ").toUpperCase(), 10, tint);
-  status.position.set(11, 30);
-  const { movement, range, attack } = traits.attributes;
-  const stats = label(`MOV ${movement}   RNG ${range}   ATK ${attack}   DEF ${unit.defence}/${unit.maxDefence}`, 12);
-  stats.position.set(11, 49);
-  node.addChild(background, name, status, stats);
-  node.addChild(abilities);
-  return { node, height };
-}
 
 export function label(text: string, size: number, fill = color.white, weight: "600" | "800" | "900" = "800") {
   return new Text({

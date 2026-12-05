@@ -121,6 +121,82 @@
 .pixi-access button {
   margin: 3px;
 }
+.fighter-inspection {
+  --fighter-team: var(--cyan);
+  position: absolute;
+  z-index: 3;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  background: #19171e;
+  color: var(--chrome);
+  border: 1px solid #5c575f;
+  border-top: 2px solid var(--fighter-team);
+  box-shadow: 0 5px 16px #000b;
+  padding: 8px 10px;
+  font: 400 12px/1.32 system-ui, sans-serif;
+}
+.fighter-inspection[data-team="Magenta"] { --fighter-team: var(--magenta); }
+.fighter-inspection[data-gesture="hold"] { pointer-events: none; }
+.fighter-inspection-identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fighter-team);
+  margin-bottom: 5px;
+}
+.fighter-inspection-identity > svg {
+  width: 34px;
+  height: 34px;
+  background: #100e13;
+  border: 1px solid #53505a;
+}
+.fighter-inspection h2, .fighter-inspection h3, .fighter-inspection p,
+.fighter-inspection dl, .fighter-inspection dd, .fighter-inspection ul { margin: 0; }
+.fighter-inspection h2 { font-size: 18px; line-height: 1.08; text-transform: uppercase; }
+.fighter-inspection h3 {
+  margin-top: 6px;
+  color: #ded5dc;
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.fighter-inspection-identity button {
+  margin-left: auto;
+  width: 44px;
+  min-height: 44px;
+  font-size: 22px;
+}
+.fighter-inspection-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.fighter-inspection-stats div { padding: 2px 2px 3px; text-align: center; background: #26232c; border-top: 1px solid #615b66; }
+.fighter-inspection-stats dt { font-size: 11px; }
+.fighter-inspection-stats dd { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.fighter-inspection-stats [data-stat="attack"] { color: #ffa3a2; border-color: #a35a63; }
+.fighter-inspection-stats [data-stat="defence"] { color: #d3e8ff; border-color: #7797ba; }
+.fighter-inspection-stats small { font-size: 12px; font-weight: 600; }
+.fighter-inspection-breakdown, .fighter-inspection-list { padding: 0; list-style: none; }
+.fighter-inspection .fighter-inspection-breakdown { padding-top: 4px; color: #dfd5df; }
+.fighter-inspection-list li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: start;
+  gap: 5px;
+  padding: 2px 0;
+  border-top: 1px solid #35313b;
+}
+.fighter-mechanic-icon { width: 14px; height: 14px; margin-top: 1px; color: #bdb2c1; }
+.fighter-inspection [data-tone="benefit"] .fighter-mechanic-icon { color: #b5e6b4; }
+.fighter-inspection [data-tone="active"] .fighter-mechanic-icon { color: #ffbe7b; }
+.fighter-inspection [data-tone="harm"] .fighter-mechanic-icon { color: #ffb28c; }
+.fighter-inspection [data-tone="status"] .fighter-mechanic-icon { color: #c1dafe; }
+.fighter-inspection [data-tone="suppressed"] .fighter-mechanic-icon,
+.fighter-inspection-state { color: #e1c2fa; }
+.fighter-inspection-description { color: #e0d5df; }
+.fighter-inspection-origin, .fighter-inspection-empty { color: #bfb4bf; }
 :root {
   --accent: #a9fa76;
   --brand: #ED263D;

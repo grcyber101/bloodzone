@@ -1,6 +1,7 @@
 import type { Battle, CardInstance, MatchWinner, Player, Position, ResolutionEvent, Unit } from "../../engine/types";
 import type { TemporaryStatusKind } from "../../engine/statuses";
 import type { FighterTraits } from "../../engine/auras";
+import type { FighterReadout } from "./fighterReadout";
 
 export type MatchTile = {
   p: Position;
@@ -21,10 +22,9 @@ export type MatchTile = {
   available: boolean;
   active: boolean;
   completed: boolean;
-  availability?: string;
-  temporaryStatuses: string[];
   previewStatuses: TemporaryStatusKind[];
   traits?: FighterTraits;
+  readout?: FighterReadout;
   disabled: boolean;
   label: string;
 };
@@ -54,7 +54,9 @@ export type SceneMatch = {
   cardAim?: { tile: Position; valid: boolean };
   selectedUnit?: Unit;
   ghost?: Unit;
+  ghostReadout?: FighterReadout;
   cardGhost?: Unit;
+  cardGhostReadout?: FighterReadout;
   cardObstacle?: Position;
   route?: Position[];
   retreatRoute?: Position[];
@@ -85,6 +87,8 @@ export type SceneMatch = {
   onDismiss: () => void;
   onAbortGesture: () => void;
   onInspectUnit: (unit: Unit) => void;
+  inspectVision: (unit: Unit) => Position[];
+  inspectProjection: (unit: Unit) => FighterReadout | undefined;
   onDrag: (cardId: string, point: Position, target?: Position) => void;
   onDrop: (cardId: string, target?: Position) => void;
   onFallback: () => void;

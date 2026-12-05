@@ -1,14 +1,13 @@
 import type { PointerEvent } from "react";
 import { abilityDescription } from "../engine/abilities";
-import { effectiveAttribute } from "../engine/auras";
 import { cardDefinition } from "../engine/cardDefinitions";
 import { coordinate, teamName, UNIT_DEFINITIONS as D } from "../engine/config";
 import type { Battle, CardDefinitionId, CardInstance, Player, Unit } from "../engine/types";
 import { Symbol } from "./Symbol";
+import { fighterReadout } from "./pixi/fighterReadout";
 
 const stats = [
-  ["movement", "Movement", "Mov"], ["range", "Range", "Rng"],
-  ["attack", "Attack", "Atk"], ["defence", "Defence", "Def"],
+  ["movement", "Movement", "Mov"], ["range", "Range", "Rng"], ["attack", "Attack", "Atk"],
 ] as const;
 
 type MatchSideProps = {
@@ -33,6 +32,7 @@ const cardNames: Record<CardDefinitionId, string> = {
 
 export function MatchSide({ battle, team, unit, actions, count, hand, selectedCard, onCard, onCardPointerDown, locked, opponent, onTurn }: MatchSideProps) {
   const selected = selectedCard && cardDefinition(selectedCard);
+  const readout = unit && fighterReadout(battle, unit);
   const attributes = unit ?? (selected?.effect.type === "deploy" ? selected.effect.attributes : undefined);
   const kind = unit?.kind ?? (selected?.effect.type === "deploy" ? selected.effect.kind : undefined);
   return (
@@ -50,18 +50,20 @@ export function MatchSide({ battle, team, unit, actions, count, hand, selectedCa
             {kind && <Symbol kind={kind} />}
             <div>
               <h3>{selected?.name ?? (unit && D[unit.kind].name)}</h3>
-              <span>{selected ? `${selected.category} · ${selected.cost}` : unit && coordinate(unit)}</span>
+              <span>{selected ? `${selected.category} · ${selected.cost}` : unit && readout && `${coordinate(unit)} · ${readout.availability}`}</span>
             </div>
           </div>
         )}
         {attributes && (
           <dl className="unit-stats">
-            {stats.map(([field, label, abbreviation]) => (
+            {stats.map(([field, label, abbreviation], i) => (
               <div key={field}>
                 <dt><abbr title={label}>{abbreviation}</abbr></dt>
-                <dd>{unit ? field === "defence" ? `${unit.defence}/${unit.maxDefence}` : effectiveAttribute(battle, unit, field) : attributes[field]}</dd>
+                <dd>{readout?.attributes[i].value ?? attributes[field]}</dd>
               </div>
             ))}
+            <div><dt><abbr title="Defence">Def</abbr></dt>
+              <dd>{readout ? `${readout.defence}/${readout.maxDefence}` : attributes.defence}</dd></div>
           </dl>
         )}
       </section>

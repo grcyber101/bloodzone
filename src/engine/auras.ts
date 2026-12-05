@@ -36,14 +36,21 @@ export function fighterTraits(battle: Board, unit: Readonly<Unit>) {
   const grants = new Map<AbilityDefinition["kind"], AbilityEntry>();
   const positive = { movement: 0, range: 0, attack: 0 };
   const negative = { ...positive };
+  const inspireSources: Partial<Record<NumericAttribute, Readonly<Unit>>> = {};
+  const fearSources: typeof inspireSources = {};
   for (const influence of incoming) {
     const { source, ability } = influence;
     if (ability.kind === "cover") continue;
     const modifier = ability.aura;
     if (modifier.type === "attribute") {
       const { amount, attribute } = modifier;
-      if (amount > 0) positive[attribute] = Math.max(positive[attribute], amount);
-      else negative[attribute] = Math.min(negative[attribute], amount);
+      if (amount > positive[attribute]) {
+        positive[attribute] = amount;
+        inspireSources[attribute] = source;
+      } else if (amount < negative[attribute]) {
+        negative[attribute] = amount;
+        fearSources[attribute] = source;
+      }
     } else if (modifier.type === "suppress") {
       if (!suppressed.has(modifier.ability)) suppressed.set(modifier.ability, influence);
     } else if (!grants.has(modifier.ability.kind)) {
@@ -74,16 +81,25 @@ export function fighterTraits(battle: Board, unit: Readonly<Unit>) {
     attack: positive.attack + negative.attack,
   };
   const attributes = { movement: unit.movement, range: unit.range, attack: unit.attack };
+  const enrage = { movement: 0, range: 0, attack: 0 };
   if (enraged) for (const { definition } of enrageSources) {
     if (definition.kind === "enrage" && definition.modifier.type === "attribute")
-      attributes[definition.modifier.attribute] += definition.modifier.amount;
+      enrage[definition.modifier.attribute] += definition.modifier.amount;
   }
-  for (const attribute of ["movement", "range", "attack"] as const)
-    attributes[attribute] = Math.max(attribute === "range" ? 1 : 0, attributes[attribute] + modifiers[attribute]);
+  const floor = { movement: 0, range: 0, attack: 0 };
+  for (const attribute of ["movement", "range", "attack"] as const) {
+    const adjusted = attributes[attribute] + enrage[attribute] + modifiers[attribute];
+    attributes[attribute] = Math.max(attribute === "range" ? 1 : 0, adjusted);
+    floor[attribute] = attributes[attribute] - adjusted;
+  }
+  const uncappedMovement = attributes.movement;
   attributes.movement = limitMovement(unit, attributes.movement);
   const protectedBy = !auraSources(unit).some(({ kind }) => kind === "cover")
     ? incoming.find(({ ability }) => ability.kind === "cover")?.source : undefined;
-  return { attributes, abilities, enraged, incoming, modifiers, protectedBy, suppressedAbilities };
+  return {
+    attributes, abilities, enraged, incoming, modifiers, protectedBy, suppressedAbilities, suppressed,
+    breakdown: { enrage, positive, negative, inspireSources, fearSources, floor, ensnare: attributes.movement - uncappedMovement },
+  };
 }
 
 export const activeAbilities = (battle: Board, unit: Readonly<Unit>) =>

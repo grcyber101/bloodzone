@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
-import { abilityDescription, hasShield } from "../../engine/abilities";
-import { auraNotes } from "./matchFeedback";
+import { abilityDescription } from "../../engine/abilities";
 import { cardAllowedInPhase, cardDefinition } from "../../engine/cardDefinitions";
-import { UNIT_DEFINITIONS } from "../../engine/config";
 import type { Position } from "../../engine/types";
-import { arenaTile, cardGestureDirection, isTap, sameCanvasBounds, scenePoint, skimCardIndex, tapWithinSlop, type CanvasBounds } from "./layout";
+import { arenaTile, cardGestureDirection, fighterPreviewPlacement, isTap, sameCanvasBounds, scenePoint, skimCardIndex, tapWithinSlop, tileCentre, type CanvasBounds } from "./layout";
+import { FighterInspection } from "./FighterInspection";
 import type { CardPeek, FighterPeek, SceneMatch } from "./model";
 import type { createMatchScene } from "./scene";
 
 type Scene = Awaited<ReturnType<typeof createMatchScene>>;
 type Press = {
   id: number; origin: Position; bounds: CanvasBounds; card?: string; control?: string; timer?: number;
+  scrollY: number;
   mode: "pending" | "preview" | "skim" | "drag" | "moved";
 };
 const inspectionDelay = 175;
@@ -20,8 +20,11 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
   const scene = useRef<Scene | null>(null);
   const recent = useRef(match);
   const press = useRef<Press | null>(null);
+  const inspectionTrigger = useRef<HTMLButtonElement>(null);
+  const inspectionPanel = useRef<HTMLElement>(null);
   const [peek, setPeek] = useState<CardPeek | null>(null);
   const [fighterPeek, setFighterPeek] = useState<FighterPeek | null>(null);
+  const [accessiblePeek, setAccessiblePeek] = useState<FighterPeek | null>(null);
   const [renderer, setRenderer] = useState<"loading" | "ready" | "failed">("loading");
 
   const abortPress = useCallback(() => {
@@ -34,16 +37,22 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
     }
     setPeek(null);
     setFighterPeek(null);
+    setAccessiblePeek(null);
     const match = recent.current;
     if (gesture?.mode === "drag" || match.drag || match.inspectingUnit) match.onAbortGesture();
   }, []);
 
+  const closeInspection = useCallback(() => {
+    setAccessiblePeek(null);
+    requestAnimationFrame(() => inspectionTrigger.current?.focus({ preventScroll: true }));
+  }, []);
+
   useLayoutEffect(() => {
     recent.current = match;
-    const blocked = match.interactionBlocked || match.resolving;
-    if (blocked && (press.current || peek || fighterPeek || match.drag || match.inspectingUnit)) abortPress();
-    scene.current?.sync(match, blocked ? null : peek, blocked ? null : fighterPeek);
-  }, [match, peek, fighterPeek, abortPress]);
+    const blocked = match.interactionBlocked || match.resolving || !!match.handover;
+    if (blocked && (press.current || peek || fighterPeek || accessiblePeek || match.drag || match.inspectingUnit)) abortPress();
+    scene.current?.sync(match, blocked ? null : peek, blocked ? null : fighterPeek ?? accessiblePeek);
+  }, [match, peek, fighterPeek, accessiblePeek, abortPress]);
 
   useEffect(() => {
     const element = host.current!;
@@ -103,13 +112,17 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
   function pointerDown(event: PointerEvent) {
     const stage = scene.current;
     if (!stage || match.interactionBlocked || event.target !== stage.canvas || !event.isPrimary || event.button !== 0 || press.current) return;
+    if (accessiblePeek) {
+      closeInspection();
+      return;
+    }
     const bounds = stage.canvas.getBoundingClientRect();
     const origin = point(event, bounds);
     const control = stage.controlAt(origin)?.label;
     const card = control || match.cardsLocked ? undefined : stage.cardAt(origin);
     const tile = !control && !card && arenaTile(origin, match.width, match.height);
     const fighter = tile ? match.tiles[tile.y * match.width + tile.x].unit : undefined;
-    const gesture: Press = { id: event.pointerId, origin, bounds, card, control, mode: "pending" };
+    const gesture: Press = { id: event.pointerId, origin, bounds, card, control, scrollY: event.clientY, mode: "pending" };
     press.current = gesture;
     stage.canvas.setPointerCapture(event.pointerId);
     if (card || (fighter && !match.resolving)) gesture.timer = window.setTimeout(() => {
@@ -127,6 +140,10 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
     if (!gesture || !stage || gesture.id !== event.pointerId || match.interactionBlocked || !pressFitsCanvas(gesture, stage.canvas)) return;
     const cursor = point(event, gesture.bounds);
     if (!gesture.card) {
+      if (gesture.mode === "preview" && inspectionPanel.current) {
+        inspectionPanel.current.scrollTop += gesture.scrollY - event.clientY;
+        gesture.scrollY = event.clientY;
+      }
       if (gesture.mode === "pending" && !tapWithinSlop(gesture.origin, cursor)) {
         window.clearTimeout(gesture.timer);
         gesture.mode = "moved";
@@ -206,8 +223,14 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
   const inspectedCard = match.hand.find((card) => card.id === (peek?.cardId ?? match.selectedCardId));
   const inspectedDefinition = inspectedCard && cardDefinition(inspectedCard);
   const attributes = inspectedDefinition && inspectedDefinition.effect.type === "deploy" ? inspectedDefinition.effect.attributes : undefined;
-  const fighter = match.inspectingUnit ?? match.selectedUnit;
-  const fighterTile = match.tiles.find((tile) => fighter && tile.unit?.id === fighter.id);
+  const inspected = fighterPeek ?? accessiblePeek;
+  const fighterTile = inspected && !match.resolving && !match.interactionBlocked && !match.handover
+    ? match.tiles.find(({ unit }) => unit?.id === inspected.unitId) : undefined;
+  const projected = fighterTile?.unit && match.inspectProjection(fighterTile.unit);
+  const differs = !!projected && JSON.stringify(projected) !== JSON.stringify(fighterTile?.readout);
+  const inspectionStyle = inspected && host.current && fighterPreviewPlacement(inspected.origin, {
+    width: host.current.clientWidth, height: host.current.clientHeight,
+  });
 
   return (
     <section ref={host} className="pixi-host" aria-label="PixiJS match" data-renderer={renderer}
@@ -223,7 +246,11 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
       </div>}
       {renderer === "ready" && <>
         <div className="sr-only" role="status">{match.turnLabel}. {match.status}</div>
-        <details className="pixi-access">
+        {fighterTile?.unit && fighterTile.readout && inspectionStyle && <FighterInspection
+          key={fighterTile.unit.id} readout={differs ? projected : fighterTile.readout} kind={fighterTile.unit.kind}
+          selected={fighterTile.active} projected={differs} panel={inspectionPanel}
+          style={inspectionStyle} close={accessiblePeek ? closeInspection : undefined} />}
+        <details className="pixi-access" hidden={!!accessiblePeek}>
           <summary>Accessible match controls</summary>
           <p>{match.turnLabel} · {match.ownActions} Actions, {match.ownUnits} fighters · Opponent {match.opposingActions} Actions, {match.opposingCount} cards, {match.opposingUnits} fighters.</p>
           <p>{match.status}</p>
@@ -233,13 +260,6 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
           {attributes && <p>Movement {attributes.movement} · Range {attributes.range} · Attack {attributes.attack} · Defence {attributes.defence}</p>}
           {inspectedDefinition?.effect.type === "deploy" && inspectedDefinition.effect.abilities?.map((ability, i) =>
             <p key={i}>{abilityDescription(ability)}</p>)}
-          {fighter && fighterTile?.traits && (
-            <p>{UNIT_DEFINITIONS[fighter.kind].name} · Movement {fighterTile.traits.attributes.movement} · Range {fighterTile.traits.attributes.range} · Attack {fighterTile.traits.attributes.attack} · Defence {fighter.defence}/{fighter.maxDefence} · {fighterTile.availability}
-              {hasShield(fighter) && " · Shield active"}{fighterTile.traits.enraged && " · Enraged"}
-              {fighterTile?.temporaryStatuses.map((status) => ` · ${status}`)}
-              {fighterTile.traits.abilities.map(({ definition }) => ` · ${abilityDescription(definition)}`)}
-              {auraNotes(fighterTile.traits).map((note) => ` · ${note}`)}</p>
-          )}
           {match.hand.map((instance) => {
             const { id } = instance;
             const card = cardDefinition(instance);
@@ -251,8 +271,11 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
           {match.tiles.filter((tile) => !tile.disabled).map((tile) => (
             <button type="button" key={tile.label} onClick={() => match.onTile(tile)}>{tile.label}</button>
           ))}
-          {!match.resolving && match.tiles.map((tile) => tile.unit && (
-            <button type="button" key={tile.unit.id} onClick={() => match.onInspectUnit(tile.unit!)}>Inspect {tile.label}</button>
+          {!match.resolving && !match.interactionBlocked && !match.handover && match.tiles.map((tile) => tile.unit && (
+            <button type="button" key={tile.unit.id} onClick={(event) => {
+              inspectionTrigger.current = event.currentTarget;
+              setAccessiblePeek({ unitId: tile.unit!.id, origin: tileCentre(tile.p) });
+            }}>Inspect {tile.label}</button>
           ))}
           {match.cycleFighter && <button type="button" onClick={match.cycleFighter.run}>{match.cycleFighter.label}</button>}
           {[...match.controls, match.turnControl].map((control) => (

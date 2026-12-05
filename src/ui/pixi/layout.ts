@@ -17,16 +17,22 @@ export const turnArea = {
 };
 export const cardFace = { x: -39, y: -59, width: 78, height: 111 };
 export const cardPreviewSize = { width: 256, height: 342 };
-export const fighterPreviewSize = { width: 242, height: 76 };
 export const cycleArea = { ...ownPlate, width: ownPlate.width - 64 };
 
-export function fighterPreviewPlacement(origin: Position, height = fighterPreviewSize.height): Position {
-  const { width } = fighterPreviewSize;
-  const above = origin.y - height - 32;
-  return {
-    x: Math.max(8, Math.min(sceneWidth - width - 8, origin.x - width / 2)),
-    y: above >= 0 ? above : Math.min(ownPlate.y - height - 8, origin.y + 26),
-  };
+export function fighterPreviewPlacement(origin: Position, viewport: { width: number; height: number }) {
+  const fit = fitScene(viewport.width, viewport.height);
+  const width = Math.min(420, viewport.width - 16);
+  const x = Math.max(8, Math.min(viewport.width - width - 8, fit.x + origin.x * fit.scale - width / 2));
+  const focusY = fit.y + origin.y * fit.scale;
+  const bottom = Math.min(viewport.height - 8, fit.y + ownPlate.y * fit.scale - 5);
+  const gap = arena.tile * fit.scale / 2 + 4;
+  const preferredSpace = 320;
+  const below = bottom - focusY - gap;
+  const above = focusY - gap - 8;
+  if (above >= preferredSpace) return { left: x, width, bottom: viewport.height - focusY + gap, maxHeight: above };
+  if (below >= preferredSpace) return { left: x, width, top: focusY + gap, maxHeight: below };
+  // Centre rows need the room above the dock, even if the panel overlaps part of the grid.
+  return { left: x, width, top: 8, maxHeight: Math.max(0, bottom - 8) };
 }
 
 export function cardPreviewPlacement(origin: Position) {
