@@ -41,16 +41,16 @@ function ScoreSparks() {
   );
 }
 
-function ScoreTeam({ team, count, phase, winner }: {
+function ScoreTeam({ team, count, warnLastFighter, winner }: {
   team: Player;
   count: number;
-  phase: Battle["phase"];
+  warnLastFighter: boolean;
   winner: MatchWinner | null;
 }) {
   const cyan = team === "blue";
   const state = count === 0 && winner === "draw" ? "draw"
     : count === 0 && winner && winner !== team ? "eliminated"
-    : phase === "combat" && !winner && count === 1 ? "danger" : "normal";
+    : warnLastFighter && count === 1 ? "danger" : "normal";
   const name = <span className="score-team-name">{cyan ? "Cyan" : "Magenta"}</span>;
   return (
     <span className={`score-team ${team}`} data-led-state={state} aria-hidden="true">
@@ -64,17 +64,19 @@ function ScoreTeam({ team, count, phase, winner }: {
   );
 }
 
-export function MatchScoreboard({ cyan, magenta, phase, winner }: {
+export function MatchScoreboard({ cyan, magenta, phase, winner, openingHandover }: {
   cyan: number;
   magenta: number;
   phase: Battle["phase"];
   winner: MatchWinner | null;
+  openingHandover?: boolean;
 }) {
+  const warnLastFighter = phase === "combat" && !winner && !openingHandover;
   return (
     <h1 className="match-scoreboard" aria-label={`Fighters on the board. Cyan ${cyan}, Magenta ${magenta}.`}>
-      <ScoreTeam team="blue" count={cyan} phase={phase} winner={winner} />
+      <ScoreTeam team="blue" count={cyan} warnLastFighter={warnLastFighter} winner={winner} />
       <span className="score-divider" aria-hidden="true" />
-      <ScoreTeam team="red" count={magenta} phase={phase} winner={winner} />
+      <ScoreTeam team="red" count={magenta} warnLastFighter={warnLastFighter} winner={winner} />
     </h1>
   );
 }

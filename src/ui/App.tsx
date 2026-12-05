@@ -45,7 +45,8 @@ export default function App() {
   const [resolutionError, setResolutionError] = useState<string>();
   const [cardDrag, setCardDrag] = useState<CardDrag | null>(null);
   const [inspectedUnitId, setInspectedUnitId] = useState<string>();
-  const [handover, setHandover] = useState<Player | null>(null);
+  const [pendingHandover, setHandover] = useState<{ team: Player; opening: boolean } | null>(null);
+  const handover = pendingHandover?.team ?? null;
   const [draft, setDraft] = useState<EditableDraft | null>(null);
   const [editStep, setEditStep] = useState<"move" | number>();
   const [manual, setManual] = useState(false);
@@ -214,7 +215,7 @@ export default function App() {
     }
     if (result.state !== battle) setInspectedUnitId(undefined);
     if (manual && result.state !== battle && (action.type === "commit-setup" || action.type === "end-turn"))
-      setHandover(result.state.activeTeam);
+      setHandover({ team: result.state.activeTeam, opening: action.type === "commit-setup" });
     beginPlayback(result, setBattle, setPlayback);
   }
 
@@ -485,7 +486,8 @@ export default function App() {
       onLostPointerCapture={(event) => finishCardPress(event, false)}>
       <header className={rallyFocus ? "match-header rally-focus-header" : "match-header"}>
         {pixi && <span className="live-bug"><i aria-hidden="true" /> LIVE</span>}
-        {pixi ? <MatchScoreboard cyan={cyanCount} magenta={magentaCount} phase={battle.phase} winner={battle.winner} /> : <div className="brand">
+        {pixi ? <MatchScoreboard cyan={cyanCount} magenta={magentaCount} phase={battle.phase} winner={battle.winner}
+          openingHandover={pendingHandover?.opening} /> : <div className="brand">
           <h1 className="wordmark">BLOODZONE</h1>
           <p className="brand-tagline">PRIME TIME. NO MERCY.</p>
         </div>}

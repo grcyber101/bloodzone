@@ -23,6 +23,15 @@ describe("LED scoreboard", () => {
     expect(markup).not.toContain("score-sparks");
   });
 
+  it("keeps the opening scoreboard steady until the first player accepts the handover", () => {
+    const handover = renderToStaticMarkup(
+      <MatchScoreboard cyan={1} magenta={1} phase="combat" winner={null} openingHandover />,
+    );
+    expect(handover.match(/data-led-state="normal"/g)).toHaveLength(2);
+    expect(handover).not.toContain('data-led-state="danger"');
+    expect(render(1, 1, "combat").match(/data-led-state="danger"/g)).toHaveLength(2);
+  });
+
   it("sparks only on the eliminated side after a declared win", () => {
     for (const [cyan, magenta, winner, loser] of [[1, 0, "blue", "red"], [0, 1, "red", "blue"]] as const) {
       const markup = render(cyan, magenta, "complete", winner);
