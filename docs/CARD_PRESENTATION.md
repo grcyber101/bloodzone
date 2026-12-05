@@ -2,7 +2,9 @@
 
 `src/ui/pixi/cardPresentation.ts` maps engine card definitions and fighter readouts to display data. `cardArt.ts` renders the hand, drag preview and both kinds of enlarged inspection with the same 240×342 PixiJS template. It owns the portrait window, nameplate, rules area and four attribute positions. Card cost, ability text and attributes remain live data. The arena uses a square frame with the same portrait source and the Attack and Defence crests.
 
-Cards in hand use printed attributes. Deployed inspections use the effective attributes and effects from the current or projected board. The arena follows each playback event and continues to animate remaining Defence. A supplemental, scrollable inspection area holds team, availability, maximum Defence and effect details. The existing keyboard and touch inspection paths use the same information.
+Cards in hand use printed attributes. Deployed inspections use the effective attributes and effects from the current or projected board. The arena follows each playback event and continues to animate remaining Defence. The visual inspection supplement appears only for battlefield context. It shows relevant availability, maximum Defence after damage, active effects and their sources, and modifier arithmetic. The accessible inspection keeps the full card text available to screen readers, with a separate close button and a scrollable context area when needed.
+
+Compact fighters use simplified, high-contrast Attack and Defence shields with live numerals. Status and availability marks sit inside the tile footprint, and the damage forecast looks for open space beside its target before using an edge of the board.
 
 ## Replacing graphical assets
 

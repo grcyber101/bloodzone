@@ -49,18 +49,18 @@ const fighterRulesTop = 195;
 const fighterCrestTop = 266;
 const fighterCrestHeight = 68;
 
-function crest(textures: CardTextures, kind: Crest, value: number, x: number, y: number, width: number, height: number, fullSize: boolean) {
+function crest(textures: CardTextures, kind: Crest, value: number, x: number, y: number, width: number, height: number) {
   const node = new Container({ x, y });
   const backing = sprite(textures.panels[`crest-${kind}`], 0, 0, width, height);
   const cost = kind === "cost";
   const numeralColor = cost ? 0xb7faff : 0xfff5e9;
-  const number = label(String(value), fullSize ? 33 : 16.5, numeralColor, "900");
-  number.style.fontFamily = fullSize && !cost ? "Arial Black, Impact, system-ui, sans-serif" : "Impact, Arial Narrow, system-ui, sans-serif";
-  if (fullSize && !cost) number.style.fontStyle = "italic";
-  number.style.stroke = { color: 0x0a0710, width: fullSize ? 1.5 : 1.4 };
+  const number = label(String(value), 33, numeralColor, "900");
+  number.style.fontFamily = !cost ? "Arial Black, Impact, system-ui, sans-serif" : "Impact, Arial Narrow, system-ui, sans-serif";
+  if (!cost) number.style.fontStyle = "italic";
+  number.style.stroke = { color: 0x0a0710, width: 1.5 };
   number.anchor.set(0.5);
-  number.position.set(width * 0.5, height * (cost ? 0.44 : fullSize ? 0.58 : 0.68));
-  if (fullSize && !cost) number.scale.x = Math.min(1, width * 0.69 / number.width);
+  number.position.set(width * 0.5, height * (cost ? 0.44 : 0.58));
+  if (!cost) number.scale.x = Math.min(1, width * 0.69 / number.width);
   node.addChild(backing, number);
   if (cost) {
     const tag = label("ACT", 8.6, numeralColor, "900");
@@ -166,7 +166,7 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
   code.anchor.set(0, 0.5);
   code.position.set(17, rulesTop - 18);
   code.visible = false;
-  node.addChild(title, code, crest(textures, "cost", card.cost, 1, 1, 62, 62, true).node);
+  node.addChild(title, code, crest(textures, "cost", card.cost, 1, 1, 62, 62).node);
   const type = label(card.category.toUpperCase(), 10, categoryTint, "900");
   type.style.letterSpacing = 1.9;
   type.anchor.set(1, 0);
@@ -176,7 +176,7 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
   node.addChild(typeBacking, type);
   node.addChild(abilityArtwork(card));
   if (card.attributes) statOrder.forEach((stat, i) => {
-    const badge = crest(textures, stat, card.attributes![stat], 7 + i * 57, fighterCrestTop, 55, fighterCrestHeight, true);
+    const badge = crest(textures, stat, card.attributes![stat], 7 + i * 57, fighterCrestTop, 55, fighterCrestHeight);
     const change = card.adjustments?.[stat];
     if (change) {
       badge.number.style.fill = change > 0 ? 0xc7ff95 : 0xecb5ff;
@@ -219,18 +219,41 @@ export function compactCard(textures: CardTextures, unit: Unit, readout?: Fighte
   const trim = new Graphics();
   const status = new Graphics();
   const portrait = sprite(textures.portraits[unit.kind].compact, -19, -19, 38, 38);
-  const frame = sprite(textures.panels["compact-frame"], -23, -24, 46, 46);
-  const outline = plate(new Graphics(), -21, -22, 42, 43, 5)
+  const frame = sprite(textures.panels["compact-frame"], -22, -22, 44, 44);
+  const outline = plate(new Graphics(), -20.5, -21, 41, 42, 5)
     .stroke({ color: teamColor[unit.player], width: 1.7 });
-  const defence = crest(textures, "defence", unit.defence, 0, 1, 23, 24, false);
-  const attack = crest(textures, "attack", readout?.attack ?? unit.attack, -23, 1, 23, 24, false);
+  const defence = compactCrest(12, unit.defence, 0x9ccdfa, 0x385f8a, 0x101d30);
+  const attack = compactCrest(-12, readout?.attack ?? unit.attack, 0xff9398, 0x9a3947, 0x2a101b);
   node.addChild(ring, portrait, frame, outline, status, attack.node, defence.node, trim);
   return { node, ring, status, trim, attack: attack.number, defence: defence.number };
 }
 
+function compactCrest(x: number, value: number, edge: number, rim: number, well: number) {
+  const node = new Container({ x, y: 12 });
+  const chrome = new Graphics().poly([0, -10.5, 10, -6.6, 8.2, 5, 0, 11, -8.2, 5, -10, -6.6])
+    .fill(rim).stroke({ color: 0x0a0810, width: 1.3 });
+  chrome.poly([0, -9.3, 8.7, -5.9, 7, 4.6, 0, 9.7, -7, 4.6, -8.7, -5.9])
+    .fill(well).stroke({ color: edge, width: 1.1 });
+  const number = label("", 18, 0xfff6e9, "900");
+  number.anchor.set(0.5);
+  number.y = -0.8;
+  number.style.fontFamily = "Impact, Arial Narrow, sans-serif";
+  updateCompactNumber(number, value);
+  node.addChild(chrome, number);
+  return { node, number };
+}
+
+export function updateCompactNumber(text: ReturnType<typeof label>, value: number) {
+  const digits = String(value);
+  if (text.text === digits) return;
+  text.text = digits;
+  text.scale.x = 1;
+  text.scale.x = Math.min(1, 15.5 / text.width);
+}
+
 export function drawStatusSymbol(g: Graphics, mechanic: keyof typeof mechanicIcons, x: number, y: number, tint: number) {
-  g.circle(x, y, 5.9).fill({ color: 0x18141e, alpha: 0.93 }).stroke({ color: tint, width: 1 });
-  traceMechanic(g, mechanic, x - 4, y - 4, 8, tint, 1);
+  g.circle(x, y, 4.8).fill(0x18141e).stroke({ color: tint, width: 0.85 });
+  traceMechanic(g, mechanic, x - 3.5, y - 3.5, 7, tint, 1);
 }
 
 function traceMechanic(g: Graphics, mechanic: keyof typeof mechanicIcons, x: number, y: number, size: number, tint: number, width: number) {

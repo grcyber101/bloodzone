@@ -33,7 +33,7 @@ export function fighterReadout(battle: Battle, unit: Unit, traits = fighterTrait
     return {
       field, label: attributeLabels[field], permanent: unit[field], value: traits.attributes[field],
       modifiers: adjustments.map(({ name, amount, source }) => ({
-        text: `${name} ${signed(amount)}`, source: source && sourceLabel(source),
+        amount, text: `${name} ${signed(amount)}`, source: source && sourceLabel(source),
       })),
     };
   });
@@ -47,7 +47,7 @@ export function fighterReadout(battle: Battle, unit: Unit, traits = fighterTrait
       : kind === "enrage" ? (traits.enraged ? "Active" : "Inactive")
       : kind === "shield" ? (shield ? "Active" : "No active Shield")
       : undefined;
-    return { kind, name, detail, origin: origins[origin], source: source && sourceLabel(source), status };
+    return { kind, name, detail, origin: origins[origin], provenance: origin, source: source && sourceLabel(source), status };
   });
 
   const effects: Effect[] = temporaryStatusReadout(battle, unit).map(({ kind, name, detail }) =>

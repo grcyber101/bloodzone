@@ -77,6 +77,25 @@ export function tileCentre(tile: Position): Position {
   return { x: arena.x + (tile.x + 0.5) * arena.tile, y: arena.y + (tile.y + 0.5) * arena.tile };
 }
 
+export function attackBadgePosition(target: Position, width: number, occupied: readonly Position[]): Position {
+  const half = width / 2;
+  const top = arena.y + 11;
+  const bottom = ownPlate.y - 11;
+  const clampX = (x: number) => Math.max(half + 6, Math.min(sceneWidth - half - 6, x));
+  const x = clampX(target.x);
+  const candidates = [
+    { x, y: target.y - 34 },
+    { x: clampX(target.x + half + 22), y: target.y },
+    { x: clampX(target.x - half - 22), y: target.y },
+    { x, y: target.y + 34 },
+  ];
+  const clear = (p: Position) => occupied.every((unit) => Math.abs(unit.x - p.x) >= half + 19 || Math.abs(unit.y - p.y) >= 29);
+  const farEdge = target.y < (top + bottom) / 2 ? bottom : top;
+  const edgePositions = [x, clampX(0), clampX(sceneWidth)].map((edgeX) => ({ x: edgeX, y: farEdge }));
+  return candidates.find((p) => p.y >= top && p.y <= bottom && clear(p))
+    ?? edgePositions.find(clear) ?? edgePositions[0];
+}
+
 export type Bounds = Position & { width: number; height: number };
 
 export function dockHitArea(area: Bounds, scale: number): Bounds {

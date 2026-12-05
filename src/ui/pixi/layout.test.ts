@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { arena, arenaFrame, arenaTile, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
+import { arena, arenaFrame, arenaTile, attackBadgePosition, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
   dockHitArea, dockRail, fighterCardPlacement, fighterPreviewPlacement, isTap, liftedCardY, opponentPlate, ownPlate, promptRow, sameCanvasBounds, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea } from "./layout";
 
 describe("Pixi match coordinates", () => {
+  it("moves an attack forecast away from crowded portraits", () => {
+    const target = tileCentre({ x: 3, y: 4 });
+    const neighbors = [{ x: 3, y: 3 }, { x: 3, y: 5 }, { x: 1, y: 4 }, { x: 5, y: 4 }].map(tileCentre);
+    expect(attackBadgePosition(target, 120, [target])).toEqual({ x: target.x, y: target.y - 34 });
+    expect(attackBadgePosition(target, 120, [target, ...neighbors])).toEqual({ x: target.x, y: ownPlate.y - 11 });
+  });
   it("rejects a captured gesture when the canvas is resized or shifts before release", () => {
     const bounds = { width: 320, height: 524, left: 4, top: 44 };
     expect(sameCanvasBounds(bounds, { ...bounds })).toBe(true);

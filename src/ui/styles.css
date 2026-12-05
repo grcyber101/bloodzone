@@ -224,65 +224,53 @@
   --fighter-team: var(--cyan);
   position: absolute;
   z-index: 3;
+  color: var(--chrome);
+  font: 400 12px/1.32 system-ui, sans-serif;
+}
+.fighter-inspection-context {
+  max-height: inherit;
   overflow: auto;
   overscroll-behavior: contain;
   box-sizing: border-box;
   background: var(--broadcast-panel);
-  color: var(--chrome);
   border: 1px solid #8b6d80;
   border-top: 2px solid var(--fighter-team);
   box-shadow: 0 5px 16px #000b, inset 0 0 0 1px #ead2dd26;
-  padding: 8px 10px;
-  font: 400 12px/1.32 system-ui, sans-serif;
+  padding: 5px 8px;
 }
 .fighter-inspection[data-team="Magenta"] { --fighter-team: var(--magenta); }
 .fighter-inspection[data-gesture="hold"] { pointer-events: none; }
 .fighter-inspection-identity {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  position: sticky;
-  top: -8px;
-  z-index: 1;
   color: var(--chrome);
-  background: #1b1420;
-  margin-bottom: 5px;
+  font-weight: 650;
 }
-.fighter-inspection-identity strong { color: var(--fighter-team); }
-.fighter-inspection h2, .fighter-inspection h3, .fighter-inspection p,
+.fighter-inspection p,
 .fighter-inspection dl, .fighter-inspection dd, .fighter-inspection ul { margin: 0; }
-.fighter-inspection h3 {
-  margin-top: 6px;
-  color: #ded5dc;
-  font-size: 10px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-.fighter-inspection-identity button {
-  margin-left: auto;
+.fighter-inspection-close {
+  position: absolute;
+  right: 0;
+  top: -49px;
   width: 44px;
   min-height: 44px;
   font-size: 22px;
 }
+.fighter-inspection-close[data-side="left"] { left: 0; right: auto; }
 .fighter-inspection-breakdown, .fighter-inspection-list { padding: 0; list-style: none; }
-.fighter-inspection .fighter-inspection-breakdown { padding-top: 4px; color: #dfd5df; }
+.fighter-inspection .fighter-inspection-breakdown { padding-top: 2px; color: #dfd5df; font-variant-numeric: tabular-nums; }
 .fighter-inspection-list li {
   display: grid;
   grid-template-columns: 16px minmax(0, 1fr);
   align-items: start;
   gap: 5px;
   padding: 2px 0;
-  border-top: 1px solid #35313b;
 }
 .fighter-mechanic-icon { width: 14px; height: 14px; margin-top: 1px; color: #bdb2c1; }
 .fighter-inspection [data-tone="benefit"] .fighter-mechanic-icon { color: #b5e6b4; }
 .fighter-inspection [data-tone="active"] .fighter-mechanic-icon { color: #ffbe7b; }
 .fighter-inspection [data-tone="harm"] .fighter-mechanic-icon { color: #ffb28c; }
 .fighter-inspection [data-tone="status"] .fighter-mechanic-icon { color: #c1dafe; }
-.fighter-inspection [data-tone="suppressed"] .fighter-mechanic-icon,
-.fighter-inspection-state { color: #e1c2fa; }
+.fighter-inspection [data-tone="suppressed"] .fighter-mechanic-icon { color: #e1c2fa; }
 .fighter-inspection-description { color: #e0d5df; }
-.fighter-inspection-origin, .fighter-inspection-empty { color: #bfb4bf; }
 :root {
   --accent: #a9fa76;
   --brand: #ED263D;
@@ -1164,7 +1152,7 @@ h3 {
 .pixi-app .game-dialog::backdrop { background: #100912cf; }
 .pixi-app .dialog-heading { border-bottom-color: #c4597b76; }
 .pixi-app .game-dialog :is(button, select),
-.pixi-app .fighter-inspection-identity button {
+.pixi-app .fighter-inspection-close {
   color: #f5e5ec;
   background: linear-gradient(167deg, #42293b, #241723 65%);
   border-color: #95647b;

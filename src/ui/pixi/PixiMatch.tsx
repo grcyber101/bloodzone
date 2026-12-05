@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Pointer
 import { abilityDescription } from "../../engine/abilities";
 import { cardAllowedInPhase, cardDefinition } from "../../engine/cardDefinitions";
 import type { Position } from "../../engine/types";
-import { arenaTile, cardGestureDirection, fighterPreviewPlacement, isTap, sameCanvasBounds, scenePoint, skimCardIndex, tapWithinSlop, tileCentre, type CanvasBounds } from "./layout";
+import { arenaTile, cardGestureDirection, fighterPreviewPlacement, isTap, sameCanvasBounds, scenePoint, sceneWidth, skimCardIndex, tapWithinSlop, tileCentre, type CanvasBounds } from "./layout";
 import { FighterInspection } from "./FighterInspection";
 import type { CardPeek, FighterPeek, SceneMatch } from "./model";
 import type { createMatchScene } from "./scene";
@@ -21,7 +21,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
   const recent = useRef(match);
   const press = useRef<Press | null>(null);
   const inspectionTrigger = useRef<HTMLButtonElement>(null);
-  const inspectionPanel = useRef<HTMLElement>(null);
+  const inspectionPanel = useRef<HTMLDivElement>(null);
   const [peek, setPeek] = useState<CardPeek | null>(null);
   const [fighterPeek, setFighterPeek] = useState<FighterPeek | null>(null);
   const [accessiblePeek, setAccessiblePeek] = useState<FighterPeek | null>(null);
@@ -249,7 +249,8 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
         {fighterTile?.unit && fighterTile.readout && inspectionStyle && <FighterInspection
           key={fighterTile.unit.id} readout={differs ? projected : fighterTile.readout}
           selected={fighterTile.active} projected={differs} panel={inspectionPanel}
-          style={inspectionStyle} close={accessiblePeek ? closeInspection : undefined} />}
+          style={inspectionStyle} close={accessiblePeek ? closeInspection : undefined}
+          closeSide={inspected && inspected.origin.x < sceneWidth / 2 ? "left" : "right"} />}
         <details className="pixi-access" hidden={!!accessiblePeek}>
           <summary>Accessible match controls</summary>
           <p>{match.turnLabel} · {match.ownActions} Actions, {match.ownUnits} fighters · Opponent {match.opposingActions} Actions, {match.opposingCount} cards, {match.opposingUnits} fighters.</p>
