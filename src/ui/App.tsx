@@ -485,7 +485,7 @@ export default function App() {
       onLostPointerCapture={(event) => finishCardPress(event, false)}>
       <header className={rallyFocus ? "match-header rally-focus-header" : "match-header"}>
         {pixi && <span className="live-bug"><i aria-hidden="true" /> LIVE</span>}
-        {pixi ? <MatchScoreboard cyan={cyanCount} magenta={magentaCount} /> : <div className="brand">
+        {pixi ? <MatchScoreboard cyan={cyanCount} magenta={magentaCount} phase={battle.phase} winner={battle.winner} /> : <div className="brand">
           <h1 className="wordmark">BLOODZONE</h1>
           <p className="brand-tagline">PRIME TIME. NO MERCY.</p>
         </div>}
