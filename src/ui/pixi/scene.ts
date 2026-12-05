@@ -11,6 +11,8 @@ import type { FighterReadout } from "./fighterReadout";
 import { compactCard, drawStatusSymbol, fullCard, handCard, loadCardTextures, opponentBack, updateCompactNumber } from "./cardArt";
 import { battlefieldEffects, deployedPresentation, handPresentation } from "./cardPresentation";
 import { arenaEnvironment, loadArenaEnvironment, loadArenaFloor } from "./arenaEnvironment";
+import { atmospherePause, type AtmospherePause } from "./atmosphereTiming";
+import { atmospherePreview } from "./atmospherePreview";
 
 type CardNode = ReturnType<typeof handCard> & { definitionId: CardDefinitionId; team: SceneMatch["viewer"]; x: number; y: number; angle: number; scale: number; order: number };
 type UnitNode = ReturnType<typeof compactCard> & {
@@ -93,7 +95,7 @@ export async function createMatchScene(host: HTMLElement) {
   const controls = new Container();
   const rallyShade = new Graphics({ eventMode: "none" });
   const cardAim = new Graphics({ eventMode: "none" });
-  root.addChild(environment.layer, terrain, auraField, obstacles, highlights, orders, ghosts, fighters, orderLabels, broadcast, effects, hands, controls, rallyShade, foreground, cardAim);
+  root.addChild(environment.layer, terrain, environment.atmosphere.perimeter, auraField, obstacles, highlights, orders, ghosts, fighters, orderLabels, broadcast, effects, hands, controls, rallyShade, foreground, cardAim);
   app.stage.addChild(root);
   let handGap = 0;
   const resize = () => {
@@ -116,7 +118,23 @@ export async function createMatchScene(host: HTMLElement) {
 
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let inView = false;
-  const pauseAtmosphere = () => environment.updateAtmosphere(0, false, false);
+  let floorReflections: Graphics | undefined;
+  const atmosphere = environment.atmosphere;
+  const diagnostics = import.meta.env.DEV && new URLSearchParams(window.location.search).get("atmosphere") === "preview"
+    ? atmospherePreview(host, (effect) => {
+      const reason = pauseReason();
+      if (reason) return `Paused · ${reason}`;
+      return atmosphere.trigger(effect) ? "" : "Spectator artwork unavailable.";
+    })
+    : undefined;
+  function pauseReason(): AtmospherePause | undefined {
+    return atmospherePause(motion.matches || !!diagnostics?.reduced, document.hidden, inView);
+  }
+  const pauseAtmosphere = () => {
+    const light = atmosphere.update(0, false, false);
+    if (floorReflections) floorReflections.alpha = light;
+    diagnostics?.update(pauseReason(), false, atmosphere.flashCount);
+  };
   const visibility = new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
     if (!inView) pauseAtmosphere();
@@ -229,7 +247,10 @@ export async function createMatchScene(host: HTMLElement) {
     const size = `${match.width}:${match.height}`;
     if (dimensions !== size) {
       for (const child of terrain.removeChildren()) child.destroy({ children: true });
-      terrain.addChild(arenaArt(match.width, match.height, floor));
+      const art = arenaArt(match.width, match.height, floor);
+      floorReflections = art.reflections;
+      floorReflections.alpha = atmosphere.staticFloor;
+      terrain.addChild(art.layer);
       dimensions = size;
     }
     const state = match.tiles.map((t) => +t.obstacle + 2 * +t.deployment + 4 * +t.move + 8 * +(t.attack || t.previewHit)
@@ -712,8 +733,11 @@ export async function createMatchScene(host: HTMLElement) {
   app.ticker.add((tick) => {
     if (!latest) return;
     const dt = Math.min(40, tick.deltaMS);
-    const ambientVisible = inView && !document.hidden && !motion.matches && !latest.interactionBlocked && !latest.handover;
-    environment.updateAtmosphere(dt, ambientVisible, latest.resolving);
+    const reason = pauseReason();
+    const impact = eventAge === 0 && (event?.kind === "shot" || event?.kind === "damage");
+    const light = atmosphere.update(Math.min(100, tick.elapsedMS), !reason, latest.resolving, impact);
+    if (floorReflections) floorReflections.alpha = light;
+    diagnostics?.update(reason, latest.resolving || atmosphere.preview === "combat", atmosphere.flashCount, atmosphere.preview);
     const ease = motion.matches ? 1 : 1 - Math.exp(-dt / 58);
     const movementEase = event?.kind === "move" && !motion.matches ? 1 - Math.exp(-dt / (latest.eventMs / 4)) : ease;
     for (const [id, fighter] of units) {
@@ -864,6 +888,7 @@ export async function createMatchScene(host: HTMLElement) {
       visibility.disconnect();
       document.removeEventListener("visibilitychange", pauseAtmosphere);
       motion.removeEventListener("change", pauseAtmosphere);
+      diagnostics?.destroy();
       app.destroy({ removeView: true }, { children: true });
     },
   };

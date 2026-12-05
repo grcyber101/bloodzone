@@ -1,32 +1,14 @@
-import { Container, Sprite, Texture } from "pixi.js";
-import { arenaFrame, dockRail, sceneWidth, type fitScene } from "./layout";
+import { Container, Graphics, Sprite, Texture } from "pixi.js";
+import { cameraDelay, cameraDuration, cameraMinGap, pulseEnvelope, type AtmosphereEffect } from "./atmosphereTiming";
+import { arena, arenaFrame, dockRail, sceneWidth, type fitScene } from "./layout";
 
-type Fixture = {
-  section: "stands" | "deck";
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  tint: number;
-  intensity: number;
-  duration: number;
-  interval: number;
-  variation: number;
-  camera?: boolean;
-};
-
-// Positions are relative to the illustrated stands or service deck.
-const fixtures: Fixture[] = [
-  { section: "stands", x: 0.039, y: 0.25, width: 13, height: 13, tint: 0xc7f6ff, intensity: 0.62, duration: 250, interval: 9600, variation: 3300, camera: true },
-  { section: "stands", x: 0.022, y: 0.58, width: 12, height: 12, tint: 0xffdfed, intensity: 0.53, duration: 260, interval: 12300, variation: 4500, camera: true },
-  { section: "stands", x: 0.955, y: 0.41, width: 13, height: 13, tint: 0xffe1d3, intensity: 0.61, duration: 270, interval: 10600, variation: 3800, camera: true },
-  { section: "stands", x: 0.967, y: 0.68, width: 12, height: 12, tint: 0xd5f5ff, intensity: 0.57, duration: 255, interval: 14400, variation: 4600, camera: true },
-  { section: "stands", x: 0.03, y: 0.37, width: 26, height: 63, tint: 0xff9959, intensity: 0.21, duration: 1800, interval: 19200, variation: 6400 },
-  { section: "stands", x: 0.956, y: 0.82, width: 24, height: 68, tint: 0xa075ff, intensity: 0.23, duration: 2100, interval: 16300, variation: 5200 },
-  { section: "stands", x: 0.274, y: 0.081, width: 23, height: 14, tint: 0xff7474, intensity: 0.28, duration: 960, interval: 14800, variation: 4100 },
-  { section: "deck", x: 0.078, y: 0.25, width: 21, height: 27, tint: 0x75d7ff, intensity: 0.33, duration: 1400, interval: 19600, variation: 9000 },
-  { section: "deck", x: 0.922, y: 0.25, width: 21, height: 27, tint: 0x99bbff, intensity: 0.29, duration: 1250, interval: 15900, variation: 7000 },
+const cameraPositions = [
+  [0.039, 0.25], [0.025, 0.48], [0.034, 0.69],
+  [0.955, 0.31], [0.974, 0.56], [0.965, 0.77],
 ];
+const cyan = 0x37e4ed;
+const magenta = 0xff42b5;
+const right = arenaFrame.x + arenaFrame.width;
 
 function glowTexture() {
   const canvas = document.createElement("canvas");
@@ -35,80 +17,213 @@ function glowTexture() {
   if (!context) return;
   const gradient = context.createRadialGradient(32, 32, 0, 32, 32, 32);
   gradient.addColorStop(0, "#fff");
-  gradient.addColorStop(0.28, "#ffffffa0");
-  gradient.addColorStop(0.65, "#ffffff32");
+  gradient.addColorStop(0.26, "#ffffffbc");
+  gradient.addColorStop(0.64, "#ffffff3f");
   gradient.addColorStop(1, "#ffffff00");
   context.fillStyle = gradient;
   context.fillRect(0, 0, 64, 64);
   return Texture.from(canvas, true);
 }
 
+function drawLight(housing: Graphics, core: Graphics, x: number, y: number, w: number, h: number, tint: number) {
+  housing.roundRect(x - 1.5, y - 1.5, w + 3, h + 3, 1.8)
+    .fill(0x17111a).stroke({ color: 0xa88d9c, alpha: 0.64, width: 0.7 });
+  core.roundRect(x - 0.7, y - 0.7, w + 1.4, h + 1.4, 1).fill({ color: tint, alpha: 0.27 })
+    .rect(x, y, w, h).fill(tint)
+    .rect(x + 0.2, y + 0.2, w > h ? w - 0.4 : 0.55, w > h ? 0.55 : h - 0.4)
+    .fill({ color: 0xfff2f8, alpha: 0.68 });
+}
+
 export function arenaAtmosphere(hasSurroundings: boolean) {
   const layer = new Container({ eventMode: "none" });
-  const texture = hasSurroundings ? glowTexture() : undefined;
-  // A scene-local stream keeps decorative timing independent of gameplay and AI.
+  const perimeter = new Container({ eventMode: "none" });
+  const texture = glowTexture();
+  if (texture) layer.once("destroyed", () => texture.destroy(true));
+
+  function glow(tint: number, width: number, height: number) {
+    const sprite = new Sprite({ texture: texture ?? Texture.EMPTY, tint, blendMode: "add" });
+    sprite.anchor.set(0.5);
+    sprite.setSize(width, height);
+    return sprite;
+  }
+
+  const housing = new Graphics();
+  const endCores = new Graphics();
+  const sideCores = new Graphics();
+  const reflections = new Container();
+  const industrial = new Graphics();
+  const south = arena.y + 12 * arena.tile;
+  for (const [y, tint] of [[arena.y + 3, magenta], [south - 4, cyan]]) {
+    for (const offset of [12, 116, 220]) drawLight(housing, endCores, arena.x + offset, y, 96, 1.5, tint);
+    const light = glow(tint, 328, 36);
+    light.position.set(arena.x + 4 * arena.tile, y);
+    reflections.addChild(light);
+  }
+  const sweeps = [glow(magenta, 24, 104), glow(cyan, 24, 104)];
+  for (const [i, x] of [arenaFrame.x + 5, right - 6].entries()) {
+    for (let row = 1; row <= 9; row += 2) {
+      const y = arena.y + arena.tile * row;
+      drawLight(housing, sideCores, x, y, 1.45, 27, i === 0 ? 0xf285ae : 0x8fcbe6);
+      for (let dot = 0; dot < 3; dot++) {
+        housing.rect(x - 0.5, y + 32 + dot * 3.7, 2.6, 1.8).fill(0x381c21);
+        industrial.rect(x - 0.5, y + 32 + dot * 3.7, 2.6, 1.8).fill(dot === 0 ? 0xffcb86 : 0xfb3865);
+      }
+    }
+    sweeps[i].x = x + 0.7;
+  }
+  perimeter.addChild(housing, reflections, ...sweeps, endCores, sideCores, industrial);
+
+  const flash = glow(0xdaf4ff, 41, 39);
+  const cameraCore = new Graphics().poly([0, -5, 1.6, -1.6, 5.8, 0, 1.6, 1.6, 0, 5, -1.6, 1.6, -5.8, 0, -1.6, -1.6])
+    .fill(0xe8f7ff).circle(0, 0, 1.7).fill(0xffffff);
+  const camera = new Container({ visible: false });
+  camera.addChild(flash, cameraCore);
+  layer.addChild(camera);
+
+  const monitors = hasSurroundings ? [0.076, 0.924].map((x, i) => {
+    const node = new Container();
+    const screen = new Graphics().poly([-7, -3, 6, -5, 6, 4, -7, 6])
+      .fill(0x1d4160).stroke({ color: 0x98acbe, width: 0.8 });
+    const scan = new Graphics().poly([-5, -0.2, 4, -1.5, 4, 0.2, -5, 1.5]).fill(0xb9f5ff);
+    const lamp = new Graphics().circle(i === 0 ? 8 : -9, 3, 1.35).fill(i === 0 ? cyan : magenta);
+    const spill = glow(i === 0 ? 0x7ad7ff : 0xaeafff, 30, 23);
+    node.skew.x = i === 0 ? -0.15 : 0.15;
+    node.addChild(spill, screen, scan, lamp);
+    layer.addChild(node);
+    return { x, node, scan, spill, lamp };
+  }) : [];
+
+  // Cosmetic randomness never consumes the engine's random stream.
   let seed = crypto.getRandomValues(new Uint32Array(1))[0];
   function random() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
   }
 
-  const lights = texture ? fixtures.map((fixture) => {
-    const sprite = new Sprite({ texture, tint: fixture.tint, visible: false, blendMode: "add" });
-    sprite.anchor.set(0.5);
-    sprite.setSize(fixture.width, fixture.height);
-    layer.addChild(sprite);
-    return { fixture, sprite, wait: fixture.interval * (0.2 + random() * 0.8), age: 0 };
-  }) : [];
-  if (texture) layer.once("destroyed", () => texture.destroy(true));
+  let cameraIndex = -1;
+  let flashCount = 0;
+  let flashAge = cameraDuration;
+  let cameraWait = cameraDelay(random(), true);
   let cameraCooldown = 0;
+  let time = 0;
+  let combat = 0;
+  let response = 0;
+  let preview: AtmosphereEffect | undefined;
+  let previewAge = 0;
+  let pendingCamera = false;
   let wasActive = false;
+  let placeCamera = () => {};
 
   function resize(height: number, fit: ReturnType<typeof fitScene>) {
     const split = dockRail.y + dockRail.height;
     const top = -fit.y / fit.scale;
     const bottom = (height - fit.y) / fit.scale;
     const overhang = Math.min(fit.x / fit.scale, 26);
-    for (const { fixture, sprite } of lights) {
-      const deck = fixture.section === "deck";
-      const x = fixture.x * sceneWidth;
-      const side = x < arenaFrame.x ? x / arenaFrame.x - 1
-        : x > sceneWidth - arenaFrame.x ? 1 - (sceneWidth - x) / arenaFrame.x : 0;
-      sprite.position.set(x + overhang * (deck ? fixture.x * 2 - 1 : side),
-        deck ? split + (bottom - split) * fixture.y : top + (split - top) * fixture.y);
+    for (const { x, node } of monitors) {
+      node.position.set(x * sceneWidth + overhang * (x * 2 - 1), split + (bottom - split) * 0.246);
     }
+    placeCamera = () => {
+      if (cameraIndex < 0) return;
+      const [x, y] = cameraPositions[cameraIndex];
+      const logicalX = x * sceneWidth;
+      const side = x < 0.5 ? logicalX / arenaFrame.x - 1 : 1 - (sceneWidth - logicalX) / arenaFrame.x;
+      camera.position.set(logicalX + overhang * side, top + (split - top) * y);
+    };
+    placeCamera();
   }
 
-  function update(delta: number, active: boolean, resolving: boolean) {
+  function startFlash() {
+    if (!hasSurroundings || cameraCooldown > 0) return false;
+    cameraIndex = (cameraIndex + 1 + Math.floor(random() * (cameraPositions.length - 1))) % cameraPositions.length;
+    placeCamera();
+    flash.alpha = cameraCore.alpha = 0;
+    camera.visible = true;
+    flashAge = 0;
+    flashCount++;
+    cameraCooldown = cameraMinGap;
+    cameraWait = cameraDelay(random());
+    return true;
+  }
+
+  function trigger(effect: AtmosphereEffect) {
+    if (effect === "camera") {
+      if (!hasSurroundings) return false;
+      pendingCamera = true;
+      return true;
+    }
+    preview = effect;
+    previewAge = 0;
+    return true;
+  }
+
+  function render(active: boolean, strength = 0) {
+    const wave = active ? 0.5 + 0.5 * Math.sin(time / 560) : 0.54;
+    const railWave = active ? 0.5 + 0.5 * Math.sin(time / 805 + 1.9) : 0.45;
+    const neon = preview === "neon" ? strength : 0;
+    const fixture = preview === "industrial" ? strength : 0;
+    const crt = preview === "broadcast" ? strength : 0;
+    endCores.alpha = Math.min(1, 0.67 + wave * 0.19 + combat * 0.1 + neon * 0.28);
+    sideCores.alpha = Math.min(1, 0.48 + railWave * 0.28 + combat * 0.13 + fixture * 0.25);
+    reflections.alpha = 0.23 + wave * 0.19 + combat * 0.16 + response * 0.12 + neon * 0.23;
+    industrial.alpha = Math.min(1, 0.36 + railWave * 0.35 + fixture * 0.42 + combat * 0.18);
+    for (let i = 0; i < sweeps.length; i++) {
+      const sweep = sweeps[i];
+      sweep.y = arena.y + 74 + (0.5 + 0.5 * Math.sin(time / (1380 + i * 410) + i * 2.1)) * 344;
+      sweep.alpha = active ? Math.min(1, 0.22 + railWave * 0.29 + combat * 0.17 + response * 0.19 + fixture * 0.23) : 0;
+    }
+    for (let i = 0; i < monitors.length; i++) {
+      const { scan, spill, lamp } = monitors[i];
+      const phase = active ? Math.sin(time / (410 + i * 146) + i * 2.8) : 0;
+      scan.y = phase * 2;
+      scan.alpha = 0.33 + phase * 0.19 + crt * 0.40 + combat * 0.13;
+      spill.alpha = Math.min(1, 0.32 + wave * 0.21 + crt * 0.39 + combat * 0.12);
+      lamp.alpha = 0.68 + phase * 0.19 + crt * 0.1;
+    }
+    return Math.min(1, 0.74 + wave * 0.16 + combat * 0.15 + response * 0.13 + (preview === "floor" ? strength * 0.34 : 0));
+  }
+
+  const staticFloor = render(false);
+
+  function update(delta: number, active: boolean, resolving: boolean, impact = false) {
     if (!active) {
       if (wasActive) {
-        for (const light of lights) light.sprite.visible = false;
+        camera.visible = false;
+        combat = response = 0;
+        preview = undefined;
+        pendingCamera = false;
+        render(false);
       }
       wasActive = false;
-      return;
+      return staticFloor;
     }
     wasActive = true;
+    time += delta;
+    previewAge += delta;
+    if (previewAge >= 1800) preview = undefined;
+    const previewCombat = preview === "combat";
+    const activeCombat = resolving || previewCombat;
+    combat += ((activeCombat ? 1 : 0) - combat) * (1 - Math.exp(-delta / (activeCombat ? 230 : 480)));
+    response = impact ? 1 : response * Math.exp(-delta / 260);
     cameraCooldown = Math.max(0, cameraCooldown - delta);
-    for (const light of lights) {
-      const { fixture, sprite } = light;
-      if (!sprite.visible) {
-        light.wait -= delta * (resolving ? 1.26 : 1);
-        if (light.wait > 0 || (fixture.camera && cameraCooldown > 0)) continue;
-        sprite.visible = true;
-        light.age = 0;
-        light.wait = fixture.interval + (random() * 2 - 1) * fixture.variation;
-        if (fixture.camera) cameraCooldown = 1900;
+    cameraWait -= delta * (activeCombat ? 1.55 : 1);
+    if (pendingCamera || cameraWait <= 0) {
+      const flashed = startFlash();
+      if (flashed && pendingCamera) {
+        pendingCamera = false;
+        preview = "camera";
+        previewAge = 0;
       }
-      light.age += delta;
-      if (light.age >= fixture.duration) {
-        sprite.visible = false;
-        continue;
-      }
-      const phase = light.age / fixture.duration;
-      const envelope = fixture.camera ? Math.min(phase / 0.19, (1 - phase) / 0.81) ** 2 : Math.sin(Math.PI * phase);
-      sprite.alpha = envelope * fixture.intensity * (resolving ? 1.22 : 1);
     }
+    if (camera.visible) {
+      flashAge += delta;
+      const brightness = pulseEnvelope(flashAge, cameraDuration, 0.23);
+      flash.alpha = brightness * (0.86 + combat * 0.13);
+      cameraCore.alpha = brightness;
+      camera.visible = flashAge < cameraDuration;
+    }
+    return render(true, pulseEnvelope(previewAge, 1800, 0.26));
   }
 
-  return { layer, resize, update };
+  return { layer, perimeter, resize, update, trigger, staticFloor,
+    get flashCount() { return flashCount; }, get preview() { return preview; } };
 }

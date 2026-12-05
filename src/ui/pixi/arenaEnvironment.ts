@@ -62,12 +62,11 @@ export function arenaEnvironment(texture?: Texture) {
     }
   }
 
-  const atmosphere = arenaAtmosphere(!!texture);
-  layer.addChild(atmosphere.layer);
   const visitor = drawCardBay(new Graphics(), 218, 72, 0xb86a84);
   visitor.position.set((sceneWidth - 218) / 2, 5);
   const home = drawCardBay(new Graphics(), 398, 148, 0xa0647a);
-  layer.addChild(visitor, home);
+  const atmosphere = arenaAtmosphere(!!texture);
+  layer.addChild(visitor, home, atmosphere.layer);
 
   function resize(height: number, fit: ReturnType<typeof fitScene>) {
     // A wide viewport gets dark outer margins instead of pulling spectators out of proportion.
@@ -89,5 +88,5 @@ export function arenaEnvironment(texture?: Texture) {
     atmosphere.resize(height, fit);
   }
 
-  return { layer, resize, updateAtmosphere: atmosphere.update };
+  return { layer, resize, atmosphere };
 }

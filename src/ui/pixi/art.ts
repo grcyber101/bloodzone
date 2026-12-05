@@ -155,17 +155,18 @@ export function arenaArt(width: number, height: number, floor?: Texture) {
   // The team colours are pinned to the physical deployment ends.
   const endLight = new FillGradient({
     type: "linear", textureSpace: "local", start: { x: 0, y: 0 }, end: { x: 0, y: 1 },
-    colorStops: [{ offset: 0, color: "#ff42b526" }, { offset: 0.22, color: "#ff42b500" },
-      { offset: 0.78, color: "#37e4ed00" }, { offset: 1, color: "#37e4ed26" }],
+    colorStops: [{ offset: 0, color: "#ff42b553" }, { offset: 0.075, color: "#ff42b52e" },
+      { offset: 0.21, color: "#ff42b500" }, { offset: 0.79, color: "#37e4ed00" },
+      { offset: 0.925, color: "#37e4ed2e" }, { offset: 1, color: "#37e4ed53" }],
   });
   const railLight = new FillGradient({
     type: "linear", textureSpace: "local", start: { x: 0, y: 0 }, end: { x: 1, y: 0 },
     colorStops: [{ offset: 0, color: "#f18cb71a" }, { offset: 0.11, color: "#f18cb700" },
       { offset: 0.89, color: "#9c9fff00" }, { offset: 1, color: "#9c9fff1a" }],
   });
-  const seams = new Graphics();
-  seams.rect(arena.x, arena.y, w, h).fill(endLight)
-    .rect(arena.x, arena.y, w, h).fill(railLight);
+  const reflections = new Graphics().rect(arena.x, arena.y, w, h).fill(endLight);
+  reflections.once("destroyed", () => endLight.destroy());
+  const seams = new Graphics().rect(arena.x, arena.y, w, h).fill(railLight);
   for (let row = 0; row < height; row++) {
     for (let col = 0; col < width; col++) {
       const x = arena.x + col * arena.tile;
@@ -177,13 +178,10 @@ export function arenaArt(width: number, height: number, floor?: Texture) {
     }
   }
   seams.rect(arena.x, arena.y, w, h).stroke({ color: 0x716372, width: 0.75 });
-  seams.once("destroyed", () => {
-    endLight.destroy();
-    railLight.destroy();
-  });
+  seams.once("destroyed", () => railLight.destroy());
   g.once("destroyed", () => steel.destroy());
-  layer.addChild(seams);
-  return layer;
+  layer.addChild(reflections, seams);
+  return { layer, reflections };
 }
 
 export function obstacleArt(g: Graphics, x: number, y: number) {
