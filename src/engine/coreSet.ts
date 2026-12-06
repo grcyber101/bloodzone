@@ -64,27 +64,43 @@ export const CORE_SET = [
   player("015", "OVERKILL", 5, "Elite", [8, 2, 3, 24], enrage(2)),
   arena("016", "Blast Wall", 2, 3, 1, { type: "solid" }),
   arena("017", "Partition", 2, 1, 3, { type: "solid" }),
-  arena("018", "Electro Grid", 2, 2, 2, { type: "entry-damage", amount: 2 }),
-  arena("019", "Power Station", 2, 2, 1, { type: "occupancy-bonus", attribute: "attack", amount: 2 }),
-  arena("020", "Launch Pad", 1, 1, 2, { type: "movement-start-bonus", attribute: "movement", amount: 2 }),
   special("021", "Armour", 1, { type: "boost", attribute: "defence", scope: "current-and-maximum", amount: 4 }),
   special("022", "Firepower", 1, { type: "boost", attribute: "attack", amount: 1 }),
   special("023", "Energy Shield", 1, { type: "status", status: "shield" }),
   special("024", "Medkit", 1, { type: "heal", amount: 6 }),
   special("025", "Cryo Blast", 2, { type: "status", status: "freeze", teamTurns: 1 }, "enemy"),
+  player("026", "Spook", 2, "Standard", [3, 4, 4, 8]),
+  player("027", "Medic", 2, "Standard", [2, 3, 2, 10], {
+    kind: "rally", trigger: "played-from-hand",
+    targeting: { mode: "manual", eligible: "friendly", condition: "damaged", excludeSelf: true },
+    effect: { type: "heal", amount: 4 },
+  }),
+  arena("028", "Bunker", 2, 2, 2, { type: "solid" }),
+] as const;
+
+export const RESERVED_ARENA_CARDS = [
+  arena("018", "Electro Grid", 2, 2, 2, { type: "entry-damage", amount: 2 }),
+  arena("019", "Power Station", 2, 2, 1, { type: "occupancy-bonus", attribute: "attack", amount: 2 }),
+  arena("020", "Launch Pad", 1, 1, 2, { type: "movement-start-bonus", attribute: "movement", amount: 2 }),
 ] as const;
 
 export type CoreCard = typeof CORE_SET[number];
 export type CorePlayerCard = Extract<CoreCard, { category: "Player" }>;
 export type CorePlayerId = CorePlayerCard["id"];
-export type CoreArenaCard = Extract<CoreCard, { category: "Arena" }>;
-export type CoreArenaId = CoreArenaCard["id"];
+export type ArenaCard = Extract<CoreCard, { category: "Arena" }> | typeof RESERVED_ARENA_CARDS[number];
+export type ArenaCardId = ArenaCard["id"];
 
 const catalogue = new Map<string, CoreCard>(CORE_SET.map((definition) => [definition.id, definition]));
+const reservedArena = new Map<string, ArenaCard>(RESERVED_ARENA_CARDS.map((definition) => [definition.id, definition]));
 export const coreCardDefinition = (id: string) => catalogue.get(id);
-export function arenaCardDefinition(id: CoreArenaId): CoreArenaCard {
+export function findArenaCardDefinition(id: string): ArenaCard | undefined {
   const card = coreCardDefinition(id);
-  if (card?.category !== "Arena") throw new Error(`Unknown Arena Card: ${id}`);
+  return card?.category === "Arena" ? card : reservedArena.get(id);
+}
+
+export function arenaCardDefinition(id: ArenaCardId): ArenaCard {
+  const card = findArenaCardDefinition(id);
+  if (!card) throw new Error(`Unknown Arena Card: ${id}`);
   return card;
 }
 

@@ -34,7 +34,7 @@ type MatchDeck = Deck | "arena-test";
 type CardDrag = { cardId: string; x: number; y: number; target?: Position };
 type CardPress = { cardId: string; pointerId: number; x: number; y: number; dragging: boolean };
 const arenaTestIds = ["core-001", "core-001", "core-003", "core-004", "core-009",
-  "core-016", "core-017", "core-018", "core-019", "core-020"];
+  "core-026", "core-027", "core-016", "core-017", "core-028"];
 const arenaTest = { core: { blue: arenaTestIds, red: arenaTestIds } };
 const initialDeck: MatchDeck = import.meta.env.DEV && typeof window !== "undefined" &&
   new URLSearchParams(window.location.search).get("arena") === "preview" ? "arena-test" : "prototype";

@@ -1,4 +1,4 @@
-import { arenaCardDefinition, type CoreArenaCard } from "./coreSet";
+import { arenaCardDefinition, type ArenaCard } from "./coreSet";
 import { key, movementNeighbors, same } from "./config";
 import type { Battle, Player, Position, TerrainInstance } from "./types";
 
@@ -9,7 +9,7 @@ export const inBounds = (board: Grid, p: Position) =>
   Number.isInteger(p.x) && Number.isInteger(p.y) && p.x >= 0 && p.y >= 0 &&
   p.x < board.width && p.y < board.height;
 
-export function footprintTiles({ width, height }: CoreArenaCard["footprint"], anchor: Position): Position[] {
+export function footprintTiles({ width, height }: ArenaCard["footprint"], anchor: Position): Position[] {
   return Array.from({ length: width * height }, (_, i) => ({
     x: anchor.x + i % width, y: anchor.y + Math.floor(i / width),
   }));

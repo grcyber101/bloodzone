@@ -7,7 +7,7 @@ import { footprintLayout } from "./terrainArt";
 const board = { width: 8, height: 12 };
 
 describe("Arena placement preview", () => {
-  it.each(["core-016", "core-017", "core-018", "core-019", "core-020"] as const)(
+  it.each(["core-016", "core-017", "core-018", "core-019", "core-020", "core-028"] as const)(
     "uses the engine's exact footprint and anchor for %s", (id) => {
       const anchor = { x: 2, y: 8 };
       const tiles = footprintTiles(arenaCardDefinition(id).footprint, anchor);

@@ -127,7 +127,11 @@ export function abilityDescription(ability: AbilityDefinition): string {
         ? (targeting.condition === "adjacent" ? ` adjacent ${many ? whom : whom.replace("an ", "")}`
           : targeting.excludeSelf && targeting.eligible === "friendly" && !many ? " another ally" : ` ${whom}`) : "";
       if (effect.type === "damage") return `${name} · ${effect.amount} damage to${target || " target"}`;
-      if (effect.type === "heal") return `${name} · Heal${target} +${effect.amount}`;
+      if (effect.type === "heal") {
+        const recipient = "eligible" in targeting && targeting.condition === "damaged" && targeting.excludeSelf &&
+          targeting.eligible === "friendly" && !many ? " another wounded ally" : target || " target";
+        return `${name} · Restore up to ${effect.amount} DEF to${recipient}`;
+      }
       if (effect.type === "boost") return `${name} · +${effect.amount} permanent ATK to${target || " target"}`;
       if (effect.type === "status") return `${name} · ${effect.status === "shield" ? "Shield" : statusName[effect.status]}${target}`;
       return `${name} · Grant ${effect.ability.kind}${target}`;

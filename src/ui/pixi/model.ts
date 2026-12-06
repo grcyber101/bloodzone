@@ -4,9 +4,9 @@ import type { FighterTraits } from "../../engine/auras";
 import type { FighterReadout } from "./fighterReadout";
 import type { CombatCue } from "./combatCues";
 import type { Sound } from "./matchAudio";
-import type { CoreArenaCard } from "../../engine/coreSet";
+import type { ArenaCard } from "../../engine/coreSet";
 
-export type TerrainStyle = CoreArenaCard["effect"]["type"];
+export type TerrainStyle = ArenaCard["effect"]["type"];
 
 export type MatchTile = {
   p: Position;

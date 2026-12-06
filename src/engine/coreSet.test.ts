@@ -4,7 +4,7 @@ import { effectiveAttribute } from "./auras";
 import { createBattle } from "./battle";
 import { cardDefinition, runtimeCardDefinition } from "./cardDefinitions";
 import { cardTargets, openingView, planCard } from "./cards";
-import { CORE_SET, coreCardDefinition, validateCoreDeck } from "./coreSet";
+import { CORE_SET, RESERVED_ARENA_CARDS, arenaCardDefinition, coreCardDefinition, validateCoreDeck } from "./coreSet";
 import { resolveEffects } from "./effects";
 import { resolveAction } from "./resolve";
 
@@ -18,10 +18,11 @@ describe("Core Set catalogue", () => {
     expect(CORE_SET).toHaveLength(25);
     expect(new Set(CORE_SET.map(({ id }) => id)).size).toBe(25);
     const numbers = CORE_SET.map(({ number }) => number);
-    expect(numbers).toEqual(Array.from({ length: 25 }, (_, index) => String(index + 1).padStart(3, "0")));
-    expect(players.filter(({ classification }) => classification === "Standard")).toHaveLength(10);
+    expect(numbers).toEqual(Array.from({ length: 28 }, (_, index) => String(index + 1).padStart(3, "0"))
+      .filter((number) => !["018", "019", "020"].includes(number)));
+    expect(players.filter(({ classification }) => classification === "Standard")).toHaveLength(12);
     expect(players.filter(({ classification }) => classification === "Elite")).toHaveLength(5);
-    expect(CORE_SET.filter(({ category }) => category === "Arena")).toHaveLength(5);
+    expect(CORE_SET.filter(({ category }) => category === "Arena")).toHaveLength(3);
     expect(CORE_SET.filter(({ category }) => category === "Special")).toHaveLength(5);
   });
 
@@ -43,6 +44,8 @@ describe("Core Set catalogue", () => {
       ["WIDOWMAKER", 3, 7, 2, 6, 8, null],
       ["DEADLOCK", 4, 5, 3, 3, 20, "cover"],
       ["OVERKILL", 5, 8, 2, 3, 24, "enrage"],
+      ["Spook", 2, 3, 4, 4, 8, null],
+      ["Medic", 2, 2, 3, 2, 10, "rally"],
     ]);
     for (const { effect: { abilities } } of players) {
       expect(abilities.length).toBeLessThanOrEqual(1);
@@ -63,9 +66,7 @@ describe("Core Set catalogue", () => {
     expect(arena.map(({ name, cost, footprint: { width, height }, effect }) => [name, cost, width, height, effect])).toEqual([
       ["Blast Wall", 2, 3, 1, { type: "solid" }],
       ["Partition", 2, 1, 3, { type: "solid" }],
-      ["Electro Grid", 2, 2, 2, { type: "entry-damage", amount: 2 }],
-      ["Power Station", 2, 2, 1, { type: "occupancy-bonus", attribute: "attack", amount: 2 }],
-      ["Launch Pad", 1, 1, 2, { type: "movement-start-bonus", attribute: "movement", amount: 2 }],
+      ["Bunker", 2, 2, 2, { type: "solid" }],
     ]);
     const special = CORE_SET.filter((card) => card.category === "Special");
     expect(special.map(({ name, cost, effect }) => [name, cost, effect])).toEqual([
@@ -84,6 +85,15 @@ describe("Core Set catalogue", () => {
       expect(card.availability).toBe("catalogue-only");
       expect(runtimeCardDefinition(card.id)).toBeUndefined();
     }
+  });
+
+  it.each(RESERVED_ARENA_CARDS)("keeps $name in runtime terrain but outside Core Set deck construction", (card) => {
+    expect(coreCardDefinition(card.id)).toBeUndefined();
+    expect(arenaCardDefinition(card.id)).toBe(card);
+    expect(runtimeCardDefinition(card.id)?.effect).toEqual({ type: "terrain", definition: card });
+    const deck = [card.id, ...copies("core-001", 9)];
+    expect(validateCoreDeck(deck)).toEqual({ valid: false, issues: [{ kind: "unknown-card", id: card.id, index: 0 }] });
+    expect(() => coreBattle(deck)).toThrow("Invalid Core Set deck");
   });
 });
 
@@ -113,10 +123,10 @@ describe("Core Set deck validation", () => {
     for (const count of [9, 11]) {
       expect(validateCoreDeck(copies("core-001", count))).toEqual({ valid: false, issues: [{ kind: "wrong-size", count }] });
     }
-    expect(validateCoreDeck(["runner", "core-026", ...copies("core-001", 8)])).toEqual({
+    expect(validateCoreDeck(["runner", "core-029", ...copies("core-001", 8)])).toEqual({
       valid: false, issues: [
         { kind: "unknown-card", id: "runner", index: 0 },
-        { kind: "unknown-card", id: "core-026", index: 1 },
+        { kind: "unknown-card", id: "core-029", index: 1 },
       ],
     });
   });
@@ -185,6 +195,49 @@ describe("Core Set runtime", () => {
     expect(coreCardDefinition("core-025")?.cost).toBe(2);
     expect(cardTargets(mechanics, mechanics.resources.blue.hand[9].id)).toEqual([]);
   });
+
+  it("lets Medic deploy without a Rally target when the private formation has only full-health allies", () => {
+    const opening = coreBattle(["core-027", ...copies("core-001", 9)]);
+    const [medic, runner] = opening.resources.blue.hand;
+    const withRunner = resolveAction(opening, { type: "play-card", cardId: runner.id, target: { x: 2, y: 11 } }).state;
+    const deploy = { type: "play-card", cardId: medic.id, target: { x: 3, y: 11 } } as const;
+    expect(planCard(withRunner, deploy)).toMatchObject({ ready: true, rallyTargets: [] });
+    const result = resolveAction(withRunner, deploy);
+    expect(openingView(result.state, "blue").units).toMatchObject([{ id: runner.id, defence: 6 }, { id: medic.id, defence: 10 }]);
+    expect(openingView(result.state, "red").units).toEqual([]);
+  });
+
+  it.each([[2, 16, 4], [6, 14, 7]])(
+    "heals a wounded friendly Berserker missing %i DEF by up to four and recalculates Enrage",
+    (missing, defence, attack) => {
+      let battle = coreBattle(["core-027", "core-009", ...copies("core-001", 8)]);
+      const [medic, berserker, runner] = battle.resources.blue.hand;
+      const [enemy] = battle.resources.red.hand;
+      for (const [id, x, y] of [[berserker.id, 1, 11], [runner.id, 2, 11]] as const)
+        battle = resolveAction(battle, { type: "play-card", cardId: id, target: { x, y } }).state;
+      battle = resolveAction(battle, { type: "commit-setup" }).state;
+      battle = resolveAction(battle, { type: "play-card", cardId: enemy.id, target: { x: 1, y: 0 } }).state;
+      battle = resolveAction(battle, { type: "commit-setup" }, () => "blue").state;
+      const enemyUnit = battle.units.find(({ id }) => id === enemy.id)!;
+      battle = resolveEffects(battle, [
+        { kind: "ability", source: enemyUnit, targetId: berserker.id, amount: missing },
+        { kind: "ability", source: battle.units[0], targetId: enemy.id, amount: 1 },
+      ]).state;
+      const deploy = { type: "play-card", cardId: medic.id, target: { x: 3, y: 11 } } as const;
+      expect(planCard(battle, deploy)).toMatchObject({ ready: false, rallyTargets: [{ id: berserker.id }] });
+      expect(resolveAction(battle, deploy).state).toBe(battle);
+      for (const rallyTargetId of [medic.id, runner.id, enemy.id])
+        expect(resolveAction(battle, { ...deploy, rallyTargetId }).state).toBe(battle);
+      const command = { ...deploy, rallyTargetId: berserker.id };
+      const result = resolveAction(battle, command);
+      expect(planCard(battle, command)?.state).toEqual(result.state);
+      expect(result.events.map(({ kind, trigger }) => [kind, trigger])).toEqual([["card", undefined], ["ability", "rally"]]);
+      const healed = result.state.units.find(({ id }) => id === berserker.id)!;
+      expect(healed).toMatchObject({ defence, maxDefence: 16 });
+      expect(effectiveAttribute(result.state, healed, "attack")).toBe(attack);
+      expect(battle.units.find(({ id }) => id === berserker.id)?.defence).toBe(16 - missing);
+    },
+  );
 
   it("resolves SHOWTIME's targeted bonus on its combat deployment frame sequence", () => {
     let battle = coreBattle(["core-012", ...copies("core-001", 9)]);

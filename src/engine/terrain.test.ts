@@ -5,7 +5,7 @@ import { effectiveAttribute, fighterTraits } from "./auras";
 import { createBattle } from "./battle";
 import { cardTargets, openingView, planCard } from "./cards";
 import { canAttack } from "./combat";
-import { arenaCardDefinition, type CoreArenaId } from "./coreSet";
+import { arenaCardDefinition, RESERVED_ARENA_CARDS, type ArenaCardId } from "./coreSet";
 import { movementPaths, retreatPaths } from "./movement";
 import { resolveAction } from "./resolve";
 import { arenaConnected, footprintTiles, solidTiles } from "./terrain";
@@ -14,12 +14,21 @@ import type { Battle, CardDefinitionId, Command, Player, Position, Unit } from "
 const at = (x: number, y: number) => ({ x, y });
 const player = (id: string, team: Player, p: Position, change: Partial<Unit> = {}): Unit =>
   ({ id, kind: "runner", player: team, ...p, attack: 3, movement: 3, range: 5, defence: 8, maxDefence: 8, ...change });
-const feature = (definitionId: CoreArenaId, anchor: Position, id: string = definitionId) =>
+const feature = (definitionId: ArenaCardId, anchor: Position, id: string = definitionId) =>
   ({ id, definitionId, anchor, tiles: footprintTiles(arenaCardDefinition(definitionId).footprint, anchor) });
 const innate = (definition: AbilityDefinition) => ({ definition, origin: "innate" as const });
-const deck = (...cards: CardDefinitionId[]) => [...cards, ...Array<string>(10 - cards.length).fill("core-001")];
-const opening = (blue: string[] = deck("core-016", "core-017", "core-018", "core-019", "core-020"),
-  red = blue, width = 8, height = 12) => createBattle(width, height, { core: { blue, red } });
+const deck = (...cards: CardDefinitionId[]): CardDefinitionId[] => [...cards, ...Array<CardDefinitionId>(10 - cards.length).fill("core-001")];
+const opening = (blue = deck("core-016", "core-017", "core-018", "core-019", "core-020", "core-028"),
+  red = blue, width = 8, height = 12) => {
+  // Reserved cards remain usable in engine fixtures even though Core Set deck construction rejects them.
+  const activeDeck = (ids: CardDefinitionId[]) => ids.map((id) =>
+    RESERVED_ARENA_CARDS.some((card) => card.id === id) ? "core-001" : id);
+  const state = createBattle(width, height, { core: { blue: activeDeck(blue), red: activeDeck(red) } });
+  const withCards = (team: Player, ids: CardDefinitionId[]) => ({
+    ...state.resources[team], hand: state.resources[team].hand.map((card, index) => ({ ...card, definitionId: ids[index] })),
+  });
+  return { ...state, resources: { blue: withCards("blue", blue), red: withCards("red", red) } };
+};
 const combat = (blue: Unit, red: Unit, terrain: Battle["terrain"] = [], obstacles: Position[] = []): Battle =>
   ({ ...opening(), phase: "combat", units: [blue, red], terrain, obstacles });
 const play = (state: Battle, definitionId: CardDefinitionId, target: Position) => ({
@@ -37,6 +46,7 @@ describe("Arena Card placement", () => {
     ["core-018", [at(3, 5), at(4, 5), at(3, 6), at(4, 6)]],
     ["core-019", [at(3, 5), at(4, 5)]],
     ["core-020", [at(3, 5), at(3, 6)]],
+    ["core-028", [at(3, 5), at(4, 5), at(3, 6), at(4, 6)]],
   ] as const)("commits the fixed north-west anchored footprint for %s", (id, expected) => {
     const state = combat(player("blue", "blue", at(0, 11)), player("red", "red", at(0, 0)));
     const command = play(state, id, at(3, 5));
@@ -47,6 +57,21 @@ describe("Arena Card placement", () => {
     expect(result.events[0].state.terrain).toEqual(result.state.terrain);
     expect(result.state.resources.blue.actions).toBe(state.resources.blue.actions - arenaCardDefinition(id).cost);
     expect(state.terrain).toEqual([]);
+  });
+
+  it("blocks movement and shots through all four Bunker tiles and rejects a disconnected placement", () => {
+    const bunker = feature("core-028", at(3, 4));
+    for (const tile of bunker.tiles) {
+      const blue = player("blue", "blue", at(2, tile.y));
+      const red = player("red", "red", at(5, tile.y));
+      const board = combat(blue, red, [bunker]);
+      expect(movementPaths(board, blue).has(`${tile.x},${tile.y}`)).toBe(false);
+      expect(canAttack(board, blue, red)).toBe(false);
+    }
+    const openingBoard = { ...opening(deck("core-028"), undefined, 4, 4), obstacles: [at(0, 1), at(3, 1)] };
+    const command = play(openingBoard, "core-028", at(1, 1));
+    expect(cardTargets(openingBoard, command.cardId)).not.toContainEqual(command.target);
+    expect(make(openingBoard, command).state).toBe(openingBoard);
   });
 
   it("rejects invalid anchors, occupied footprint tiles, walls and non-solid terrain without spending the card", () => {

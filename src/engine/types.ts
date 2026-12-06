@@ -1,5 +1,5 @@
 import type { FighterAbility } from "./abilities";
-import type { CoreArenaId, CorePlayerId } from "./coreSet";
+import type { ArenaCardId, CorePlayerId } from "./coreSet";
 import type { DamageResult } from "./effects";
 import type { FighterStatus, StatusChange } from "./statuses";
 
@@ -24,7 +24,7 @@ export type Unit = Position & Attributes & {
   readyRound?: number;
 };
 export type PrototypeCardId = PrototypeUnitKind | "barricade" | "armour" | "firepower" | "cryo-blast";
-export type CardDefinitionId = PrototypeCardId | CorePlayerId | CoreArenaId;
+export type CardDefinitionId = PrototypeCardId | CorePlayerId | ArenaCardId;
 export type Deck = "prototype" | "mechanics";
 export type CardInstance = { id: string; definitionId: CardDefinitionId; deck?: Deck };
 export type CardPlay = { cardId: string; target: Position; rallyTargetId?: string };
@@ -32,7 +32,7 @@ export type Resources = { actions: number; hand: CardInstance[] };
 export type OpeningPlan = { plays: CardPlay[]; committed: boolean };
 export type TerrainInstance = {
   id: string;
-  definitionId: CoreArenaId;
+  definitionId: ArenaCardId;
   anchor: Position;
   tiles: readonly Position[];
 };

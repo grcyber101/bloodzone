@@ -1,7 +1,7 @@
 import { UNIT_DEFINITIONS } from "./config";
 import type { AbilityDefinition } from "./abilities";
 import type { TemporaryStatusKind } from "./statuses";
-import { coreCardDefinition, validateCoreDeck, type CoreArenaCard } from "./coreSet";
+import { coreCardDefinition, findArenaCardDefinition, validateCoreDeck, type ArenaCard } from "./coreSet";
 import type { Attributes, Battle, CardDefinitionId, CardInstance, Deck, Player, PrototypeCardId, PrototypeUnitKind, Resources, UnitKind } from "./types";
 
 export const ACTIONS = {
@@ -14,7 +14,7 @@ export const ACTIONS = {
 type CardEffect =
   | { type: "deploy"; kind: UnitKind; attributes: Attributes; abilities?: readonly AbilityDefinition[] }
   | { type: "barricade" }
-  | { type: "terrain"; definition: CoreArenaCard }
+  | { type: "terrain"; definition: ArenaCard }
   | { type: "hostile-status"; status: TemporaryStatusKind }
   | { type: "boost"; attribute: "defence" | "attack"; amount: number };
 
@@ -89,13 +89,14 @@ const mechanicsCards = {
 export function runtimeCardDefinition(id: string, deck?: Deck): CardDefinition | undefined {
   const core = coreCardDefinition(id);
   if (core?.category === "Player") return core;
-  if (core?.category === "Arena") {
-    const { footprint, effect } = core;
+  const arena = findArenaCardDefinition(id);
+  if (arena) {
+    const { footprint, effect } = arena;
     const rules = effect.type === "solid" ? "Blocks movement and line of sight."
       : effect.type === "entry-damage" ? `${effect.amount} damage per tile entered during movement.`
       : effect.type === "occupancy-bonus" ? `+${effect.amount} Attack while occupying a tile.`
       : `+${effect.amount} Movement when beginning movement on a tile.`;
-    return { ...core, description: `${footprint.width}×${footprint.height} · ${rules}`, effect: { type: "terrain", definition: core } };
+    return { ...arena, description: `${footprint.width}×${footprint.height} · ${rules}`, effect: { type: "terrain", definition: arena } };
   }
   if (Object.hasOwn(CARDS, id)) return (deck === "mechanics" ? mechanicsCards : CARDS)[id as PrototypeCardId];
 }
