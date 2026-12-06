@@ -35,7 +35,7 @@ footprint extends off the board. Use Confirm or Cancel in the existing action do
 | Card | Footprint | Effect |
 | --- | --- | --- |
 | Blast Wall | 3×1 | Blocks movement and line of sight |
-| Partition | 1×3 | Blocks movement and line of sight |
+| Gambit | 1×3 | Blocks movement and line of sight |
 | Bunker | 2×2 | Blocks movement and line of sight |
 
 Solid placements, including the existing Barricade, must leave every playable tile connected under ordinary eight-way movement. Opening plans validate cumulatively in private. At reveal, Cyan's terrain takes precedence, then Magenta's placements are checked in original order against the combined board. Any resulting conflict returns the rejected card without spending its Actions. The resolution journal records the return after reveal.
@@ -44,4 +44,4 @@ Electro Grid (`core-018`), Power Station (`core-019`) and Launch Pad (`core-020`
 
 ### Arena Test Deck
 
-In the public or local game, open **Game menu → Match lab**, select **Arena Test Deck** under **Match deck**, then choose **Start Arena Test Deck**. Each Coach gets two Runners and one copy each of Gunner, Brawler, Berserker, Spook, Medic, Blast Wall, Partition and Bunker. Hot-seat play gives both Coaches a private handover during setup and between turns. Return to Match lab and choose **Restart Arena Test** for a fresh match.
+In the public or local game, open **Game menu → Match lab**, select **Arena Test Deck** under **Match deck**, then choose **Start Arena Test Deck**. Each Coach gets two Runners and one copy each of Gunner, Brawler, Berserker, Spook, Medic, Blast Wall, Gambit and Bunker. Hot-seat play gives both Coaches a private handover during setup and between turns. Return to Match lab and choose **Restart Arena Test** for a fresh match.

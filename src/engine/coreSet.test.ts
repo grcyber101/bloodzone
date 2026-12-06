@@ -65,7 +65,7 @@ describe("Core Set catalogue", () => {
     const arena = CORE_SET.filter((card) => card.category === "Arena");
     expect(arena.map(({ name, cost, footprint: { width, height }, effect }) => [name, cost, width, height, effect])).toEqual([
       ["Blast Wall", 2, 3, 1, { type: "solid" }],
-      ["Partition", 2, 1, 3, { type: "solid" }],
+      ["Gambit", 2, 1, 3, { type: "solid" }],
       ["Bunker", 2, 2, 2, { type: "solid" }],
     ]);
     const special = CORE_SET.filter((card) => card.category === "Special");

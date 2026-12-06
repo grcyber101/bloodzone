@@ -63,7 +63,7 @@ export const CORE_SET = [
   player("014", "DEADLOCK", 4, "Elite", [5, 3, 3, 20], cover),
   player("015", "OVERKILL", 5, "Elite", [8, 2, 3, 24], enrage(2)),
   arena("016", "Blast Wall", 2, 3, 1, { type: "solid" }),
-  arena("017", "Partition", 2, 1, 3, { type: "solid" }),
+  arena("017", "Gambit", 2, 1, 3, { type: "solid" }),
   special("021", "Armour", 1, { type: "boost", attribute: "defence", scope: "current-and-maximum", amount: 4 }),
   special("022", "Firepower", 1, { type: "boost", attribute: "attack", amount: 1 }),
   special("023", "Energy Shield", 1, { type: "status", status: "shield" }),
