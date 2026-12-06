@@ -19,7 +19,7 @@ A **Player** is an individual combatant in the arena. A **Coach** controls a tea
 
 `validateCoreDeck(ids)` validates composition using Core Set IDs. It returns definitions in deck order or structured issues, with zero-based indices for unknown cards and duplicate Elites. A ten-card list with one Player and nine Special Cards is valid for deck construction.
 
-Runtime availability is a separate check. `runtimeCardDefinition(id)` resolves supported cards, and `createBattle(8, 12, { core: { blue, red } })` creates a match for engine callers only if both supplied lists are valid and contain exclusively playable cards. The public game continues to offer the Prototype Deck and Mechanics Test Deck. The Core Set deck picker and AI Coach integration are outside this phase.
+Runtime availability is a separate check. `runtimeCardDefinition(id)` resolves supported cards, and `createBattle(8, 12, { core: { blue, red } })` creates a match for engine callers only if both supplied lists are valid and contain exclusively playable cards. Match lab offers the Prototype Deck, Mechanics Test Deck and Arena Test Deck. The Arena Test Deck is a fixed preset for two local Coaches.
 
 ## Arena Cards
 
@@ -35,6 +35,6 @@ The selected tile anchors the upper-left corner of a fixed footprint. All tiles 
 
 Solid placements, including the existing Barricade, must leave every playable tile connected under ordinary eight-way movement. Opening plans validate cumulatively in private. At reveal, Cyan's terrain takes precedence, then Magenta's placements are checked in original order against the combined board. Any resulting conflict returns the rejected card without spending its Actions. The resolution journal records the return after reveal.
 
-### Local Arena Test
+### Arena Test Deck
 
-Run `npm run dev` and open the local game with `?arena=preview`. Each Coach gets the same test deck containing all five Arena Cards and controls their own team during the hot-seat handover. Use **Game menu → Match lab → Restart Arena Test** to reset the scenario. Open the ordinary URL for the two original decks. This preset is available in development builds.
+In the public or local game, open **Game menu → Match lab**, select **Arena Test Deck** under **Match deck**, then choose **Start Arena Test Deck**. Each Coach gets the same deck containing all five Arena Cards and receives a private handover during setup and between turns. Return to Match lab and choose **Restart Arena Test** for a fresh match. Select either original deck from the same menu to switch back.
