@@ -1,10 +1,12 @@
 import type { FighterAbility } from "./abilities";
+import type { CorePlayerId } from "./coreSet";
 import type { DamageResult } from "./effects";
 import type { FighterStatus, StatusChange } from "./statuses";
 
 export type Player = "blue" | "red";
 export type MatchWinner = Player | "draw";
-export type UnitKind = "brawler" | "runner" | "gunner" | "enforcer";
+export type PrototypeUnitKind = "brawler" | "runner" | "gunner" | "enforcer";
+export type UnitKind = PrototypeUnitKind | CorePlayerId;
 export type Position = { x: number; y: number };
 export type Attributes = {
   movement: number;
@@ -21,7 +23,8 @@ export type Unit = Position & Attributes & {
   statuses?: readonly FighterStatus[];
   readyRound?: number;
 };
-export type CardDefinitionId = UnitKind | "barricade" | "armour" | "firepower" | "cryo-blast";
+export type PrototypeCardId = PrototypeUnitKind | "barricade" | "armour" | "firepower" | "cryo-blast";
+export type CardDefinitionId = PrototypeCardId | CorePlayerId;
 export type Deck = "prototype" | "mechanics";
 export type CardInstance = { id: string; definitionId: CardDefinitionId; deck?: Deck };
 export type CardPlay = { cardId: string; target: Position; rallyTargetId?: string };

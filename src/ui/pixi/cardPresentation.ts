@@ -1,5 +1,5 @@
 import { abilityDescription } from "../../engine/abilities";
-import { CARDS, cardDefinition } from "../../engine/cardDefinitions";
+import { cardDefinition } from "../../engine/cardDefinitions";
 import type { Attributes, CardDefinitionId, CardInstance, Player, Unit } from "../../engine/types";
 import type { FighterReadout } from "./fighterReadout";
 import type { Mechanic } from "./mechanicIcons";
@@ -12,7 +12,7 @@ export const portraitBounds = { x: 16, y: 16, width: 208, height: 160 };
 export type CardPresentation = {
   id: CardDefinitionId;
   name: string;
-  category: "Character" | "Arena" | "Special";
+  category: ReturnType<typeof cardDefinition>["category"];
   team: Player;
   cost: number;
   description: string;
@@ -34,7 +34,7 @@ export function handPresentation(instance: CardInstance, team: Player): CardPres
 }
 
 export function deployedPresentation(unit: Unit, readout: FighterReadout): CardPresentation {
-  const { cost, category } = CARDS[unit.kind];
+  const { cost, category } = cardDefinition({ id: unit.id, definitionId: unit.kind });
   const attributes: Attributes = { attack: readout.attack, movement: unit.movement, range: unit.range, defence: readout.defence };
   const adjustments: Partial<Attributes> = {};
   for (const { field, value, permanent } of readout.attributes) {
@@ -43,7 +43,7 @@ export function deployedPresentation(unit: Unit, readout: FighterReadout): CardP
   }
   return {
     id: unit.kind, name: readout.name, team: unit.player, category, cost,
-    description: "Deployed fighter",
+    description: category === "Player" ? "Deployed Player" : "Deployed fighter",
     attributes, adjustments,
     abilities: readout.abilities.map(({ kind, name, detail, status }) => ({ kind, name, detail, suppressed: status?.startsWith("Suppressed") })),
   };

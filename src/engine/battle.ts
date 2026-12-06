@@ -1,7 +1,7 @@
 import { validAbilityDefinition } from "./abilities";
-import { createResources } from "./cardDefinitions";
+import { createCoreResources, createResources } from "./cardDefinitions";
 import { RULES, key } from "./config";
-import type { Battle, Deck, Position } from "./types";
+import type { Battle, Deck, Player, Position } from "./types";
 export const inBounds = (b: Pick<Battle, "width" | "height">, p: Position) =>
   Number.isInteger(p.x) &&
   Number.isInteger(p.y) &&
@@ -12,7 +12,7 @@ export const inBounds = (b: Pick<Battle, "width" | "height">, p: Position) =>
 export function createBattle(
   width: number = RULES.width,
   height: number = RULES.height,
-  deck: Deck = "prototype",
+  deck: Deck | { core: Readonly<Record<Player, readonly string[]>> } = "prototype",
 ): Battle {
   if (
     !Number.isInteger(width) ||
@@ -32,7 +32,9 @@ export function createBattle(
       : [];
   return {
     phase: "setup",
-    resources: { blue: createResources("blue", deck), red: createResources("red", deck) },
+    resources: typeof deck === "string"
+      ? { blue: createResources("blue", deck), red: createResources("red", deck) }
+      : { blue: createCoreResources("blue", deck.core.blue), red: createCoreResources("red", deck.core.red) },
     setup: { blue: { plays: [], committed: false }, red: { plays: [], committed: false } },
     width, height, units: [], obstacles,
     turn: 1, teamTurns: { blue: 0, red: 0 }, firstTeam: "blue", activeTeam: "blue",

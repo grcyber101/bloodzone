@@ -1,5 +1,5 @@
 import { Assets, Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js";
-import type { CardDefinitionId, CardInstance, Player, Unit, UnitKind } from "../../engine/types";
+import type { CardDefinitionId, CardInstance, Player, PrototypeUnitKind, Unit } from "../../engine/types";
 import { color, insignia, label, plate, teamColor } from "./art";
 import { cardSize, handPresentation, portraitBounds, statOrder, type CardPresentation, type Crest } from "./cardPresentation";
 import type { FighterReadout } from "./fighterReadout";
@@ -14,10 +14,10 @@ let assetCache: Promise<CardTextures> | undefined;
 
 interface CardTextures {
   panels: Record<Panel, Texture>;
-  portraits: Record<UnitKind, { full: Texture; compact: Texture }>;
+  portraits: Record<PrototypeUnitKind, { full: Texture; compact: Texture }>;
 }
 
-async function loadPortrait(kind: UnitKind) {
+async function loadPortrait(kind: PrototypeUnitKind) {
   const compact = await Assets.load<Texture>(assetUrl(kind + ".webp"));
   const height = compact.width * portraitBounds.height / portraitBounds.width;
   const frame = new Rectangle(0, (compact.height - height) * 0.28, compact.width, height);
@@ -71,10 +71,19 @@ function crest(textures: CardTextures, kind: Crest, value: number, x: number, y:
   return { node, number };
 }
 
-const shortNames: Record<CardDefinitionId, string> = {
+const shortNames: Partial<Record<CardDefinitionId, string>> = {
   runner: "RUN", brawler: "BRW", gunner: "GUN", enforcer: "ENF",
   barricade: "WALL", armour: "ARM", firepower: "FIRE", "cryo-blast": "CRYO",
 };
+
+const corePortraits: Partial<Record<CardDefinitionId, PrototypeUnitKind>> = {
+  "core-001": "runner", "core-003": "gunner", "core-004": "brawler", "core-010": "enforcer",
+};
+
+function fighterArtwork(textures: CardTextures, id: CardDefinitionId) {
+  const artwork = corePortraits[id] ?? id;
+  return (textures.portraits as Partial<Record<CardDefinitionId, CardTextures["portraits"][PrototypeUnitKind]>>)[artwork];
+}
 
 const escapeTags = (text: string) => text.replaceAll("<", "‹").replaceAll(">", "›");
 
@@ -130,7 +139,7 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
   const categoryTint = card.category === "Arena" ? 0xffcb87 : card.category === "Special" ? 0xe3a8fc : teamColor[card.team];
   const shadow = plate(new Graphics(), 3, 5, width - 2, height - 1, 17).fill({ color: 0, alpha: 0.8 });
   node.addChild(shadow);
-  const art = textures.portraits[card.id as UnitKind];
+  const art = fighterArtwork(textures, card.id);
   const { x, y, width: artWidth, height: artHeight } = portraitBounds;
   if (art) {
     node.addChild(sprite(art.full, x, y, artWidth, artHeight));
@@ -162,7 +171,7 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
   title.style.letterSpacing = 1.4;
   title.anchor.set(0.5);
   title.position.set(width / 2, rulesTop - 18);
-  const code = label(shortNames[card.id], 22, 0xf0e7ee, "900");
+  const code = label(shortNames[card.id] ?? card.name.slice(0, 4).toUpperCase(), 22, 0xf0e7ee, "900");
   code.anchor.set(0, 0.5);
   code.position.set(17, rulesTop - 18);
   code.visible = false;
@@ -218,7 +227,8 @@ export function compactCard(textures: CardTextures, unit: Unit, readout?: Fighte
   const ring = new Graphics();
   const trim = new Graphics();
   const status = new Graphics();
-  const portrait = sprite(textures.portraits[unit.kind].compact, -19, -19, 38, 38);
+  const art = fighterArtwork(textures, unit.kind);
+  const portrait = art ? sprite(art.compact, -19, -19, 38, 38) : insignia(new Graphics(), unit.kind, teamColor[unit.player]);
   const frame = sprite(textures.panels["compact-frame"], -22, -22, 44, 44);
   const outline = plate(new Graphics(), -20.5, -21, 41, 42, 5)
     .stroke({ color: teamColor[unit.player], width: 1.7 });

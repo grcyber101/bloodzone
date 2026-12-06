@@ -25,7 +25,7 @@ type MatchSideProps = {
   onTurn?: boolean;
 };
 
-const cardNames: Record<CardDefinitionId, string> = {
+const cardNames: Partial<Record<CardDefinitionId, string>> = {
   runner: "Runner", brawler: "Brawl", gunner: "Gun", enforcer: "Enf",
   barricade: "Wall", armour: "Armour", firepower: "Power", "cryo-blast": "Cryo",
 };
@@ -82,7 +82,7 @@ export function MatchSide({ battle, team, unit, actions, count, hand, selectedCa
                 onPointerDown={(event) => onCardPointerDown?.(event, instance.id, affordable)}
                 onClick={(event) => onCard?.(instance.id, event.detail > 0)}>
                 <span className="card-meta"><span>{card.category[0]}</span><b>{card.cost}</b></span>
-                <span className="card-name">{cardNames[instance.definitionId]}</span>
+                <span className="card-name">{cardNames[instance.definitionId] ?? card.name}</span>
               </button>
             );
           })}

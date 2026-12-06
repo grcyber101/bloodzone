@@ -1,7 +1,8 @@
 import { UNIT_DEFINITIONS } from "./config";
 import type { AbilityDefinition } from "./abilities";
 import type { TemporaryStatusKind } from "./statuses";
-import type { Attributes, Battle, CardDefinitionId, CardInstance, Deck, Player, Resources, UnitKind } from "./types";
+import { coreCardDefinition, validateCoreDeck } from "./coreSet";
+import type { Attributes, Battle, CardDefinitionId, CardInstance, Deck, Player, PrototypeCardId, PrototypeUnitKind, Resources, UnitKind } from "./types";
 
 export const ACTIONS = {
   starting: 5,
@@ -19,13 +20,13 @@ type CardEffect =
 type CardDefinition = {
   id: CardDefinitionId;
   name: string;
-  category: "Character" | "Arena" | "Special";
+  category: "Character" | "Player" | "Arena" | "Special";
   cost: number;
   description: string;
   effect: CardEffect;
 };
 
-function character(id: UnitKind, cost: number, abilities?: readonly AbilityDefinition[]): CardDefinition {
+function character(id: PrototypeUnitKind, cost: number, abilities?: readonly AbilityDefinition[]): CardDefinition {
   const { name, ...attributes } = UNIT_DEFINITIONS[id];
   return {
     id, name, cost, category: "Character",
@@ -34,7 +35,7 @@ function character(id: UnitKind, cost: number, abilities?: readonly AbilityDefin
   };
 }
 
-export const CARDS: Record<CardDefinitionId, CardDefinition> = {
+export const CARDS: Record<PrototypeCardId, CardDefinition> = {
   runner: character("runner", 1),
   brawler: character("brawler", 2),
   gunner: character("gunner", 2),
@@ -84,11 +85,22 @@ const mechanicsCards = {
   ]),
 };
 
-export const cardDefinition = (card: CardInstance) => (card.deck === "mechanics" ? mechanicsCards : CARDS)[card.definitionId];
+export function runtimeCardDefinition(id: string, deck?: Deck): CardDefinition | undefined {
+  const core = coreCardDefinition(id);
+  if (core?.category === "Player") return core;
+  if (Object.hasOwn(CARDS, id)) return (deck === "mechanics" ? mechanicsCards : CARDS)[id as PrototypeCardId];
+}
+
+export function cardDefinition(card: CardInstance): CardDefinition {
+  const definition = runtimeCardDefinition(card.definitionId, card.deck);
+  if (!definition) throw new Error(`Unavailable card definition: ${card.definitionId}.`);
+  return definition;
+}
+
 export const cardAllowedInPhase = (card: CardDefinition, phase: Battle["phase"]) =>
   phase === "combat" || (phase === "setup" && card.effect.type !== "hostile-status");
 
-const startingDeck: CardDefinitionId[] = [
+const startingDeck: PrototypeCardId[] = [
   "runner", "runner", "brawler", "brawler", "gunner", "gunner",
   "enforcer", "barricade", "armour", "firepower",
 ];
@@ -99,5 +111,17 @@ export function createResources(team: Player, deck: Deck): Resources {
     actions: ACTIONS.starting,
     hand: (deck === "mechanics" ? mechanicsDeck : startingDeck)
       .map((definitionId, i) => ({ id: `${team}-card-${i}`, definitionId, ...(deck === "mechanics" && { deck }) })),
+  };
+}
+
+export function createCoreResources(team: Player, ids: readonly string[]): Resources {
+  const deck = validateCoreDeck(ids);
+  if (!deck.valid) throw new Error(`Invalid Core Set deck: ${deck.issues.map(({ kind }) => kind).join(", ")}.`);
+  return {
+    actions: ACTIONS.starting,
+    hand: deck.cards.map((card, i) => {
+      if (card.availability !== "playable") throw new Error(`${card.name} is catalogue-only.`);
+      return { id: `${team}-card-${i}`, definitionId: card.id };
+    }),
   };
 }

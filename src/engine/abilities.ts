@@ -20,6 +20,7 @@ type ConditionalBonus =
 export type EffectPayload =
   | { type: "damage"; amount: number }
   | { type: "heal"; amount: number }
+  | { type: "boost"; attribute: "attack"; amount: number }
   | { type: "status"; status: FighterStatus["kind"] }
   | { type: "grant"; ability: AbilityDefinition };
 
@@ -77,6 +78,7 @@ export function validAbilityDefinition(definition: AbilityDefinition): boolean {
       valid = visits(ability.modifier.ability, throughAura);
     } else if (ability.kind === "rally" || ability.kind === "aftershock") {
       if (ability.effect.type === "grant") valid = visits(ability.effect.ability, throughAura);
+      else if (ability.effect.type === "boost") valid = Number.isSafeInteger(ability.effect.amount) && ability.effect.amount > 0;
       else if (throughAura && ability.effect.type === "status" && ability.effect.status === "shield") valid = false;
     }
     path.delete(ability);
@@ -126,6 +128,7 @@ export function abilityDescription(ability: AbilityDefinition): string {
           : targeting.excludeSelf && targeting.eligible === "friendly" && !many ? " another ally" : ` ${whom}`) : "";
       if (effect.type === "damage") return `${name} · ${effect.amount} damage to${target || " target"}`;
       if (effect.type === "heal") return `${name} · Heal${target} +${effect.amount}`;
+      if (effect.type === "boost") return `${name} · +${effect.amount} permanent ATK to${target || " target"}`;
       if (effect.type === "status") return `${name} · ${effect.status === "shield" ? "Shield" : statusName[effect.status]}${target}`;
       return `${name} · Grant ${effect.ability.kind}${target}`;
     }

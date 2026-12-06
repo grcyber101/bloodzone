@@ -92,6 +92,11 @@ function updateFighter(battle: Battle, unit: Unit, effect: AppliedEffect): {
     const defence = Math.min(unit.maxDefence, unit.defence + payload.amount);
     return { unit: { ...unit, defence }, feedback: "+" + (defence - unit.defence) + " DEF" };
   }
+  if (payload.type === "boost") {
+    const attack = unit.attack + payload.amount;
+    if (!validAmount(payload.amount) || !validAmount(attack)) throw new ResolutionFailure("Invalid Attack increase.");
+    return { unit: { ...unit, attack }, feedback: "+" + payload.amount + " ATK" };
+  }
   if (payload.type === "status" && payload.status !== "shield") {
     if (payload.status !== "freeze" && payload.status !== "ensnared") throw new ResolutionFailure("Unsupported status.");
     const applied = applyTemporaryStatus(battle, unit, payload.status);
