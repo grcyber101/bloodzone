@@ -98,7 +98,8 @@ export async function createMatchScene(host: HTMLElement) {
   const controls = new Container();
   const rallyShade = new Graphics({ eventMode: "none" });
   const cardAim = new Graphics({ eventMode: "none" });
-  root.addChild(environment.layer, terrain, environment.atmosphere.perimeter, auraField, obstacles, highlights, orders, ghosts, fighters, orderLabels, broadcast, effects, hands, controls, rallyShade, foreground, cardAim);
+  const footprint = new Graphics({ eventMode: "none" });
+  root.addChild(environment.layer, terrain, environment.atmosphere.perimeter, auraField, obstacles, highlights, orders, ghosts, fighters, orderLabels, broadcast, effects, hands, controls, rallyShade, foreground, cardAim, footprint);
   app.stage.addChild(root);
   let handGap = 0;
   const resize = () => {
@@ -304,11 +305,8 @@ export async function createMatchScene(host: HTMLElement) {
     forecast.visible = !!match.aim;
     abilitySummary.visible = match.forecastLines.length > 0;
     for (const child of ghosts.removeChildren()) child.destroy({ children: true });
-    if (match.terrainPreview) {
-      const footprint = new Graphics();
-      terrainFootprintArt(footprint, match.terrainPreview);
-      ghosts.addChild(footprint);
-    }
+    footprint.clear();
+    if (match.terrainPreview) terrainFootprintArt(footprint, match.terrainPreview, match);
     for (const unit of [match.ghost, match.cardGhost]) {
       if (!unit) continue;
       const isOrigin = unit === match.ghost;

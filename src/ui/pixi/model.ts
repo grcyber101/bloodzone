@@ -65,7 +65,7 @@ export type SceneMatch = {
   cardGhost?: Unit;
   cardGhostReadout?: FighterReadout;
   cardObstacle?: Position;
-  terrainPreview?: { tiles: readonly Position[]; style: TerrainStyle; valid: boolean };
+  terrainPreview?: { anchor: Position; tiles: readonly Position[]; valid: boolean };
   onInvalidTerrainAnchor?: (target: Position) => void;
   route?: Position[];
   retreatRoute?: Position[];

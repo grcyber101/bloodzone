@@ -21,7 +21,7 @@ import { abilityForecast, attackForecast, canConfirm, cancelVibration, hapticPre
 import { fighterReadout } from "./pixi/fighterReadout";
 import type { MatchTile, SceneControl } from "./pixi/model";
 import { arenaCardDefinition } from "../engine/coreSet";
-import { entryHazard, footprintTiles, inBounds, solidTiles, terrainAt } from "../engine/terrain";
+import { entryHazard, footprintTiles, solidTiles, terrainAt } from "../engine/terrain";
 import { combatCues } from "./pixi/combatCues";
 import { playCombatAudio, useMatchAudio } from "./pixi/useMatchAudio";
 
@@ -139,8 +139,8 @@ export default function App() {
   const hostileCard = definition?.effect.type === "hostile-status";
   const arenaCard = definition?.effect.type === "terrain" ? definition.effect.definition : undefined;
   const terrainPreview = arenaCard && cardTarget && !frozen && !overlay ? {
-    tiles: footprintTiles(arenaCard.footprint, cardTarget).filter((p) => inBounds(shown, p)),
-    valid: !!proposal?.ready && !proposal.error, style: arenaCard.effect.type,
+    anchor: cardTarget, tiles: footprintTiles(arenaCard.footprint, cardTarget),
+    valid: !!proposal?.ready && !proposal.error,
   } : undefined;
   const choosingRally = !!cardDraft?.target && !!proposal?.rallyTargets.length;
   const rallyTargets = choosingRally ? proposal?.rallyTargets : undefined;
@@ -327,8 +327,9 @@ export default function App() {
     const play = { type: "play-card", cardId, target } as const;
     const plan = planCard(battle, play);
     const card = battle.resources[battle.activeTeam].hand.find(({ id }) => id === cardId);
-    const requiresConfirm = card && cardDefinition(card).effect.type === "hostile-status";
-    if ((plan?.rallyTargets.length && !plan.ready) || (plan?.ready && requiresConfirm)) setCardDraft({ cardId, target });
+    const effect = card && cardDefinition(card).effect.type;
+    if (effect === "terrain" || (plan?.rallyTargets.length && !plan.ready) || (plan?.ready && effect === "hostile-status"))
+      setCardDraft({ cardId, target });
     else applyMatchCommand(play);
   }
 
@@ -591,7 +592,7 @@ export default function App() {
         ownUnits: viewer === "blue" ? cyanCount : magentaCount,
         opposingUnits: viewer === "blue" ? magentaCount : cyanCount,
         cardsLocked: frozen || !!draft || !!overlay, selectedCardId: activeCardId, drag: cardDrag,
-        cardAim: cardDrag?.target && !frozen && !overlay ? {
+        cardAim: cardDrag?.target && !terrainPreview && !frozen && !overlay ? {
           tile: cardDrag.target,
           valid: legalCardTiles.has(key(cardDrag.target)) && !!proposal && !proposal.error,
         } : undefined,

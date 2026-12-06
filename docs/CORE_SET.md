@@ -25,6 +25,12 @@ Runtime availability is a separate check. `runtimeCardDefinition(id)` resolves s
 
 The selected tile anchors the upper-left corner of a fixed footprint. All tiles must be on the board, clear of Players, obstacles and existing terrain. During opening planning, the entire footprint must fit in the Coach's three home-end rows. Combat placement can use any eligible tile. Player Cards still deploy on the home row, including onto traversable terrain. Terrain is permanent and works for both teams.
 
+In PixiJS, drag an Arena Card onto the board or select a tile to preview it. A diamond marks the anchor.
+Green checks mark a legal footprint and red crosses mark an illegal one. Edge chevrons show where an illegal
+footprint extends off the board. Use Confirm or Cancel in the existing action dock, or choose a different anchor.
+Occupied terrain stays identifiable by its floor markings: red electrical teeth for Electro Grid, amber rails
+for Power Station and green chevrons for Launch Pad.
+
 | Card | Footprint | Effect |
 | --- | --- | --- |
 | Blast Wall | 3×1 | Blocks movement and line of sight |
