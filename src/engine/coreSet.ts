@@ -11,7 +11,7 @@ type SpecialEffect =
   | { type: "boost"; attribute: "defence"; scope: "current-and-maximum"; amount: number }
   | Extract<EffectPayload, { type: "heal" | "boost" }>
   | { type: "status"; status: "shield" }
-  | { type: "status"; status: "freeze"; teamTurns: number };
+  | { type: "status"; status: "freeze"; teamTurns: 1 };
 
 function card<N extends string>(number: N, name: string, cost: number) {
   return { id: `core-${number}` as const, number, name, cost };
@@ -33,7 +33,7 @@ function arena<N extends string>(number: N, name: string, cost: number, width: n
 }
 
 function special<N extends string>(number: N, name: string, cost: number, effect: SpecialEffect, target?: "enemy") {
-  return { ...card(number, name, cost), category: "Special", availability: "catalogue-only", target, effect } as const;
+  return { ...card(number, name, cost), category: "Special", availability: "playable", target, effect } as const;
 }
 
 const cover = { kind: "cover", aura: "protect-adjacent-allies-from-direct-attacks" } as const;
@@ -87,6 +87,7 @@ export const RESERVED_ARENA_CARDS = [
 export type CoreCard = typeof CORE_SET[number];
 export type CorePlayerCard = Extract<CoreCard, { category: "Player" }>;
 export type CorePlayerId = CorePlayerCard["id"];
+export type CoreSpecialCard = Extract<CoreCard, { category: "Special" }>;
 export type ArenaCard = Extract<CoreCard, { category: "Arena" }> | typeof RESERVED_ARENA_CARDS[number];
 export type ArenaCardId = ArenaCard["id"];
 

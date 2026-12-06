@@ -80,6 +80,8 @@ export function insignia(g: Graphics, kind: string, tint: number) {
       break;
     case "enforcer":
     case "armour":
+    case "core-021":
+    case "core-023":
       g.poly([0, -14, 13, -9, 11, 6, 0, 14, -11, 6, -13, -9]).fill(tint);
       g.moveTo(-8, -4).lineTo(0, 0).lineTo(8, -4).stroke({ color: color.black, width: 3 });
       break;
@@ -88,11 +90,17 @@ export function insignia(g: Graphics, kind: string, tint: number) {
       for (const x of [-10, -3, 4]) g.moveTo(x, 7).lineTo(x + 6, -7).stroke({ color: tint, width: 3 });
       break;
     case "firepower":
+    case "core-022":
       g.circle(0, 0, 9).stroke({ color: tint, width: 2 });
       g.moveTo(0, -14).lineTo(0, 14).moveTo(-14, 0).lineTo(14, 0).stroke({ color: tint, width: 2 });
       break;
     case "cryo-blast":
+    case "core-025":
       iceMark(g, 0, 0, 13, tint, 2);
+      break;
+    case "core-024":
+      g.moveTo(-14, 1).lineTo(-6, 1).lineTo(-2, -8).lineTo(3, 9).lineTo(7, 1).lineTo(14, 1)
+        .stroke({ color: tint, width: 3 });
       break;
     default:
       g.poly([-9, -11, 9, -11, 13, -2, 8, 11, -8, 11, -13, -2]).fill(tint);

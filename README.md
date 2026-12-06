@@ -24,7 +24,7 @@ Open `http://localhost:5173` on the development computer. For a phone on the sam
 - Actions carry forward up to ten. Teams gain one at the start of their turn. The team going second gains two on its first combat turn.
 - Play cards between character activations. Combat reinforcements wait until their team's next turn. Yellow highlights mark ready characters. Choose a destination or **Hold**, then target an enemy or **Skip attack**. The pop-up beside the character offers **Confirm** to commit the preview and **Cancel** to discard it.
 - Solid pink marks a clear shot. Pink corner marks indicate a shot available after moving in PixiJS. Obstacles and intervening characters block shots. Eliminate the opposing team to win.
-- Open **Game menu** for **How to play** and **Match lab**. Match lab offers manual play with private handover, animation speed, rematch, and a resolution journal. Under **Match deck**, choose **Arena Test Deck** and select **Start Arena Test Deck** to try Bunker, Blast Wall, Gambit, Spook and Medic in a two-Coach match.
+- Open **Game menu** for **How to play** and **Match lab**. Match lab offers manual play with private handover, animation speed, rematch, and a resolution journal. Under **Match deck**, choose **Arena Test Deck** for solid terrain or **Special Test Deck** for all five Core Set Specials. Both presets use two-Coach hot-seat play.
 
 Matches run locally in memory and reset on refresh. See [RULES.md](RULES.md) for the full combat rules and provisional stats.
 

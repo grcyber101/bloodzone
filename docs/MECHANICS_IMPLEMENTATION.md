@@ -40,6 +40,8 @@ PixiJS displays footprint previews, terrain beneath occupied tiles, environmenta
 
 ## Temporary statuses
 
+The [Core Set Specials](CORE_SET.md#special-cards) reuse the shared card planner. Armour and Firepower use the existing permanent boosts. Energy Shield and Medkit resolve through the effect transaction, and both versions of Cryo Blast use the same team-turn status clock. Their costs come from their separate card definitions. Special previews stay uncommitted until confirmation, including inside private opening plans.
+
 [Status handling](../src/engine/statuses.ts) records the affected team's expiry turn in authoritative fighter state. Each team has its own counter, incremented at the start of its combat turn. Setup starts with both counters at zero. A status applied during setup expires at the end of its target team's first combat turn. In combat, the expiry is the affected team's current counter plus one. That names the upcoming turn if the other team is active, or the following turn if the affected team is already active. The end-turn command expires matching statuses before starting the next turn. Reapplication keeps the later expiry and replaces the existing entry of that kind. Other statuses expire independently. Shield retains its separate event-based consumption.
 
 - Frozen fighters cannot start voluntary activations or move, attack, Charge, continue Momentum or Retreat. They still block tiles and line of sight and keep automatic abilities and other statuses. If Freeze lands during an attack's automatic effects, the effect chain finishes before the activation closes.

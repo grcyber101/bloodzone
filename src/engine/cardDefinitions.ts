@@ -1,7 +1,7 @@
 import { UNIT_DEFINITIONS } from "./config";
-import type { AbilityDefinition } from "./abilities";
+import type { AbilityDefinition, EffectPayload } from "./abilities";
 import type { TemporaryStatusKind } from "./statuses";
-import { coreCardDefinition, findArenaCardDefinition, validateCoreDeck, type ArenaCard } from "./coreSet";
+import { coreCardDefinition, findArenaCardDefinition, validateCoreDeck, type ArenaCard, type CoreSpecialCard } from "./coreSet";
 import type { Attributes, Battle, CardDefinitionId, CardInstance, Deck, Player, PrototypeCardId, PrototypeUnitKind, Resources, UnitKind } from "./types";
 
 export const ACTIONS = {
@@ -16,6 +16,7 @@ type CardEffect =
   | { type: "barricade" }
   | { type: "terrain"; definition: ArenaCard }
   | { type: "hostile-status"; status: TemporaryStatusKind }
+  | { type: "friendly-effect"; payload: Extract<EffectPayload, { type: "heal" }> | { type: "status"; status: "shield" } }
   | { type: "boost"; attribute: "defence" | "attack"; amount: number };
 
 type CardDefinition = {
@@ -25,6 +26,8 @@ type CardDefinition = {
   cost: number;
   description: string;
   effect: CardEffect;
+  combatOnly?: true;
+  confirmOnDrop?: true;
 };
 
 function character(id: PrototypeUnitKind, cost: number, abilities?: readonly AbilityDefinition[]): CardDefinition {
@@ -59,7 +62,7 @@ export const CARDS: Record<PrototypeCardId, CardDefinition> = {
   "cryo-blast": {
     id: "cryo-blast", name: "Cryo Blast", category: "Special", cost: 1,
     description: "Freeze an opposing fighter through its next turn. Combat only.",
-    effect: { type: "hostile-status", status: "freeze" },
+    effect: { type: "hostile-status", status: "freeze" }, confirmOnDrop: true,
   },
 };
 
@@ -86,9 +89,32 @@ const mechanicsCards = {
   ]),
 };
 
+function coreSpecial({ id, name, category, cost, effect }: CoreSpecialCard): CardDefinition {
+  const card = { id, name, category, cost, confirmOnDrop: true } as const;
+  if (effect.type === "boost") return {
+    ...card, effect,
+    description: effect.attribute === "attack"
+      ? `Give a friendly Player +${effect.amount} permanent Attack. Stacks.`
+      : `Give a friendly Player +${effect.amount} current and maximum Defence. Stacks and preserves wounds.`,
+  };
+  if (effect.type === "heal") return {
+    ...card, effect: { type: "friendly-effect", payload: effect }, combatOnly: true,
+    description: `Restore up to ${effect.amount} lost Defence to a wounded friendly Player. Combat only.`,
+  };
+  if (effect.status === "shield") return {
+    ...card, effect: { type: "friendly-effect", payload: effect },
+    description: "Give an unshielded friendly Player Shield. Absorbs the next damaging hit.",
+  };
+  return {
+    ...card, effect: { type: "hostile-status", status: effect.status },
+    description: "Freeze any enemy Player through their next team turn. Combat only.",
+  };
+}
+
 export function runtimeCardDefinition(id: string, deck?: Deck): CardDefinition | undefined {
   const core = coreCardDefinition(id);
   if (core?.category === "Player") return core;
+  if (core?.category === "Special") return coreSpecial(core);
   const arena = findArenaCardDefinition(id);
   if (arena) {
     const { footprint, effect } = arena;
@@ -108,7 +134,7 @@ export function cardDefinition(card: CardInstance): CardDefinition {
 }
 
 export const cardAllowedInPhase = (card: CardDefinition, phase: Battle["phase"]) =>
-  phase === "combat" || (phase === "setup" && card.effect.type !== "hostile-status");
+  phase === "combat" || (phase === "setup" && !card.combatOnly && card.effect.type !== "hostile-status");
 
 const startingDeck: PrototypeCardId[] = [
   "runner", "runner", "brawler", "brawler", "gunner", "gunner",
@@ -129,9 +155,6 @@ export function createCoreResources(team: Player, ids: readonly string[]): Resou
   if (!deck.valid) throw new Error(`Invalid Core Set deck: ${deck.issues.map(({ kind }) => kind).join(", ")}.`);
   return {
     actions: ACTIONS.starting,
-    hand: deck.cards.map((card, i) => {
-      if (card.availability !== "playable") throw new Error(`${card.name} is catalogue-only.`);
-      return { id: `${team}-card-${i}`, definitionId: card.id };
-    }),
+    hand: deck.cards.map((card, i) => ({ id: `${team}-card-${i}`, definitionId: card.id })),
   };
 }

@@ -1,5 +1,5 @@
 import { assertValidBattle, inBounds } from "./battle";
-import { eligibleFighters, validAbilityDefinition } from "./abilities";
+import { eligibleFighters, hasShield, validAbilityDefinition } from "./abilities";
 import { activeAbilities } from "./auras";
 import { ACTIONS, cardAllowedInPhase, cardDefinition } from "./cardDefinitions";
 import { coordinate, otherTeam, same, teamName } from "./config";
@@ -25,6 +25,8 @@ function legalTarget(battle: Battle, team: Player, target: Position, effect: Ret
   if (!inBounds(battle, target)) return false;
   const occupant = battle.units.find((unit) => same(unit, target));
   if (effect.type === "boost") return occupant?.player === team;
+  if (effect.type === "friendly-effect") return occupant?.player === team &&
+    (effect.payload.type === "heal" ? occupant.defence < occupant.maxDefence : !hasShield(occupant));
   if (effect.type === "hostile-status") return !!occupant && occupant.player !== team;
   if (effect.type === "terrain") return canPlaceTerrain(battle, team,
     footprintTiles(effect.definition.footprint, target), effect.definition.effect.type === "solid", 3);
@@ -81,11 +83,12 @@ function applyCard(battle: Battle, team: Player, play: CardPlay): CardPlan | und
       }] };
       message = `Place ${card.name} at ${coordinate(target)}`;
       break;
-    case "hostile-status": {
-      const opponent = state.units.find((candidate) => same(candidate, target))!;
+    case "hostile-status":
+    case "friendly-effect": {
+      const recipient = state.units.find((candidate) => same(candidate, target))!;
       targetedEffect = {
-        kind: "effect", source: { ...target, id: play.cardId, player: team }, targetId: opponent.id,
-        payload: { type: "status", status: effect.status },
+        kind: "effect", source: { ...target, id: play.cardId, player: team }, targetId: recipient.id,
+        payload: effect.type === "friendly-effect" ? effect.payload : { type: "status", status: effect.status },
       };
       message = `${card.name} at ${coordinate(target)}`;
       break;

@@ -61,7 +61,7 @@ describe("Core Set catalogue", () => {
     }
   });
 
-  it("registers playable Arena Cards and catalogue-only Special Cards", () => {
+  it("registers the approved Arena and Special definitions and makes all 25 Core cards playable", () => {
     const arena = CORE_SET.filter((card) => card.category === "Arena");
     expect(arena.map(({ name, cost, footprint: { width, height }, effect }) => [name, cost, width, height, effect])).toEqual([
       ["Blast Wall", 2, 3, 1, { type: "solid" }],
@@ -81,9 +81,9 @@ describe("Core Set catalogue", () => {
       expect(card.availability).toBe("playable");
       expect(runtimeCardDefinition(card.id)).toMatchObject({ cost: card.cost, effect: { type: "terrain", definition: card } });
     }
-    for (const card of special) {
-      expect(card.availability).toBe("catalogue-only");
-      expect(runtimeCardDefinition(card.id)).toBeUndefined();
+    for (const card of CORE_SET) {
+      expect(card.availability).toBe("playable");
+      expect(runtimeCardDefinition(card.id)).toMatchObject({ name: card.name, cost: card.cost, category: card.category });
     }
   });
 
@@ -103,8 +103,7 @@ describe("Core Set deck validation", () => {
     for (const card of CORE_SET.filter(({ category }) => category !== "Player")) {
       const deck = ["core-001", ...copies(card.id, 9)];
       expect(validateCoreDeck(deck)).toMatchObject({ valid: true });
-      if (card.category === "Special") expect(() => coreBattle(deck)).toThrow("catalogue-only");
-      else expect(coreBattle(deck).resources.blue.hand).toHaveLength(10);
+      expect(coreBattle(deck).resources.blue.hand).toHaveLength(10);
     }
   });
 

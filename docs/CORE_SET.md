@@ -2,12 +2,12 @@
 
 The [Core Set catalogue](../src/engine/coreSet.ts) defines 25 active cards: 12 Standard Players, 5 Elite Players, 3 Arena Cards and 5 Special Cards. It stores costs, base attributes, abilities, Arena footprints and effect parameters. Stable identifiers use the form `core-001` and are separate from Prototype and Mechanics Test identifiers. Collection numbers `018`–`020` remain assigned to reserved cards. Runtime copies have their own team-scoped instance IDs. When a Player Card is deployed, the Player retains that instance ID and tracks their own current Defence, maximum Defence, abilities and statuses.
 
-| Collection numbers | Card type | Phase 7.6B.3 availability |
+| Collection numbers | Card type | Availability |
 | --- | --- | --- |
 | 001–010, 026–027 | Standard Player Cards | Engine-playable |
 | 011–015 | Elite Player Cards | Engine-playable |
 | 016–017, 028 | Arena Cards | Engine-playable |
-| 021–025 | Special Cards | Catalogue-only until Phase 7.6C |
+| 021–025 | Special Cards | Engine-playable |
 
 A **Player** is an individual combatant in the arena. A **Coach** controls a team. An **AI Coach** is a computer-controlled opponent. Player Card attributes are listed in Attack, Movement, Range, Defence order. Core Set Players have zero or one innate ability. SHOWTIME uses the existing Rally flow to give another friendly deployed Player +1 permanent Attack. In opening setup, it can target a friendly Player already in the same private formation. If there is no eligible Player, SHOWTIME can deploy without a Rally target.
 
@@ -22,7 +22,7 @@ A **Player** is an individual combatant in the arena. A **Coach** controls a tea
 
 `validateCoreDeck(ids)` validates composition using Core Set IDs. It returns definitions in deck order or structured issues, with zero-based indices for unknown cards and duplicate Elites. A ten-card list with one Player and nine Special Cards is valid for deck construction.
 
-Runtime availability is a separate check. `runtimeCardDefinition(id)` resolves supported cards, and `createBattle(8, 12, { core: { blue, red } })` creates a match for engine callers only if both supplied lists are valid and contain exclusively playable cards. Match lab offers the Prototype Deck, Mechanics Test Deck and Arena Test Deck. The Arena Test Deck is a fixed preset for two local Coaches.
+`runtimeCardDefinition(id)` resolves all 25 active Core Set cards. Engine callers can supply two valid lists to `createBattle(8, 12, { core: { blue, red } })`. Match Lab offers the Prototype and Mechanics Test decks alongside two fixed Core Set presets for local hot-seat play.
 
 ## Arena Cards
 
@@ -45,3 +45,19 @@ Electro Grid (`core-018`), Power Station (`core-019`) and Launch Pad (`core-020`
 ### Arena Test Deck
 
 In the public or local game, open **Game menu → Match lab**, select **Arena Test Deck** under **Match deck**, then choose **Start Arena Test Deck**. Each Coach gets two Runners and one copy each of Gunner, Brawler, Berserker, Spook, Medic, Blast Wall, Gambit and Bunker. Hot-seat play gives both Coaches a private handover during setup and between turns. Return to Match lab and choose **Restart Arena Test** for a fresh match.
+
+## Special Cards
+
+| Card | Cost | Phase | Target and effect |
+| --- | ---: | --- | --- |
+| Armour | 1 | Setup or combat | A friendly deployed Player gains 4 current and maximum Defence. Stacks and preserves lost Defence. |
+| Firepower | 1 | Setup or combat | A friendly deployed Player gains 1 permanent Attack. Stacks with other permanent boosts and active modifiers. |
+| Energy Shield | 1 | Setup or combat | An unshielded friendly deployed Player gains Shield until the next positive damage event consumes it. |
+| Medkit | 1 | Combat | A wounded friendly Player recovers up to 6 Defence, capped at maximum. Full healing ends Enrage. |
+| Cryo Blast | 2 | Combat | Any enemy Player is Frozen until the end of their next team turn. Range, line of sight and Cover do not restrict targeting. Shield, tile occupancy and passive abilities continue to work. Reapplying within the same team turn keeps the same expiry. |
+
+During private setup the eligible targets are Players already deployed in the same Coach's plan. The existing undo returns a planned Special to hand and rolls back its effect. Choose a highlighted target by dragging or tapping, then use **Confirm** to play the card or **Cancel** to abandon the preview. The Mechanics Test Deck retains its separate 1-Action Cryo Blast.
+
+### Special Test Deck
+
+Choose **Game menu → Match lab → Match deck → Special Test Deck**, then **Start Special Test Deck**. Both Coaches receive Runner, Berserker, Enforcer, Medic, Bodyguard and one of each Core Set Special. Setup and turns use the same pass-device handovers as the Arena Test Deck. Choose **Restart Special Test** for a fresh match.

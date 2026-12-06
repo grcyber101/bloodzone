@@ -30,15 +30,21 @@ const appendLog = (old: ResolutionEvent[], events: ResolutionEvent[]) =>
   [...old, ...events].slice(-160);
 
 type Playback = { result: Resolution; index: number };
-type MatchDeck = Deck | "arena-test";
+type MatchDeck = Deck | "arena-test" | "special-test";
 type CardDrag = { cardId: string; x: number; y: number; target?: Position };
 type CardPress = { cardId: string; pointerId: number; x: number; y: number; dragging: boolean };
 const arenaTestIds = ["core-001", "core-001", "core-003", "core-004", "core-009",
   "core-026", "core-027", "core-016", "core-017", "core-028"];
-const arenaTest = { core: { blue: arenaTestIds, red: arenaTestIds } };
+const specialTestIds = ["core-001", "core-009", "core-010", "core-027", "core-007",
+  "core-021", "core-022", "core-023", "core-024", "core-025"];
+const isCoreTestDeck = (deck: string): deck is "arena-test" | "special-test" => deck === "arena-test" || deck === "special-test";
 const initialDeck: MatchDeck = import.meta.env.DEV && typeof window !== "undefined" &&
   new URLSearchParams(window.location.search).get("arena") === "preview" ? "arena-test" : "prototype";
-const matchDeck = (deck: MatchDeck) => deck === "arena-test" ? arenaTest : deck;
+const matchDeck = (deck: MatchDeck) => {
+  if (!isCoreTestDeck(deck)) return deck;
+  const ids = deck === "arena-test" ? arenaTestIds : specialTestIds;
+  return { core: { blue: ids, red: ids } };
+};
 
 function beginPlayback(
   result: Resolution,
@@ -53,7 +59,7 @@ export default function App() {
   const [battle, setBattle] = useState(() => createBattle(undefined, undefined, matchDeck(initialDeck)));
   const [deck, setDeck] = useState<MatchDeck>(initialDeck);
   const [activeDeck, setActiveDeck] = useState<MatchDeck>(initialDeck);
-  const arenaActive = activeDeck === "arena-test";
+  const coreTestActive = isCoreTestDeck(activeDeck);
   const [cardDraft, setCardDraft] = useState<{ cardId: string; target?: Position; rallyTargetId?: string } | null>(null);
   const [resolutionError, setResolutionError] = useState<string>();
   const [cardDrag, setCardDrag] = useState<CardDrag | null>(null);
@@ -64,9 +70,9 @@ export default function App() {
   const [editStep, setEditStep] = useState<"move" | number>();
   const [manualPreference, setManual] = useState(false);
   const [pixiPreference, setPixi] = useState(() => new URLSearchParams(window.location.search).get("renderer") !== "html");
-  const [arenaFallback, setArenaFallback] = useState(false);
-  const manual = arenaActive || manualPreference;
-  const pixi = arenaActive ? !arenaFallback : pixiPreference;
+  const [coreTestFallback, setCoreTestFallback] = useState(false);
+  const manual = coreTestActive || manualPreference;
+  const pixi = coreTestActive ? !coreTestFallback : pixiPreference;
   const [speed, setSpeed] = useState<"normal" | "fast">("normal");
   const [haptics, setHaptics] = useState(() => {
     try { return localStorage.getItem(hapticPreference) !== "off"; } catch { return true; }
@@ -327,8 +333,8 @@ export default function App() {
     const play = { type: "play-card", cardId, target } as const;
     const plan = planCard(battle, play);
     const card = battle.resources[battle.activeTeam].hand.find(({ id }) => id === cardId);
-    const effect = card && cardDefinition(card).effect.type;
-    if (effect === "terrain" || (plan?.rallyTargets.length && !plan.ready) || (plan?.ready && effect === "hostile-status"))
+    const definition = card && cardDefinition(card);
+    if (definition?.effect.type === "terrain" || (plan?.rallyTargets.length && !plan.ready) || (plan?.ready && definition?.confirmOnDrop))
       setCardDraft({ cardId, target });
     else applyMatchCommand(play);
   }
@@ -371,7 +377,7 @@ export default function App() {
     setResolutionError(undefined);
     setBattle(createBattle(battle.width, battle.height, matchDeck(nextDeck)));
     setActiveDeck(nextDeck);
-    setArenaFallback(false);
+    setCoreTestFallback(false);
     setLog([]);
   }
 
@@ -390,6 +396,8 @@ export default function App() {
   const columns = { gridTemplateColumns: `repeat(${shown.width}, 1fr)` };
   const showsDeployment = !frozen && (definition ? definition.effect.type === "deploy" : setup);
   const cardMessage = proposal?.message ?? definition?.description;
+  const specialForecast = proposal?.ready && definition?.confirmOnDrop && !hostileCard
+    ? proposal.events.at(-1)?.feedback ?? proposal.message : undefined;
   const resultLabel = battle.winner === "draw" ? "Draw"
     : battle.winner ? `${teamName(battle.winner)} wins` : null;
   const inspectedUnit = (pixi ? !resolving : !frozen && !activeCard && !draft)
@@ -399,7 +407,7 @@ export default function App() {
     : definition.cost > ownResources.actions ? "Not enough Actions"
     : terrainPreview && !terrainPreview.valid ? "Illegal footprint"
     : cardDrag ? (proposal?.rallyTargets.length ? "Release to choose a Rally target"
-      : proposal?.ready ? hostileCard ? "Release to preview Freeze" : "Release to play" : "Drag to a target")
+      : proposal?.ready ? definition.confirmOnDrop || arenaCard ? "Release to preview" : "Release to play" : "Drag to a target")
       : choosingRally && !proposal?.ready ? "Choose a friendly Rally target"
       : proposal?.ready ? "Card preview"
       : legalCardTiles.size ? "Choose a target" : "No legal targets"
@@ -615,7 +623,7 @@ export default function App() {
         aim: shot && forecast ? { ...shot, ...forecast, absorbed } : undefined,
         rallyPreview: proposal?.rallyTargets.find((unit) => unit.id === rallyTargetId),
         rallyFocus,
-        forecastLines: planError ? [planError] : [coverNotice, draft?.notice, hazardForecast, ...terrainReturns ?? [], ...abilityForecast(previewResult ??
+        forecastLines: planError ? [planError] : [coverNotice, draft?.notice, hazardForecast, specialForecast, ...terrainReturns ?? [], ...abilityForecast(previewResult ??
           (proposal?.ready ? proposal : undefined))].filter((line): line is string => !!line),
         event, combatCues: effects,
         previewSound: (sound) => audio.manager.current?.play(sound),
@@ -662,7 +670,7 @@ export default function App() {
         },
         onFallback: () => {
           resetSceneInteraction();
-          if (arenaActive) setArenaFallback(true);
+          if (coreTestActive) setCoreTestFallback(true);
           else setPixi(false);
         },
       }} /> : <>
@@ -871,7 +879,7 @@ export default function App() {
             </div>
           ) : overlay === "help" ? (
             <div className="how-to">
-              <p>{pixi && "Hold a card to preview it, then slide left or right to browse. Pull the previewed card towards the arena to drag it. "}Drag a card onto a highlighted target and release to play it. For tap play, select the card, then tap a target and confirm. Deploy at least one character on your home row before committing your private setup.</p>
+              <p>{pixi && "Hold a card to preview it, then slide left or right to browse. Pull the previewed card towards the arena to drag it. "}Drag a card onto a highlighted target and release. If a preview stays open, confirm to play the card. For tap play, select the card, then tap a target and confirm. Deploy at least one character on your home row before committing your private setup.</p>
               <p>{pixi
                 ? "Tap a fighter to plan or hold your touch to inspect. Tap destinations and highlighted enemies in any order to revise your plan. Tap the selected enemy again to clear the shot, or tap the starting square to return there. The dock confirms the plan, and tapping away cancels it. Tap your team's nameplate to cycle ready fighters."
                 : "Activate characters in any order. Choose a destination or Hold, then target an enemy or choose Skip attack. The controls beside the character let you confirm the preview or cancel."} Each character can activate once per team turn.</p>
@@ -880,12 +888,12 @@ export default function App() {
             </div>
           ) : (
             <div className="debug-content">
-              {!arenaActive && <label className="check">
+              {!coreTestActive && <label className="check">
                 <input type="checkbox" checked={pixi}
                   onChange={(e) => { resetSceneInteraction(); setPixi(e.target.checked); }} />
                 Use PixiJS renderer
               </label>}
-              {!arenaActive && <label className="check">
+              {!coreTestActive && <label className="check">
                 <input type="checkbox" checked={manual} disabled={resolving || !!cardDraft || !!handover || !!draft || (setup && battle.setup.blue.committed)}
                   onChange={(e) => {
                     setDraft(null);
@@ -902,14 +910,15 @@ export default function App() {
               <label>Match deck
                 <select value={deck} onChange={(event) => {
                   const selection = event.target.value;
-                  setDeck(selection === "arena-test" || selection === "mechanics" ? selection : "prototype");
+                  setDeck(isCoreTestDeck(selection) || selection === "mechanics" ? selection : "prototype");
                 }}>
                   <option value="prototype">Prototype Deck</option>
                   <option value="mechanics">Mechanics Test Deck</option>
                   <option value="arena-test">Arena Test Deck</option>
+                  <option value="special-test">Special Test Deck</option>
                 </select>
               </label>
-              {deck === "arena-test" && <p>Pass the device between Coaches during setup and between turns.</p>}
+              {isCoreTestDeck(deck) && <p>Pass the device between Coaches during setup and between turns.</p>}
               {pixi && <label><input type="checkbox" checked={haptics} onChange={(event) => setHaptics(event.target.checked)} /> Haptic feedback</label>}
               {pixi && <fieldset className="audio-settings">
                 <legend>Audio</legend>
@@ -923,7 +932,8 @@ export default function App() {
               <button className="restart" onClick={() => {
                 restart(deck);
                 dialogRef.current?.close();
-              }}>{deck === "arena-test" ? (arenaActive ? "Restart Arena Test" : "Start Arena Test Deck")
+              }}>{deck === "arena-test" ? (activeDeck === deck ? "Restart Arena Test" : "Start Arena Test Deck")
+                : deck === "special-test" ? (activeDeck === deck ? "Restart Special Test" : "Start Special Test Deck")
                 : deck === "mechanics" ? "Start Mechanics Test Deck" : "Rematch"}</button>
               <div className="log-heading"><h3>Resolution journal</h3></div>
               <div className="event-log" tabIndex={0}>
