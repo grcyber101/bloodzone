@@ -1,6 +1,7 @@
 import { effectiveAttribute, fighterTraits } from "./auras";
 import { movementDistance, same } from "./config";
 import { isFrozen } from "./statuses";
+import { solidTiles } from "./terrain";
 import type { Battle, Position, Unit } from "./types";
 
 // Trace the segment between tile centres. Compare boundary times using integers
@@ -44,7 +45,7 @@ function hasClearShot(battle: Battle, attacker: Unit, position: Position, range:
   if (same(attacker, position) || movementDistance(attacker, position) > range) return false;
   // Forecasts can supply future positions. Exclude both endpoints by identity.
   const interveningUnits = battle.units.filter((unit) => unit.id !== attacker.id && unit.id !== target?.id);
-  return hasLineOfSight([...battle.obstacles, ...interveningUnits], attacker, position);
+  return hasLineOfSight([...solidTiles(battle), ...interveningUnits], attacker, position);
 }
 
 export function canAttack(battle: Battle, attacker: Unit, target: Unit): boolean {

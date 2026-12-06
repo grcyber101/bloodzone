@@ -1,6 +1,7 @@
 import { isAura, validAbilityDefinition, type AbilityDefinition, type AuraAbility, type NumericAttribute } from "./abilities";
 import { movementDistance, movementNeighbors } from "./config";
 import { limitMovement } from "./statuses";
+import { terrainBonuses } from "./terrain";
 import type { Battle, Unit } from "./types";
 
 export type AuraInfluence = { source: Readonly<Unit>; ability: AuraAbility };
@@ -10,7 +11,7 @@ type AbilityEntry = {
   origin: "innate" | "granted" | "conditional" | "aura";
   sourceId?: string;
 };
-type Board = Pick<Battle, "units">;
+type Board = Pick<Battle, "units" | "terrain">;
 
 export function auraSources(unit: Readonly<Unit>): AuraAbility[] {
   return unit.defence > 0 ? unit.abilities?.map(({ definition }) => definition).filter(isAura).filter(validAbilityDefinition) ?? [] : [];
@@ -87,18 +88,21 @@ export function fighterTraits(battle: Board, unit: Readonly<Unit>) {
       enrage[definition.modifier.attribute] += definition.modifier.amount;
   }
   const floor = { movement: 0, range: 0, attack: 0 };
+  const terrain = terrainBonuses(battle, unit);
   for (const attribute of ["movement", "range", "attack"] as const) {
-    const adjusted = attributes[attribute] + enrage[attribute] + modifiers[attribute];
+    const adjusted = attributes[attribute] + enrage[attribute] + modifiers[attribute] +
+      (attribute === "attack" ? terrain.attack : 0);
     attributes[attribute] = Math.max(attribute === "range" ? 1 : 0, adjusted);
     floor[attribute] = attributes[attribute] - adjusted;
   }
+  attributes.movement += terrain.movement;
   const uncappedMovement = attributes.movement;
   attributes.movement = limitMovement(unit, attributes.movement);
   const protectedBy = !auraSources(unit).some(({ kind }) => kind === "cover")
     ? incoming.find(({ ability }) => ability.kind === "cover")?.source : undefined;
   return {
     attributes, abilities, enraged, incoming, modifiers, protectedBy, suppressedAbilities, suppressed,
-    breakdown: { enrage, positive, negative, inspireSources, fearSources, floor, ensnare: attributes.movement - uncappedMovement },
+    breakdown: { enrage, positive, negative, inspireSources, fearSources, floor, terrain, ensnare: attributes.movement - uncappedMovement },
   };
 }
 

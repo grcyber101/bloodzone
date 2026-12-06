@@ -1,5 +1,5 @@
 import type { FighterAbility } from "./abilities";
-import type { CorePlayerId } from "./coreSet";
+import type { CoreArenaId, CorePlayerId } from "./coreSet";
 import type { DamageResult } from "./effects";
 import type { FighterStatus, StatusChange } from "./statuses";
 
@@ -24,12 +24,18 @@ export type Unit = Position & Attributes & {
   readyRound?: number;
 };
 export type PrototypeCardId = PrototypeUnitKind | "barricade" | "armour" | "firepower" | "cryo-blast";
-export type CardDefinitionId = PrototypeCardId | CorePlayerId;
+export type CardDefinitionId = PrototypeCardId | CorePlayerId | CoreArenaId;
 export type Deck = "prototype" | "mechanics";
 export type CardInstance = { id: string; definitionId: CardDefinitionId; deck?: Deck };
 export type CardPlay = { cardId: string; target: Position; rallyTargetId?: string };
 export type Resources = { actions: number; hand: CardInstance[] };
 export type OpeningPlan = { plays: CardPlay[]; committed: boolean };
+export type TerrainInstance = {
+  id: string;
+  definitionId: CoreArenaId;
+  anchor: Position;
+  tiles: readonly Position[];
+};
 export type Activation = {
   unitId: string;
   stage: "move" | "attack" | "momentum" | "retreat";
@@ -44,6 +50,7 @@ export type Battle = {
   height: number;
   units: Unit[];
   obstacles: Position[];
+  terrain?: readonly TerrainInstance[];
   turn: number;
   teamTurns: Record<Player, number>;
   firstTeam: Player;
@@ -84,6 +91,7 @@ export type ResolutionEvent = {
   shot?: { style: "melee" | "ranged"; charge: boolean };
   momentum?: Position;
   openingRallies?: readonly Action[];
+  openingTerrainReturns?: readonly string[];
   // These fighters remain visible until the wave's joint knockout frame.
   pendingKnockouts?: readonly Unit[];
   knockouts?: readonly Unit[];

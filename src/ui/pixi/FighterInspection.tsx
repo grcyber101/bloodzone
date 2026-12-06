@@ -20,12 +20,12 @@ export function FighterInspection({ readout, style, selected, projected, panel, 
 }) {
   const dialog = useRef<HTMLElement>(null);
   useEffect(() => { if (close) dialog.current?.focus({ preventScroll: true }); }, [close]);
-  const { name, team, availability, attributes, abilities, effects, defence, maxDefence } = readout;
+  const { name, team, availability, attributes, abilities, effects, defence, maxDefence, terrainName } = readout;
   const needsAvailability = !["Ready", "Unavailable", "Frozen"].includes(availability);
   const modified = attributes.filter(({ modifiers }) => modifiers.length);
   const permanentGrants = abilities.filter(({ provenance, status }) =>
     provenance === "granted" && !status?.startsWith("Suppressed"));
-  const context = [needsAvailability && availability, selected && "Selected", projected && "Card preview",
+  const context = [needsAvailability && availability, selected && "Selected", projected && "Card preview", terrainName,
     defence < maxDefence && `Max Defence ${maxDefence}`].filter(Boolean).join(" · ");
   const hasContext = !!context || modified.length > 0 || effects.length > 0 || permanentGrants.length > 0;
   if (!hasContext && !close) return null;

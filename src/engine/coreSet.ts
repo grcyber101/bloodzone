@@ -29,7 +29,7 @@ function player<N extends string>(number: N, name: string, cost: number, classif
 }
 
 function arena<N extends string>(number: N, name: string, cost: number, width: number, height: number, effect: ArenaEffect) {
-  return { ...card(number, name, cost), category: "Arena", availability: "catalogue-only", footprint: { width, height }, effect } as const;
+  return { ...card(number, name, cost), category: "Arena", availability: "playable", footprint: { width, height }, effect } as const;
 }
 
 function special<N extends string>(number: N, name: string, cost: number, effect: SpecialEffect, target?: "enemy") {
@@ -77,9 +77,16 @@ export const CORE_SET = [
 export type CoreCard = typeof CORE_SET[number];
 export type CorePlayerCard = Extract<CoreCard, { category: "Player" }>;
 export type CorePlayerId = CorePlayerCard["id"];
+export type CoreArenaCard = Extract<CoreCard, { category: "Arena" }>;
+export type CoreArenaId = CoreArenaCard["id"];
 
 const catalogue = new Map<string, CoreCard>(CORE_SET.map((definition) => [definition.id, definition]));
 export const coreCardDefinition = (id: string) => catalogue.get(id);
+export function arenaCardDefinition(id: CoreArenaId): CoreArenaCard {
+  const card = coreCardDefinition(id);
+  if (card?.category !== "Arena") throw new Error(`Unknown Arena Card: ${id}`);
+  return card;
+}
 
 export const CORE_DECK_SIZE = 10;
 export type CoreDeckIssue =

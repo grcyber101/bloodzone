@@ -6,6 +6,7 @@ import { coordinate, key, otherTeam, UNIT_DEFINITIONS } from "./config";
 import { resolveEffects } from "./effects";
 import { isReinforcing, movementPaths, retreatPaths } from "./movement";
 import { expireTemporaryStatuses, isFrozen } from "./statuses";
+import { entryHazard } from "./terrain";
 import type { Action, Activation, Battle, Command, Player, Resolution, ResolutionEvent, Unit } from "./types";
 
 export function chargeReady(battle: Battle, unit: Unit): boolean {
@@ -98,6 +99,16 @@ export function resolveAction(
       if (retreating && to === path.at(-1)) state = finishActivation(state, unit.id);
       emit("move", `${name} ${retreating ? "retreats" : "moves"} to ${coordinate(to)}.`,
         { unitId: unit.id, from, to }, retreating ? "retreat" : undefined);
+      const hazard = entryHazard(state, to);
+      if (hazard) {
+        const result = resolveEffects(state, [{
+          kind: "environment", source: { ...to, id: hazard.id, name: hazard.name }, targetId: unit.id, amount: hazard.amount,
+        }]);
+        if (result.error) return { ...unchanged, error: result.error };
+        state = result.state;
+        events.push(...result.events);
+        if (state.winner || !state.units.some(({ id }) => id === unit.id)) break;
+      }
       from = to;
     }
     return { state, events };

@@ -216,6 +216,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
     const start = arenaTile(gesture.origin, match.width, match.height);
     if (tile && (start?.x !== tile.p.x || start?.y !== tile.p.y)) return;
     if (tile && !tile.disabled) match.onTile(tile);
+    else if (tile && match.onInvalidTerrainAnchor) match.onInvalidTerrainAnchor(tile.p);
     else if (tile?.unit && tile.unit.player !== match.viewer && tile.traits?.protectedBy && match.selectedUnit && !match.resolving)
       match.onInspectUnit(tile.unit);
     else if (match.inspectingUnit || match.selectedCardId || (match.selectedUnit && !tile?.active && !tile?.firingTile)) match.onDismiss();

@@ -20,6 +20,8 @@ import { PixiMatch } from "./pixi/PixiMatch";
 import { abilityForecast, attackForecast, canConfirm, cancelVibration, hapticPreference, knockoutVictimIds, nextReadyFighter, playbackFrame, temporaryStatusDetails, vibrate } from "./pixi/matchFeedback";
 import { fighterReadout } from "./pixi/fighterReadout";
 import type { MatchTile, SceneControl } from "./pixi/model";
+import { arenaCardDefinition } from "../engine/coreSet";
+import { entryHazard, footprintTiles, inBounds, solidTiles, terrainAt } from "../engine/terrain";
 import { combatCues } from "./pixi/combatCues";
 import { playCombatAudio, useMatchAudio } from "./pixi/useMatchAudio";
 
@@ -30,6 +32,10 @@ const appendLog = (old: ResolutionEvent[], events: ResolutionEvent[]) =>
 type Playback = { result: Resolution; index: number };
 type CardDrag = { cardId: string; x: number; y: number; target?: Position };
 type CardPress = { cardId: string; pointerId: number; x: number; y: number; dragging: boolean };
+const arenaTestIds = ["core-001", "core-001", "core-003", "core-004", "core-009",
+  "core-016", "core-017", "core-018", "core-019", "core-020"];
+const arenaTest = import.meta.env.DEV && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("arena") === "preview"
+  ? { core: { blue: arenaTestIds, red: arenaTestIds } } : undefined;
 
 function beginPlayback(
   result: Resolution,
@@ -41,7 +47,7 @@ function beginPlayback(
 }
 
 export default function App() {
-  const [battle, setBattle] = useState(() => createBattle());
+  const [battle, setBattle] = useState(() => createBattle(undefined, undefined, arenaTest ?? "prototype"));
   const [deck, setDeck] = useState<Deck>("prototype");
   const [cardDraft, setCardDraft] = useState<{ cardId: string; target?: Position; rallyTargetId?: string } | null>(null);
   const [resolutionError, setResolutionError] = useState<string>();
@@ -51,8 +57,8 @@ export default function App() {
   const handover = pendingHandover?.team ?? null;
   const [draft, setDraft] = useState<EditableDraft | null>(null);
   const [editStep, setEditStep] = useState<"move" | number>();
-  const [manual, setManual] = useState(false);
-  const [pixi, setPixi] = useState(() => new URLSearchParams(window.location.search).get("renderer") !== "html");
+  const [manual, setManual] = useState(!!arenaTest);
+  const [pixi, setPixi] = useState(() => !!arenaTest || new URLSearchParams(window.location.search).get("renderer") !== "html");
   const [speed, setSpeed] = useState<"normal" | "fast">("normal");
   const [haptics, setHaptics] = useState(() => {
     try { return localStorage.getItem(hapticPreference) !== "off"; } catch { return true; }
@@ -112,28 +118,39 @@ export default function App() {
   const activeCard = cardDrag ?? cardDraft;
   const activeCardId = activeCard?.cardId;
   const cardTarget = activeCard?.target;
+  const targetX = cardTarget?.x;
+  const targetY = cardTarget?.y;
   const selectedCard = ownResources.hand.find((card) => card.id === activeCardId);
   const definition = selectedCard && cardDefinition(selectedCard);
   const rallyTargetId = cardDrag ? undefined : cardDraft?.rallyTargetId;
   const proposal = useMemo(
-    () => activeCardId && cardTarget ? planCard(battle, { cardId: activeCardId, target: cardTarget, rallyTargetId }) : undefined,
-    [battle, activeCardId, cardTarget, rallyTargetId],
+    () => activeCardId && targetX !== undefined && targetY !== undefined
+      ? planCard(battle, { cardId: activeCardId, target: { x: targetX, y: targetY }, rallyTargetId }) : undefined,
+    [battle, activeCardId, targetX, targetY, rallyTargetId],
   );
   const hostileCard = definition?.effect.type === "hostile-status";
+  const arenaCard = definition?.effect.type === "terrain" ? definition.effect.definition : undefined;
+  const terrainPreview = arenaCard && cardTarget && !frozen && !overlay ? {
+    tiles: footprintTiles(arenaCard.footprint, cardTarget).filter((p) => inBounds(shown, p)),
+    valid: !!proposal?.ready && !proposal.error, style: arenaCard.effect.type,
+  } : undefined;
   const choosingRally = !!cardDraft?.target && !!proposal?.rallyTargets.length;
+  const rallyTargets = choosingRally ? proposal?.rallyTargets : undefined;
   const rallyFocus = pixi && choosingRally && !frozen && !overlay;
   const legalCardTiles = useMemo(
     () => !frozen && activeCardId
-      ? new Set((choosingRally ? proposal!.rallyTargets : cardTargets(battle, activeCardId)).map(key))
+      ? new Set((rallyTargets ?? cardTargets(battle, activeCardId)).map(key))
       : new Set<string>(),
-    [battle, activeCardId, frozen, choosingRally, proposal],
+    [battle, activeCardId, frozen, rallyTargets],
   );
   const setupReady = setup && !frozen && !activeCard && canCommitSetup(battle);
   const activation = shown.activation;
   const stage = editStep === "move" ? "move" : editedAttack ? "attack" : draft?.confirmation ? "review" : activation?.stage;
-  const selectedId = draft?.state.activation?.unitId ?? draft?.attacks?.[0]?.before.activation?.unitId ?? activation?.unitId;
+  const selectedId = draft?.state.activation?.unitId ?? draft?.attacks?.[0]?.before.activation?.unitId ??
+    draft?.movement[0]?.actions[0]?.unitId ?? activation?.unitId;
   const origin = draft ? battle.units.find((unit) => unit.id === selectedId) : undefined;
-  const selected = shown.units.find((unit) => unit.id === selectedId) ?? (draft ? origin : undefined);
+  const shownPlayer = shown.units.find((unit) => unit.id === selectedId);
+  const selected = shownPlayer ?? (draft ? origin : undefined);
   const chargeOnly = !!origin && chargeReady(battle, origin);
   const choosingRetreat = !!draft?.retreatFrom && editStep === undefined;
   const retreat = choosingRetreat && selected ? retreatPaths(draft.retreatFrom!, selected) : undefined;
@@ -145,7 +162,7 @@ export default function App() {
       : origin && (pixi || stage === "move") ? movementPaths(battle, origin) : null,
     [battle, origin, pixi, frozen, stage, choosingRetreat, chargeOnly, editedAttack],
   );
-  const canAim = !choosingRetreat && editStep !== "move" && !(stage === "review" && (draft?.attacks?.length ?? 0) > 1);
+  const canAim = !!shownPlayer && !choosingRetreat && editStep !== "move" && !(stage === "review" && (draft?.attacks?.length ?? 0) > 1);
   const targets = useMemo(
     () => !frozen && selected && canAim
       ? new Set(attackTargets(shown, selected).map((unit) => unit.id))
@@ -343,7 +360,7 @@ export default function App() {
     setInspectedUnitId(undefined);
     setPlayback(null);
     setResolutionError(undefined);
-    setBattle(createBattle(battle.width, battle.height, nextDeck));
+    setBattle(createBattle(battle.width, battle.height, arenaTest ?? nextDeck));
     setLog([]);
   }
 
@@ -356,7 +373,7 @@ export default function App() {
   });
 
   const svgPoint = (p: Position) => `${p.x * 100 + 50},${p.y * 100 + 50}`;
-  const obstacles = new Set(shown.obstacles.map(key));
+  const obstacles = new Set(solidTiles(shown).map(key));
   const ready = shown.units.filter((unit) => isAvailable(shown, unit.id)).length;
   const shownUnit = selected ?? shown.units.find((unit) => unit.id === event?.actions[0]?.unitId);
   const columns = { gridTemplateColumns: `repeat(${shown.width}, 1fr)` };
@@ -368,10 +385,12 @@ export default function App() {
     ? shown.units.find((unit) => unit.id === inspectedUnitId) : undefined;
   const cardStatus = definition && (
     !cardAllowedInPhase(definition, battle.phase) ? "Combat only"
+    : definition.cost > ownResources.actions ? "Not enough Actions"
+    : terrainPreview && !terrainPreview.valid ? "Illegal footprint"
     : cardDrag ? (proposal?.rallyTargets.length ? "Release to choose a Rally target"
       : proposal?.ready ? hostileCard ? "Release to preview Freeze" : "Release to play" : "Drag to a target")
       : choosingRally && !proposal?.ready ? "Choose a friendly Rally target"
-      : proposal?.ready ? "Card preview" : definition.cost > ownResources.actions ? "Not enough Actions"
+      : proposal?.ready ? "Card preview"
       : legalCardTiles.size ? "Choose a target" : "No legal targets"
   );
 
@@ -380,7 +399,16 @@ export default function App() {
     ? fighterTraits(shown, inspectedUnit).protectedBy : undefined;
   const coverNotice = inspectedCover && `Covered by ${D[inspectedCover.kind].name} ${coordinate(inspectedCover)} · Direct attacks blocked`;
   const planError = proposal?.error ?? draft?.error ?? resolutionError;
-  const status = event?.message ?? planError ?? coverNotice ?? draft?.notice ?? (
+  const plannedMovement = (editedAttack ? [] : draft?.movement ?? []).filter(({ kind }) => kind === "move");
+  const plannedRetreat = (draft?.retreatMovement ?? []).filter(({ kind }) => kind === "move");
+  const terrainHits = [...draft?.movement ?? [], ...draft?.retreatMovement ?? []]
+    .flatMap(({ kind, damage }) => kind === "damage" && damage?.kind === "environment" ? [damage] : []);
+  const hazardForecast = terrainHits.length ? `${terrainHits[0].source.name.toUpperCase()} · ${terrainHits.reduce((sum, { actual }) => sum + actual, 0)} DEF lost` +
+    (terrainHits.some(({ absorbed }) => absorbed > 0) ? " · Shield used" : "") +
+    (terrainHits.some(({ knockout }) => knockout) ? " · KO" : "") : undefined;
+  const terrainReturns = event?.openingTerrainReturns ?? (!draft && !activeCard && !resolving && battle.turn === 1
+    ? log.find(({ openingTerrainReturns }) => openingTerrainReturns)?.openingTerrainReturns : undefined);
+  const status = event?.message ?? planError ?? coverNotice ?? draft?.notice ?? hazardForecast ?? terrainReturns?.join(" ") ?? (
     handover ? `Pass to ${teamName(handover)}.`
     : definition ? `${definition.name}. ${cardStatus}. ${cardMessage}`
     : setup ? (aiTurn ? "Opponent is planning privately." : "Plan your opening. Deploy at least one character, then commit setup.")
@@ -413,6 +441,8 @@ export default function App() {
 
   const tiles: MatchTile[] = Array.from({ length: shown.width * shown.height }, (_, i) => {
     const p = { x: i % shown.width, y: Math.floor(i / shown.width) };
+    const feature = terrainAt(shown, p);
+    const surface = feature && arenaCardDefinition(feature.definitionId);
     const unit = shown.units.find((u) => same(p, u));
     const obstacle = obstacles.has(key(p));
     const deployment = showsDeployment && !obstacle && isHomeRow(shown.height, viewer, p);
@@ -420,6 +450,8 @@ export default function App() {
     const targetNow = !!(stage === "move" && unit && targets.has(unit.id));
     const attack = !!(unit && targets.has(unit.id) && (pixi || stage !== "move"));
     const retreatTile = !!retreat?.has(key(p));
+    const route = retreat?.get(key(p)) ?? movement?.get(key(p));
+    const moveHazard = route?.reduce((sum, step) => sum + (entryHazard(shown, step)?.amount ?? 0), 0) ?? 0;
     const firingTile = firingTiles?.has(key(p)) ?? false;
     const targetLater = !!(stage === "move" && unit && potentialTargets.has(unit.id) && !targetNow);
     const previewHit = !!(shotTarget && unit?.id === shotTarget.id);
@@ -436,11 +468,11 @@ export default function App() {
       entry.status && entry.actions.some(({ to }) => same(p, to)) ? [entry.status.kind] : [],
     ))];
     return {
-      p, unit, obstacle, deployment, move, retreat: retreatTile, charge, attack, firingTile, targetNow, targetLater, previewHit, cardTile, cardPreviewTile, waiting, available, active, completed,
+      p, unit, obstacle, terrain: surface?.effect.type, moveHazard, deployment, move, retreat: retreatTile, charge, attack, firingTile, targetNow, targetLater, previewHit, cardTile, cardPreviewTile, waiting, available, active, completed,
       previewStatuses, traits, readout,
       disabled: frozen || !!cardDrag || (cardDraft ? !cardTile : !(move || retreatTile || attack ||
         (active && choosingRetreat && !!draft?.choices?.retreat) || (available && !draft?.choices && editStep === undefined))),
-      label: `${coordinate(p)}${obstacle ? ", solid obstacle" : ""}${unit ? `, ${teamName(unit.player)} ${D[unit.kind].name}, Attack ${traits?.attributes.attack}, Defence ${unit.defence}${isFrozen(unit) ? ", Frozen" : ""}${isEnsnared(unit) ? ", Ensnared" : ""}${traits?.protectedBy ? ", protected from direct attacks" : ""}` : ""}${retreatTile ? ", retreat available" : move ? ", move available" : attack ? ", attack available" : previewHit ? `, proposed attack, ${shot?.amount} damage` : targetNow ? ", in range from here" : targetLater ? ", attack possible after moving" : active ? ", active" : completed ? ", completed" : charge ? ", Charge ready" : available ? ", available" : waiting ? ", ready next turn" : ""}${cardTile ? ", legal card target" : ""}`,
+      label: `${coordinate(p)}${surface ? `, ${surface.name}` : obstacle ? ", solid obstacle" : ""}${unit ? `, ${teamName(unit.player)} ${D[unit.kind].name}, Attack ${traits?.attributes.attack}, Defence ${unit.defence}${isFrozen(unit) ? ", Frozen" : ""}${isEnsnared(unit) ? ", Ensnared" : ""}${traits?.protectedBy ? ", protected from direct attacks" : ""}` : ""}${retreatTile ? ", retreat available" : move ? ", move available" : attack ? ", attack available" : previewHit ? `, proposed attack, ${shot?.amount} damage` : targetNow ? ", in range from here" : targetLater ? ", attack possible after moving" : active ? ", active" : completed ? ", completed" : charge ? ", Charge ready" : available ? ", available" : waiting ? ", ready next turn" : ""}${moveHazard ? `, route crosses up to ${moveHazard} hazard damage` : ""}${cardTile ? ", legal card target" : ""}`,
     };
   });
   function interactTile({ p, unit, move, retreat, attack, cardTile, disabled }: MatchTile) {
@@ -557,9 +589,11 @@ export default function App() {
         selectedUnit: selected, ghost, ghostReadout: ghost && fighterReadout(battle, ghost),
         cardGhost, cardGhostReadout: cardGhost && proposal && fighterReadout(proposal.state, cardGhost),
         cardObstacle: definition?.effect.type === "barricade" && proposal ? cardTarget : undefined,
-        route: !editedAttack && draft?.movement.length ? [draft.movement[0].actions[0].from, ...draft.movement.map((entry) => entry.actions[0].to)] : undefined,
-        retreatRoute: choosingRetreat && draft?.retreatMovement?.length ? [draft.retreatMovement[0].actions[0].from,
-          ...draft.retreatMovement.map((entry) => entry.actions[0].to)] : undefined,
+        terrainPreview,
+        onInvalidTerrainAnchor: arenaCard && cardDraft && !frozen ? (target) => setCardDraft({ cardId: cardDraft.cardId, target }) : undefined,
+        route: plannedMovement.length ? [plannedMovement[0].actions[0].from, ...plannedMovement.map((entry) => entry.actions[0].to)] : undefined,
+        retreatRoute: choosingRetreat && plannedRetreat.length ? [plannedRetreat[0].actions[0].from,
+          ...plannedRetreat.map((entry) => entry.actions[0].to)] : undefined,
         attackOrder: draft?.attacks?.flatMap((attack, index) => {
           const aim = attack.events[0]?.actions[0];
           if (!aim || (editedAttack && index !== editIndex)) return [];
@@ -570,7 +604,7 @@ export default function App() {
         aim: shot && forecast ? { ...shot, ...forecast, absorbed } : undefined,
         rallyPreview: proposal?.rallyTargets.find((unit) => unit.id === rallyTargetId),
         rallyFocus,
-        forecastLines: planError ? [planError] : [coverNotice, draft?.notice, ...abilityForecast(previewResult ??
+        forecastLines: planError ? [planError] : [coverNotice, draft?.notice, hazardForecast, ...terrainReturns ?? [], ...abilityForecast(previewResult ??
           (proposal?.ready ? proposal : undefined))].filter((line): line is string => !!line),
         event, combatCues: effects,
         previewSound: (sound) => audio.manager.current?.play(sound),
@@ -831,31 +865,31 @@ export default function App() {
             </div>
           ) : (
             <div className="debug-content">
-              <label className="check">
+              {!arenaTest && <label className="check">
                 <input type="checkbox" checked={pixi}
                   onChange={(e) => { resetSceneInteraction(); setPixi(e.target.checked); }} />
                 Use PixiJS renderer
-              </label>
-              <label className="check">
+              </label>}
+              {!arenaTest && <label className="check">
                 <input type="checkbox" checked={manual} disabled={resolving || !!cardDraft || !!handover || !!draft || (setup && battle.setup.blue.committed)}
                   onChange={(e) => {
                     setDraft(null);
                     setManual(e.target.checked);
                   }} />
                 Manual control of both teams
-              </label>
+              </label>}
               <label>Animation speed
                 <select value={speed} onChange={(e) => setSpeed(e.target.value === "fast" ? "fast" : "normal")}>
                   <option value="normal">Normal</option>
                   <option value="fast">Fast</option>
                 </select>
               </label>
-              <label>Match deck
+              {!arenaTest && <label>Match deck
                 <select value={deck} onChange={(event) => setDeck(event.target.value === "mechanics" ? "mechanics" : "prototype")}>
                   <option value="prototype">Prototype Deck</option>
                   <option value="mechanics">Mechanics Test Deck</option>
                 </select>
-              </label>
+              </label>}
               {pixi && <label><input type="checkbox" checked={haptics} onChange={(event) => setHaptics(event.target.checked)} /> Haptic feedback</label>}
               {pixi && <fieldset className="audio-settings">
                 <legend>Audio</legend>
@@ -869,7 +903,7 @@ export default function App() {
               <button className="restart" onClick={() => {
                 restart();
                 dialogRef.current?.close();
-              }}>{deck === "mechanics" ? "Start Mechanics Test Deck" : "Rematch"}</button>
+              }}>{arenaTest ? "Restart Arena Test" : deck === "mechanics" ? "Start Mechanics Test Deck" : "Rematch"}</button>
               <div className="log-heading"><h3>Resolution journal</h3></div>
               <div className="event-log" tabIndex={0}>
                 {!log.length && <p>No actions resolved yet.</p>}

@@ -2,11 +2,14 @@ import { eligibleFighters, hasShield, isAura, validAbilityDefinition, type Abili
 import { activeAbilities, fighterTraits } from "./auras";
 import { coordinate, UNIT_DEFINITIONS } from "./config";
 import { applyTemporaryStatus, statusName, type StatusChange } from "./statuses";
-import type { Battle, MatchWinner, ResolutionEvent, Unit } from "./types";
+import type { Battle, MatchWinner, Position, ResolutionEvent, Unit } from "./types";
 
 type TriggerName = NonNullable<ResolutionEvent["trigger"]>;
 type EffectTarget = { targetId: string; trigger?: TriggerName };
-export type DamageEffect = EffectTarget & { kind: "direct-attack" | "ability"; amount: number; source: Readonly<Unit> };
+type DamageCause =
+  | { kind: "direct-attack" | "ability"; source: Readonly<Unit> }
+  | { kind: "environment"; source: Readonly<Position & { id: string; name: string }> };
+export type DamageEffect = EffectTarget & DamageCause & { amount: number };
 type AppliedEffect = DamageEffect | (EffectTarget & {
   kind: "effect";
   source: Readonly<Pick<Unit, "id" | "player" | "x" | "y">>;
@@ -22,9 +25,7 @@ export type Trigger = {
   attackTargetId?: string;
 };
 
-export type DamageResult = {
-  kind: DamageEffect["kind"];
-  source: Readonly<Unit>;
+export type DamageResult = DamageCause & {
   targetId: string;
   attempted: number;
   actual: number;
@@ -76,12 +77,15 @@ function updateFighter(battle: Battle, unit: Unit, effect: AppliedEffect): {
     const actual = Math.min(effect.amount - absorbed, unit.defence);
     const updated = { ...unit, defence: unit.defence - actual };
     if (absorbed) updated.statuses = unit.statuses?.filter((status) => status.kind !== "shield");
+    const cause: DamageCause = effect.kind === "environment"
+      ? { kind: effect.kind, source: { ...effect.source } }
+      : { kind: effect.kind, source: { ...effect.source } };
     return {
       unit: updated, feedback: absorbed ? "SHIELD USED" : undefined,
       damage: {
-        kind: effect.kind, source: { ...effect.source }, targetId: unit.id, targetBefore: { ...unit },
+        ...cause, targetId: unit.id, targetBefore: { ...unit },
         attempted: effect.amount, actual, absorbed, knockout: updated.defence === 0,
-        sourceAbilities: activeAbilities(battle, effect.source),
+        sourceAbilities: effect.kind === "environment" ? [] : activeAbilities(battle, effect.source),
         targetAbilities: activeAbilities(battle, unit),
       },
     };
@@ -134,7 +138,7 @@ function resolveWave(snapshot: Battle, effects: readonly AppliedEffect[]): Wave 
     const hit = changed.damage;
     if (hit) damage.push(hit);
     if (hit?.knockout) defeated.push(changed.unit);
-    const label = effect.trigger ? triggerName[effect.trigger] + " · " : "";
+    const label = effect.trigger ? triggerName[effect.trigger] + " · " : effect.kind === "environment" ? effect.source.name + " · " : "";
     const enraged = fighterTraits(snapshot, changed.unit).enraged;
     const enrage = changed.unit.defence > 0 && fighterTraits(snapshot, target).enraged !== enraged
       ? (enraged ? "ENRAGE ON" : "ENRAGE OFF") : undefined;

@@ -1,14 +1,10 @@
 import { validAbilityDefinition } from "./abilities";
 import { createCoreResources, createResources } from "./cardDefinitions";
-import { RULES, key } from "./config";
-import type { Battle, Deck, Player, Position } from "./types";
-export const inBounds = (b: Pick<Battle, "width" | "height">, p: Position) =>
-  Number.isInteger(p.x) &&
-  Number.isInteger(p.y) &&
-  p.x >= 0 &&
-  p.y >= 0 &&
-  p.x < b.width &&
-  p.y < b.height;
+import { RULES, key, same } from "./config";
+import { arenaCardDefinition } from "./coreSet";
+import { footprintTiles, inBounds, solidTerrain } from "./terrain";
+import type { Battle, Deck, Player } from "./types";
+export { inBounds } from "./terrain";
 export function createBattle(
   width: number = RULES.width,
   height: number = RULES.height,
@@ -49,6 +45,20 @@ export function assertValidBattle(b: Battle) {
     if (!inBounds(b, p) || obstacles.has(key(p)))
       throw new Error(`Invalid arena obstacle: ${key(p)}`);
     obstacles.add(key(p));
+  }
+  const terrainIds = new Set<string>();
+  const terrainTiles = new Set(obstacles);
+  for (const feature of b.terrain ?? []) {
+    const expected = footprintTiles(arenaCardDefinition(feature.definitionId).footprint, feature.anchor);
+    if (terrainIds.has(feature.id) || expected.length !== feature.tiles.length ||
+        !expected.every((p, i) => same(p, feature.tiles[i]))) throw new Error(`Invalid arena terrain: ${feature.id}`);
+    terrainIds.add(feature.id);
+    for (const p of feature.tiles) {
+      const id = key(p);
+      if (!inBounds(b, p) || terrainTiles.has(id)) throw new Error(`Invalid arena terrain tile: ${id}`);
+      terrainTiles.add(id);
+      if (solidTerrain(feature)) obstacles.add(id);
+    }
   }
   for (const u of b.units) {
     if (

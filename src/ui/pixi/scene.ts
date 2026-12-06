@@ -15,6 +15,7 @@ import { atmospherePause, type AtmospherePause } from "./atmosphereTiming";
 import { atmospherePreview } from "./atmospherePreview";
 import { combatEffects, movementProgress } from "./combatEffects";
 import type { CombatCue } from "./combatCues";
+import { terrainFootprintArt, terrainTileArt } from "./terrainArt";
 
 type CardNode = ReturnType<typeof handCard> & { definitionId: CardDefinitionId; team: SceneMatch["viewer"]; x: number; y: number; angle: number; scale: number; order: number };
 type UnitNode = ReturnType<typeof compactCard> & {
@@ -256,8 +257,8 @@ export async function createMatchScene(host: HTMLElement) {
       terrain.addChild(art.layer);
       dimensions = size;
     }
-    const state = match.tiles.map((t) => +t.obstacle + 2 * +t.deployment + 4 * +t.move + 8 * +(t.attack || t.previewHit)
-      + 16 * +t.targetLater + 32 * +t.cardTile + 64 * +t.cardPreviewTile + 128 * +t.firingTile + 256 * +t.retreat).join(",");
+    const state = match.tiles.map((t) => [t.terrain, t.moveHazard, +t.obstacle + 2 * +t.deployment + 4 * +t.move + 8 * +(t.attack || t.previewHit)
+      + 16 * +t.targetLater + 32 * +t.cardTile + 64 * +t.cardPreviewTile + 128 * +t.firingTile + 256 * +t.retreat].join(":")).join(",");
     const signature = `${match.viewer}:${state}`;
     if (arenaDrawing === signature) return;
     arenaDrawing = signature;
@@ -265,7 +266,8 @@ export async function createMatchScene(host: HTMLElement) {
     highlights.clear();
     for (const t of match.tiles) {
       const p = tileCentre(t.p);
-      if (t.obstacle) obstacleArt(obstacles, p.x, p.y);
+      if (t.terrain) terrainTileArt(obstacles, p.x, p.y, t.terrain);
+      else if (t.obstacle) obstacleArt(obstacles, p.x, p.y);
       const cardTile = t.cardTile;
       const tint = t.retreat ? 0xc397ff : t.attack || t.previewHit ? 0xff596a : cardTile ? color.ready
         : t.move || t.deployment ? teamColor[match.viewer] : t.firingTile ? 0xff596a : undefined;
@@ -278,9 +280,9 @@ export async function createMatchScene(host: HTMLElement) {
           shape.stroke({ color: tint, width: t.cardPreviewTile || t.attack ? 2 : 1, alpha: emptyFiringTile ? 0.48 : t.move ? 0.65 : 0.9 });
         if (emptyFiringTile) highlights.circle(p.x + (t.move ? 11 : 0), p.y - (t.move ? 11 : 0), 2.5)
           .stroke({ color: 0xff596a, width: 1, alpha: 0.76 });
-        if (t.move) highlights.circle(p.x, p.y, 3).fill(tint);
+        if (t.move) highlights.circle(p.x, p.y, 3).fill(t.moveHazard ? 0xffad62 : tint);
         if (t.retreat) highlights.moveTo(p.x - 5, p.y - 2).lineTo(p.x, p.y + 3).lineTo(p.x + 5, p.y - 2)
-          .stroke({ color: tint, width: 1.6 });
+          .stroke({ color: t.moveHazard ? 0xffad62 : tint, width: 1.6 });
         if (cardTile) highlights.poly([p.x, p.y - 5, p.x + 5, p.y, p.x, p.y + 5, p.x - 5, p.y]).fill(tint);
       }
       if (t.targetLater) {
@@ -292,7 +294,7 @@ export async function createMatchScene(host: HTMLElement) {
   }
 
   function drawPreview(match: SceneMatch) {
-    const signature = JSON.stringify([match.ghost, match.ghostReadout, match.cardGhost, match.cardGhostReadout, match.cardObstacle, match.route, match.retreatRoute,
+    const signature = JSON.stringify([match.ghost, match.ghostReadout, match.cardGhost, match.cardGhostReadout, match.cardObstacle, match.terrainPreview, match.route, match.retreatRoute,
       match.aim, match.forecastLines, match.rallyPreview, match.attackOrder, match.activationTag]);
     if (previewDrawing === signature) return;
     previewDrawing = signature;
@@ -302,6 +304,11 @@ export async function createMatchScene(host: HTMLElement) {
     forecast.visible = !!match.aim;
     abilitySummary.visible = match.forecastLines.length > 0;
     for (const child of ghosts.removeChildren()) child.destroy({ children: true });
+    if (match.terrainPreview) {
+      const footprint = new Graphics();
+      terrainFootprintArt(footprint, match.terrainPreview);
+      ghosts.addChild(footprint);
+    }
     for (const unit of [match.ghost, match.cardGhost]) {
       if (!unit) continue;
       const isOrigin = unit === match.ghost;

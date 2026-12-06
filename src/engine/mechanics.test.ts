@@ -25,7 +25,7 @@ const fighter = (id: string, player: Unit["player"], x: number, abilities: Abili
 const blue = fighter("b", "blue", 0);
 const red = fighter("r", "red", 1);
 const board = (...units: Unit[]): Battle => ({ ...createBattle(8, 12, "mechanics"), phase: "combat", units });
-const hit = (source: Unit, to: Unit, amount: number, kind: DamageEffect["kind"] = "direct-attack"): DamageEffect =>
+const hit = (source: Unit, to: Unit, amount: number, kind: Exclude<DamageEffect["kind"], "environment"> = "direct-attack"): DamageEffect =>
   ({ kind, source, targetId: to.id, amount });
 const aimed = (state: Battle, id = blue.id): Battle => ({ ...state, activation: { unitId: id, stage: "attack" } });
 const commit = { type: "commit-setup" } as const;

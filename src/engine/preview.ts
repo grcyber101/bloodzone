@@ -25,9 +25,10 @@ export function previewActivation(
 
   const events = [...(draft?.events ?? draft?.movement ?? []), ...result.events];
   if (!result.state.activation) {
+    const moved = command.type === "move";
     return {
-      state: current,
-      movement: draft?.movement ?? [],
+      state: moved ? result.state : current,
+      movement: moved ? result.events : draft?.movement ?? [],
       confirmation: { state: result.state, events },
     };
   }

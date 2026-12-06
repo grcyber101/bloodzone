@@ -4,6 +4,7 @@ import { activeAbilities } from "./auras";
 import { ACTIONS, cardAllowedInPhase, cardDefinition } from "./cardDefinitions";
 import { coordinate, otherTeam, same, teamName } from "./config";
 import { finishCombat, resolveEffects, type EffectRequest, type Trigger } from "./effects";
+import { canPlaceTerrain, footprintTiles, solidTiles } from "./terrain";
 import type { Battle, CardPlay, Player, Position, Resolution, ResolutionEvent, Unit } from "./types";
 
 export function isHomeRow(height: number, team: Player, tile: Position): boolean {
@@ -25,9 +26,10 @@ function legalTarget(battle: Battle, team: Player, target: Position, effect: Ret
   const occupant = battle.units.find((unit) => same(unit, target));
   if (effect.type === "boost") return occupant?.player === team;
   if (effect.type === "hostile-status") return !!occupant && occupant.player !== team;
-  if (occupant || battle.obstacles.some((tile) => same(tile, target))) return false;
-  if (effect.type === "deploy") return isHomeRow(battle.height, team, target);
-  return battle.phase === "combat" || (team === "blue" ? target.y >= battle.height - 2 : target.y < 2);
+  if (effect.type === "terrain") return canPlaceTerrain(battle, team,
+    footprintTiles(effect.definition.footprint, target), effect.definition.effect.type === "solid", 3);
+  if (effect.type === "barricade") return canPlaceTerrain(battle, team, [target], true, 2);
+  return !occupant && !solidTiles(battle).some((tile) => same(tile, target)) && isHomeRow(battle.height, team, target);
 }
 
 type CardPlan = Resolution & {
@@ -71,6 +73,13 @@ function applyCard(battle: Battle, team: Player, play: CardPlay): CardPlan | und
     case "barricade":
       state = { ...state, obstacles: [...state.obstacles, target] };
       message = `Place Barricade at ${coordinate(target)}`;
+      break;
+    case "terrain":
+      state = { ...state, terrain: [...state.terrain ?? [], {
+        id: play.cardId, definitionId: effect.definition.id, anchor: target,
+        tiles: footprintTiles(effect.definition.footprint, target),
+      }] };
+      message = `Place ${card.name} at ${coordinate(target)}`;
       break;
     case "hostile-status": {
       const opponent = state.units.find((candidate) => same(candidate, target))!;
@@ -119,12 +128,20 @@ function applyCard(battle: Battle, team: Player, play: CardPlay): CardPlan | und
 }
 
 // Opening plans apply only to a temporary copy until both players lock them.
-function applyOpeningPlan(battle: Battle, team: Player, rallies?: ResolutionEvent["actions"]) {
+function applyOpeningPlan(battle: Battle, team: Player, rallies?: ResolutionEvent["actions"], rejectedTerrain?: string[]) {
   let projected = battle;
   const deferred: Trigger[] = [];
   for (const play of battle.setup[team].plays) {
     const result = applyCard(projected, team, play);
-    if (!result?.ready) throw new Error("Invalid stored opening play");
+    if (!result?.ready) {
+      const instance = rejectedTerrain && projected.resources[team].hand.find(({ id }) => id === play.cardId);
+      const card = instance && cardDefinition(instance);
+      if (rejectedTerrain && card && (card.effect.type === "terrain" || card.effect.type === "barricade")) {
+        rejectedTerrain.push(`${teamName(team)}’s ${card.name} at ${coordinate(play.target)} returned to hand because the combined placement is illegal.`);
+        continue;
+      }
+      throw new Error("Invalid stored opening play");
+    }
     projected = result.state;
     deferred.push(...result.deferred);
     if (rallies) for (const event of result.events) {
@@ -236,12 +253,16 @@ export function commitSetup(battle: Battle, chooseFirst: () => Player): Resoluti
   if (!state.setup[opponent].committed) return { state, events: [] };
 
   const openingRallies: ResolutionEvent["actions"] = [];
+  const rejectedTerrain: string[] = [];
   const cyan = applyOpeningPlan(state, "blue", openingRallies);
-  const magenta = applyOpeningPlan(state, "red", openingRallies);
+  // The merged arena is checked only after both private plans are locked.
+  const magenta = applyOpeningPlan({ ...state, obstacles: cyan.state.obstacles, terrain: cyan.state.terrain },
+    "red", openingRallies, rejectedTerrain);
   const deployed: Battle = {
     ...state,
     units: [...cyan.state.units, ...magenta.state.units],
-    obstacles: [...cyan.state.obstacles, ...magenta.state.obstacles.slice(state.obstacles.length)],
+    obstacles: magenta.state.obstacles,
+    ...(magenta.state.terrain && { terrain: magenta.state.terrain }),
     resources: { blue: cyan.state.resources.blue, red: magenta.state.resources.red },
     setup: { blue: { plays: [], committed: true }, red: { plays: [], committed: true } },
   };
@@ -250,11 +271,13 @@ export function commitSetup(battle: Battle, chooseFirst: () => Player): Resoluti
   const firstTeam = chooseFirst();
   const started = finishCombat(startTurn({ ...revealed.state, phase: "combat", firstTeam }, firstTeam, 1));
   assertValidBattle(started);
+  const revealMessage = ["Both openings revealed.", ...rejectedTerrain].join(" ");
+  const openingTerrainReturns = rejectedTerrain.length ? rejectedTerrain : undefined;
   return {
     state: started,
     events: revealed.events.length ? [
-      { kind: "setup", message: "Both openings revealed.", actions: [], state: deployed, openingRallies },
+      { kind: "setup", message: revealMessage, actions: [], state: deployed, openingRallies, openingTerrainReturns },
       ...revealed.events,
-    ] : [{ kind: "setup", message: `Both openings revealed. ${teamName(firstTeam)} takes the first combat turn.`, actions: [], state: started, openingRallies }],
+    ] : [{ kind: "setup", message: `${revealMessage} ${teamName(firstTeam)} takes the first combat turn.`, actions: [], state: started, openingRallies, openingTerrainReturns }],
   };
 }

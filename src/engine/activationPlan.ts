@@ -40,6 +40,7 @@ function replay(battle: Battle, unitId: string, choices: Choices): EditableDraft
     const projected = previewActivation(battle, selected,
       destination && !same(destination, origin) ? { type: "move", target: destination } : { type: "hold" });
     if (!projected || projected === selected) return null;
+    if (projected.error) return { ...projected, choices: { destination } };
     positioned = projected;
   }
   const { movement } = positioned;
@@ -111,7 +112,8 @@ export function advanceActivation(battle: Battle, draft: EditableDraft | null, c
       return replay(battle, unit.id, {});
     return selected ?? draft;
   }
-  const unitId = draft?.state.activation?.unitId ?? draft?.attacks?.[0]?.before.activation?.unitId;
+  const unitId = draft?.state.activation?.unitId ?? draft?.attacks?.[0]?.before.activation?.unitId ??
+    draft?.movement[0]?.actions[0]?.unitId;
   if (!unitId || !draft) return draft;
   const original = draft.choices ?? {};
 

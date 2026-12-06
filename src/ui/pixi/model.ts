@@ -4,11 +4,16 @@ import type { FighterTraits } from "../../engine/auras";
 import type { FighterReadout } from "./fighterReadout";
 import type { CombatCue } from "./combatCues";
 import type { Sound } from "./matchAudio";
+import type { CoreArenaCard } from "../../engine/coreSet";
+
+export type TerrainStyle = CoreArenaCard["effect"]["type"];
 
 export type MatchTile = {
   p: Position;
   unit?: Unit;
   obstacle: boolean;
+  terrain?: TerrainStyle;
+  moveHazard?: number;
   deployment: boolean;
   move: boolean;
   retreat: boolean;
@@ -60,6 +65,8 @@ export type SceneMatch = {
   cardGhost?: Unit;
   cardGhostReadout?: FighterReadout;
   cardObstacle?: Position;
+  terrainPreview?: { tiles: readonly Position[]; style: TerrainStyle; valid: boolean };
+  onInvalidTerrainAnchor?: (target: Position) => void;
   route?: Position[];
   retreatRoute?: Position[];
   attackOrder?: { from: Position; to: Position; index: number; knockouts: Position[] }[];

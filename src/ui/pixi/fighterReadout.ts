@@ -27,6 +27,7 @@ export function fighterReadout(battle: Battle, unit: Unit, traits = fighterTrait
       { name: "Enrage", amount: breakdown.enrage[field] },
       { name: "Inspire", amount: breakdown.positive[field], source: breakdown.inspireSources[field] },
       { name: "Fear", amount: breakdown.negative[field], source: breakdown.fearSources[field] },
+      { name: breakdown.terrain.name ?? "Terrain", amount: field === "range" ? 0 : breakdown.terrain[field] },
       { name: "Minimum", amount: breakdown.floor[field] },
       { name: "Ensnared", amount: field === "movement" ? breakdown.ensnare : 0 },
     ].filter(({ amount }) => amount !== 0);
@@ -88,6 +89,7 @@ export function fighterReadout(battle: Battle, unit: Unit, traits = fighterTrait
   const availability = fighterAvailability(battle, unit);
   return {
     name: UNIT_DEFINITIONS[unit.kind].name, team: teamName(unit.player), availability, attributes, abilities, effects,
+    terrainName: breakdown.terrain.name,
     attack: traits.attributes.attack, attackChange: Math.sign(traits.attributes.attack - unit.attack),
     defence: unit.defence, maxDefence: unit.maxDefence,
   };
