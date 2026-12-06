@@ -20,6 +20,8 @@ import { PixiMatch } from "./pixi/PixiMatch";
 import { abilityForecast, attackForecast, canConfirm, cancelVibration, hapticPreference, knockoutVictimIds, nextReadyFighter, playbackFrame, temporaryStatusDetails, vibrate } from "./pixi/matchFeedback";
 import { fighterReadout } from "./pixi/fighterReadout";
 import type { MatchTile, SceneControl } from "./pixi/model";
+import { combatCues } from "./pixi/combatCues";
+import { playCombatAudio, useMatchAudio } from "./pixi/useMatchAudio";
 
 const eventLabels = { move: "Movement", shot: "Attack", damage: "Damage", knockout: "Knockout", card: "Card", setup: "Opening setup", ability: "Ability" };
 const appendLog = (old: ResolutionEvent[], events: ResolutionEvent[]) =>
@@ -64,6 +66,9 @@ export default function App() {
   const suppressCardClick = useRef(false);
   const lastConfirmation = useRef<object>(undefined);
   const lastImpactSignal = useRef<ResolutionEvent>(undefined);
+  const lastAudioEvent = useRef<ResolutionEvent>(undefined);
+  const audio = useMatchAudio(pixi);
+  const soundMatch = useRef(battle);
 
   useEffect(() => {
     if (!haptics) cancelVibration();
@@ -87,6 +92,10 @@ export default function App() {
     [battle, setup, viewer, handover],
   );
   const playbackBoard = useMemo(() => playback ? playbackFrame(playback.result.events, playback.index) : undefined, [playback]);
+  const effects = useMemo(() => pixi && event && playback
+    ? combatCues(event, playbackFrame(playback.result.events, playback.index - 1) ?? battle,
+      playback.result.events[playback.index - 1], playback.result.events.slice(playback.index + 1))
+    : [], [pixi, event, playback, battle]);
   const defeatedFighters = playback && event?.kind === "knockout"
     ? knockoutVictimIds(event, playbackFrame(playback.result.events, playback.index - 1)?.units ?? [])
     : [];
@@ -164,6 +173,31 @@ export default function App() {
   const playbackMs = pixi && event ? Math.round(eventMs * (event.kind === "shot" ? 0.64 : event.kind === "move" ? 0.77 : 1)) : eventMs;
 
   useEffect(() => {
+    if (!event || lastAudioEvent.current === event) return;
+    lastAudioEvent.current = event;
+    playCombatAudio(audio.manager.current, effects, playbackMs);
+  }, [audio.manager, effects, event, playbackMs]);
+
+  useEffect(() => {
+    if (pendingHandover?.opening) return;
+    const previous = soundMatch.current;
+    soundMatch.current = battle;
+    const playerAudio = audio.manager.current;
+    if (battle.winner && !previous.winner) {
+      if (battle.winner === "draw") playerAudio?.play("draw");
+      else {
+        playerAudio?.play("elimination");
+        playerAudio?.play("victory", .09);
+      }
+      playerAudio?.play("crowd");
+    } else if (!battle.winner && battle.phase === "combat") {
+      if (previous.phase === "setup") playerAudio?.play("start");
+      else if (previous.activeTeam !== battle.activeTeam) playerAudio?.play("turn");
+    }
+    playerAudio?.setArena(!battle.winner);
+  }, [audio.manager, battle, pendingHandover, pixi]);
+
+  useEffect(() => {
     if (!pixi || !event || lastImpactSignal.current === event) return;
     if (event.kind === "damage" || event.kind === "knockout") {
       lastImpactSignal.current = event;
@@ -208,6 +242,10 @@ export default function App() {
     if (frozen || draft || (activeCard && action.type !== "play-card")) return;
     const result = resolveAction(battle, action);
     setResolutionError(result.error);
+    if (pixi && action.type === "play-card") {
+      if (result.error || result.state === battle) audio.manager.current?.play("invalid");
+      else if (!result.events.length) audio.manager.current?.play("deploy");
+    }
     if (result.error) return;
     if (pixi && action.type === "play-card" && result.state !== battle &&
         battle.resources[battle.activeTeam].hand.some((card) => card.id === action.cardId && cardDefinition(card).effect.type === "deploy")) {
@@ -281,6 +319,7 @@ export default function App() {
       setDraft(null);
       if (pixi) {
         vibrate(haptics, "confirm");
+        audio.manager.current?.play("confirm");
         setPlayback({ result: draft.confirmation, index: -1 });
       }
       else beginPlayback(draft.confirmation, setBattle, setPlayback);
@@ -289,12 +328,14 @@ export default function App() {
 
   function skip() {
     if (!playback) return;
+    audio.manager.current?.clearEffects();
     setLog((old) => appendLog(old, playback.result.events.slice(Math.max(0, playback.index))));
     setBattle(playback.result.state);
     setPlayback(null);
   }
 
   function restart(nextDeck = deck) {
+    audio.manager.current?.clearEffects();
     setCardDraft(null);
     setHandover(null);
     setDraft(null);
@@ -531,13 +572,18 @@ export default function App() {
         rallyFocus,
         forecastLines: planError ? [planError] : [coverNotice, draft?.notice, ...abilityForecast(previewResult ??
           (proposal?.ready ? proposal : undefined))].filter((line): line is string => !!line),
-        event, defeatedFighters, eventMs: playbackMs, fast: speed === "fast", resolving, confirmed: playback?.index === -1 && !aiTurn && !setup,
+        event, combatCues: effects,
+        previewSound: (sound) => audio.manager.current?.play(sound),
+        audioStatus: () => audio.manager.current?.status ?? "unavailable",
+        previewCombatAudio: (cues) => playCombatAudio(audio.manager.current, cues, 620),
+        defeatedFighters, eventMs: playbackMs, fast: speed === "fast", resolving, confirmed: playback?.index === -1 && !aiTurn && !setup,
         handover, status, turnLabel: setup ? "OPENING SETUP" : `ROUND ${shown.turn} / ${teamName(shown.activeTeam)}`,
         turn: shown.phase === "setup" ? 0 : shown.turn, winner: battle.winner, controls, turnControl, cycleFighter,
         ready: shown.activeTeam === viewer ? ready : 0, manual,
         onTile: interactTile,
         onCard: (cardId) => {
           if (frozen || draft) return;
+          if (cardDraft?.cardId !== cardId) audio.manager.current?.play("card");
           setResolutionError(undefined);
           setInspectedUnitId(undefined);
           setCardDraft((current) => current?.cardId === cardId && !current.target ? null : { cardId });
@@ -759,6 +805,10 @@ export default function App() {
               </div>
               <button onClick={() => setOverlay("lab")}>Match lab</button>
               <button onClick={() => setOverlay("help")}>How to play</button>
+              {pixi && <button aria-pressed={audio.settings.muted}
+                onClick={() => audio.setMuted(!audio.settings.muted)}>
+                {audio.settings.muted ? "Unmute audio" : "Mute audio"}
+              </button>}
               <div className="build-info" aria-label="Build information">
                 <strong>BLOODZONE — Development Build</strong>
                 <span>{__BUILD_INFO__.local ? "Local" : "GitHub Pages"} · {__BUILD_INFO__.branch}</span>
@@ -807,6 +857,15 @@ export default function App() {
                 </select>
               </label>
               {pixi && <label><input type="checkbox" checked={haptics} onChange={(event) => setHaptics(event.target.checked)} /> Haptic feedback</label>}
+              {pixi && <fieldset className="audio-settings">
+                <legend>Audio</legend>
+                <label className="check"><input type="checkbox" checked={audio.settings.muted}
+                  onChange={(event) => audio.setMuted(event.target.checked)} /> Mute all audio</label>
+                {([["master", "Master volume"], ["effects", "Sound effects volume"], ["ambience", "Arena ambience volume"]] as const)
+                  .map(([key, title]) => <label key={key}>{title}<input type="range" min="0" max="100"
+                    value={Math.round(audio.settings[key] * 100)}
+                    onChange={(event) => audio.setSettings({ ...audio.settings, [key]: Number(event.target.value) / 100 })} /></label>)}
+              </fieldset>}
               <button className="restart" onClick={() => {
                 restart();
                 dialogRef.current?.close();

@@ -1,0 +1,57 @@
+import { useEffect, useRef, useState } from "react";
+import { audioDefaults, audioPreference, MatchAudio, readAudioSettings, type Sound } from "./matchAudio";
+import type { CombatCue } from "./combatCues";
+
+export function useMatchAudio(enabled: boolean) {
+  const [settings, setSettings] = useState(() => {
+    try { return readAudioSettings(localStorage.getItem(audioPreference)); }
+    catch { return audioDefaults; }
+  });
+  const manager = useRef<MatchAudio>(null);
+  useEffect(() => {
+    if (!enabled) return;
+    const audio = new MatchAudio();
+    manager.current = audio;
+    const unlock = () => audio.unlock();
+    const visibility = () => audio.setHidden(document.hidden);
+    visibility();
+    document.addEventListener("pointerdown", unlock, true);
+    document.addEventListener("pointerup", unlock, true);
+    document.addEventListener("keydown", unlock, true);
+    document.addEventListener("click", unlock, true);
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      document.removeEventListener("pointerdown", unlock, true);
+      document.removeEventListener("pointerup", unlock, true);
+      document.removeEventListener("keydown", unlock, true);
+      document.removeEventListener("click", unlock, true);
+      document.removeEventListener("visibilitychange", visibility);
+      audio.dispose();
+      manager.current = null;
+    };
+  }, [enabled]);
+  useEffect(() => {
+    manager.current?.configure(settings);
+    try { localStorage.setItem(audioPreference, JSON.stringify(settings)); } catch { /* Session-only settings. */ }
+  }, [settings, enabled]);
+  function setMuted(muted: boolean) {
+    const next = { ...settings, muted };
+    manager.current?.configure(next);
+    if (!muted) manager.current?.unlock();
+    setSettings(next);
+  }
+  return { manager, settings, setSettings, setMuted };
+}
+
+export function playCombatAudio(audio: MatchAudio | null, cues: readonly CombatCue[], frameMs: number) {
+  if (!audio || !cues.length) return;
+  const played = new Set<Sound>();
+  for (const cue of cues) {
+    if (cue.quiet || played.has(cue.kind)) continue;
+    audio.play(cue.kind, cue.delayed ? frameMs * .00043 : 0);
+    played.add(cue.kind);
+  }
+  const reaction = cues.find(({ kind, value }) => kind === "knockout" || kind === "momentum" || kind === "victory" ||
+    (kind === "damage" && (value ?? 0) >= 6));
+  if (reaction) audio.play("crowd", reaction.delayed ? frameMs * .00043 : 0);
+}

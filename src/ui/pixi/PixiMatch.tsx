@@ -4,6 +4,7 @@ import { cardAllowedInPhase, cardDefinition } from "../../engine/cardDefinitions
 import type { Position } from "../../engine/types";
 import { arenaTile, cardGestureDirection, fighterPreviewPlacement, isTap, sameCanvasBounds, scenePoint, sceneWidth, skimCardIndex, tapWithinSlop, tileCentre, type CanvasBounds } from "./layout";
 import { FighterInspection } from "./FighterInspection";
+import { CombatPreview } from "./CombatPreview";
 import type { CardPeek, FighterPeek, SceneMatch } from "./model";
 import type { createMatchScene } from "./scene";
 
@@ -245,6 +246,9 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
         <button onClick={match.onFallback}>Use HTML renderer</button>
       </div>}
       {renderer === "ready" && <>
+        {import.meta.env.DEV && new URLSearchParams(window.location.search).get("combat") === "preview" &&
+          <CombatPreview play={(frames, reduced) => scene.current?.previewCombat(frames, match.previewCombatAudio, reduced)}
+            sound={match.previewSound} audioStatus={match.audioStatus} />}
         <div className="sr-only" role="status">{match.turnLabel}. {match.status}</div>
         {fighterTile?.unit && fighterTile.readout && inspectionStyle && <FighterInspection
           key={fighterTile.unit.id} readout={differs ? projected : fighterTile.readout}

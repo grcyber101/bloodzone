@@ -78,6 +78,9 @@ export type ResolutionEvent = {
   status?: StatusChange;
   feedback?: string;
   movement?: "retreat";
+  shot?: { style: "melee" | "ranged"; charge: boolean };
+  momentum?: Position;
+  openingRallies?: readonly Action[];
   // These fighters remain visible until the wave's joint knockout frame.
   pendingKnockouts?: readonly Unit[];
   knockouts?: readonly Unit[];

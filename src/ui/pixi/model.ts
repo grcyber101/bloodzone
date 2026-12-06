@@ -2,6 +2,8 @@ import type { Battle, CardInstance, MatchWinner, Player, Position, ResolutionEve
 import type { TemporaryStatusKind } from "../../engine/statuses";
 import type { FighterTraits } from "../../engine/auras";
 import type { FighterReadout } from "./fighterReadout";
+import type { CombatCue } from "./combatCues";
+import type { Sound } from "./matchAudio";
 
 export type MatchTile = {
   p: Position;
@@ -67,6 +69,10 @@ export type SceneMatch = {
   rallyPreview?: Position;
   rallyFocus: boolean;
   event?: ResolutionEvent;
+  combatCues: readonly CombatCue[];
+  previewSound: (sound: Sound) => void;
+  audioStatus: () => string;
+  previewCombatAudio: (cues: readonly CombatCue[]) => void;
   defeatedFighters: string[];
   eventMs: number;
   fast: boolean;

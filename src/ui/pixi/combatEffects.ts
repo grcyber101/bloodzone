@@ -1,0 +1,199 @@
+import { Container, Graphics } from "pixi.js";
+import { color, displayFont, label } from "./art";
+import type { CombatCue, CombatEffect } from "./combatCues";
+import { arena, sceneWidth, tileCentre } from "./layout";
+
+const looks: Record<CombatEffect, [number, string]> = {
+  move: [0x8ad9ed, ""], retreat: [0x8cfadb, "RETREAT"], ranged: [0xffbe77, ""], melee: [0xffa49c, ""],
+  damage: [0xff9b9f, ""], knockout: [0xffbc7a, "KO"], deploy: [0xb6e5ff, ""],
+  rally: [0xffcf76, "RALLY"], charge: [0xffbc63, "CHARGE"], aftershock: [0xff9046, "AFTERSHOCK"],
+  shield: [0x9eefff, "SHIELD"], "shield-break": [0xa6f4ff, "ABSORBED"], enrage: [0xff7845, "ENRAGE"],
+  freeze: [0xb9edff, "FREEZE"], thaw: [0xafdbed, "THAW"], inspire: [0xb9f99b, "INSPIRE"],
+  fear: [0xe4a4ff, "FEAR"], cover: [0xbdf5d1, "COVER"], momentum: [0xffd277, "MOMENTUM"],
+  counter: [0xffd8a3, "COUNTER"], ensnare: [0xe6b3ff, "ENSNARED"], unbind: [0xdac3ea, "RELEASED"],
+  victory: [0xffa65e, ""], draw: [0xd5c7ec, ""],
+};
+
+function sparks(g: Graphics, x: number, y: number, radius: number, tint: number, alpha: number, count = 7) {
+  for (let i = 0; i < count; i++) {
+    const angle = i * 2.39996;
+    const distance = radius * (0.72 + i % 4 * 0.09);
+    const dx = Math.cos(angle);
+    const dy = Math.sin(angle);
+    g.moveTo(x + dx * distance * 0.64, y + dy * distance * 0.64)
+      .lineTo(x + dx * distance, y + dy * distance);
+  }
+  g.stroke({ color: tint, width: 1.35, alpha });
+}
+
+function drawCue(g: Graphics, cue: CombatCue, phase: number, reduced: boolean) {
+  const [tint] = looks[cue.kind];
+  const p = tileCentre(cue.at);
+  const a = cue.from ? tileCentre(cue.from) : p;
+  const { x, y } = p;
+  const motion = reduced ? 0.32 : phase;
+  const fade = 1 - phase * 0.85;
+  const width = 1 + fade;
+  const rx = x - a.x;
+  const ry = y - a.y;
+  const distance = Math.hypot(rx, ry) || 1;
+  const dx = rx / distance;
+  const dy = ry / distance;
+  switch (cue.kind) {
+    case "move":
+    case "retreat": {
+      if (reduced) break;
+      const end = movementProgress(phase);
+      const start = Math.max(0, end - 0.38);
+      for (const offset of [-5, 0, 5]) g.moveTo(a.x + rx * start - dy * offset, a.y + ry * start + dx * offset)
+        .lineTo(a.x + rx * end - dy * offset, a.y + ry * end + dx * offset);
+      g.stroke({ color: tint, width: 1.4, alpha: fade * .45 });
+      if (phase > .67) g.ellipse(x, y + 14, 10 + phase * 5, 3).stroke({ color: tint, width: 1.3, alpha: fade });
+      break;
+    }
+    case "ranged": {
+      const tip = reduced ? 1 : Math.min(1, phase * 3.3);
+      const tail = Math.max(0, tip - .52 + phase * .5);
+      g.moveTo(a.x + rx * tail, a.y + ry * tail).lineTo(a.x + rx * tip, a.y + ry * tip)
+        .stroke({ color: tint, width: 4, alpha: fade * .69 });
+      g.moveTo(a.x + rx * tail, a.y + ry * tail).lineTo(a.x + rx * tip, a.y + ry * tip)
+        .stroke({ color: color.white, width: 1.45, alpha: fade });
+      if (!reduced && phase < .42) {
+        const flare = (1 - phase / .42) * 10;
+        g.circle(a.x + dx * 13, a.y + dy * 13, 4 + flare).fill({ color: tint, alpha: fade * .26 });
+        sparks(g, a.x + dx * 14, a.y + dy * 14, 7 + flare, 0xffe9c0, fade, 5);
+      }
+      break;
+    }
+    case "melee": {
+      const px = a.x + rx * .74;
+      const py = a.y + ry * .74;
+      for (const offset of [-4, 3]) {
+        g.moveTo(px - dy * 13 + dx * offset, py + dx * 13 + dy * offset)
+          .quadraticCurveTo(px + dx * 11, py + dy * 11, px + dy * 13 + dx * offset, py - dx * 13 + dy * offset);
+      }
+      g.stroke({ color: tint, width: 2.5 + fade, alpha: fade });
+      break;
+    }
+    case "knockout":
+    case "damage":
+      g.circle(x, y, cue.kind === "knockout" ? 13 + motion * 10 : 10 + motion * 6)
+        .fill({ color: tint, alpha: fade * (reduced ? .12 : .25) });
+      if (!reduced) sparks(g, x + dx * 3, y + dy * 3, (cue.kind === "knockout" ? 17 : 11) + motion * 13, tint, fade);
+      break;
+    case "aftershock":
+      g.circle(x, y, 8 + motion * 49).stroke({ color: tint, width: 3, alpha: fade });
+      if (!reduced) sparks(g, x, y, 12 + motion * 34, tint, fade * .75);
+      for (const tile of cue.points ?? []) {
+        const target = tileCentre(tile);
+        g.roundRect(target.x - 17, target.y - 17, 34, 34, 4).stroke({ color: tint, width: 1, alpha: fade * .73 });
+      }
+      break;
+    case "shield":
+    case "shield-break": {
+      const radius = 15 + motion * (cue.kind === "shield-break" ? 12 : 1);
+      for (let i = 0; i < 6; i++) {
+        const angle = i * Math.PI / 3;
+        g.arc(x, y, radius, angle + .08, angle + .91).stroke({ color: tint, width: 2.7, alpha: fade });
+      }
+      if (cue.kind === "shield-break" && !reduced) sparks(g, x, y, radius + 2, 0xe7fbff, fade);
+      break;
+    }
+    case "freeze":
+    case "thaw":
+      for (let i = 0; i < 6; i++) {
+        const angle = i * Math.PI / 3;
+        const radius = 18 + (cue.kind === "thaw" ? motion * 8 : 0);
+        const ox = Math.cos(angle) * radius;
+        const oy = Math.sin(angle) * radius;
+        g.moveTo(x + ox * .63, y + oy * .63).lineTo(x + ox, y + oy)
+          .lineTo(x + ox * .78 - oy * .18, y + oy * .78 + ox * .18);
+      }
+      g.stroke({ color: tint, width, alpha: fade });
+      break;
+    case "ensnare":
+    case "unbind":
+      for (let i = -2; i <= 2; i++) {
+        g.ellipse(x + i * 5.8, y + 11 + i * 1.5, 4, 2.6).stroke({ color: tint, width: 1.6, alpha: fade });
+      }
+      break;
+    case "cover":
+      g.moveTo(x - 15, y + 9).lineTo(x - 15, y + 1).lineTo(x - 9, y - 8)
+        .moveTo(x + 9, y - 8).lineTo(x + 15, y + 1).lineTo(x + 15, y + 9)
+        .stroke({ color: tint, width: 2, alpha: fade });
+      break;
+    case "rally":
+    case "counter":
+    case "inspire":
+    case "fear":
+      if (a !== p && distance > 1)
+        g.moveTo(a.x + dx * 16, a.y + dy * 16).lineTo(x - dx * 14, y - dy * 14)
+          .stroke({ color: tint, width: cue.kind === "counter" ? 3 : 1.5, alpha: fade * .8 });
+      if (cue.kind === "fear")
+        g.poly([x, y + 19, x - 18, y + 7, x, y - 15, x + 18, y + 7]).stroke({ color: tint, width, alpha: fade });
+      else
+        g.arc(x, y, 14 + motion * 7, Math.PI, 2 * Math.PI).stroke({ color: tint, width, alpha: fade });
+      break;
+    case "victory":
+    case "draw":
+      for (const rail of [arena.x - 7, arena.x + 8 * arena.tile + 7]) {
+        g.moveTo(rail, arena.y + 18).lineTo(rail, arena.y + 12 * arena.tile - 18)
+          .stroke({ color: tint, width: reduced ? 1.5 : 3, alpha: fade * .8 });
+        if (!reduced) sparks(g, rail, y, 11 + motion * 10, tint, fade);
+      }
+      break;
+    default:
+      g.circle(x, y, 12 + motion * 10).stroke({ color: tint, width, alpha: fade });
+      if (!reduced) sparks(g, x, y, 16 + motion * 8, tint, fade, 5);
+  }
+}
+
+export const movementProgress = (p: number) => p * p * (3 - 2 * p);
+
+export function combatEffects() {
+  const layer = new Container({ eventMode: "none" });
+  const graphics = new Graphics();
+  const labels = Array.from({ length: 5 }, () => {
+    const text = label("", 12, color.white, "900");
+    text.style.fontFamily = displayFont;
+    text.style.stroke = { color: 0x170d19, width: 3 };
+    text.anchor.set(.5);
+    text.visible = false;
+    return text;
+  });
+  layer.addChild(graphics, ...labels);
+  let visible = false;
+
+  function draw(cues: readonly CombatCue[], phase: number, reduced: boolean) {
+    if ((!cues.length || phase >= 1) && !visible) return;
+    graphics.clear();
+    for (const text of labels) text.visible = false;
+    visible = cues.length > 0 && phase < 1;
+    if (!visible) return;
+    let used = 0;
+    const hasFollowup = cues.some((entry) => entry.delayed);
+    for (const cue of cues) {
+      const p = cue.delayed ? (phase - .43) / .57 : phase;
+      if (p < 0) continue;
+      drawCue(graphics, cue, p, reduced);
+      const [tint, title] = looks[cue.kind];
+      const damage = cue.kind === "damage" && cue.value;
+      const text = labels[used];
+      if ((!title && !damage) || !text || (cue.quiet && !damage)) continue;
+      if (!cue.delayed && phase > .48 && hasFollowup) continue;
+      const pos = tileCentre(cue.at);
+      // Secondary callouts sit below the tile when another cue owns its upper edge.
+      const stacked = labels.some((other) => other.visible && Math.abs(other.x - pos.x) < 45 && Math.abs(other.y - pos.y) < 31);
+      text.text = damage ? `−${cue.value}` : title;
+      text.style.fill = tint;
+      text.style.fontSize = damage ? 23 : cue.kind === "knockout" || cue.kind === "momentum" ? 16 : 11;
+      text.position.set(Math.max(36, Math.min(sceneWidth - 36, pos.x)),
+        pos.y + (stacked ? 16 : -16) - (reduced ? 0 : p * 6));
+      text.alpha = 1 - p * .34;
+      text.visible = true;
+      used++;
+    }
+  }
+
+  return { layer, draw };
+}

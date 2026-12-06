@@ -119,7 +119,7 @@ function applyCard(battle: Battle, team: Player, play: CardPlay): CardPlan | und
 }
 
 // Opening plans apply only to a temporary copy until both players lock them.
-function applyOpeningPlan(battle: Battle, team: Player) {
+function applyOpeningPlan(battle: Battle, team: Player, rallies?: ResolutionEvent["actions"]) {
   let projected = battle;
   const deferred: Trigger[] = [];
   for (const play of battle.setup[team].plays) {
@@ -127,6 +127,9 @@ function applyOpeningPlan(battle: Battle, team: Player) {
     if (!result?.ready) throw new Error("Invalid stored opening play");
     projected = result.state;
     deferred.push(...result.deferred);
+    if (rallies) for (const event of result.events) {
+      if (event.trigger === "rally") rallies.push(...event.actions);
+    }
   }
   return { state: projected, deferred };
 }
@@ -232,8 +235,9 @@ export function commitSetup(battle: Battle, chooseFirst: () => Player): Resoluti
   };
   if (!state.setup[opponent].committed) return { state, events: [] };
 
-  const cyan = applyOpeningPlan(state, "blue");
-  const magenta = applyOpeningPlan(state, "red");
+  const openingRallies: ResolutionEvent["actions"] = [];
+  const cyan = applyOpeningPlan(state, "blue", openingRallies);
+  const magenta = applyOpeningPlan(state, "red", openingRallies);
   const deployed: Battle = {
     ...state,
     units: [...cyan.state.units, ...magenta.state.units],
@@ -249,8 +253,8 @@ export function commitSetup(battle: Battle, chooseFirst: () => Player): Resoluti
   return {
     state: started,
     events: revealed.events.length ? [
-      { kind: "setup", message: "Both openings revealed.", actions: [], state: deployed },
+      { kind: "setup", message: "Both openings revealed.", actions: [], state: deployed, openingRallies },
       ...revealed.events,
-    ] : [{ kind: "setup", message: `Both openings revealed. ${teamName(firstTeam)} takes the first combat turn.`, actions: [], state: started }],
+    ] : [{ kind: "setup", message: `Both openings revealed. ${teamName(firstTeam)} takes the first combat turn.`, actions: [], state: started, openingRallies }],
   };
 }

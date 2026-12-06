@@ -204,6 +204,27 @@
   user-select: none;
   -webkit-touch-callout: none;
 }
+.combat-preview {
+  position: absolute;
+  z-index: 6;
+  inset-block-start: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  padding: 6px 8px;
+  color: var(--chrome);
+  background: #1e1724;
+  border: 1px solid #866884;
+  font: 12px system-ui;
+}
+.combat-preview label, .combat-preview button { display: block; margin-top: 6px; }
+.combat-preview select { max-width: 100%; }
+.audio-settings {
+  min-width: 0;
+  border: 1px solid #735d70;
+}
+.audio-settings input[type="range"] { width: min(48%, 11rem); accent-color: var(--accent); }
 .pixi-message {
   position: absolute;
   inset: 0;

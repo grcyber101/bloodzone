@@ -1,0 +1,69 @@
+import { describe, expect, it, vi } from "vitest";
+import { audioDefaults, MatchAudio, readAudioSettings } from "./matchAudio";
+
+function testAudio() {
+  const sources: { start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn>; loop: boolean }[] = [];
+  const node = () => ({ connect: vi.fn(), disconnect: vi.fn() });
+  const context = {
+    state: "running", currentTime: 0, destination: {},
+    createGain: () => ({ ...node(), gain: { setTargetAtTime: vi.fn(), value: 1 } }),
+    createBuffer: vi.fn(() => ({ getChannelData: () => new Float32Array(64) })),
+    createBufferSource: () => {
+      const source = { ...node(), loop: false, playbackRate: { value: 1 }, start: vi.fn(), stop: vi.fn() };
+      sources.push(source);
+      return source;
+    },
+    resume: vi.fn(async () => { context.state = "running"; }),
+    suspend: vi.fn(async () => { context.state = "suspended"; }),
+    close: vi.fn(async () => { context.state = "closed"; }),
+  };
+  const audio = new MatchAudio(() => context as unknown as AudioContext);
+  return { audio, context, sources };
+}
+
+describe("match audio", () => {
+  it("fills old or broken settings and clamps finite saved levels", () => {
+    expect(readAudioSettings("broken")).toEqual(audioDefaults);
+    expect(readAudioSettings('{"master":2,"effects":-1,"ambience":"loud","muted":true}')).toEqual({
+      ...audioDefaults, master: 1, effects: 0, muted: true,
+    });
+  });
+
+  it("starts on gesture, reuses buffers, and resumes with a single bed after visibility and mute changes", async () => {
+    const { audio, context, sources } = testAudio();
+    audio.play("ranged");
+    expect(sources).toHaveLength(0);
+    audio.unlock();
+    audio.unlock();
+    audio.play("ranged");
+    audio.play("ranged");
+    expect(context.createBuffer).toHaveBeenCalledTimes(2);
+    expect(sources.filter(({ loop }) => loop)).toHaveLength(1);
+    audio.setHidden(true);
+    expect(context.state).toBe("suspended");
+    expect(sources.every((source) => source.stop.mock.calls.length === 1)).toBe(true);
+    audio.configure({ ...audioDefaults, muted: true });
+    audio.setHidden(false);
+    await Promise.resolve();
+    expect(audio.status).toBe("muted");
+    expect(sources).toHaveLength(3);
+    audio.configure(audioDefaults);
+    await Promise.resolve();
+    expect(sources.filter(({ loop }) => loop)).toHaveLength(2);
+    expect(context.createBuffer).toHaveBeenCalledTimes(2);
+    audio.dispose();
+    expect(context.state).toBe("closed");
+    expect(sources.at(-1)?.stop).toHaveBeenCalledOnce();
+  });
+
+  it("caps low-priority voices and reserves room for significant impacts", () => {
+    const { audio, sources } = testAudio();
+    audio.unlock();
+    for (let i = 0; i < 14; i++) audio.play("card");
+    expect(sources).toHaveLength(9);
+    audio.play("knockout");
+    expect(sources).toHaveLength(10);
+    expect(sources[1].stop).toHaveBeenCalledOnce();
+    expect(sources.at(-1)?.start).toHaveBeenCalledOnce();
+  });
+});

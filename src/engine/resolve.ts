@@ -123,6 +123,10 @@ export function resolveAction(
   ]);
   if (resolved.error) return { ...unchanged, error: resolved.error };
   emit("shot", `${name} attacks ${coordinate(target)}.`, action);
+  events[0].shot = {
+    style: effectiveAttribute(initial, unit, "range") === 1 ? "melee" : "ranged",
+    charge: activation.stage !== "momentum" && chargeReady(initial, unit),
+  };
 
   const survivor = resolved.state.units.find(({ id }) => id === unit.id);
   if (!survivor || !isAvailable(resolved.state, unit.id)) state = finishActivation(resolved.state, unit.id);
@@ -137,6 +141,9 @@ export function resolveAction(
       : finishAttacks(resolved.state, survivor, retreatUnlocked);
   }
   const frames = [...events, ...resolved.events];
-  frames[frames.length - 1] = { ...frames[frames.length - 1], state };
+  frames[frames.length - 1] = {
+    ...frames[frames.length - 1], state,
+    ...(state.activation?.stage === "momentum" && survivor && { momentum: { x: survivor.x, y: survivor.y } }),
+  };
   return { state, events: frames };
 }

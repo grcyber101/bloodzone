@@ -1,6 +1,6 @@
 import { Application, Container, Graphics } from "pixi.js";
 import { isAura } from "../../engine/abilities";
-import { auraArea, effectiveAttribute } from "../../engine/auras";
+import { auraArea } from "../../engine/auras";
 import { cardAllowedInPhase, cardDefinition } from "../../engine/cardDefinitions";
 import { otherTeam, teamName } from "../../engine/config";
 import type { CardDefinitionId, Position, ResolutionEvent, Unit } from "../../engine/types";
@@ -13,6 +13,8 @@ import { battlefieldEffects, deployedPresentation, handPresentation } from "./ca
 import { arenaEnvironment, loadArenaEnvironment, loadArenaFloor } from "./arenaEnvironment";
 import { atmospherePause, type AtmospherePause } from "./atmosphereTiming";
 import { atmospherePreview } from "./atmospherePreview";
+import { combatEffects, movementProgress } from "./combatEffects";
+import type { CombatCue } from "./combatCues";
 
 type CardNode = ReturnType<typeof handCard> & { definitionId: CardDefinitionId; team: SceneMatch["viewer"]; x: number; y: number; angle: number; scale: number; order: number };
 type UnitNode = ReturnType<typeof compactCard> & {
@@ -177,9 +179,10 @@ export async function createMatchScene(host: HTMLElement) {
   availabilityText.anchor.set(0.5);
   broadcast.addChild(availabilityMarks, availabilityText);
 
-  const effectGraphics = new Graphics();
-  const effectText = label("", 21, color.white, "900");
-  effectText.anchor.set(0.5);
+  const combat = combatEffects();
+  let demo: { frames: readonly (readonly CombatCue[])[]; index: number; age: number; reduced: boolean; play: (cues: readonly CombatCue[]) => void } | undefined;
+  let conclusionAge = 900;
+  let conclusion: CombatCue[] = [];
   const turnGraphic = new Graphics();
   turnGraphic.visible = false;
   let turnGraphicTint = -1;
@@ -188,7 +191,7 @@ export async function createMatchScene(host: HTMLElement) {
   turnText.style.fontStyle = "italic";
   turnText.style.letterSpacing = 2;
   turnText.anchor.set(0.5);
-  effects.addChild(effectGraphics, effectText, turnGraphic, turnText);
+  effects.addChild(combat.layer, turnGraphic, turnText);
   const forecastBacking = new Graphics();
   const forecast = label("", 12, 0xffc1c6, "900");
   forecast.anchor.set(0.5);
@@ -701,13 +704,17 @@ export async function createMatchScene(host: HTMLElement) {
 
   function sync(match: SceneMatch, peek: CardPeek | null = null, fighterPeek: FighterPeek | null = null) {
     if (match.confirmed && !latest?.confirmed) confirmFlash = 1;
+    if (match.winner && !latest?.winner) {
+      conclusionAge = 0;
+      conclusion = [{ kind: match.winner === "draw" ? "draw" : "victory", at: { x: 3, y: 5 } }];
+    }
+    if (match.resolving) demo = undefined;
     latest = match;
     latestPeek = match.cardsLocked || match.drag ? null : peek;
     if (event !== match.event) {
       event = match.event;
       eventAge = 0;
-      effectGraphics.clear();
-      effectText.visible = false;
+      combat.draw([], 1, motion.matches);
     }
     const turn = `${match.turn}:${match.activeTeam}`;
     if (roundKey !== turn) {
@@ -735,15 +742,31 @@ export async function createMatchScene(host: HTMLElement) {
     if (!latest) return;
     const dt = Math.min(40, tick.deltaMS);
     const reason = pauseReason();
-    const impact = eventAge === 0 && (event?.kind === "shot" || event?.kind === "damage");
-    const light = atmosphere.update(Math.min(100, tick.elapsedMS), !reason, latest.resolving, impact);
+    const impact = (eventAge === 0 && (event?.kind === "shot" || event?.kind === "damage" || event?.kind === "knockout")) || conclusionAge === 0;
+    const light = atmosphere.update(Math.min(100, tick.elapsedMS), !reason, latest.resolving || conclusionAge < 700, impact);
     if (floorReflections) floorReflections.alpha = light;
     diagnostics?.update(reason, latest.resolving || atmosphere.preview === "combat", atmosphere.flashCount, atmosphere.preview);
     const ease = motion.matches ? 1 : 1 - Math.exp(-dt / 58);
-    const movementEase = event?.kind === "move" && !motion.matches ? 1 - Math.exp(-dt / (latest.eventMs / 4)) : ease;
+    const phase = Math.min(1, (eventAge + dt) / latest.eventMs);
+    const cue = motion.matches ? undefined : latest.combatCues.find(({ kind }) =>
+      kind === "move" || kind === "retreat" || kind === "melee" || kind === "damage");
+    const from = cue?.from && tileCentre(cue.from);
+    const to = cue && tileCentre(cue.at);
     for (const [id, fighter] of units) {
-      fighter.node.x += (fighter.x - fighter.node.x) * movementEase;
-      fighter.node.y += (fighter.y - fighter.node.y) * movementEase;
+      if (cue?.unitId === id && from && to) {
+        const dx = to.x - from.x;
+        const dy = to.y - from.y;
+        if (cue.kind === "move" || cue.kind === "retreat") {
+          const travel = movementProgress(phase);
+          fighter.node.position.set(from.x + dx * travel, from.y + dy * travel);
+        } else {
+          const recoil = Math.sin(Math.PI * phase) * (cue.kind === "melee" ? 9 : cue.recoil ?? 4.5) / (Math.hypot(dx, dy) || 1);
+          fighter.node.position.set(fighter.x + dx * recoil, fighter.y + dy * recoil);
+        }
+      } else {
+        fighter.node.x += (fighter.x - fighter.node.x) * ease;
+        fighter.node.y += (fighter.y - fighter.node.y) * ease;
+      }
       const fallen = latest.defeatedFighters.includes(id);
       const scale = fallen ? 0.43 : deployedScale;
       fighter.node.scale.set(fighter.node.scale.x + (scale - fighter.node.scale.x) * ease);
@@ -798,67 +821,30 @@ export async function createMatchScene(host: HTMLElement) {
         turnGraphic.alpha = turnText.alpha = motion.matches ? 1 : Math.min(1, roundFlash * 4);
       }
     }
-    if (!event && !effectText.visible) return;
     eventAge += dt;
-    effectGraphics.clear();
-    effectText.visible = false;
-    const action = event?.actions[0];
-    const phase = Math.min(1, eventAge / latest.eventMs);
-    if (event && action && phase < 1) {
-      const p = tileCentre(action.to);
-      const a = tileCentre(action.from);
-      if (event.kind === "shot") {
-        const tint = 0xff9f76;
-        const attacker = event.state.units.find((unit) => unit.id === action.unitId);
-        const progress = motion.matches ? 1 : Math.min(1, phase * 2.7);
-        if (attacker && effectiveAttribute(event.state, attacker, "range") === 1) {
-          const reach = motion.matches ? 1 : Math.sin(Math.PI * phase);
-          const hitX = a.x + (p.x - a.x) * (0.62 + 0.38 * reach);
-          const hitY = a.y + (p.y - a.y) * (0.62 + 0.38 * reach);
-          effectGraphics.moveTo(hitX - 10, hitY + 7).lineTo(hitX + 9, hitY - 7)
-            .moveTo(hitX - 6, hitY + 11).lineTo(hitX + 12, hitY - 2)
-            .stroke({ color: tint, width: 3, alpha: 1 - phase });
-        } else {
-          const tipX = a.x + (p.x - a.x) * progress;
-          const tipY = a.y + (p.y - a.y) * progress;
-          const tail = Math.max(0, progress - 0.65);
-          effectGraphics.moveTo(a.x + (p.x - a.x) * tail, a.y + (p.y - a.y) * tail).lineTo(tipX, tipY)
-            .stroke({ color: tint, width: 3, alpha: 1 - phase });
-          effectGraphics.circle(tipX, tipY, 2.6).fill({ color: color.white, alpha: 1 - phase });
-          if (phase < 0.48) effectGraphics.circle(a.x, a.y, 8 * (1 - phase)).fill({ color: color.white, alpha: 0.8 });
-        }
-      } else if (["damage", "knockout", "card", "ability"].includes(event.kind)) {
-        const tint = event.status ? event.status.kind === "freeze" ? 0xbceaff : 0xdfb4ff
-          : event.feedback?.includes("SHIELD") ? 0x91defd : event.trigger ? 0xffb46a
-          : event.kind === "card" ? teamColor[latest.activeTeam] : 0xff6b76;
-        effectGraphics.circle(p.x, p.y, 9 + (motion.matches ? 0 : phase * 20)).stroke({ color: tint, width: 2, alpha: 1 - phase });
-        if (event.status) for (const extra of event.actions.slice(1)) {
-          const centre = tileCentre(extra.to);
-          effectGraphics.circle(centre.x, centre.y, 9 + (motion.matches ? 0 : phase * 20)).stroke({ color: tint, width: 2, alpha: 1 - phase });
-        }
-        if (event.kind !== "card" && phase < 0.45) effectGraphics.circle(p.x, p.y, 16).fill({ color: tint, alpha: 0.45 - phase });
-        if (event.kind === "knockout") {
-          const r = 7 + (motion.matches ? 0 : phase * 9);
-          for (const victim of event.knockouts ?? []) {
-            const { x, y } = tileCentre(victim);
-            effectGraphics.moveTo(x - r, y - r).lineTo(x + r, y + r)
-              .moveTo(x + r, y - r).lineTo(x - r, y + r).stroke({ color: tint, width: 2, alpha: 1 - phase });
-          }
-        } else if (event.trigger && event.kind === "damage") {
-          effectGraphics.moveTo(a.x, a.y).lineTo(p.x, p.y).stroke({ color: tint, width: 1.8, alpha: 1 - phase });
-        }
-        const impact = event.kind === "knockout" ? "KO" : event.kind === "card" ? "✦"
-          : [event.trigger === "ensnare" ? undefined : event.trigger?.toUpperCase(), event.kind === "damage" && !event.damage?.absorbed ? `−${action.amount}` : undefined,
-            event.feedback].filter(Boolean).join(" · ");
-        effectText.text = impact;
-        effectText.style.fontSize = impact.length > 8 ? 11 : 21;
-        effectText.style.fill = tint;
-        effectText.position.set(Math.max(effectText.width / 2 + 6, Math.min(sceneWidth - effectText.width / 2 - 6, p.x)),
-          p.y - 12 - (motion.matches ? 0 : phase * 13));
-        effectText.alpha = 1 - phase * 0.5;
-        effectText.visible = true;
+    if (demo) {
+      demo.age += dt;
+      if (demo.age >= 620) {
+        demo.index++;
+        demo.age = 0;
+        const next = demo.frames[demo.index];
+        if (next) demo.play(next);
+        else demo = undefined;
       }
     }
+    conclusionAge += conclusionAge < 900 ? dt : 0;
+    if (import.meta.env.DEV && !latest.winner) {
+      const outcome = demo?.frames[demo.index].find(({ kind }) => kind === "victory" || kind === "draw");
+      result.visible = !!outcome;
+      if (outcome) {
+        resultTitle.text = outcome.kind === "draw" ? "DRAW" : "CYAN WINS";
+        resultTitle.style.fill = outcome.kind === "draw" ? color.white : teamColor.blue;
+      }
+    }
+    if (event) combat.draw(latest.combatCues, phase, motion.matches);
+    else if (demo) combat.draw(demo.frames[demo.index], demo.age / 620, motion.matches || demo.reduced);
+    else if (conclusionAge <= 900) combat.draw(conclusion, conclusionAge / 900, motion.matches);
+    else combat.draw([], 1, motion.matches);
   });
 
   function cardAt(point: Position) {
@@ -884,6 +870,11 @@ export async function createMatchScene(host: HTMLElement) {
           (latest.cardsLocked || !cardAt(point))) return latest.cycleFighter;
     },
     cardAt,
+    previewCombat(frames: readonly (readonly CombatCue[])[], play: (cues: readonly CombatCue[]) => void, reduced: boolean) {
+      if (!import.meta.env.DEV || latest?.resolving || !frames[0]) return;
+      demo = { frames, index: 0, age: 0, play, reduced };
+      play(frames[0]);
+    },
     destroy() {
       observer.disconnect();
       visibility.disconnect();
