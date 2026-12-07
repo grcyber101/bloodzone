@@ -54,19 +54,14 @@ export function DraftCardFace({ card, art }: { card: CoreCard; art?: DraftCardAr
   );
 }
 
-export function DraftCardDetails({ card, art }: { card: CoreCard; art?: DraftCardArt }) {
+export function DraftCardReadout({ card }: { card: CoreCard }) {
   const printed = draftCardPresentation(card);
   return (
-    <div className="draft-card-detail">
-      <DraftCardFace card={card} art={art} />
-      <div className="draft-card-copy">
-        <p>{draftCardType(card)} · {card.cost} {card.cost === 1 ? "Action" : "Actions"}</p>
-        {printed.attributes && <dl className="draft-card-stats">
-          {statOrder.map((stat) => <div key={stat}><dt>{stat}</dt><dd>{printed.attributes![stat]}</dd></div>)}
-        </dl>}
-        <p>{printed.description}</p>
-        {printed.abilities.map(({ kind, name, detail }) => <p key={kind}><strong>{name}</strong>{detail && ` · ${detail}`}</p>)}
-      </div>
+    <div className="sr-only" id="draft-card-readout" role="status">
+      {card.name} · {draftCardType(card)} · {card.cost} {card.cost === 1 ? "Action" : "Actions"}.
+      {printed.attributes && ` ${statOrder.map((stat) => `${stat} ${printed.attributes![stat]}`).join(", ")}.`}
+      {" "}{printed.description}
+      {printed.abilities.map(({ name, detail }) => ` ${name}${detail ? `: ${detail}` : ""}.`).join("")}
     </div>
   );
 }

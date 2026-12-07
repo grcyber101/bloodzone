@@ -4,7 +4,7 @@
 
 Cards in hand use printed attributes. Deployed inspections use the effective attributes and effects from the current or projected board. The arena follows each playback event and continues to animate remaining Defence. The visual inspection supplement appears only for battlefield context. It shows relevant availability, maximum Defence after damage, active effects and their sources, and modifier arithmetic. The accessible inspection keeps the full card text available to screen readers, with a separate close button and a scrollable context area when needed.
 
-Draft Night renders offers and enlarged inspection with the same PixiJS full-card template and printed card presentation. Draft Player Cards show their Elite or Standard classification. A single on-demand renderer caches card images while the screen is open. Accessible controls and readable inspection text remain available if card art cannot render.
+Draft Night renders offers and enlarged hand previews with the same PixiJS full-card template and printed card presentation. Draft Player Cards show their Elite or Standard classification. The enlarged face floats above the hand, with card details available to screen readers. A single on-demand renderer caches card images while the screen is open.
 
 Compact fighters use simplified, high-contrast Attack and Defence shields with live numerals. Status and availability marks sit inside the tile footprint, and the damage forecast looks for open space beside its target before using an edge of the board.
 

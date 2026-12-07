@@ -3,8 +3,8 @@ import { CORE_DECK_SIZE, coreCardDefinition } from "../../engine/coreSet";
 import type { TeamDraftState } from "../../engine/teamDraft";
 import { BroadcastDialogue } from "../broadcast/BroadcastDialogue";
 import { useBroadcastDialogue } from "../broadcast/useBroadcastDialogue";
-import { handPlacement, sceneWidth, skimCardIndex } from "../pixi/layout";
-import { DraftCardDetails, DraftCardFace, draftCardType, useDraftCardArt } from "./DraftCard";
+import { cardPreviewPlacement, cardPreviewSize, handPlacement, sceneWidth, skimCardIndex } from "../pixi/layout";
+import { DraftCardFace, DraftCardReadout, draftCardType, useDraftCardArt } from "./DraftCard";
 import { draftedRoster, type DraftCardId, type DraftNightSession } from "./draftNightSession";
 import { draftNightScript } from "./draftNightScript";
 
@@ -32,6 +32,7 @@ export function DraftNight({ session, onExit }: { session: DraftNightSession; on
   const pickCount = draft?.picks.length ?? 0;
   const roster = draft ? draftedRoster(draft) : [];
   const chosen = inspected === null ? undefined : roster[inspected];
+  const preview = inspected === null ? undefined : cardPreviewPlacement(handPlacement(inspected, pickCount));
   const offer = draft?.offer;
   const finishDesk = useCallback(() => {
     session.start();
@@ -162,13 +163,16 @@ export function DraftNight({ session, onExit }: { session: DraftNightSession; on
                 </li>;
               })}
             </ol>
-            {chosen && <section className={held ? "draft-peek draft-peek-held" : "draft-peek"} aria-label={chosen.card.name}>
-              <div className="draft-peek-heading">
-                <h3>{chosen.card.name}</h3>
-                {!held && <button type="button" onClick={() => setInspected(null)} aria-label="Close card preview">×</button>}
-              </div>
-              <DraftCardDetails card={chosen.card} art={art} />
-            </section>}
+            {chosen && preview && <div className={held ? "draft-peek draft-peek-held" : "draft-peek"}
+              style={{ left: `${preview.x / sceneWidth * 100}%`,
+                "--preview-width": `${preview.scale * cardPreviewSize.width / sceneWidth * 100}cqw` } as CSSProperties}>
+              {held ? <DraftCardFace card={chosen.card} art={art} /> :
+                <button type="button" onClick={() => setInspected(null)} aria-label={`Close ${chosen.card.name} preview`}
+                  aria-describedby="draft-card-readout">
+                  <DraftCardFace card={chosen.card} art={art} />
+                </button>}
+              <DraftCardReadout card={chosen.card} />
+            </div>}
           </div>
           <p className="sr-only" role="status">{roster.length ? `${roster.at(-1)!.card.name} drafted. ${pickCount} of ${CORE_DECK_SIZE}.` : ""}</p>
         </section>
