@@ -32,6 +32,14 @@ Open **Game menu → Match lab → Broadcast Studio preview** in the PixiJS inte
 
 The built-in ImageGen tool generated all three images using the supplied visual references. The master used both reference images, with Max first and Nikki second. The portraits each used their own reference. The WebP derivatives total about 648 KiB and preserve the original compositions.
 
+## Broadcast dialogue
+
+Choose **Play intro** in the Broadcast Studio preview. Tap the studio shot or the speech bubble once to reveal the current line, then tap again to advance. **Skip dialogue** returns to the artwork gallery, where **Replay intro** restarts the sequence. Reduced motion reveals each line in full. Assistive technology receives each complete line once.
+
+- [Dialogue controller](../src/ui/broadcast/dialogue.ts) owns a sequence of typed `{ speaker, text }` entries. It provides `getState()` and `subscribe(listener)` for a view, plus `start(script, { instant, onComplete })`, `tick(frame)`, `reveal(frame)`, `advance(frame, instant)` and `skip(frame)`. Pass the last displayed frame to input methods so stale events cannot consume a later line. The completion callback receives `"completed"` or `"skipped"` exactly once per run.
+- [React playback hook](../src/ui/broadcast/useBroadcastDialogue.ts) manages the reveal clock and reduced-motion preference. It exposes `{ state, start, advance, skip }`. A React caller can use `start(script, onComplete)` with its own layout. The timer and preference listener are cleared when playback stops or the host unmounts. Closing the preview via the surrounding dialog ends the session without reporting sequence completion.
+- [Intro script and presenter metadata](../src/ui/broadcast/studioIntro.ts) supply the lines and portraits to the existing studio preview. The dialogue controller has no references to Team Draft, qualification, combat or studio assets.
+
 ## Generation prompts
 
 ### Max Sterling

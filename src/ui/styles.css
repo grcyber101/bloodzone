@@ -1201,8 +1201,11 @@ h3 {
   gap: 12px;
   margin-top: 12px;
 }
-.studio-back {
-  justify-self: start;
+.studio-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
 }
 .broadcast-studio figure {
   min-width: 0;
@@ -1234,6 +1237,76 @@ h3 {
 .studio-presenters span {
   color: #e7cbd7;
   font-size: .875rem;
+}
+.studio-dialogue {
+  display: grid;
+  gap: 6px;
+  --speaker-light: #ffce80;
+  --speaker-position: 27%;
+}
+.studio-dialogue[data-speaker="nikki"] {
+  --speaker-light: #8ce5f1;
+  --speaker-position: 73%;
+}
+.pixi-app .game-dialog .dialogue-advance {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  text-align: start;
+}
+.studio-dialogue img {
+  max-height: min(43dvh, 440px);
+  object-fit: contain;
+}
+.dialogue-bubble {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  background: #211520;
+  border: 1px solid #95647b;
+  border-block-start: 2px solid var(--speaker-light);
+}
+.dialogue-bubble::before {
+  position: absolute;
+  bottom: 100%;
+  left: var(--speaker-position);
+  width: 0;
+  height: 0;
+  content: "";
+  border: 7px solid transparent;
+  border-bottom-color: var(--speaker-light);
+}
+.dialogue-bubble strong {
+  color: var(--speaker-light);
+  font-family: var(--display-font);
+  letter-spacing: .045em;
+}
+[data-speaker="nikki"] .dialogue-bubble strong {
+  justify-self: end;
+}
+.dialogue-line {
+  display: grid;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.dialogue-line > span {
+  grid-area: 1 / 1;
+}
+.dialogue-line-space { visibility: hidden; }
+.dialogue-next {
+  justify-self: end;
+  color: var(--speaker-light);
+  font-size: .875rem;
+}
+.dialogue-skip {
+  justify-self: end;
+  min-height: 44px;
 }
 .pixi-app .dialog-heading { border-bottom-color: #c4597b76; }
 .pixi-app .game-dialog :is(button, select),
