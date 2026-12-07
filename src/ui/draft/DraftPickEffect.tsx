@@ -2,6 +2,7 @@ import { useLayoutEffect, useState, type ComponentProps, type CSSProperties, typ
 import type { DraftCardId } from "./draftNightSession";
 import { coreCardDefinition } from "../../engine/coreSet";
 import { DraftCardFace } from "./DraftCard";
+import { DraftCardBurn } from "./DraftCardBurn";
 
 type CardPose = { x: number; y: number; width: number; height: number; angle: string };
 export type DraftPickTransition = {
@@ -42,8 +43,9 @@ export function DraftPickEffect({ transition, handCard, art, onFinish }: {
 
   if (!destination) return null;
   return <div className="draft-pick-effect" aria-hidden="true">
-    {transition.cards.map(({ id, pose }) => {
+    {transition.cards.map(({ id, pose }, index) => {
       const chosen = id === transition.chosen;
+      const face = <DraftCardFace card={coreCardDefinition(id)!} art={art} />;
       return <div key={id} className={chosen ? "draft-pick-flight" : "draft-pick-burn"}
         onAnimationEnd={chosen ? onFinish : undefined}
         style={{ left: pose.x - pose.width / 2, top: pose.y - pose.height / 2, width: pose.width,
@@ -55,7 +57,7 @@ export function DraftPickEffect({ transition, handCard, art, onFinish }: {
             "--to-angle": destination.angle,
           }),
         } as CSSProperties}>
-        <DraftCardFace card={coreCardDefinition(id)!} art={art} />
+        {chosen ? face : <DraftCardBurn width={pose.width} height={pose.height} variant={index}>{face}</DraftCardBurn>}
       </div>;
     })}
   </div>;

@@ -1533,41 +1533,7 @@ h3 {
   filter: drop-shadow(0 5px 6px #000a);
   animation: draft-flight .53s cubic-bezier(.3, .06, .26, 1) both;
 }
-.draft-pick-burn .draft-card-face {
-  animation: draft-burn .43s ease-in both;
-}
-.draft-pick-burn::after {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 17%;
-  content: "";
-  background:
-    radial-gradient(ellipse at 17% 15%, #fff5bf 0 2px, transparent 3px),
-    radial-gradient(ellipse at 70% 3%, #ffba59 0 1.5px, transparent 3px),
-    radial-gradient(ellipse at 85% 28%, #ff802d 0 2px, transparent 3.5px),
-    linear-gradient(174deg, transparent 38%, #ff6422b0 64%, #ffbc66 72%, #fff7c5 77%, #b82916 85%, transparent 96%);
-  filter: drop-shadow(0 0 5px #ff5726);
-  animation: draft-embers .43s ease-in both;
-}
-@keyframes draft-burn {
-  0% {
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 78% 100%, 53% 100%, 29% 100%, 0 100%);
-  }
-  65% {
-    filter: brightness(.77) sepia(.30);
-    opacity: 1;
-  }
-  100% {
-    clip-path: polygon(0 0, 100% 0, 100% 0, 78% 2%, 53% 0, 29% 1%, 0 0);
-    filter: brightness(.28) sepia(.65);
-    opacity: 0;
-  }
-}
-@keyframes draft-embers {
-  0% { top: 85%; opacity: 0; }
-  18%, 68% { opacity: .95; }
-  100% { top: -12%; opacity: 0; }
-}
+.draft-burn-canvas { position: absolute; }
 @keyframes draft-flight {
   0% { transform: rotate(var(--from-angle)); }
   26% { transform: translateY(-5px) rotate(var(--from-angle)) scale(1.025); }
