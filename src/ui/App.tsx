@@ -13,6 +13,7 @@ import { chargeReady, isAvailable, resolveAction } from "../engine/resolve";
 import { isEnsnared, isFrozen } from "../engine/statuses";
 import type { Battle, Command, Deck, Player, Position, Resolution, ResolutionEvent } from "../engine/types";
 import { MatchSide } from "./MatchSide";
+import { BroadcastStudio } from "./BroadcastStudio";
 import { Symbol } from "./Symbol";
 import { UnitActions } from "./UnitActions";
 import { MatchScoreboard } from "./pixi/MatchScoreboard";
@@ -79,7 +80,7 @@ export default function App() {
   });
   const [playback, setPlayback] = useState<Playback | null>(null);
   const [log, setLog] = useState<ResolutionEvent[]>([]);
-  const [overlay, setOverlay] = useState<"menu" | "help" | "lab" | null>(null);
+  const [overlay, setOverlay] = useState<"menu" | "help" | "lab" | "studio" | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const tilesRef = useRef<HTMLDivElement>(null);
   const cardPress = useRef<CardPress | null>(null);
@@ -842,10 +843,11 @@ export default function App() {
       )}
       </>}
       {overlay && (
-        <dialog className="game-dialog" ref={dialogRef} aria-labelledby="overlay-title" onClose={() => setOverlay(null)}>
+        <dialog className={overlay === "studio" ? "game-dialog studio-dialog" : "game-dialog"}
+          ref={dialogRef} aria-labelledby="overlay-title" onClose={() => setOverlay(null)}>
           <div className="dialog-heading">
             <h2 id="overlay-title" className={overlay === "menu" ? "sr-only" : undefined}>
-              {overlay === "menu" ? "BLOODZONE" : overlay === "help" ? "How to play" : "Match lab"}
+              {{ menu: "BLOODZONE", help: "How to play", lab: "Match lab", studio: "Broadcast Studio" }[overlay]}
             </h2>
             <form method="dialog"><button aria-label="Close dialog">Close</button></form>
           </div>
@@ -877,6 +879,8 @@ export default function App() {
                 <time dateTime={__BUILD_INFO__.builtAt}>{__BUILD_INFO__.builtAt.slice(0, 19).replace("T", " ")} UTC</time>
               </div>
             </div>
+          ) : overlay === "studio" ? (
+            <BroadcastStudio onBack={() => setOverlay("lab")} />
           ) : overlay === "help" ? (
             <div className="how-to">
               <p>{pixi && "Hold a card to preview it, then slide left or right to browse. Pull the previewed card towards the arena to drag it. "}Drag a card onto a highlighted target and release. If a preview stays open, confirm to play the card. For tap play, select the card, then tap a target and confirm. Deploy at least one character on your home row before committing your private setup.</p>
@@ -935,6 +939,7 @@ export default function App() {
               }}>{deck === "arena-test" ? (activeDeck === deck ? "Restart Arena Test" : "Start Arena Test Deck")
                 : deck === "special-test" ? (activeDeck === deck ? "Restart Special Test" : "Start Special Test Deck")
                 : deck === "mechanics" ? "Start Mechanics Test Deck" : "Rematch"}</button>
+              {pixi && <button type="button" className="restart" onClick={() => setOverlay("studio")}>Broadcast Studio preview</button>}
               <div className="log-heading"><h3>Resolution journal</h3></div>
               <div className="event-log" tabIndex={0}>
                 {!log.length && <p>No actions resolved yet.</p>}

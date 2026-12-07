@@ -1,0 +1,47 @@
+# BLOODZONE Broadcast Identity
+
+**The Coach never leaves the broadcast.** BLOODZONE is live television from an alternate 1987, where a futuristic professional arena sport sells danger, celebrity and spectacle. Modes, rules explanations, Team Draft, match commentary and qualification should feel like segments of the same show. Clear game information comes first. The presenters, studio and broadcast graphics give it a consistent voice.
+
+## Presenters
+
+### Max Sterling — The King of Prime Time
+
+Max is the theatrical host. He talks up the spectacle, courts celebrities, flirts shamelessly and treats ratings as a competitive sport. His look pairs sculpted dark hair and an athletic build with a dazzling smile, an ivory designer suit, an open black silk shirt and gold jewellery. He sits camera-left.
+
+### Nikki Vice — Beauty, Brains and Brutality
+
+Nikki is the tactical analyst. She explains the play precisely, spots what the cameras missed and punctures Max's hype with a dry, dark sense of humour. Her look pairs voluminous platinum-blonde hair and dramatic 1980s makeup with fitted black leather, chrome detailing and bold jewellery. She sits camera-right.
+
+Both presenters are equal stars. Their playful rivalry, flirtation and sarcasm depend on mutual confidence. Max makes the audience care about the moment. Nikki makes sure the audience understands what happened and why.
+
+## Studio and artwork continuity
+
+Use a straight-on camera for the master studio shot. Seat both presenters behind an extravagant black-and-chrome desk with prominent BLOODZONE branding and frame them with CRT monitors and electronic broadcast graphics. Red, cyan and magenta lighting should suggest a lavish corporate sports production, with the styling of late-1980s television, professional wrestling and glam metal.
+
+The approved presenter references establish each character's face, hair, clothing and accessories. Keep those details consistent across the individual dialogue portraits and the studio shot. Frame both faces and the desk branding so the studio composition remains intelligible at portrait phone widths. Use the existing BLOODZONE wordmark when branding appears in the interface.
+
+## Artwork and preview
+
+Open **Game menu → Match lab → Broadcast Studio preview** in the PixiJS interface. The gallery keeps the full studio frame visible on narrow screens and presents the two portraits side by side. Images load when the preview opens.
+
+| Asset in `public/assets/broadcast` | Dimensions | Purpose |
+| --- | --- | --- |
+| `broadcast-studio.webp` | 1254 × 1254 | Straight-on master with both presenters and the branded desk |
+| `max-sterling.webp` | 800 × 1000 | Max's dialogue portrait |
+| `nikki-vice.webp` | 800 × 1000 | Nikki's dialogue portrait |
+
+The built-in ImageGen tool generated all three images using the supplied visual references. The master used both reference images, with Max first and Nikki second. The portraits each used their own reference. The WebP derivatives total about 648 KiB and preserve the original compositions.
+
+## Generation prompts
+
+### Max Sterling
+
+Use case: historical-scene. Generate a finished 4:5 vertical waist-up dialogue portrait of adult fictional BLOODZONE TV host Max Sterling. Image 1 is the approved identity, clothing and lighting reference. Closely preserve his particular jaw, eyebrows, dazzling smile, sculpted dark swept mullet, tan, broad-shouldered ivory designer suit, open black silk shirt, gold chain, gold watch and lapel pin. He is at ease addressing the studio camera, with a charismatic smile and relaxed shoulders. Around his hair leave a small safe margin; keep his face large and centred within the top half for cropped phone displays. Background: dark 1987 black-chrome broadcast set with defocused CRT lights and red, cyan and magenta practical light accents, natural facial exposure, restrained period bloom and fine grain. High-end photoreal 1987 sports television publicity photography, visible skin and fabric texture. Portrait only, no printed text, logos, frame or watermarks.
+
+### Nikki Vice
+
+Use case: historical-scene. Generate a finished 4:5 vertical waist-up dialogue portrait of adult fictional BLOODZONE tactical analyst Nikki Vice. Image 1 is the approved identity, clothing and lighting reference. Preserve her facial structure, voluminous swept platinum hair, bold violet eye makeup and red lipstick, fitted glossy black leather jacket with dramatic pointed shoulders and chrome studs, silver hoops and cuff. Her direct studio-camera look is intelligent, composed and wry, a barely amused half-smile. Leave a small margin around her hair and keep her face large and centred in the top half for cropped phone displays. Background: dark 1987 black-chrome broadcast set with defocused CRT lights and red, cyan and magenta practical light accents, natural facial exposure, restrained period bloom and fine grain. High-end photoreal 1987 sports television publicity photography, realistic skin and leather. Portrait only, no printed text, logos, frame or watermarks.
+
+### Studio master
+
+Use case: historical-scene. Generate the finished master camera shot for fictional BLOODZONE, a live televised arena sport in an alternate 1987. Image 1 is the approved Max Sterling facial, hair and costume reference; image 2 is the approved Nikki Vice facial, hair and costume reference. Closely preserve Max's tan, sculpted dark swept mullet, broad smile, ivory suit, open black silk shirt and gold jewellery, and Nikki's voluminous platinum hair, precise dark violet makeup, red lips, fitted glossy black leather, chrome trim and silver jewellery. Straight-on eye-level camera in a near-square frame. Both clearly seated shoulder-to-shoulder with equal prominence behind a lavish black and chrome sports broadcast desk, Max on the viewer's left and Nikki on the viewer's right. Both are looking at the viewer as if opening the show, Max theatrical and welcoming, Nikki poised and slyly amused. Keep both complete heads and the desk's main logo within the central 70 percent of the composition so a modest vertical phone crop can preserve both. A bold illuminated red-and-steel italic wordmark reads exactly BLOODZONE. Frame the desk in physical curved-glass CRT stacks displaying abstract score grids, studio rafters and incandescent strips, with strong red, cyan and magenta accents and warm flattering skin light. Photoreal glamorous 1987 analog syndicated wrestling-and-arena studio, polished practical set, rich black leather and glossy chrome, restrained film grain. No generic cyberpunk costumes, modern esports hardware, additional people, gore, captions or watermarks.

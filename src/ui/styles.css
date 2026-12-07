@@ -1193,6 +1193,48 @@ h3 {
   box-shadow: inset 0 0 0 2px #e4adc234, 0 8px 24px #0009;
 }
 .pixi-app .game-dialog::backdrop { background: #100912cf; }
+.game-dialog.studio-dialog {
+  width: min(760px, calc(100% - 24px));
+}
+.broadcast-studio {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.studio-back {
+  justify-self: start;
+}
+.broadcast-studio figure {
+  min-width: 0;
+  margin: 0;
+}
+.broadcast-studio img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #95647b;
+  background: #100b12;
+}
+.studio-presenters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.studio-presenters figcaption {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  border-inline-start: 2px solid #f44570;
+  background: #241723;
+}
+.studio-presenters strong {
+  font-family: var(--display-font);
+  letter-spacing: .04em;
+}
+.studio-presenters span {
+  color: #e7cbd7;
+  font-size: .875rem;
+}
 .pixi-app .dialog-heading { border-bottom-color: #c4597b76; }
 .pixi-app .game-dialog :is(button, select),
 .pixi-app .fighter-inspection-close {
