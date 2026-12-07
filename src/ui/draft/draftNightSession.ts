@@ -2,11 +2,6 @@ import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import { createTeamDraft, selectDraftCard, type TeamDraftState } from "../../engine/teamDraft";
 
 export type DraftCardId = CoreCard["id"];
-export type PickProposal = Readonly<{ draft: TeamDraftState; cardId: DraftCardId }>;
-
-export function proposePick(draft: TeamDraftState, cardId: DraftCardId): PickProposal | undefined {
-  if (draft.offer?.includes(cardId)) return { draft, cardId };
-}
 
 export function draftedRoster(draft: TeamDraftState) {
   return draft.picks.map((id, index) => ({ card: coreCardDefinition(id)!, position: index + 1 }));
@@ -30,9 +25,9 @@ export function createDraftNightSession(random: () => number) {
     start() {
       if (!draft) publish(createTeamDraft(random));
     },
-    confirm(proposal: PickProposal) {
-      if (draft !== proposal.draft) return;
-      const result = selectDraftCard(draft, proposal.cardId, random);
+    pick(shown: TeamDraftState, cardId: DraftCardId) {
+      if (draft !== shown) return;
+      const result = selectDraftCard(draft, cardId, random);
       if (result.accepted) {
         publish(result.state);
         return result.state;

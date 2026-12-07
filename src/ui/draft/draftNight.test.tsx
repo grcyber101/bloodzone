@@ -3,8 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import { validateCoreDeck } from "../../engine/coreSet";
 import { createDialogueController } from "../broadcast/dialogue";
 import { DraftNight } from "./DraftNight";
-import { draftedRoster, createDraftNightSession, proposePick } from "./draftNightSession";
+import { draftedRoster, createDraftNightSession, type DraftCardId } from "./draftNightSession";
 import { draftNightScript } from "./draftNightScript";
+import { handPlacement, skimCardIndex } from "../pixi/layout";
+import type { TeamDraftState } from "../../engine/teamDraft";
 
 describe("Draft Night integration", () => {
   it("starts the engine once when the studio intro is skipped", () => {
@@ -23,28 +25,30 @@ describe("Draft Night integration", () => {
     session.start();
     expect(session.getDraft()).toBe(firstOffer);
     expect(random).toHaveBeenCalledTimes(4);
-    const markup = renderToStaticMarkup(<DraftNight session={session} />);
+    const markup = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} />);
     expect(markup).toContain("Elite round");
     expect(markup).toContain("Pick 1 of 10");
     expect(markup.match(/class="draft-offer"/g)).toHaveLength(4);
+    expect(markup).not.toContain("<dialog");
+    expect(markup).not.toContain("Confirm pick");
   });
 
-  it("leaves an inspection provisional until confirmation and rejects a stale or repeated confirmation", () => {
+  it("commits in one pick and rejects an unoffered, stale or repeated selection", () => {
     const random = vi.fn(() => 0);
     const session = createDraftNightSession(random);
     session.start();
     const first = session.getDraft()!;
-    const preview = proposePick(first, first.offer![0])!;
-    const other = proposePick(first, first.offer![1])!;
-    expect(proposePick(first, "core-028")).toBeUndefined();
+    const card = first.offer![0];
+    const other = first.offer![1];
+    expect(session.pick(first, "core-028")).toBeUndefined();
     expect(session.getDraft()).toBe(first);
     expect(first.picks).toEqual([]);
     expect(random).toHaveBeenCalledTimes(4);
-    const committed = session.confirm(other)!;
-    expect(committed.picks).toEqual([other.cardId]);
-    expect(committed.offer).not.toContain(other.cardId);
-    expect(session.confirm(other)).toBeUndefined();
-    expect(session.confirm(preview)).toBeUndefined();
+    const committed = session.pick(first, other)!;
+    expect(committed.picks).toEqual([other]);
+    expect(committed.offer).not.toContain(other);
+    expect(session.pick(first, other)).toBeUndefined();
+    expect(session.pick(first, card)).toBeUndefined();
     expect(session.getDraft()).toBe(committed);
     expect(random).toHaveBeenCalledTimes(8);
   });
@@ -55,9 +59,9 @@ describe("Draft Night integration", () => {
     const leave = session.subscribe(vi.fn());
     session.start();
     const initial = session.getDraft()!;
-    const next = session.confirm(proposePick(initial, initial.offer![0])!)!;
+    const next = session.pick(initial, initial.offer![0])!;
     leave();
-    renderToStaticMarkup(<DraftNight session={session} />);
+    renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} />);
     const cancel = session.subscribe(vi.fn());
     expect(session.getDraft()).toBe(next);
     expect(session.getDraft()?.offer).toBe(next.offer);
@@ -68,13 +72,13 @@ describe("Draft Night integration", () => {
   it("locks ten picks, preserves duplicate copies, and renders every pick for inspection in order", () => {
     const session = createDraftNightSession(() => 0);
     session.start();
-    let last;
+    let last: [TeamDraftState, DraftCardId] | undefined;
     for (let index = 0; index < 10; index++) {
       const draft = session.getDraft()!;
-      last = proposePick(draft, draft.offer![0])!;
-      expect(session.confirm(last)?.picks).toHaveLength(index + 1);
+      last = [draft, draft.offer![0]];
+      expect(session.pick(...last)?.picks).toHaveLength(index + 1);
     }
-    expect(session.confirm(last!)).toBeUndefined();
+    expect(session.pick(...last!)).toBeUndefined();
     const complete = session.getDraft()!;
     expect(complete.offer).toBeNull();
     expect(validateCoreDeck(complete.picks).valid).toBe(true);
@@ -82,11 +86,19 @@ describe("Draft Night integration", () => {
     expect(roster.map(({ position }) => position)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(roster.map(({ card }) => card.id)).toEqual(complete.picks);
     expect(roster[2].card).toBe(roster[9].card);
-    const markup = renderToStaticMarkup(<DraftNight session={session} />);
+    const markup = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} />);
     expect(markup).toContain("Draft complete");
     expect(markup).toContain("awaiting its Draft Series");
     expect(markup.match(/Inspect drafted pick \d+,/g)).toHaveLength(10);
-    expect(markup.match(/Elite Player<\/small>/g)).toHaveLength(2);
+    expect(markup.match(/Inspect drafted pick \d+, [^"]+, Elite Player/g)).toHaveLength(2);
     expect(markup).not.toContain("Confirm pick");
+  });
+
+  it("supports skimming every card across a full ten-card fan", () => {
+    const start = handPlacement(0, 10).x - 28;
+    const end = handPlacement(9, 10).x + 28;
+    const reached = new Set<number>();
+    for (let x = start; x <= end; x++) reached.add(skimCardIndex(x, 10));
+    expect([...reached]).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
   });
 });

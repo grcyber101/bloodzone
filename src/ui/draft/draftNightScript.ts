@@ -3,7 +3,7 @@ import type { DialogueSequence } from "../broadcast/dialogue";
 export const draftNightScript = {
   intro: [
     { speaker: "max", text: "It's Draft Night, Coach! Ten picks to put together a team worth televising." },
-    { speaker: "nikki", text: "Your first two picks are Elite Players. After that, each offer has two Standard Players, one Arena Card and one Special Card. Every confirmed pick is final." },
+    { speaker: "nikki", text: "Your first two picks are Elite Players. After that, each offer has two Standard Players, one Arena Card and one Special Card. Tap a card to draft it." },
     { speaker: "max", text: "Professional qualification is where the cameras really come out. Ten wins before three losses, and prime time is yours." },
   ],
   transition: [

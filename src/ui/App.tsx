@@ -82,7 +82,8 @@ export default function App() {
   });
   const [playback, setPlayback] = useState<Playback | null>(null);
   const [log, setLog] = useState<ResolutionEvent[]>([]);
-  const [overlay, setOverlay] = useState<"menu" | "help" | "lab" | "studio" | "draft-night" | null>(null);
+  const [overlay, setOverlay] = useState<"menu" | "help" | "lab" | "studio" | null>(null);
+  const [showDraftNight, setShowDraftNight] = useState(false);
   const [draftNight] = useState(() => createDraftNightSession(Math.random));
   const dialogRef = useRef<HTMLDialogElement>(null);
   const tilesRef = useRef<HTMLDivElement>(null);
@@ -91,7 +92,7 @@ export default function App() {
   const lastConfirmation = useRef<object>(undefined);
   const lastImpactSignal = useRef<ResolutionEvent>(undefined);
   const lastAudioEvent = useRef<ResolutionEvent>(undefined);
-  const audio = useMatchAudio(pixi);
+  const audio = useMatchAudio(pixi && !showDraftNight);
   const soundMatch = useRef(battle);
 
   useEffect(() => {
@@ -214,7 +215,7 @@ export default function App() {
   }, [audio.manager, effects, event, playbackMs]);
 
   useEffect(() => {
-    if (pendingHandover?.opening) return;
+    if (pendingHandover?.opening || showDraftNight) return;
     const previous = soundMatch.current;
     soundMatch.current = battle;
     const playerAudio = audio.manager.current;
@@ -230,7 +231,7 @@ export default function App() {
       else if (previous.activeTeam !== battle.activeTeam) playerAudio?.play("turn");
     }
     playerAudio?.setArena(!battle.winner);
-  }, [audio.manager, battle, pendingHandover, pixi]);
+  }, [audio.manager, battle, pendingHandover, pixi, showDraftNight]);
 
   useEffect(() => {
     if (!pixi || !event || lastImpactSignal.current === event) return;
@@ -241,7 +242,7 @@ export default function App() {
   }, [event, pixi, haptics]);
 
   useEffect(() => {
-    if (!playback) return;
+    if (!playback || showDraftNight) return;
     const { result, index } = playback;
     const timer = window.setTimeout(() => {
       if (index >= 0) setLog((old) => appendLog(old, [result.events[index]]));
@@ -253,15 +254,15 @@ export default function App() {
       }
     }, index < 0 ? (pixi && !result.events.length ? 180 : 80) : playbackMs);
     return () => window.clearTimeout(timer);
-  }, [playback, playbackMs, pixi]);
+  }, [playback, playbackMs, pixi, showDraftNight]);
 
   useEffect(() => {
-    if (!aiTurn || resolving) return;
+    if (!aiTurn || resolving || showDraftNight) return;
     const timer = window.setTimeout(() => {
       beginPlayback(setup ? playAISetup(battle) : playAIMatchTurn(battle), setBattle, setPlayback);
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [aiTurn, battle, resolving, setup]);
+  }, [aiTurn, battle, resolving, setup, showDraftNight]);
 
   function command(action: ActivationCommand | Extract<Command, { type: "cancel" }>) {
     if (frozen || activeCard || setup || (pixi && overlay)) return;
@@ -574,6 +575,8 @@ export default function App() {
     : cardDrag || selected ? []
     : setup && hasSetupPlays ? [{ label: "Undo", run: undo }] : [];
 
+  if (showDraftNight) return <DraftNight session={draftNight} onExit={() => setShowDraftNight(false)} />;
+
   return (
     <main className={pixi ? "app pixi-app" : "app"}
       onPointerMove={moveCardPress}
@@ -846,11 +849,11 @@ export default function App() {
       )}
       </>}
       {overlay && (
-        <dialog className={overlay === "studio" || overlay === "draft-night" ? "game-dialog studio-dialog" : "game-dialog"}
+        <dialog className={overlay === "studio" ? "game-dialog studio-dialog" : "game-dialog"}
           ref={dialogRef} aria-labelledby="overlay-title" onClose={() => setOverlay(null)}>
           <div className="dialog-heading">
             <h2 id="overlay-title" className={overlay === "menu" ? "sr-only" : undefined}>
-              {{ menu: "BLOODZONE", help: "How to play", lab: "Match lab", studio: "Broadcast Studio", "draft-night": "Draft Night" }[overlay]}
+              {{ menu: "BLOODZONE", help: "How to play", lab: "Match lab", studio: "Broadcast Studio" }[overlay]}
             </h2>
             <form method="dialog"><button aria-label="Close dialog">Close</button></form>
           </div>
@@ -865,7 +868,7 @@ export default function App() {
                   alt="BLOODZONE. PRIME TIME. NO MERCY."
                 />
               </div>
-              {pixi && <button onClick={() => setOverlay("draft-night")}>Team Draft</button>}
+              {pixi && <button onClick={() => { setOverlay(null); setShowDraftNight(true); }}>Team Draft</button>}
               <button onClick={() => setOverlay("lab")}>Match lab</button>
               <button onClick={() => setOverlay("help")}>How to play</button>
               {pixi && <button aria-pressed={audio.settings.muted}
@@ -883,8 +886,6 @@ export default function App() {
                 <time dateTime={__BUILD_INFO__.builtAt}>{__BUILD_INFO__.builtAt.slice(0, 19).replace("T", " ")} UTC</time>
               </div>
             </div>
-          ) : overlay === "draft-night" ? (
-            <DraftNight session={draftNight} />
           ) : overlay === "studio" ? (
             <BroadcastStudio onBack={() => setOverlay("lab")} />
           ) : overlay === "help" ? (

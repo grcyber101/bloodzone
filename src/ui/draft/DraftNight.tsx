@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { CORE_DECK_SIZE, coreCardDefinition, type CoreCard } from "../../engine/coreSet";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
+import { CORE_DECK_SIZE, coreCardDefinition } from "../../engine/coreSet";
+import type { TeamDraftState } from "../../engine/teamDraft";
 import { BroadcastDialogue } from "../broadcast/BroadcastDialogue";
 import { useBroadcastDialogue } from "../broadcast/useBroadcastDialogue";
+import { handPlacement, sceneWidth, skimCardIndex } from "../pixi/layout";
 import { DraftCardDetails, DraftCardFace, draftCardType, useDraftCardArt } from "./DraftCard";
-import { draftedRoster, proposePick, type DraftNightSession, type PickProposal } from "./draftNightSession";
+import { draftedRoster, type DraftCardId, type DraftNightSession } from "./draftNightSession";
 import { draftNightScript } from "./draftNightScript";
 
 type Segment = keyof typeof draftNightScript;
-type Inspection = { card: CoreCard; proposal?: PickProposal; position?: number };
+type HandGesture = { pointerId: number; x: number; index: number; inspecting: boolean; timer: number };
 
 function DraftDesk({ segment, onComplete }: { segment: Segment; onComplete: () => void }) {
   const dialogue = useBroadcastDialogue();
@@ -16,111 +18,161 @@ function DraftDesk({ segment, onComplete }: { segment: Segment; onComplete: () =
   return <BroadcastDialogue {...dialogue} />;
 }
 
-export function DraftNight({ session }: { session: DraftNightSession }) {
+export function DraftNight({ session, onExit }: { session: DraftNightSession; onExit: () => void }) {
   const draft = useSyncExternalStore(session.subscribe, session.getDraft, session.getDraft);
   const [desk, setDesk] = useState<"transition" | "outro" | null>(null);
-  const [transitionWatched, setTransitionWatched] = useState(false);
-  const [inspection, setInspection] = useState<Inspection | null>(null);
+  const [watched, setWatched] = useState(false);
+  const [inspected, setInspected] = useState<number | null>(null);
+  const [held, setHeld] = useState(false);
+  const gesture = useRef<HandGesture>(null);
+  const lastPointerPick = useRef(-Infinity);
   const heading = useRef<HTMLHeadingElement>(null);
   const art = useDraftCardArt(!!draft);
   const segment = !draft ? "intro" : desk;
   const pickCount = draft?.picks.length ?? 0;
+  const roster = draft ? draftedRoster(draft) : [];
+  const chosen = inspected === null ? undefined : roster[inspected];
+  const offer = draft?.offer;
   const finishDesk = useCallback(() => {
     session.start();
     setDesk(null);
   }, [session]);
 
+  useEffect(() => () => { window.clearTimeout(gesture.current?.timer); }, []);
   useEffect(() => {
-    if (!segment) {
-      heading.current?.closest("dialog")?.scrollTo(0, 0);
-      heading.current?.focus({ preventScroll: true });
-    }
-  }, [segment, inspection, pickCount]);
+    if (!segment) heading.current?.focus({ preventScroll: true });
+  }, [segment, pickCount]);
 
-  function confirm(proposal: PickProposal) {
-    const updated = session.confirm(proposal);
-    if (!updated) return;
-    setInspection(null);
-    if (!updated.offer) setDesk("outro");
+  function pick(shown: TeamDraftState, id: DraftCardId, detail: number) {
+    const now = performance.now();
+    if (gesture.current || detail > 1 || (detail && now - lastPointerPick.current < 240)) return;
+    if (!session.pick(shown, id)) return;
+    if (detail) lastPointerPick.current = now;
+    setInspected(null);
   }
 
-  if (segment) return (
-    <section className="broadcast-studio draft-desk" aria-label="Draft Night studio">
-      <DraftDesk segment={segment} onComplete={finishDesk} />
-    </section>
-  );
-  if (!draft) return null;
+  function pressHand(event: PointerEvent<HTMLElement>) {
+    if (event.button !== 0 || !event.isPrimary || gesture.current || !(event.target instanceof Element)) return;
+    const button = event.target.closest<HTMLElement>("[data-hand-index]");
+    if (!button) return;
+    const index = Number(button.dataset.handIndex);
+    const next: HandGesture = {
+      pointerId: event.pointerId, x: event.clientX, index, inspecting: false,
+      timer: window.setTimeout(() => {
+        if (gesture.current !== next) return;
+        next.inspecting = true;
+        setHeld(true);
+        setInspected(index);
+      }, 180),
+    };
+    gesture.current = next;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
 
-  const roster = draftedRoster(draft);
-  const latest = roster.at(-1);
-  const offer = draft.offer;
-  const headline = inspection?.card.name ?? (offer ? `Pick ${pickCount + 1} of ${CORE_DECK_SIZE}` : "Draft complete");
+  function skimHand(event: PointerEvent<HTMLElement>) {
+    const active = gesture.current;
+    if (!active || active.pointerId !== event.pointerId ||
+        (!active.inspecting && Math.abs(event.clientX - active.x) < 8)) return;
+    window.clearTimeout(active.timer);
+    active.inspecting = true;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    setHeld(true);
+    setInspected(skimCardIndex((event.clientX - bounds.left) * sceneWidth / bounds.width, pickCount));
+  }
+
+  function releaseHand(event: PointerEvent<HTMLElement>, cancelled = false) {
+    const active = gesture.current;
+    if (!active || active.pointerId !== event.pointerId) return;
+    window.clearTimeout(active.timer);
+    gesture.current = null;
+    setHeld(false);
+    if (active.inspecting || cancelled) setInspected(null);
+    else setInspected((previous) => previous === active.index ? null : active.index);
+  }
 
   return (
-    <section className="draft-night" aria-label="Team Draft">
-      <div className="draft-readout">
-        <div>
-          <p className="draft-stage">{inspection ? inspection.proposal ? "Review pick" : `Drafted · Pick ${inspection.position}`
-            : offer ? pickCount < 2 ? "Elite round" : "Open round" : "Roster locked"}</p>
-          <h3 ref={heading} tabIndex={-1}>{headline}</h3>
-        </div>
-        <progress aria-label="Cards drafted" value={pickCount} max={CORE_DECK_SIZE} />
-      </div>
-      <p className="sr-only" role="status" aria-atomic="true">{latest ? `Pick ${latest.position} locked in. ${latest.card.name}.` : ""}</p>
-      {inspection ? (
-        <>
-          <DraftCardDetails card={inspection.card} art={art} />
-          {inspection.proposal && <p className="draft-final-note">Confirmed picks are final.</p>}
-          <div className="draft-actions">
-            <button type="button" onClick={() => setInspection(null)}>{inspection.proposal ? "Back to offers" : "Back to draft"}</button>
-            {inspection.proposal && <button type="button" className="draft-confirm"
-              onKeyDown={(event) => {
-                if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
-              }}
-              onClick={(event) => {
-                if (event.detail <= 1 && inspection.proposal) confirm(inspection.proposal);
-              }}>
-              Confirm pick
-            </button>}
-          </div>
-        </>
+    <main className="draft-screen pixi-app" aria-label="Draft Night"
+      style={{ backgroundImage: `url(${import.meta.env.BASE_URL}assets/arena-surround.webp)` }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && inspected !== null) setInspected(null);
+      }}>
+      <header className="draft-header">
+        <span className="live-bug"><i aria-hidden="true" /> LIVE</span>
+        <h1>Draft Night</h1>
+        <button type="button" onClick={onExit} aria-label="Back to match">Match</button>
+      </header>
+      {!draft ? (
+        <section className="broadcast-studio draft-desk" aria-label="Draft Night studio">
+          <DraftDesk segment="intro" onComplete={finishDesk} />
+        </section>
       ) : (
-        <>
-          {latest && offer && <p className="draft-lock" key={latest.position}><span aria-hidden="true">✓ </span>
-            {latest.card.name} locked in</p>}
-          {offer ? (
-            <>
-              <div className="draft-offers" aria-label="Offered cards">
+        <section className="draft-night" aria-label="Team Draft">
+          <header className="draft-readout">
+            <p className="draft-stage">{offer ? pickCount < 2 ? "Elite round" : "Open round" : "Roster locked"}</p>
+            <h2 ref={heading} tabIndex={-1}>{offer ? `Pick ${pickCount + 1} of ${CORE_DECK_SIZE}` : "Draft complete"}</h2>
+            <progress aria-label="Cards drafted" value={pickCount} max={CORE_DECK_SIZE} />
+          </header>
+          <div className="draft-board">
+            {segment ? (
+              <section className="broadcast-studio draft-desk" aria-label="Draft Night studio">
+                <DraftDesk segment={segment} onComplete={finishDesk} />
+              </section>
+            ) : offer ? (
+              <div className="draft-offers" aria-label="Offered cards" key={pickCount}>
                 {offer.map((id) => {
                   const card = coreCardDefinition(id)!;
-                  return <button type="button" className="draft-offer" key={id} aria-label={`Inspect ${card.name}, ${draftCardType(card)}`}
-                    onClick={() => {
-                      const proposal = proposePick(draft, id);
-                      if (proposal) setInspection({ card, proposal });
-                    }}>
+                  return <button type="button" className="draft-offer" key={id}
+                    aria-label={`Draft ${card.name}, ${draftCardType(card)}, ${card.cost} ${card.cost === 1 ? "Action" : "Actions"}`}
+                    onKeyDown={(event) => {
+                      if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+                    }}
+                    onClick={(event) => pick(draft, id, event.detail)}>
                     <DraftCardFace card={card} art={art} />
                   </button>;
                 })}
               </div>
-              {pickCount === 2 && !transitionWatched && <button type="button" className="draft-cutaway"
-                onClick={() => { setTransitionWatched(true); setDesk("transition"); }}>Watch the draft desk</button>}
-            </>
-          ) : <p className="draft-awaiting">Your team is awaiting its Draft Series.</p>}
-          {!!roster.length && <section className="draft-roster" aria-labelledby="draft-roster-heading">
-            <h4 id="draft-roster-heading">Drafted roster <span>{pickCount}/{CORE_DECK_SIZE}</span></h4>
-            <ol>
-              {roster.map(({ card, position }) => <li key={position}>
-                <button type="button" onClick={() => setInspection({ card, position })}
-                  aria-label={`Inspect drafted pick ${position}, ${card.name}, ${draftCardType(card)}`}>
-                  <span className="draft-roster-index" aria-hidden="true">{position}</span>
-                  <span><strong>{card.name}</strong><small>{draftCardType(card)}</small></span>
-                  <span className="draft-roster-cost">{card.cost} ACT</span>
-                </button>
-              </li>)}
+            ) : <p className="draft-awaiting">Your team is awaiting its Draft Series.</p>}
+          </div>
+          <div className="draft-dock">
+            <p>Drafted hand <strong>{pickCount}/{CORE_DECK_SIZE}</strong></p>
+            {!segment && (pickCount === 2 && !watched || !offer) && <button type="button" onClick={() => {
+              setWatched(true);
+              setDesk(offer ? "transition" : "outro");
+            }}>Draft desk</button>}
+          </div>
+          <div className="draft-hand-zone">
+            <ol className="draft-hand" aria-label="Drafted hand"
+              onPointerDown={pressHand} onPointerMove={skimHand} onPointerUp={releaseHand}
+              onContextMenu={(event) => event.preventDefault()}
+              onPointerCancel={(event) => releaseHand(event, true)}
+              onLostPointerCapture={(event) => releaseHand(event, true)}>
+              {roster.map(({ card, position }, index) => {
+                const resting = handPlacement(index, pickCount);
+                return <li key={position} className={index === inspected ? "draft-hand-active" : undefined}
+                  style={{ left: `${resting.x / sceneWidth * 100}%`,
+                    top: `calc(4px + ${(resting.y - handPlacement(0, 1).y) / sceneWidth * 100}cqw)`,
+                    "--hand-angle": `${resting.rotation}rad` } as CSSProperties}>
+                  <button type="button" data-hand-index={index} aria-pressed={index === inspected}
+                    aria-label={`Inspect drafted pick ${position}, ${card.name}, ${draftCardType(card)}`}
+                    onClick={(event) => {
+                      if (event.detail === 0) setInspected((previous) => previous === index ? null : index);
+                    }}>
+                    <DraftCardFace card={card} art={art} />
+                  </button>
+                </li>;
+              })}
             </ol>
-          </section>}
-        </>
+            {chosen && <section className={held ? "draft-peek draft-peek-held" : "draft-peek"} aria-label={chosen.card.name}>
+              <div className="draft-peek-heading">
+                <h3>{chosen.card.name}</h3>
+                {!held && <button type="button" onClick={() => setInspected(null)} aria-label="Close card preview">×</button>}
+              </div>
+              <DraftCardDetails card={chosen.card} art={art} />
+            </section>}
+          </div>
+          <p className="sr-only" role="status">{roster.length ? `${roster.at(-1)!.card.name} drafted. ${pickCount} of ${CORE_DECK_SIZE}.` : ""}</p>
+        </section>
       )}
-    </section>
+    </main>
   );
 }

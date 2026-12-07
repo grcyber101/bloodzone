@@ -40,7 +40,7 @@ Choose **Play intro** in the Broadcast Studio preview. Tap the studio shot or th
 - [React playback hook](../src/ui/broadcast/useBroadcastDialogue.ts) manages the reveal clock and reduced-motion preference. It exposes `{ state, start, advance, skip }`. A React caller can use `start(script, onComplete)` with its own layout. The timer and preference listener are cleared when playback stops or the host unmounts. Closing the preview via the surrounding dialog ends the session without reporting sequence completion.
 - [Intro script and presenter metadata](../src/ui/broadcast/studioIntro.ts) supply the lines and portraits to the existing studio preview. The dialogue controller has no references to Team Draft, qualification, combat or studio assets.
 
-Draft Night uses the same studio frame and dialogue view for a skippable introduction, an optional desk segment after the Elite round, and a skippable roster reveal. [Draft Night scripts](../src/ui/draft/draftNightScript.ts) are fixed broadcast segments. Card offers and confirmed picks are handled separately by the draft engine, and the studio commentary has no effect on either.
+Draft Night uses the same studio frame and dialogue view for a skippable introduction and optional desk segments after the Elite round and draft completion. [Draft Night scripts](../src/ui/draft/draftNightScript.ts) are fixed broadcast segments. Card offers and picks are handled separately by the draft engine. Studio commentary has no effect on either.
 
 ## Generation prompts
 
