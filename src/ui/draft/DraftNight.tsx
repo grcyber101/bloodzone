@@ -110,7 +110,7 @@ export function DraftNight({ session, onExit }: { session: DraftNightSession; on
       <header className="draft-header">
         <span className="live-bug"><i aria-hidden="true" /> LIVE</span>
         <h1>Draft Night</h1>
-        <button type="button" onClick={onExit} aria-label="Back to match">Match</button>
+        <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
       </header>
       {!draft ? (
         <section className="broadcast-studio draft-desk" aria-label="Draft Night studio">

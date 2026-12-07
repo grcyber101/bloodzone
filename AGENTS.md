@@ -1,5 +1,7 @@
 # BLOODZONE development guidance
 
+- Read [the Creative Bible](docs/CREATIVE_BIBLE.md) before presentation, content or asset work. Read [Game Structure](docs/GAME_STRUCTURE.md) before changing entry points, modes, navigation or development tools.
+
 - The `main` branch of `https://github.com/grcyber101/bloodzone` is the authoritative source. Work in this project only. Never modify the original Echoes of Albra project.
 - Inspect local Git status, remotes and branch divergence before starting. Preserve user changes. Safely reconcile incoming commits before publishing.
 - Implement only the requested scope. Preserve the existing simulation architecture, deterministic resolution and shared movement rules. Avoid speculative features and unnecessary refactors.

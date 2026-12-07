@@ -17,7 +17,13 @@ npm run dev
 
 Open `http://localhost:5173` on the development computer. For a phone on the same local network, use the Network URL printed by Vite. You can find the computer's Wi-Fi or Ethernet IPv4 address using `ipconfig`. If Windows Firewall blocks the connection, allow Node.js on the private network. Vite dev and preview both bind to `0.0.0.0:5173` with a strict port.
 
-## Play
+## Game modes
+
+The default entry opens the main menu. Choose **Team Draft** to build a ten-card roster on Draft Night. Returning to the menu preserves your draft until the page reloads. See [Game Structure](docs/GAME_STRUCTURE.md) and the [Creative Bible](docs/CREATIVE_BIBLE.md).
+
+## Arena development
+
+Open [the arena prototype](https://grcyber101.github.io/bloodzone/?dev=1) or add `?dev=1` to the local URL to access matches and Match Lab.
 
 - Both teams start with ten cards and five Actions. You control Cyan against Magenta AI by default.
 - Drag a card onto a highlighted tile or character and release to play it. You can also select the card and target, then choose **Confirm**. During private opening setup, deploy at least one character on your home row. Use **Undo** to remove the latest planned card or **Commit setup** to lock your plan. Both plans are revealed together, then the game randomly chooses who takes the first combat turn.
@@ -32,7 +38,7 @@ The [Mechanics Library](docs/MECHANICS.md) records approved design. [Mechanics I
 
 ### Match renderers
 
-The main game opens in PixiJS, where new interface and interaction features are developed. The HTML renderer is a maintenance-only fallback. To switch during a match, turn off **Use PixiJS renderer** in **Game menu → Match lab**. Switching there preserves the current match. To start directly in HTML, use the [HTML fallback link](https://grcyber101.github.io/bloodzone/?renderer=html).
+The arena prototype opens in PixiJS, where new arena interface and interaction features are developed. The HTML renderer is a maintenance-only fallback. To switch during a match, turn off **Use PixiJS renderer** in **Game menu → Match lab**. Switching there preserves the current match. To start directly in HTML, use the [HTML fallback link](https://grcyber101.github.io/bloodzone/?dev=1&renderer=html).
 
 The PixiJS scene requires WebGL. Hold a card to preview it above your finger, then slide left or right to browse the hand. Release to dismiss the preview, or pull the previewed card towards the arena and release it onto a highlighted target to play. You can also drag a card directly from the hand. For tap play, tap the card, tap a highlighted target, and confirm. **Accessible match controls** provides keyboard and screen-reader controls and shows stats for the selected or inspected fighter. If the canvas fails to initialise, choose **Use HTML renderer**.
 

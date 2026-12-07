@@ -1,0 +1,21 @@
+# BLOODZONE Creative Bible
+
+**PRIME TIME. NO MERCY.**
+
+## The world
+
+In an alternate 1987, professional arena combat is the world's biggest televised sport. Corporations buy airtime, celebrity Players sell the spectacle, and ambitious Coaches build teams hoping to reach prime time. Commercial glamour and industrial brutality belong in the same frame. The comedy comes from the broadcast treating outrageous violence with the polish and enthusiasm of ordinary sports coverage.
+
+## Presentation
+
+The Coach never leaves the broadcast. Menus, Draft Night, arena matches and future qualification should feel like different segments of the same show. Build a premium digital card game with direct, physical-feeling interactions, legible tactical information and a composition designed for a portrait screen.
+
+- Imagine the future through late-1980s technology and taste. Use analogue CRTs, period broadcast graphics, practical lighting and cinematic artwork.
+- Pair black lacquer, chrome and gunmetal with blood red. Use cyan and magenta selectively for practical lighting and team identity.
+- Put the industrial venue and glossy commercial production in the same world. Give cards, controls and environmental fixtures weight and material detail.
+- Keep tactical planning calm and legible. Reserve spectacle for moments that earn it.
+- Avoid generic modern military science fiction, contemporary esports branding, synthwave sunsets and grids, heavy-metal fantasy, excessive VHS distortion and conventional website layouts.
+
+## The broadcast team
+
+Max Sterling and Nikki Vice are the official presenters and equal stars. Max is the theatrical, flirtatious host who sees every match as a ratings opportunity. Nikki is the sharp tactical analyst whose dry humour cuts through his hype. Their playful rivalry gives the show its voice. Their current artwork, studio and on-screen treatment are provisional. See [Broadcast Identity](BROADCAST_IDENTITY.md) for their established character details and asset inventory.

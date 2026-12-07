@@ -30,7 +30,7 @@ The [Team Draft engine](../src/engine/teamDraft.ts) builds a Core Set deck in te
 
 `createTeamDraft(random)` starts a draft and `selectDraftCard(state, cardId, random)` advances it. The caller supplies random numbers in `[0, 1)`. State holds the ordered picks and the current offer, which is `null` after the tenth pick. `isTeamDraftState` validates a JSON-restored state without drawing cards. The completed picks pass Core Set validation before the final selection is accepted.
 
-Open **Game menu → Team Draft** in the PixiJS interface to enter the Draft Night screen. Tap one of the four offers to draft it immediately. Hold or skim across cards in the bottom hand to preview them, or tap a drafted card to keep its preview open. Draft Night keeps the picks and offer in the current app session when you return to the match or visit another menu. Reloading resets that session. The completed hand can be inspected and is marked as awaiting its Draft Series.
+Choose **Team Draft** from the main menu to enter Draft Night. Tap one of the four offers to draft it immediately. Hold or skim across cards in the bottom hand to preview them, or tap a drafted card to keep its preview open. Draft Night keeps the picks and offer in the current app session when you return to the main menu. Reloading resets that session. The completed hand can be inspected and is marked as awaiting its Draft Series.
 
 After each pick, the other three offers burn away and the chosen card flies into the hand. Reduced-motion mode adds the card immediately.
 

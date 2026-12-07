@@ -1,0 +1,101 @@
+.main-menu {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(0, 2fr) auto minmax(20px, 1fr) auto minmax(0, 1.6fr);
+  justify-items: center;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: #0d0a0b;
+}
+
+.main-menu::before {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  content: "";
+  background: linear-gradient(0deg, #080608bb, transparent 32%, #08060822),
+    var(--menu-art) center / cover;
+}
+
+.main-menu::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 22%, #d710251a, transparent 55%);
+  animation: menu-light 8s ease-in-out infinite alternate;
+}
+
+.main-menu-brand {
+  grid-row: 2;
+  width: min(100%, 410px);
+  margin: 0;
+}
+
+.main-menu-brand img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 6px 14px #000);
+}
+
+.main-menu-modes {
+  grid-row: 4;
+  display: grid;
+  gap: 12px;
+  width: min(76vw, 295px);
+}
+
+.main-menu-modes button {
+  min-height: 52px;
+  padding: 8px 16px;
+  color: #fff6ef;
+  font: 800 clamp(17px, 5vw, 22px)/1.15 var(--display-font);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  border: 1px solid #d05663;
+  border-bottom: 3px solid #5e1b25;
+  background: linear-gradient(173deg, #651b2a, #2f0c16 87%);
+  box-shadow: inset 0 1px #ffb4ad4d, inset 0 0 0 3px #1a090db0, 0 4px 14px #000b;
+  text-shadow: 0 2px #16060a;
+}
+
+.main-menu-modes button:enabled:is(:hover, :focus-visible) {
+  background: linear-gradient(173deg, #8a2636, #450e1c 87%);
+}
+
+.main-menu-modes button:disabled {
+  opacity: 1;
+  color: #a7a0a2;
+  border-color: #635b60;
+  border-bottom-color: #333035;
+  background: linear-gradient(173deg, #272329, #171418 87%);
+}
+
+.game-loading {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+}
+
+@media (min-aspect-ratio: 3/4) {
+  .main-menu::before {
+    background: linear-gradient(90deg, #0d0a0b 5%, transparent 43% 57%, #0d0a0b 95%),
+      linear-gradient(0deg, #080608bb, transparent 32%),
+      var(--menu-art) center 41% / max(640px, 63vw) auto no-repeat;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-menu::after { animation: none; }
+}
+
+@keyframes menu-light {
+  from { opacity: .25; }
+  to { opacity: 1; }
+}

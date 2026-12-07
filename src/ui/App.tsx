@@ -14,8 +14,6 @@ import { isEnsnared, isFrozen } from "../engine/statuses";
 import type { Battle, Command, Deck, Player, Position, Resolution, ResolutionEvent } from "../engine/types";
 import { MatchSide } from "./MatchSide";
 import { BroadcastStudio } from "./BroadcastStudio";
-import { DraftNight } from "./draft/DraftNight";
-import { createDraftNightSession } from "./draft/draftNightSession";
 import { Symbol } from "./Symbol";
 import { UnitActions } from "./UnitActions";
 import { MatchScoreboard } from "./pixi/MatchScoreboard";
@@ -83,8 +81,6 @@ export default function App() {
   const [playback, setPlayback] = useState<Playback | null>(null);
   const [log, setLog] = useState<ResolutionEvent[]>([]);
   const [overlay, setOverlay] = useState<"menu" | "help" | "lab" | "studio" | null>(null);
-  const [showDraftNight, setShowDraftNight] = useState(false);
-  const [draftNight] = useState(() => createDraftNightSession(Math.random));
   const dialogRef = useRef<HTMLDialogElement>(null);
   const tilesRef = useRef<HTMLDivElement>(null);
   const cardPress = useRef<CardPress | null>(null);
@@ -92,7 +88,7 @@ export default function App() {
   const lastConfirmation = useRef<object>(undefined);
   const lastImpactSignal = useRef<ResolutionEvent>(undefined);
   const lastAudioEvent = useRef<ResolutionEvent>(undefined);
-  const audio = useMatchAudio(pixi && !showDraftNight);
+  const audio = useMatchAudio(pixi);
   const soundMatch = useRef(battle);
 
   useEffect(() => {
@@ -215,7 +211,7 @@ export default function App() {
   }, [audio.manager, effects, event, playbackMs]);
 
   useEffect(() => {
-    if (pendingHandover?.opening || showDraftNight) return;
+    if (pendingHandover?.opening) return;
     const previous = soundMatch.current;
     soundMatch.current = battle;
     const playerAudio = audio.manager.current;
@@ -231,7 +227,7 @@ export default function App() {
       else if (previous.activeTeam !== battle.activeTeam) playerAudio?.play("turn");
     }
     playerAudio?.setArena(!battle.winner);
-  }, [audio.manager, battle, pendingHandover, pixi, showDraftNight]);
+  }, [audio.manager, battle, pendingHandover, pixi]);
 
   useEffect(() => {
     if (!pixi || !event || lastImpactSignal.current === event) return;
@@ -242,7 +238,7 @@ export default function App() {
   }, [event, pixi, haptics]);
 
   useEffect(() => {
-    if (!playback || showDraftNight) return;
+    if (!playback) return;
     const { result, index } = playback;
     const timer = window.setTimeout(() => {
       if (index >= 0) setLog((old) => appendLog(old, [result.events[index]]));
@@ -254,15 +250,15 @@ export default function App() {
       }
     }, index < 0 ? (pixi && !result.events.length ? 180 : 80) : playbackMs);
     return () => window.clearTimeout(timer);
-  }, [playback, playbackMs, pixi, showDraftNight]);
+  }, [playback, playbackMs, pixi]);
 
   useEffect(() => {
-    if (!aiTurn || resolving || showDraftNight) return;
+    if (!aiTurn || resolving) return;
     const timer = window.setTimeout(() => {
       beginPlayback(setup ? playAISetup(battle) : playAIMatchTurn(battle), setBattle, setPlayback);
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [aiTurn, battle, resolving, setup, showDraftNight]);
+  }, [aiTurn, battle, resolving, setup]);
 
   function command(action: ActivationCommand | Extract<Command, { type: "cancel" }>) {
     if (frozen || activeCard || setup || (pixi && overlay)) return;
@@ -575,7 +571,6 @@ export default function App() {
     : cardDrag || selected ? []
     : setup && hasSetupPlays ? [{ label: "Undo", run: undo }] : [];
 
-  if (showDraftNight) return <DraftNight session={draftNight} onExit={() => setShowDraftNight(false)} />;
 
   return (
     <main className={pixi ? "app pixi-app" : "app"}
@@ -868,7 +863,6 @@ export default function App() {
                   alt="BLOODZONE. PRIME TIME. NO MERCY."
                 />
               </div>
-              {pixi && <button onClick={() => { setOverlay(null); setShowDraftNight(true); }}>Team Draft</button>}
               <button onClick={() => setOverlay("lab")}>Match lab</button>
               <button onClick={() => setOverlay("help")}>How to play</button>
               {pixi && <button aria-pressed={audio.settings.muted}
