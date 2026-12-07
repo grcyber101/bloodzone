@@ -80,6 +80,12 @@ const corePortraits: Partial<Record<CardDefinitionId, PrototypeUnitKind>> = {
   "core-001": "runner", "core-003": "gunner", "core-004": "brawler", "core-010": "enforcer",
 };
 
+const draftInsignia: Partial<Record<CardDefinitionId, CardDefinitionId>> = {
+  "core-005": "firepower", "core-006": "enforcer", "core-007": "enforcer", "core-011": "runner",
+  "core-013": "firepower", "core-014": "enforcer", "core-015": "gunner",
+  "core-026": "runner", "core-027": "core-024",
+};
+
 function fighterArtwork(textures: CardTextures, id: CardDefinitionId) {
   const artwork = corePortraits[id] ?? id;
   return (textures.portraits as Partial<Record<CardDefinitionId, CardTextures["portraits"][PrototypeUnitKind]>>)[artwork];
@@ -136,7 +142,8 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
   const { width, height } = cardSize;
   const node = new Container();
   const rulesTop = card.attributes ? fighterRulesTop : 203;
-  const categoryTint = card.category === "Arena" ? 0xffcb87 : card.category === "Special" ? 0xe3a8fc : teamColor[card.team];
+  const categoryTint = card.playerClass === "Elite" ? 0xffd78b
+    : card.category === "Arena" ? 0xffcb87 : card.category === "Special" ? 0xe3a8fc : teamColor[card.team];
   const shadow = plate(new Graphics(), 3, 5, width - 2, height - 1, 17).fill({ color: 0, alpha: 0.8 });
   node.addChild(shadow);
   const art = fighterArtwork(textures, card.id);
@@ -149,7 +156,7 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
       .stroke({ color: categoryTint, width: 2, alpha: 0.12 });
     metal.circle(120, 98, 49).fill(0x130d19).stroke({ color: categoryTint, width: 3 });
     metal.circle(120, 98, 56).stroke({ color: categoryTint, width: 1, alpha: 0.52 });
-    const mark = insignia(new Graphics(), card.id, categoryTint);
+    const mark = insignia(new Graphics(), (card.playerClass && draftInsignia[card.id]) || card.id, categoryTint);
     mark.position.set(120, 98);
     mark.scale.set(2.6);
     const picture = new Container();
@@ -176,7 +183,7 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
   code.position.set(17, rulesTop - 18);
   code.visible = false;
   node.addChild(title, code, crest(textures, "cost", card.cost, 1, 1, 62, 62).node);
-  const type = label(card.category.toUpperCase(), 10, categoryTint, "900");
+  const type = label((card.playerClass ? `${card.playerClass} Player` : card.category).toUpperCase(), 10, categoryTint, "900");
   type.style.letterSpacing = 1.9;
   type.anchor.set(1, 0);
   type.position.set(216, 24);

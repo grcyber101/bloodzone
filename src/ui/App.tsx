@@ -14,6 +14,8 @@ import { isEnsnared, isFrozen } from "../engine/statuses";
 import type { Battle, Command, Deck, Player, Position, Resolution, ResolutionEvent } from "../engine/types";
 import { MatchSide } from "./MatchSide";
 import { BroadcastStudio } from "./BroadcastStudio";
+import { DraftNight } from "./draft/DraftNight";
+import { createDraftNightSession } from "./draft/draftNightSession";
 import { Symbol } from "./Symbol";
 import { UnitActions } from "./UnitActions";
 import { MatchScoreboard } from "./pixi/MatchScoreboard";
@@ -80,7 +82,8 @@ export default function App() {
   });
   const [playback, setPlayback] = useState<Playback | null>(null);
   const [log, setLog] = useState<ResolutionEvent[]>([]);
-  const [overlay, setOverlay] = useState<"menu" | "help" | "lab" | "studio" | null>(null);
+  const [overlay, setOverlay] = useState<"menu" | "help" | "lab" | "studio" | "draft-night" | null>(null);
+  const [draftNight] = useState(() => createDraftNightSession(Math.random));
   const dialogRef = useRef<HTMLDialogElement>(null);
   const tilesRef = useRef<HTMLDivElement>(null);
   const cardPress = useRef<CardPress | null>(null);
@@ -843,11 +846,11 @@ export default function App() {
       )}
       </>}
       {overlay && (
-        <dialog className={overlay === "studio" ? "game-dialog studio-dialog" : "game-dialog"}
+        <dialog className={overlay === "studio" || overlay === "draft-night" ? "game-dialog studio-dialog" : "game-dialog"}
           ref={dialogRef} aria-labelledby="overlay-title" onClose={() => setOverlay(null)}>
           <div className="dialog-heading">
             <h2 id="overlay-title" className={overlay === "menu" ? "sr-only" : undefined}>
-              {{ menu: "BLOODZONE", help: "How to play", lab: "Match lab", studio: "Broadcast Studio" }[overlay]}
+              {{ menu: "BLOODZONE", help: "How to play", lab: "Match lab", studio: "Broadcast Studio", "draft-night": "Draft Night" }[overlay]}
             </h2>
             <form method="dialog"><button aria-label="Close dialog">Close</button></form>
           </div>
@@ -862,6 +865,7 @@ export default function App() {
                   alt="BLOODZONE. PRIME TIME. NO MERCY."
                 />
               </div>
+              {pixi && <button onClick={() => setOverlay("draft-night")}>Team Draft</button>}
               <button onClick={() => setOverlay("lab")}>Match lab</button>
               <button onClick={() => setOverlay("help")}>How to play</button>
               {pixi && <button aria-pressed={audio.settings.muted}
@@ -879,6 +883,8 @@ export default function App() {
                 <time dateTime={__BUILD_INFO__.builtAt}>{__BUILD_INFO__.builtAt.slice(0, 19).replace("T", " ")} UTC</time>
               </div>
             </div>
+          ) : overlay === "draft-night" ? (
+            <DraftNight session={draftNight} />
           ) : overlay === "studio" ? (
             <BroadcastStudio onBack={() => setOverlay("lab")} />
           ) : overlay === "help" ? (

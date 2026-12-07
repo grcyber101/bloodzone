@@ -1308,6 +1308,177 @@ h3 {
   justify-self: end;
   min-height: 44px;
 }
+.draft-night {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.draft-night h3,
+.draft-night h4,
+.draft-night p {
+  margin: 0;
+}
+.draft-readout {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #170f1a;
+  border-inline-start: 3px solid #ed263d;
+}
+.draft-stage {
+  color: #ffcc89;
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.draft-readout h3,
+.draft-roster h4 {
+  color: #f4e6eb;
+  font-family: var(--display-font);
+  letter-spacing: .04em;
+}
+.draft-readout h3:focus { outline: none; }
+.draft-readout progress {
+  flex: 0 1 96px;
+  min-width: 44px;
+  height: 9px;
+  margin-bottom: 3px;
+  border: 0;
+  accent-color: #ed263d;
+}
+.draft-offers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: min(100%, 364px);
+  margin-inline: auto;
+}
+.pixi-app .game-dialog .draft-offer {
+  min-width: 0;
+  padding: 2px;
+  background: #170f1a;
+  border-color: #95647b;
+  border-radius: 2px;
+}
+.pixi-app .game-dialog .draft-offer:hover {
+  border-color: #f2b779;
+}
+.draft-card-face {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 240 / 342;
+}
+.draft-card-face img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.draft-card-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px;
+  color: #f2dbe5;
+  background: #2b1e2d;
+  border: 1px solid #95647b;
+  font-size: .875rem;
+}
+.draft-card-text strong { overflow-wrap: anywhere; }
+.draft-card-detail {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.draft-card-detail .draft-card-face { width: min(100%, 220px); }
+.draft-card-copy {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 440px);
+  font-size: .9375rem;
+  line-height: 1.4;
+}
+.draft-card-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  margin: 0;
+  text-align: center;
+}
+.draft-card-stats div {
+  padding: 4px 0;
+  background: #211520;
+  border-bottom: 2px solid #95647b;
+}
+.draft-card-stats dt { text-transform: capitalize; }
+.draft-card-stats dd {
+  margin: 0;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.draft-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+}
+.draft-actions button,
+.draft-cutaway { min-height: 44px; }
+.pixi-app .game-dialog .draft-confirm {
+  color: #fff6ed;
+  background: #7d1830;
+  border-color: #ef7f9c;
+}
+.draft-final-note { color: #eed3e1; }
+.draft-lock,
+.draft-awaiting {
+  padding: 6px 9px;
+  color: #fff1d5;
+  background: #311912;
+  border-inline-start: 3px solid #ffc581;
+}
+.draft-lock { animation: draft-lock .3s ease-out; }
+@keyframes draft-lock {
+  from { background: #653143; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .draft-lock { animation: none; }
+}
+.draft-cutaway { justify-self: start; }
+.draft-roster h4 {
+  display: flex;
+  justify-content: space-between;
+}
+.draft-roster ol {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.draft-roster button {
+  display: grid;
+  grid-template-columns: 2ch 1fr auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  width: 100%;
+  padding: 4px 8px;
+  text-align: start;
+}
+.draft-roster small {
+  display: block;
+  color: #e7cbd7;
+}
+.draft-roster-index,
+.draft-roster-cost {
+  color: #ffcc89;
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+}
 .pixi-app .dialog-heading { border-bottom-color: #c4597b76; }
 .pixi-app .game-dialog :is(button, select),
 .pixi-app .fighter-inspection-close {

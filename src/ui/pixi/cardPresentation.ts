@@ -1,5 +1,6 @@
 import { abilityDescription } from "../../engine/abilities";
 import { cardDefinition } from "../../engine/cardDefinitions";
+import type { CoreCard } from "../../engine/coreSet";
 import type { Attributes, CardDefinitionId, CardInstance, Player, Unit } from "../../engine/types";
 import type { FighterReadout } from "./fighterReadout";
 import type { Mechanic } from "./mechanicIcons";
@@ -13,6 +14,7 @@ export type CardPresentation = {
   id: CardDefinitionId;
   name: string;
   category: ReturnType<typeof cardDefinition>["category"];
+  playerClass?: "Elite" | "Standard";
   team: Player;
   cost: number;
   description: string;
@@ -46,6 +48,13 @@ export function deployedPresentation(unit: Unit, readout: FighterReadout): CardP
     description: category === "Player" ? "Deployed Player" : "Deployed fighter",
     attributes, adjustments,
     abilities: readout.abilities.map(({ kind, name, detail, status }) => ({ kind, name, detail, suppressed: status?.startsWith("Suppressed") })),
+  };
+}
+
+export function draftCardPresentation(card: CoreCard): CardPresentation {
+  return {
+    ...handPresentation({ id: card.id, definitionId: card.id }, "blue"),
+    playerClass: card.category === "Player" ? card.classification : undefined,
   };
 }
 

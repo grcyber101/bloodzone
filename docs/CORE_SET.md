@@ -28,7 +28,9 @@ A **Player** is an individual combatant in the arena. A **Coach** controls a tea
 
 The [Team Draft engine](../src/engine/teamDraft.ts) builds a Core Set deck in ten final picks. Picks one and two offer four Elites each, excluding the previously picked Elite from the second offer. Each later offer contains two distinct Standard Players, one Arena Card and one Special Card. Those cards return to their pools for the next offer and may be picked repeatedly.
 
-`createTeamDraft(random)` starts a draft and `selectDraftCard(state, cardId, random)` advances it. The caller supplies random numbers in `[0, 1)`. State holds the ordered picks and the current offer, which is `null` after the tenth pick. `isTeamDraftState` validates a JSON-restored state without drawing cards. The completed picks pass Core Set validation before the final selection is accepted. This phase exposes engine functions only.
+`createTeamDraft(random)` starts a draft and `selectDraftCard(state, cardId, random)` advances it. The caller supplies random numbers in `[0, 1)`. State holds the ordered picks and the current offer, which is `null` after the tenth pick. `isTeamDraftState` validates a JSON-restored state without drawing cards. The completed picks pass Core Set validation before the final selection is accepted.
+
+Open **Game menu → Team Draft** in the PixiJS interface to enter Draft Night. Inspect any offered card, then confirm the pick or go back to the same offer. Draft Night keeps the picks and offer in the current app session when you return to the match or visit another menu. Reloading resets that session. The completed roster can be inspected and is marked as awaiting its Draft Series.
 
 ## Arena Cards
 

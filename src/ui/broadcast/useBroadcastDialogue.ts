@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { createDialogueController, type DialogueOutcome, type DialogueSequence } from "./dialogue";
 
 export function useBroadcastDialogue() {
@@ -28,10 +28,12 @@ export function useBroadcastDialogue() {
     };
   }, [controller, motion, typingLine, typingRun]);
 
+  const start = useCallback((script: DialogueSequence, onComplete?: (outcome: DialogueOutcome) => void) =>
+    controller.start(script, { instant: motion.matches, onComplete }), [controller, motion]);
+
   return {
     state,
-    start: (script: DialogueSequence, onComplete?: (outcome: DialogueOutcome) => void) =>
-      controller.start(script, { instant: motion.matches, onComplete }),
+    start,
     advance: () => { if (frame) controller.advance(frame, motion.matches); },
     skip: () => { if (frame) controller.skip(frame); },
   };
