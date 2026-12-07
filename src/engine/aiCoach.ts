@@ -177,17 +177,26 @@ export function chooseAIDraftCard(state: TeamDraftState, profile: AICoachProfile
   return best.id;
 }
 
-export function draftAICoach(victories: number, random: AICoachRandomness): {
-  profile: AICoachProfile;
-  roster: readonly DraftCardId[];
-} {
-  const profile = createAICoachProfile(victories, random.profile);
+export function draftRoster(
+  profile: AICoachProfile,
+  random: Pick<AICoachRandomness, "offers" | "selections">,
+  observePick?: (offer: readonly DraftCardId[], choice: DraftCardId) => void,
+): readonly DraftCardId[] {
   let state = createTeamDraft(random.offers);
   while (state.offer) {
     const choice = chooseAIDraftCard(state, profile, random.selections);
     const selection = selectDraftCard(state, choice, random.offers);
     if (!selection.accepted) throw new Error(`AI draft selection failed: ${selection.reason}`);
+    observePick?.(state.offer, choice);
     state = selection.state;
   }
-  return { profile, roster: state.picks };
+  return state.picks;
+}
+
+export function draftAICoach(victories: number, random: AICoachRandomness): {
+  profile: AICoachProfile;
+  roster: readonly DraftCardId[];
+} {
+  const profile = createAICoachProfile(victories, random.profile);
+  return { profile, roster: draftRoster(profile, random) };
 }
