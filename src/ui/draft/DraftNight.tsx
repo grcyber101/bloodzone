@@ -103,7 +103,7 @@ export function DraftNight({ session, onExit }: { session: DraftNightSession; on
 
   return (
     <main className="draft-screen pixi-app" aria-label="Draft Night"
-      style={{ backgroundImage: `url(${import.meta.env.BASE_URL}assets/arena-surround.webp)` }}
+      style={{ backgroundImage: `url(${import.meta.env.BASE_URL}assets/broadcast/draft-night.webp)` }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && inspected !== null) setInspected(null);
       }}>
