@@ -1,7 +1,7 @@
 import { createAICoachProfile, draftRoster, type AICoachProfile, type AIPlayingStyle } from "../engine/aiCoach";
 import { validateCoreDeck } from "../engine/coreSet";
 import { otherTeam } from "../engine/config";
-import type { Player } from "../engine/types";
+import type { OpeningActionBonus, Player } from "../engine/types";
 import { otherSlot, simulateMatch, type MatchRecord, type MatchSetup, type ProfiledRoster } from "./match";
 import { summarize } from "./metrics";
 
@@ -16,6 +16,7 @@ export type SimulationConfig = {
   experiment: Experiment;
   mirrored: boolean;
   first: Player | "random";
+  openingActionBonus?: OpeningActionBonus;
   profileA?: Partial<AICoachProfile>;
   profileB?: Partial<AICoachProfile>;
   rosterA?: RosterChoice;
@@ -150,7 +151,8 @@ function simulateSeries(config: SimulationConfig, records: MatchRecord[], clock:
       const roll = stream(config.seed, `${matchId}/seating`);
       const blue = roll() < 0.5 ? "a" : "b";
       const first = config.first !== "random" ? config.first : roll() < 0.5 ? "blue" : "red";
-      const match = simulateMatch({ maxTurns: config.maxTurns, block, group, blue, first, coaches: { a: subject, b: opponent } }, clock);
+      const match = simulateMatch({ maxTurns: config.maxTurns, openingActionBonus: config.openingActionBonus,
+        block, group, blue, first, coaches: { a: subject, b: opponent } }, clock);
       records.push(match);
       if (match.result === "timeout") result.timeouts++;
       else if (match.result === "draw") result.draws++;
@@ -183,7 +185,8 @@ export function runExperiment(config: SimulationConfig, clock = () => performanc
   const records: MatchRecord[] = [];
   const series = config.experiment === "series" ? simulateSeries(config, records, clock) : [];
   if (config.experiment !== "series") {
-    for (const match of scheduledMatches(config, clock)) records.push(simulateMatch({ ...match, maxTurns: config.maxTurns }, clock));
+    for (const match of scheduledMatches(config, clock)) records.push(simulateMatch({ ...match, maxTurns: config.maxTurns,
+      openingActionBonus: config.openingActionBonus }, clock));
   }
   return { version: 1, config, records, series, summary: summarize(records, series) };
 }

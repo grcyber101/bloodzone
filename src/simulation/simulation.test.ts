@@ -48,6 +48,31 @@ describe("competitive simulation", () => {
     expect(new Set(stylePlans.map(({ group }) => group)).size).toBe(12);
   });
 
+  it("keeps mirrored rosters, profiles, seats and formations fixed across opening bonuses", () => {
+    const input = { ...config, experiment: "core" as const, maxTurns: 2 };
+    const baseline = runExperiment(input, noClock).records;
+    const bonuses = [{ first: 0, second: 2 }, { first: 0, second: 1 }, { first: 0, second: 0 }, { first: 1, second: 0 }];
+    for (const openingActionBonus of bonuses) {
+      const records = runExperiment({ ...input, openingActionBonus }, noClock).records;
+      for (const [index, { openingActionBonus: bonus, ...record }] of records.entries()) {
+        const control = baseline[index];
+        expect(bonus).toEqual(openingActionBonus);
+        expect(record).toMatchObject({ blue: control.blue, first: control.first, coaches: control.coaches,
+          openingFormation: control.openingFormation });
+        for (const team of ["blue", "red"] as const) {
+          expect(record.teams[team].openingSpent).toBe(control.teams[team].openingSpent);
+          const turn = record.firstRound.find((turn) => turn.team === team);
+          const role = team === record.first ? "first" : "second";
+          expect(turn?.available).toBe(6 - record.teams[team].openingSpent + openingActionBonus[role]);
+          expect(turn?.spent).toBe(turn!.available - record.teams[team].unspentActions[0]);
+        }
+        if (openingActionBonus.second === 1) {
+          expect(record).toEqual({ ...control, openingActionBonus: undefined });
+        }
+      }
+    }
+  });
+
   it("matches engine setup and the first legal team turn without manufacturing a result", () => {
     const plan = { ...scheduledMatches(config)[0], maxTurns: 1 };
     const kits = { blue: plan.coaches[plan.blue], red: plan.coaches[otherSlot(plan.blue)] };

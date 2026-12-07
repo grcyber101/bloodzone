@@ -42,6 +42,8 @@ export type Activation = {
   retreatUnlocked?: true;
 };
 
+export type OpeningActionBonus = Readonly<{ first: number; second: number }>;
+
 export type Battle = {
   phase: "setup" | "combat" | "complete";
   resources: Record<Player, Resources>;
@@ -54,6 +56,7 @@ export type Battle = {
   turn: number;
   teamTurns: Record<Player, number>;
   firstTeam: Player;
+  openingActionBonus?: OpeningActionBonus;
   activeTeam: Player;
   completed: string[];
   activation: Activation | null;

@@ -3,12 +3,13 @@ import { createCoreResources, createResources } from "./cardDefinitions";
 import { RULES, key, same } from "./config";
 import { arenaCardDefinition } from "./coreSet";
 import { footprintTiles, inBounds, solidTerrain } from "./terrain";
-import type { Battle, Deck, Player } from "./types";
+import type { Battle, Deck, OpeningActionBonus, Player } from "./types";
 export { inBounds } from "./terrain";
 export function createBattle(
   width: number = RULES.width,
   height: number = RULES.height,
   deck: Deck | { core: Readonly<Record<Player, readonly string[]>> } = "prototype",
+  openingActionBonus?: OpeningActionBonus,
 ): Battle {
   if (
     !Number.isInteger(width) ||
@@ -19,6 +20,9 @@ export function createBattle(
     throw new Error(
       "Arenas require integer dimensions of at least 4 × 4.",
     );
+  if (openingActionBonus && [openingActionBonus.first, openingActionBonus.second].some(
+    (bonus) => !Number.isSafeInteger(bonus) || bonus < 0,
+  )) throw new RangeError("Opening Action bonuses must be non-negative safe integers.");
   const obstacles =
     width === RULES.width && height === RULES.height
       ? [
@@ -34,6 +38,7 @@ export function createBattle(
     setup: { blue: { plays: [], committed: false }, red: { plays: [], committed: false } },
     width, height, units: [], obstacles,
     turn: 1, teamTurns: { blue: 0, red: 0 }, firstTeam: "blue", activeTeam: "blue",
+    ...(openingActionBonus && { openingActionBonus: { ...openingActionBonus } }),
     completed: [], activation: null, winner: null,
   };
 }

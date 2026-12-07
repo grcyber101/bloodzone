@@ -227,7 +227,12 @@ export function canCommitSetup(battle: Battle): boolean {
 
 export function startTurn(battle: Battle, team: Player, turn: number): Battle {
   const resources = battle.resources[team];
-  const income = turn === 1 && team !== battle.firstTeam ? ACTIONS.secondTeamFirstTurn : ACTIONS.income;
+  let income: number = ACTIONS.income;
+  if (turn === 1) {
+    const order = team === battle.firstTeam ? "first" : "second";
+    const normalIncome = order === "first" ? ACTIONS.income : ACTIONS.secondTeamFirstTurn;
+    income = battle.openingActionBonus ? ACTIONS.income + battle.openingActionBonus[order] : normalIncome;
+  }
   return {
     ...battle,
     activeTeam: team,

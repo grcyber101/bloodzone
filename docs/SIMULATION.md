@@ -34,3 +34,19 @@ The default prints JSON summary data. `--output` saves the summary with match an
 - Timing summaries show sample count, mean, median, 95th percentile and maximum for a full draft, an opening decision and a combat turn. Timings include authoritative previews and execution but no rendering.
 
 See the [initial balance analysis](BALANCE_BASELINE.md) for the measured baseline and limitations.
+
+## Turn-order comparison
+
+`--opening-bonus FIRST,SECOND` supplies extra Actions on each Coach's first combat turn, in turn order. Omit it for the production default of `0,1`. Private deployment starts with five Actions per Coach. Recurring income and the cap still apply. Match records include the revealed formation, private spend, first-round card and damage events, and the first positive damage and elimination with source team and turn.
+
+Run from the repository root with four new output paths. Each command recreates the same mirrored conditions for a different bonus. The analyzer verifies that conditions match and resamples complete paired blocks.
+
+```powershell
+node scripts/simulate.mjs --experiment core --seed 7781 --matches 200 --opening-bonus 0,2 --output A.json
+node scripts/simulate.mjs --experiment core --seed 7781 --matches 200 --opening-bonus 0,1 --output B.json
+node scripts/simulate.mjs --experiment core --seed 7781 --matches 200 --opening-bonus 0,0 --output C.json
+node scripts/simulate.mjs --experiment core --seed 7781 --matches 200 --opening-bonus 1,0 --output D.json
+node scripts/analyze-turn-order.mjs turn-order-7781.json A.json B.json C.json D.json
+```
+
+See the [turn-order analysis](TURN_ORDER_ANALYSIS.md) for results and trace examples.

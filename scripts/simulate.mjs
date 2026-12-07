@@ -9,6 +9,7 @@ const usage = `Usage: npm run simulate -- [options]
   --max-turns N                 Maximum combat team turns per match (default: 60)
   --first blue|red|random       First seat, or base condition for mirroring (default: random)
   --mirror yes|no               Four seat/initiative combinations per block (default: yes except series)
+  --opening-bonus FIRST,SECOND  Extra Actions on each Coach's first combat turn (default: 0,1)
   --draft-a N / --draft-b N     Drafting intelligence, 0–100
   --tactical-a N / --tactical-b N  Tactical intelligence, 0–100
   --style-a NAME / --style-b NAME  Aggressive, Defensive, Tactical or Balanced
@@ -29,7 +30,7 @@ function integer(raw, min, max, name) {
 }
 
 async function main() {
-  const strings = ["experiment", "seed", "matches", "max-turns", "first", "mirror", "output",
+  const strings = ["experiment", "seed", "matches", "max-turns", "first", "mirror", "opening-bonus", "output",
     "draft-a", "draft-b", "tactical-a", "tactical-b", "style-a", "style-b", "roster-a", "roster-b"];
   const { values } = parseArgs({ options: {
     ...Object.fromEntries(strings.map((key) => [key, { type: "string" }])),
@@ -55,12 +56,21 @@ async function main() {
       const value = values[`roster-${slot}`];
       return !value || value === "draft" || value === "reference" ? value : value.split(",").map((id) => id.trim());
     };
+    const rawBonus = values["opening-bonus"];
+    let openingActionBonus;
+    if (rawBonus !== undefined) {
+      const parts = rawBonus.split(",");
+      if (parts.length !== 2) throw new Error("Expected --opening-bonus FIRST,SECOND.");
+      const [first, second] = parts.map((part) => integer(part, 0, Number.MAX_SAFE_INTEGER, "opening-bonus"));
+      openingActionBonus = { first, second };
+    }
     const config = {
       experiment, seed: integer(values.seed ?? "7781", 0, 0xffffffff, "seed"),
       matches: integer(values.matches ?? "48", 1, Number.MAX_SAFE_INTEGER, "matches"),
       maxTurns: integer(values["max-turns"] ?? "60", 0, Number.MAX_SAFE_INTEGER, "max-turns"),
       first: member(values.first ?? "random", ["blue", "red", "random"], "first"),
       mirrored: member(values.mirror ?? (experiment === "series" ? "no" : "yes"), ["yes", "no"], "mirror") === "yes",
+      openingActionBonus,
       profileA: profile("a"), profileB: profile("b"), rosterA: roster("a"), rosterB: roster("b"),
     };
     const start = performance.now();

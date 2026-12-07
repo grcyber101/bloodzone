@@ -5,7 +5,7 @@ import { ACTIONS, CARDS } from "./cardDefinitions";
 import { canCommitSetup, cardTargets, openingView, previewCard } from "./cards";
 import { hasLineOfSight } from "./combat";
 import { isAvailable, resolveAction } from "./resolve";
-import type { Battle, CardDefinitionId, CardPlay, Command, Player } from "./types";
+import type { Battle, CardDefinitionId, CardPlay, Command, OpeningActionBonus, Player } from "./types";
 
 const commit: Command = { type: "commit-setup" };
 const end: Command = { type: "end-turn" };
@@ -21,8 +21,8 @@ function play(battle: Battle, id: CardDefinitionId, x: number, y: number): CardP
 function useCard(battle: Battle, id: CardDefinitionId, x: number, y: number) {
   return act(battle, { type: "play-card", ...play(battle, id, x, y) });
 }
-function begin(first: Player = "blue") {
-  const blue = act(useCard(createBattle(), "runner", 0, 11), commit);
+function begin(first: Player = "blue", bonus?: OpeningActionBonus) {
+  const blue = act(useCard(createBattle(8, 12, "prototype", bonus), "runner", 0, 11), commit);
   const red = useCard(blue, "runner", 7, 0);
   return resolveAction(red, commit, () => first).state;
 }
@@ -133,12 +133,35 @@ describe("combat cards and Actions", () => {
   it.each(["blue", "red"] as const)("applies opening turn income, carry-over, and the cap when %s starts", (first) => {
     const started = begin(first);
     const second = act(started, end);
-    expect(started.resources[first].actions).toBe(ACTIONS.starting - 1 + ACTIONS.income);
-    expect(second.resources[second.activeTeam].actions).toBe(ACTIONS.starting - 1 + ACTIONS.secondTeamFirstTurn);
+    expect(started.resources[first].actions).toBe(5);
+    expect(second.resources[second.activeTeam].actions).toBe(6);
     expect(act(second, end).resources[first].actions).toBe(started.resources[first].actions + 1);
     let state = second;
     for (let i = 0; i < 20; i++) state = act(state, end);
     expect(Object.values(state.resources).map((resource) => resource.actions)).toEqual([10, 10]);
+  });
+
+  it.each([
+    ["blue", 0, 2], ["red", 0, 2], ["blue", 0, 1], ["red", 0, 1],
+    ["blue", 0, 0], ["red", 0, 0], ["blue", 1, 0], ["red", 1, 0], ["red", 10, 10],
+  ] as const)("applies the bonus once when %s starts with bonuses %i/%i", (first, firstBonus, secondBonus) => {
+    const bonus = { first: firstBonus, second: secondBonus };
+    const initial = createBattle(8, 12, "prototype", bonus);
+    expect(initial.resources).toEqual(createBattle().resources);
+    const started = begin(first, bonus);
+    const second = act(started, end);
+    expect(started.resources[second.activeTeam].actions).toBe(4);
+    expect(started.resources[first].actions).toBe(Math.min(ACTIONS.cap, 5 + firstBonus));
+    expect(second.resources[second.activeTeam].actions).toBe(Math.min(ACTIONS.cap, 5 + secondBonus));
+    const nextFirst = act(second, end);
+    const nextSecond = act(nextFirst, end);
+    expect(nextFirst.resources[first].actions).toBe(Math.min(ACTIONS.cap, 6 + firstBonus));
+    expect(nextSecond.resources[second.activeTeam].actions).toBe(Math.min(ACTIONS.cap, 6 + secondBonus));
+  });
+
+  it("rejects negative and fractional opening Action bonuses", () => {
+    expect(() => begin("blue", { first: -1, second: 0 })).toThrow(RangeError);
+    expect(() => begin("red", { first: 0, second: 0.5 })).toThrow(RangeError);
   });
 
   it("previews without spending, consumes a confirmed instance once, and delays reinforcement", () => {

@@ -1,8 +1,9 @@
 import { playAIMatchTurn, playAISetup } from "../engine/ai";
 import type { AICoachProfile } from "../engine/aiCoach";
 import { assertValidBattle, createBattle } from "../engine/battle";
+import { cardDefinition } from "../engine/cardDefinitions";
 import type { CoreCard } from "../engine/coreSet";
-import type { Battle, MatchWinner, Player, ResolutionEvent } from "../engine/types";
+import type { Battle, MatchWinner, OpeningActionBonus, Player, ResolutionEvent } from "../engine/types";
 
 type CardId = CoreCard["id"];
 export type DraftPick = { offer: readonly CardId[]; choice: CardId };
@@ -19,11 +20,30 @@ export type MatchSetup = {
   first: Player;
   coaches: Record<CoachSlot, ProfiledRoster>;
 };
-export type MatchPlan = MatchSetup & { maxTurns: number };
+export type MatchPlan = MatchSetup & { maxTurns: number; openingActionBonus?: OpeningActionBonus };
 type Timing = { stage: "setup" | "turn"; team: Player; milliseconds: number };
+type CombatMilestone = {
+  turn: number;
+  activeTeam: Player;
+  sourceTeam: Player | null;
+  sourceId: string;
+  targetId: string;
+  actual: number;
+  trigger?: ResolutionEvent["trigger"];
+};
+type RoundTurn = {
+  team: Player;
+  available: number;
+  spent: number;
+  reinforcements: string[];
+  damageInflicted: Record<Player, number>;
+  damageTaken: Record<Player, number>;
+  events: ReturnType<typeof traceEvent>[];
+};
 type TeamRecord = {
   used: string[];
   openingUsed: string[];
+  openingSpent: number;
   unused: string[];
   finalActions: number;
   unspentActions: number[];
@@ -34,6 +54,10 @@ export type MatchRecord = MatchPlan & {
   moves: number;
   shots: number;
   lastDamageTurn: number | null;
+  firstDamage: CombatMilestone | null;
+  firstElimination: CombatMilestone | null;
+  openingFormation: ReturnType<typeof openingFormation>;
+  firstRound: RoundTurn[];
   lastChangeTurn: number | null;
   longestQuietStreak: number;
   cyclePeriod: number | null;
@@ -47,7 +71,20 @@ export const otherSlot = (slot: CoachSlot): CoachSlot => slot === "a" ? "b" : "a
 
 function consumedCards(before: Battle, after: Battle, team: Player) {
   const remaining = new Set(after.resources[team].hand.map(({ id }) => id));
-  return before.resources[team].hand.filter(({ id }) => !remaining.has(id)).map(({ definitionId }) => definitionId);
+  return before.resources[team].hand.filter(({ id }) => !remaining.has(id));
+}
+
+function openingFormation(state: Battle) {
+  return {
+    units: state.units.map(({ id, player, kind, x, y, defence, attack }) => ({ id, player, kind, x, y, defence, attack })),
+    terrain: state.terrain ?? [],
+  };
+}
+
+function traceEvent({ kind, message, actions, trigger, damage }: ResolutionEvent) {
+  return { kind, message, trigger, actions: actions.map(({ unitId, from, to }) => ({
+    unitId, from: { x: from.x, y: from.y }, to: { x: to.x, y: to.y },
+  })), ...(kind === "damage" && damage && { targetId: damage.targetId, actual: damage.actual, absorbed: damage.absorbed }) };
 }
 
 // Ignore clocks and spent activations when diagnosing repeated board states.
@@ -64,7 +101,7 @@ export function simulateMatch(plan: MatchPlan, clock = () => performance.now()):
   const { coaches, blue, first, maxTurns } = plan;
   if (!Number.isSafeInteger(maxTurns) || maxTurns < 0) throw new RangeError("Invalid match turn limit.");
   const entrants = { blue: coaches[blue], red: coaches[otherSlot(blue)] };
-  const start = createBattle(8, 12, { core: { blue: entrants.blue.roster, red: entrants.red.roster } });
+  const start = createBattle(8, 12, { core: { blue: entrants.blue.roster, red: entrants.red.roster } }, plan.openingActionBonus);
   const decisions: Timing[] = [];
   let state = start;
   const step = (stage: Timing["stage"]) => {
@@ -86,27 +123,54 @@ export function simulateMatch(plan: MatchPlan, clock = () => performance.now()):
   }
   if (state.phase === "setup") throw new Error("Both Coaches must finish opening setup.");
 
-  const openingUsed = { blue: consumedCards(start, state, "blue"), red: consumedCards(start, state, "red") };
+  const opening = state;
+  const firstRound: RoundTurn[] = [];
   const unspent = { blue: [] as number[], red: [] as number[] };
   let turns = 0;
   let moves = 0;
   let shots = 0;
   let lastDamageTurn: number | null = null;
+  let firstDamage: CombatMilestone | null = null;
+  let firstElimination: CombatMilestone | null = null;
   let lastChangeTurn: number | null = null;
   let longestQuietStreak = 0;
   let cyclePeriod: number | null = null;
   const signatures = new Map([[boardSignature(state), 0]]);
   while (!state.winner && turns < maxTurns) {
     const team = state.activeTeam;
+    const available = state.resources[team].actions;
     const result = step("turn");
     state = result.state;
     unspent[team].push(state.resources[team].actions);
     turns++;
+    const roundTurn: RoundTurn | undefined = turns <= 2 ? {
+      team, available, spent: available - state.resources[team].actions, reinforcements: [],
+      damageInflicted: { blue: 0, red: 0 }, damageTaken: { blue: 0, red: 0 }, events: result.events.map(traceEvent),
+    } : undefined;
+    if (roundTurn) firstRound.push(roundTurn);
     let changed = false;
     for (const event of result.events) {
       if (event.kind === "move") moves++;
       if (event.kind === "shot") shots++;
-      if (event.damage?.actual) lastDamageTurn = turns;
+      if (roundTurn && event.kind === "card") {
+        const id = event.actions[0]?.unitId;
+        if (id && event.state.units.some((unit) => unit.id === id)) roundTurn.reinforcements.push(id);
+      }
+      // The joint knockout frame repeats damage from the individual hit frames.
+      const hit = event.kind === "damage" ? event.damage : undefined;
+      if (hit?.actual) {
+        const sourceTeam = hit.kind === "environment" ? null : hit.source.player;
+        const targetTeam = hit.targetBefore.player;
+        lastDamageTurn = turns;
+        const milestone = { turn: turns, activeTeam: team, sourceTeam, sourceId: hit.source.id, targetId: hit.targetId,
+          actual: hit.actual, trigger: event.trigger };
+        firstDamage ??= milestone;
+        if (hit.knockout) firstElimination ??= milestone;
+        if (roundTurn) {
+          roundTurn.damageTaken[targetTeam] += hit.actual;
+          if (sourceTeam && sourceTeam !== targetTeam) roundTurn.damageInflicted[sourceTeam] += hit.actual;
+        }
+      }
       if (affectsProgress(event)) changed = true;
     }
     if (changed) lastChangeTurn = turns;
@@ -117,18 +181,23 @@ export function simulateMatch(plan: MatchPlan, clock = () => performance.now()):
     signatures.set(signature, turns);
   }
 
-  const teamRecord = (team: Player): TeamRecord => ({
-    used: consumedCards(start, state, team),
-    openingUsed: openingUsed[team],
-    unused: state.resources[team].hand.map(({ definitionId }) => definitionId),
-    finalActions: state.resources[team].actions,
-    unspentActions: unspent[team],
-  });
+  const teamRecord = (team: Player): TeamRecord => {
+    const openingCards = consumedCards(start, opening, team);
+    return {
+      used: consumedCards(start, state, team).map(({ definitionId }) => definitionId),
+      openingUsed: openingCards.map(({ definitionId }) => definitionId),
+      openingSpent: openingCards.reduce((spent, card) => spent + cardDefinition(card).cost, 0),
+      unused: state.resources[team].hand.map(({ definitionId }) => definitionId),
+      finalActions: state.resources[team].actions,
+      unspentActions: unspent[team],
+    };
+  };
   const remaining = (team: Player) => {
     const units = state.units.filter((unit) => unit.player === team);
     return { fighters: units.length, defence: units.reduce((total, unit) => total + unit.defence, 0) };
   };
   return { ...plan, result: state.winner ?? "timeout", turns, moves, shots, lastDamageTurn, lastChangeTurn, longestQuietStreak, cyclePeriod,
+    firstDamage, firstElimination, openingFormation: openingFormation(opening), firstRound,
     remaining: { blue: remaining("blue"), red: remaining("red") },
     teams: { blue: teamRecord("blue"), red: teamRecord("red") }, decisions };
 }
