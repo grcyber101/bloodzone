@@ -24,6 +24,12 @@ A **Player** is an individual combatant in the arena. A **Coach** controls a tea
 
 `runtimeCardDefinition(id)` resolves all 25 active Core Set cards. Engine callers can supply two valid lists to `createBattle(8, 12, { core: { blue, red } })`. Match Lab offers the Prototype and Mechanics Test decks alongside two fixed Core Set presets for local hot-seat play.
 
+### Team Draft engine
+
+The [Team Draft engine](../src/engine/teamDraft.ts) builds a Core Set deck in ten final picks. Picks one and two offer four Elites each, excluding the previously picked Elite from the second offer. Each later offer contains two distinct Standard Players, one Arena Card and one Special Card. Those cards return to their pools for the next offer and may be picked repeatedly.
+
+`createTeamDraft(random)` starts a draft and `selectDraftCard(state, cardId, random)` advances it. The caller supplies random numbers in `[0, 1)`. State holds the ordered picks and the current offer, which is `null` after the tenth pick. `isTeamDraftState` validates a JSON-restored state without drawing cards. The completed picks pass Core Set validation before the final selection is accepted. This phase exposes engine functions only.
+
 ## Arena Cards
 
 The selected tile anchors the upper-left corner of a fixed footprint. All tiles must be on the board, clear of Players, obstacles and existing terrain. During opening planning, the entire footprint must fit in the Coach's three home-end rows. Combat placement can use any eligible tile. Player Cards still deploy on the home row, including onto traversable terrain. Terrain is permanent and works for both teams.
