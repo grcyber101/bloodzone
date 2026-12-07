@@ -32,6 +32,8 @@ The [Team Draft engine](../src/engine/teamDraft.ts) builds a Core Set deck in te
 
 Open **Game menu → Team Draft** in the PixiJS interface to enter the Draft Night screen. Tap one of the four offers to draft it immediately. Hold or skim across cards in the bottom hand to preview them, or tap a drafted card to keep its preview open. Draft Night keeps the picks and offer in the current app session when you return to the match or visit another menu. Reloading resets that session. The completed hand can be inspected and is marked as awaiting its Draft Series.
 
+After each pick, the other three offers burn away and the chosen card flies into the hand. Reduced-motion mode adds the card immediately.
+
 ## Arena Cards
 
 The selected tile anchors the upper-left corner of a fixed footprint. All tiles must be on the board, clear of Players, obstacles and existing terrain. During opening planning, the entire footprint must fit in the Coach's three home-end rows. Combat placement can use any eligible tile. Player Cards still deploy on the home row, including onto traversable terrain. Terrain is permanent and works for both teams.

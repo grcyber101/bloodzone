@@ -1476,7 +1476,9 @@ h3 {
   transform-origin: 50% 47%;
   transition: left .18s ease-out, top .18s ease-out, transform .14s ease-out;
 }
-.draft-hand li:last-child { animation: draft-deal .2s ease-out; }
+.draft-hand li.draft-hand-incoming {
+  visibility: hidden;
+}
 .draft-hand li:focus-within,
 .draft-hand .draft-hand-active { z-index: 1; }
 .draft-hand .draft-hand-active { transform: translate(-50%, -13px) rotate(var(--hand-angle)); }
@@ -1515,12 +1517,71 @@ h3 {
 }
 .draft-board .draft-desk { max-height: 100cqh; }
 .draft-board .studio-dialogue img { max-height: 49cqh; }
+.draft-pick-effect {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+.draft-pick-flight,
+.draft-pick-burn {
+  position: absolute;
+  transform: rotate(var(--from-angle));
+}
+.draft-pick-flight {
+  z-index: 1;
+  filter: drop-shadow(0 5px 6px #000a);
+  animation: draft-flight .53s cubic-bezier(.3, .06, .26, 1) both;
+}
+.draft-pick-burn .draft-card-face {
+  animation: draft-burn .43s ease-in both;
+}
+.draft-pick-burn::after {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 17%;
+  content: "";
+  background:
+    radial-gradient(ellipse at 17% 15%, #fff5bf 0 2px, transparent 3px),
+    radial-gradient(ellipse at 70% 3%, #ffba59 0 1.5px, transparent 3px),
+    radial-gradient(ellipse at 85% 28%, #ff802d 0 2px, transparent 3.5px),
+    linear-gradient(174deg, transparent 38%, #ff6422b0 64%, #ffbc66 72%, #fff7c5 77%, #b82916 85%, transparent 96%);
+  filter: drop-shadow(0 0 5px #ff5726);
+  animation: draft-embers .43s ease-in both;
+}
+@keyframes draft-burn {
+  0% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 78% 100%, 53% 100%, 29% 100%, 0 100%);
+  }
+  65% {
+    filter: brightness(.77) sepia(.30);
+    opacity: 1;
+  }
+  100% {
+    clip-path: polygon(0 0, 100% 0, 100% 0, 78% 2%, 53% 0, 29% 1%, 0 0);
+    filter: brightness(.28) sepia(.65);
+    opacity: 0;
+  }
+}
+@keyframes draft-embers {
+  0% { top: 85%; opacity: 0; }
+  18%, 68% { opacity: .95; }
+  100% { top: -12%; opacity: 0; }
+}
+@keyframes draft-flight {
+  0% { transform: rotate(var(--from-angle)); }
+  26% { transform: translateY(-5px) rotate(var(--from-angle)) scale(1.025); }
+  100% { transform: translate(var(--to-x), var(--to-y)) rotate(var(--to-angle)) scale(var(--to-scale)); }
+}
 @keyframes draft-deal {
   from { opacity: .55; scale: .94; }
 }
 @media (prefers-reduced-motion: reduce) {
   .draft-screen .draft-offer,
-  .draft-hand li { animation: none; transition: none; }
+  .draft-hand li,
+  .draft-pick-flight,
+  .draft-pick-burn .draft-card-face,
+  .draft-pick-burn::after { animation: none; transition: none; }
 }
 .pixi-app .dialog-heading { border-bottom-color: #c4597b76; }
 .pixi-app .game-dialog :is(button, select),

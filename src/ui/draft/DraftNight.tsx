@@ -5,6 +5,7 @@ import { BroadcastDialogue } from "../broadcast/BroadcastDialogue";
 import { useBroadcastDialogue } from "../broadcast/useBroadcastDialogue";
 import { cardPreviewPlacement, cardPreviewSize, handPlacement, sceneWidth, skimCardIndex } from "../pixi/layout";
 import { DraftCardFace, DraftCardReadout, draftCardType, useDraftCardArt } from "./DraftCard";
+import { cardPose, DraftPickEffect, type DraftPickTransition } from "./DraftPickEffect";
 import { draftedRoster, type DraftCardId, type DraftNightSession } from "./draftNightSession";
 import { draftNightScript } from "./draftNightScript";
 
@@ -24,9 +25,12 @@ export function DraftNight({ session, onExit }: { session: DraftNightSession; on
   const [watched, setWatched] = useState(false);
   const [inspected, setInspected] = useState<number | null>(null);
   const [held, setHeld] = useState(false);
+  const [transition, setTransition] = useState<DraftPickTransition | null>(null);
   const gesture = useRef<HandGesture>(null);
   const lastPointerPick = useRef(-Infinity);
   const heading = useRef<HTMLHeadingElement>(null);
+  const offers = useRef<HTMLDivElement>(null);
+  const incomingCard = useRef<HTMLLIElement>(null);
   const art = useDraftCardArt(!!draft);
   const segment = !draft ? "intro" : desk;
   const pickCount = draft?.picks.length ?? 0;
@@ -38,6 +42,7 @@ export function DraftNight({ session, onExit }: { session: DraftNightSession; on
     session.start();
     setDesk(null);
   }, [session]);
+  const finishPick = useCallback(() => setTransition(null), []);
 
   useEffect(() => () => { window.clearTimeout(gesture.current?.timer); }, []);
   useEffect(() => {
@@ -46,8 +51,13 @@ export function DraftNight({ session, onExit }: { session: DraftNightSession; on
 
   function pick(shown: TeamDraftState, id: DraftCardId, detail: number) {
     const now = performance.now();
-    if (gesture.current || detail > 1 || (detail && now - lastPointerPick.current < 240)) return;
+    if (transition || gesture.current || detail > 1 || (detail && now - lastPointerPick.current < 240)) return;
+    const buttons = offers.current?.querySelectorAll<HTMLButtonElement>(".draft-offer");
+    const cards = buttons && shown.offer?.length === buttons.length && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? shown.offer.map((id, index) => ({ id, pose: cardPose(buttons[index], index % 2 === 0 ? "-2deg" : "2deg") }))
+      : undefined;
     if (!session.pick(shown, id)) return;
+    if (cards) setTransition({ chosen: id, cards });
     if (detail) lastPointerPick.current = now;
     setInspected(null);
   }
@@ -113,13 +123,13 @@ export function DraftNight({ session, onExit }: { session: DraftNightSession; on
             <h2 ref={heading} tabIndex={-1}>{offer ? `Pick ${pickCount + 1} of ${CORE_DECK_SIZE}` : "Draft complete"}</h2>
             <progress aria-label="Cards drafted" value={pickCount} max={CORE_DECK_SIZE} />
           </header>
-          <div className="draft-board">
-            {segment ? (
+          <div className="draft-board" aria-busy={!!transition}>
+            {transition ? null : segment ? (
               <section className="broadcast-studio draft-desk" aria-label="Draft Night studio">
                 <DraftDesk segment={segment} onComplete={finishDesk} />
               </section>
             ) : offer ? (
-              <div className="draft-offers" aria-label="Offered cards" key={pickCount}>
+              <div className="draft-offers" aria-label="Offered cards" ref={offers} key={pickCount}>
                 {offer.map((id) => {
                   const card = coreCardDefinition(id)!;
                   return <button type="button" className="draft-offer" key={id}
@@ -136,7 +146,7 @@ export function DraftNight({ session, onExit }: { session: DraftNightSession; on
           </div>
           <div className="draft-dock">
             <p>Drafted hand <strong>{pickCount}/{CORE_DECK_SIZE}</strong></p>
-            {!segment && (pickCount === 2 && !watched || !offer) && <button type="button" onClick={() => {
+            {!segment && !transition && (pickCount === 2 && !watched || !offer) && <button type="button" onClick={() => {
               setWatched(true);
               setDesk(offer ? "transition" : "outro");
             }}>Draft desk</button>}
@@ -149,7 +159,9 @@ export function DraftNight({ session, onExit }: { session: DraftNightSession; on
               onLostPointerCapture={(event) => releaseHand(event, true)}>
               {roster.map(({ card, position }, index) => {
                 const resting = handPlacement(index, pickCount);
-                return <li key={position} className={index === inspected ? "draft-hand-active" : undefined}
+                const incoming = !!transition && position === pickCount;
+                return <li key={position} ref={incoming ? incomingCard : undefined}
+                  className={incoming ? "draft-hand-incoming" : index === inspected ? "draft-hand-active" : undefined}
                   style={{ left: `${resting.x / sceneWidth * 100}%`,
                     top: `calc(4px + ${(resting.y - handPlacement(0, 1).y) / sceneWidth * 100}cqw)`,
                     "--hand-angle": `${resting.rotation}rad` } as CSSProperties}>
@@ -174,6 +186,7 @@ export function DraftNight({ session, onExit }: { session: DraftNightSession; on
               <DraftCardReadout card={chosen.card} />
             </div>}
           </div>
+          {transition && <DraftPickEffect transition={transition} handCard={incomingCard} art={art} onFinish={finishPick} />}
           <p className="sr-only" role="status">{roster.length ? `${roster.at(-1)!.card.name} drafted. ${pickCount} of ${CORE_DECK_SIZE}.` : ""}</p>
         </section>
       )}
