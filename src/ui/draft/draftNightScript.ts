@@ -10,8 +10,4 @@ export const draftNightScript = {
     { speaker: "max", text: "Two Elites on the roster! The sponsors are already finding their good angles." },
     { speaker: "nikki", text: "Eight picks to go. The spotlight's yours, Coach." },
   ],
-  outro: [
-    { speaker: "max", text: "Ten picks on the board. Somewhere a studio executive just leaned forward." },
-    { speaker: "nikki", text: "Your roster is locked. It awaits the Draft Series. The reputation comes later." },
-  ],
 } as const satisfies Record<string, DialogueSequence>;

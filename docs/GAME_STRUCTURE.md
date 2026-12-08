@@ -8,11 +8,11 @@ Use `?dev=1` to boot directly into the arena prototype and its existing Game men
 
 ## Ownership and lifecycle
 
-- [GameShell](../src/ui/GameShell.tsx) owns the entry point, active player-facing screen and one in-memory Draft Night session. The menu and Draft Night mount independently. Returning to the menu preserves the current picks and offer. Reloading starts a new session.
-- [Draft Night](../src/ui/draft/DraftNight.tsx) owns its temporary dialogue, gestures, animation and card rendering. The [draft session](../src/ui/draft/draftNightSession.ts) uses the existing authoritative Team Draft engine. When the screen closes, its presentation resources are released and the session remains available for re-entry.
+- [GameShell](../src/ui/GameShell.tsx) owns the entry point, active player-facing screen and one local Draft Series session. The menu and Draft Night mount independently. Returning to the menu or reloading preserves the saved draft, offer or series record.
+- [Draft Night](../src/ui/draft/DraftNight.tsx) owns its temporary dialogue, gestures, animation and card rendering. The [draft session](../src/ui/draft/draftNightSession.ts) connects the authoritative Team Draft and Draft Series engines to local persistence. Presentation resources are released when the screen closes.
 - [The arena prototype](../src/ui/App.tsx) owns combat state, AI, playback, audio and Match Lab. The shell loads and mounts it exclusively through the development entry point. Engine rules remain shared between arena renderers.
 
-The future route is **Main Menu → Team Draft → Draft Night → Draft Series → Arena Matches → Professional Qualification**. The current player-facing journey ends with the drafted roster awaiting its Draft Series.
+The route currently reaches **Main Menu → Team Draft → Draft Night → Draft Series**. The tenth pick opens the series overview. Arena fixtures and professional registration await future integration. See [Draft Series](DRAFT_SERIES.md) for the lifecycle and storage contract.
 
 ## Main menu assets
 

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState, type CSSProperties } from "react";
 import { createDraftNightSession } from "./draft/draftNightSession";
+import { createDraftSeriesStorage } from "./draft/draftSeriesStorage";
 import "./mainMenu.css";
 
 const ArenaPrototype = lazy(() => import("./App"));
@@ -8,7 +9,7 @@ const assets = `${import.meta.env.BASE_URL}assets/`;
 
 function GameModes() {
   const [screen, setScreen] = useState<"main-menu" | "team-draft">("main-menu");
-  const [draft] = useState(() => createDraftNightSession(Math.random));
+  const [draft] = useState(() => createDraftNightSession(Math.random, createDraftSeriesStorage(() => globalThis.localStorage)));
   const [returning, setReturning] = useState(false);
 
   if (screen === "team-draft") {
@@ -25,7 +26,10 @@ function GameModes() {
         <img src={`${assets}bloodzone-logo.png`} width="1280" height="427" alt="BLOODZONE. PRIME TIME. NO MERCY." />
       </h1>
       <nav className="main-menu-modes" aria-label="Game modes">
-        <button type="button" autoFocus={returning} onClick={() => setScreen("team-draft")}>Team Draft</button>
+        <button type="button" autoFocus={returning} onClick={() => {
+          draft.open();
+          setScreen("team-draft");
+        }}>Team Draft</button>
         <button type="button" disabled>Pro Leagues</button>
       </nav>
     </main>

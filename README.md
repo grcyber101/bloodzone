@@ -19,7 +19,7 @@ Open `http://localhost:5173` on the development computer. For a phone on the sam
 
 ## Game modes
 
-The default entry opens the main menu. Choose **Team Draft** to build a ten-card roster on Draft Night. Returning to the menu preserves your draft until the page reloads. See [Game Structure](docs/GAME_STRUCTURE.md) and the [Creative Bible](docs/CREATIVE_BIBLE.md).
+The default entry opens the main menu. Choose **Team Draft** to build a ten-card roster on Draft Night or reopen your Draft Series. Progress is saved in this browser between visits. See [Draft Series](docs/DRAFT_SERIES.md) and [Game Structure](docs/GAME_STRUCTURE.md).
 
 ## Arena development
 

@@ -1498,12 +1498,72 @@ h3 {
   background: transparent;
   touch-action: manipulation;
 }
-.draft-awaiting {
-  margin: 12px;
-  padding: 9px 13px;
+.draft-save-notice {
+  margin: 0;
+  padding: 5px 9px;
+  text-align: center;
+  font-size: .78rem;
   color: #fff1d5;
-  background: #311912;
-  border-inline-start: 3px solid #ffc581;
+  background: #311912f5;
+}
+.draft-series-overview {
+  display: grid;
+  align-content: center;
+  gap: clamp(5px, 2cqh, 16px);
+  width: min(100%, 340px);
+  max-height: 100%;
+  overflow: auto;
+  padding: 8px;
+  text-align: center;
+  color: #fff1e4;
+  background: linear-gradient(90deg, transparent, #100e16ee 12% 88%, transparent);
+}
+.draft-series-score {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 0;
+  border-block: 1px solid #b38194;
+  background: var(--broadcast-panel);
+}
+.draft-series-score dt {
+  font-size: .72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.draft-series-score dd {
+  margin: 0;
+  color: #b7faff;
+  font: 800 clamp(1.25rem, 5cqh, 2rem)/1.05 var(--display-font);
+  font-variant-numeric: tabular-nums;
+}
+.draft-series-score div:nth-child(2) dd { color: #ff8ba8; }
+.draft-series-score dd span { color: #ded2de; font-size: .65em; }
+.draft-series-overview p { margin: 0; font-size: .83rem; }
+.draft-series-buttons, .draft-series-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+}
+.draft-series-buttons p { flex-basis: 100%; }
+.draft-series-overview button {
+  padding: 3px 9px;
+  color: #fff1e4;
+  border: 1px solid #9d627a;
+  background: #251825;
+  font-size: .8rem;
+}
+.draft-series-buttons button:disabled {
+  flex-basis: min(100%, 10rem);
+  text-transform: uppercase;
+}
+.draft-series-confirm { margin-block-start: 6px; }
+.draft-series-confirm button:last-child { border-color: #e86b83; }
+.draft-board:has(.draft-series-overview) {
+  background: radial-gradient(ellipse at center, #160e1bc0, transparent 80%);
 }
 .draft-screen .draft-desk {
   width: min(100%, 420px);

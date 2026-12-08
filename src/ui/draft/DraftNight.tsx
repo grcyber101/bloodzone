@@ -6,6 +6,7 @@ import { useBroadcastDialogue } from "../broadcast/useBroadcastDialogue";
 import { cardPreviewPlacement, cardPreviewSize, handPlacement, sceneWidth, skimCardIndex } from "../pixi/layout";
 import { DraftCardFace, DraftCardReadout, draftCardType, useDraftCardArt } from "./DraftCard";
 import { cardPose, DraftPickEffect, type DraftPickTransition } from "./DraftPickEffect";
+import { DraftSeriesOverview } from "./DraftSeriesOverview";
 import { draftedRoster, type DraftCardId, type DraftNightSession } from "./draftNightSession";
 import { draftNightScript } from "./draftNightScript";
 
@@ -20,8 +21,10 @@ function DraftDesk({ segment, onComplete }: { segment: Segment; onComplete: () =
 }
 
 export function DraftNight({ session, onExit }: { session: DraftNightSession; onExit: () => void }) {
-  const draft = useSyncExternalStore(session.subscribe, session.getDraft, session.getDraft);
-  const [desk, setDesk] = useState<"transition" | "outro" | null>(null);
+  const { series, notice } = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
+  const draft = series?.status === "disbanded" ? null : series?.draft ?? null;
+  const [desk, setDesk] = useState<"transition" | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [watched, setWatched] = useState(false);
   const [inspected, setInspected] = useState<number | null>(null);
   const [held, setHeld] = useState(false);
@@ -38,6 +41,9 @@ export function DraftNight({ session, onExit }: { session: DraftNightSession; on
   const chosen = inspected === null ? undefined : roster[inspected];
   const preview = inspected === null ? undefined : cardPreviewPlacement(handPlacement(inspected, pickCount));
   const offer = draft?.offer;
+  const overview = !transition && (series?.status === "active" || series?.status === "qualified") ? series : undefined;
+  const title = overview ? "Draft Series" : "Draft Night";
+  const blocked = notice === "corrupt" || notice === "incompatible";
   const finishDesk = useCallback(() => {
     session.start();
     setDesk(null);
@@ -47,7 +53,7 @@ export function DraftNight({ session, onExit }: { session: DraftNightSession; on
   useEffect(() => () => { window.clearTimeout(gesture.current?.timer); }, []);
   useEffect(() => {
     if (!segment) heading.current?.focus({ preventScroll: true });
-  }, [segment, pickCount]);
+  }, [segment, pickCount, title]);
 
   function pick(shown: TeamDraftState, id: DraftCardId, detail: number) {
     const now = performance.now();
@@ -102,29 +108,54 @@ export function DraftNight({ session, onExit }: { session: DraftNightSession; on
   }
 
   return (
-    <main className="draft-screen pixi-app" aria-label="Draft Night"
+    <main className="draft-screen pixi-app" aria-label={title}
       style={{ backgroundImage: `url(${import.meta.env.BASE_URL}assets/broadcast/draft-night.webp)` }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && inspected !== null) setInspected(null);
       }}>
-      <header className="draft-header">
-        <span className="live-bug"><i aria-hidden="true" /> LIVE</span>
-        <h1>Draft Night</h1>
-        <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
-      </header>
-      {!draft ? (
+      <div>
+        <header className="draft-header">
+          <span className="live-bug"><i aria-hidden="true" /> LIVE</span>
+          <h1>{title}</h1>
+          <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
+        </header>
+        {notice === "unavailable" && <p className="draft-save-notice" role="status">Saving is unavailable. Keep this tab open to retain your latest progress.</p>}
+        {notice === "changed" && <p className="draft-save-notice" role="status">The saved series changed in another tab. The current save has been loaded.</p>}
+      </div>
+      {blocked ? (
+        <div className="draft-board">
+          <section className="draft-series-overview" aria-label="Draft Series save">
+            <p role="status">{notice === "incompatible" ? "This save requires a compatible version of BLOODZONE." :
+              "The Draft Series save could not be read."}</p>
+            {notice === "corrupt" && (confirmReset ? (
+              <div className="draft-series-confirm" role="group" aria-label="Confirm save replacement">
+                <button type="button" autoFocus onClick={() => setConfirmReset(false)}>Keep save</button>
+                <button type="button" onClick={() => {
+                  session.resetCorruptSave();
+                  setConfirmReset(false);
+                }}>Replace save</button>
+              </div>
+            ) : <button type="button" onClick={() => setConfirmReset(true)}>Replace unreadable save</button>)}
+          </section>
+        </div>
+      ) : !draft ? (
         <section className="broadcast-studio draft-desk" aria-label="Draft Night studio">
           <DraftDesk segment="intro" onComplete={finishDesk} />
         </section>
       ) : (
-        <section className="draft-night" aria-label="Team Draft">
+        <section className="draft-night" aria-label={overview ? "Series overview" : "Team Draft"}>
           <header className="draft-readout">
             <p className="draft-stage">{offer ? pickCount < 2 ? "Elite round" : "Open round" : "Roster locked"}</p>
-            <h2 ref={heading} tabIndex={-1}>{offer ? `Pick ${pickCount + 1} of ${CORE_DECK_SIZE}` : "Draft complete"}</h2>
+            <h2 ref={heading} tabIndex={-1}>{offer ? `Pick ${pickCount + 1} of ${CORE_DECK_SIZE}` :
+              overview?.status === "qualified" ? "Qualified" : "Draft complete"}</h2>
             <progress aria-label="Cards drafted" value={pickCount} max={CORE_DECK_SIZE} />
           </header>
           <div className="draft-board" aria-busy={!!transition}>
-            {transition ? null : segment ? (
+            {overview ? (
+              <DraftSeriesOverview key={overview.id} series={overview} onDisband={() => {
+                if (session.disband(overview)) onExit();
+              }} />
+            ) : transition ? null : segment ? (
               <section className="broadcast-studio draft-desk" aria-label="Draft Night studio">
                 <DraftDesk segment={segment} onComplete={finishDesk} />
               </section>
@@ -142,13 +173,13 @@ export function DraftNight({ session, onExit }: { session: DraftNightSession; on
                   </button>;
                 })}
               </div>
-            ) : <p className="draft-awaiting">Your team is awaiting its Draft Series.</p>}
+            ) : null}
           </div>
           <div className="draft-dock">
-            <p>Drafted hand <strong>{pickCount}/{CORE_DECK_SIZE}</strong></p>
-            {!segment && !transition && (pickCount === 2 && !watched || !offer) && <button type="button" onClick={() => {
+            <p>{overview ? "Series roster" : "Drafted hand"} <strong>{pickCount}/{CORE_DECK_SIZE}</strong></p>
+            {!segment && !transition && pickCount === 2 && !watched && <button type="button" onClick={() => {
               setWatched(true);
-              setDesk(offer ? "transition" : "outro");
+              setDesk("transition");
             }}>Draft desk</button>}
           </div>
           <div className="draft-hand-zone">
