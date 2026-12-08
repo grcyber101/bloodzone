@@ -20,10 +20,10 @@ function DraftDesk({ segment, onComplete }: { segment: Segment; onComplete: () =
   return <BroadcastDialogue {...dialogue} />;
 }
 
-export function DraftNight({ session, onExit, onNextMatch, onEnterArena }: {
-  session: DraftNightSession; onExit: () => void; onNextMatch?: () => void; onEnterArena?: () => void;
+export function DraftNight({ session, onExit, onNextMatch, onEnterArena, onRegister }: {
+  session: DraftNightSession; onExit: () => void; onNextMatch?: () => void; onEnterArena?: () => void; onRegister?: () => void;
 }) {
-  const { series, notice, arenaIssue, resultId } = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
+  const { series, notice, arenaIssue, resultId, registration } = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
   const draft = series?.status === "disbanded" && series.reason === "voluntary" ? null : series?.draft ?? null;
   const [desk, setDesk] = useState<"transition" | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -154,6 +154,7 @@ export function DraftNight({ session, onExit, onNextMatch, onEnterArena }: {
           <div className="draft-board" aria-busy={!!transition}>
             {overview ? (
               <DraftSeriesOverview key={overview.id} series={overview} onNextMatch={onNextMatch} onEnterArena={onEnterArena} arenaIssue={arenaIssue}
+                onRegister={onRegister} registrationStarted={!!registration}
                 resultId={resultId} onContinue={() => resultId && session.acknowledgeResult(resultId)} onNewDraft={session.start}
                 onDisband={() => {
                   if (session.disband(overview)) onExit();

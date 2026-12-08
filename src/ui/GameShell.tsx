@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { createDraftNightSession } from "./draft/draftNightSession";
 import { createDraftSeriesStorage } from "./draft/draftSeriesStorage";
 import type { SeriesArenaContext } from "./App";
@@ -6,22 +6,34 @@ import "./mainMenu.css";
 
 const Arena = lazy(() => import("./App"));
 const DraftNight = lazy(() => import("./draft/DraftNight").then(({ DraftNight }) => ({ default: DraftNight })));
+const TeamRegistration = lazy(() => import("./teams/TeamRegistration").then(({ TeamRegistration }) => ({ default: TeamRegistration })));
+const TeamGallery = lazy(() => import("./teams/TeamGallery").then(({ TeamGallery }) => ({ default: TeamGallery })));
 const assets = `${import.meta.env.BASE_URL}assets/`;
 
 function GameModes() {
-  const [screen, setScreen] = useState<"main-menu" | "team-draft">("main-menu");
+  const [screen, setScreen] = useState<"main-menu" | "team-draft" | "registration" | "teams">("main-menu");
   const [draft] = useState(() => createDraftNightSession(Math.random, createDraftSeriesStorage(() => globalThis.localStorage)));
+  const { series, teams, registration } = useSyncExternalStore(draft.subscribe, draft.getSnapshot, draft.getSnapshot);
+  const [registeredId, setRegisteredId] = useState<string>();
   const [returning, setReturning] = useState(false);
   const [fixture, setFixture] = useState<{ arena: SeriesArenaContext; preview: boolean }>();
 
   function returnToMenu() {
     setFixture(undefined);
+    setRegisteredId(undefined);
     setReturning(true);
     setScreen("main-menu");
   }
   if (fixture && !fixture.preview) return <Arena key={fixture.arena.matchId} series={fixture.arena} />;
-  if (screen === "team-draft") {
+  if (screen === "teams" && teams.length) return <TeamGallery registeredId={registeredId} teams={teams} onMenu={returnToMenu} />;
+  if (screen === "registration" && series?.status === "qualified") {
+    return <TeamRegistration key={series.id} seriesId={series.id} saved={registration} onSave={draft.saveRegistration}
+      onRegister={draft.registerTeam} onRegistered={(team) => { setRegisteredId(team.id); setScreen("teams"); }}
+      onBack={() => setScreen("team-draft")} onMenu={returnToMenu} />;
+  }
+  if (screen === "team-draft" || screen === "registration") {
     return <DraftNight session={draft} onExit={returnToMenu}
+      onRegister={() => setScreen("registration")}
       onEnterArena={fixture?.preview ? () => setFixture((current) => current && { ...current, preview: false }) : undefined}
       onNextMatch={() => {
         const match = draft.openMatch({ profile: Math.random, offers: Math.random, selections: Math.random });
@@ -47,6 +59,7 @@ function GameModes() {
           draft.open();
           setScreen("team-draft");
         }}>Team Draft</button>
+        {teams.length > 0 && <button type="button" onClick={() => { draft.open(); setScreen("teams"); }}>Professional Teams</button>}
         <button type="button" disabled>Pro Leagues</button>
       </nav>
     </main>

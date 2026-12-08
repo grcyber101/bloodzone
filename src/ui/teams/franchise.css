@@ -1,0 +1,183 @@
+.franchise-screen {
+  min-height: 100dvh;
+  width: min(100%, 530px);
+  margin-inline: auto;
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  color: #fff1e4;
+  background: linear-gradient(90deg, #100b12aa, #110d13f0 11% 89%, #100b12aa),
+    var(--franchise-art) center top / 100% max(100dvh, 760px) no-repeat #110d13;
+}
+.franchise-screen .draft-header h1 { text-align: center; font-size: clamp(.88rem, 4.6vw, 1.25rem); }
+.franchise-screen .draft-header h1:focus { outline: none; }
+.franchise-screen .draft-header button { min-height: 44px; }
+.franchise-body {
+  padding: clamp(10px, 4vw, 18px);
+  display: grid;
+  gap: 12px;
+}
+.franchise-plate {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #ab8892;
+  border-bottom: 3px solid var(--primary);
+  background: repeating-linear-gradient(0deg, #ffffff08 0 1px, transparent 1px 4px),
+    linear-gradient(112deg, #221c24, #110d16 56%, #33242b);
+  box-shadow: inset 0 0 0 3px #140b10, 0 6px 12px #0009;
+}
+.franchise-plate[data-established="true"] { animation: franchise-reveal .52s ease-out both; }
+@keyframes franchise-reveal {
+  from { opacity: .68; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .franchise-plate[data-established="true"] { animation: none; }
+}
+.franchise-badge {
+  display: grid;
+  place-items: center;
+  width: 82px;
+  aspect-ratio: 1;
+  color: var(--primary);
+  clip-path: polygon(20% 0, 80% 0, 100% 20%, 100% 80%, 80% 100%, 20% 100%, 0 80%, 0 20%);
+  background: linear-gradient(145deg, var(--secondary) 0 13%, #28212a 14% 84%, var(--secondary) 85%);
+  filter: drop-shadow(0 2px 1px #000);
+}
+.franchise-badge svg { width: 70%; filter: drop-shadow(0 2px 1px #000); }
+.franchise-title { display: grid; gap: 4px; }
+.franchise-title h2 {
+  margin: 0;
+  color: #fff5e5;
+  font: italic 900 clamp(1.3rem, 6.7vw, 2.4rem)/1.05 var(--display-font);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.franchise-title > span {
+  color: #f5d195;
+  font: 800 .66rem/1.2 var(--display-font);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.franchise-title .franchise-colours { color: #e3cdd5; letter-spacing: .06em; }
+.franchise-controls { display: grid; gap: 8px; }
+.franchise-name {
+  display: grid;
+  gap: 4px;
+  font: 800 .78rem/1.2 var(--display-font);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.franchise-name :is(input, select) {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #89707a;
+  border-radius: 2px;
+  padding: 7px 10px;
+  background: #161016;
+  color: #fff1e4;
+  font: 600 1rem/1.2 system-ui, sans-serif;
+}
+.franchise-note { margin: 0; font-size: .74rem; color: #edcfd9; }
+.franchise-picker {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 4px clamp(3px, 2vw, 8px) 7px;
+  border: 1px solid #755e65;
+  background: #1c151e;
+}
+.franchise-picker legend {
+  padding: 0 4px;
+  color: #fff1e4;
+  font: 800 .74rem/1.2 var(--display-font);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.franchise-picker legend span { color: #eac383; margin-inline-start: 5px; }
+.franchise-options { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.franchise-options.franchise-emblems { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.franchise-options button {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid #785d6c;
+  color: #ddc4d0;
+  background: linear-gradient(#382632, #201622);
+}
+.franchise-options button[aria-pressed="true"] {
+  color: #fff1e4;
+  border-color: #efca83;
+  box-shadow: inset 0 -3px #efca83;
+}
+.franchise-swatch i {
+  width: min(100%, 28px);
+  aspect-ratio: 1;
+  border: 1px solid #fff6;
+  background: var(--swatch);
+}
+.franchise-emblems svg { width: 28px; }
+.franchise-controls .franchise-primary {
+  min-height: 46px;
+  margin-block-start: 2px;
+  color: #fff1e4;
+  border: 1px solid #db7080;
+  background: linear-gradient(#642032, #350f1a);
+  font: 800 .92rem/1 var(--display-font);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.franchise-link {
+  min-height: 44px;
+  color: #e6c9d0;
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.franchise-error { padding: 5px; color: #ffe1ba; font-size: .82rem; }
+.franchise-error p { margin: 0; }
+.franchise-error button { min-height: 44px; padding-inline: 10px; }
+.franchise-founding h2 {
+  margin: 0 0 6px;
+  color: #ecc98a;
+  font: 800 .82rem/1.25 var(--display-font);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.franchise-founding dl {
+  display: flex;
+  justify-content: space-around;
+  margin: 0;
+  padding: 6px;
+  border-block: 1px solid #755e65;
+  background: #211723;
+  text-align: center;
+}
+.franchise-founding dt { color: #f1d7e1; font-size: .68rem; text-transform: uppercase; }
+.franchise-founding dd { margin: 1px 0 0; font: 900 1.2rem var(--display-font); }
+.franchise-roster {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.franchise-roster button {
+  display: grid;
+  width: 100%;
+  min-height: 46px;
+  padding: 4px 8px;
+  text-align: left;
+  border: 1px solid #795965;
+  background: linear-gradient(100deg, #422733, #1d131c 75%);
+}
+.franchise-roster strong { color: #fff1e4; }
+.franchise-roster small { color: #edcfd9; font-size: .72rem; }
+.franchise-inspection.game-dialog { width: min(90%, 330px); max-height: calc(100dvh - 24px); }
+.franchise-inspection form { display: flex; justify-content: end; padding-bottom: 6px; }
+.franchise-inspection .draft-card-face { width: min(100%, 53dvh); margin: auto; }
+.franchise-inspection .draft-card-text { font-size: 1rem; }

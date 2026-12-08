@@ -30,9 +30,10 @@ function SeriesDesk({ script, onClose }: { script: DialogueSequence; onClose: ()
   </section>;
 }
 
-export function DraftSeriesOverview({ series, onDisband, onNextMatch, onEnterArena, arenaIssue, resultId, onContinue, onNewDraft }: {
+export function DraftSeriesOverview({ series, onDisband, onNextMatch, onEnterArena, arenaIssue, resultId, onContinue, onNewDraft, onRegister, registrationStarted }: {
   series: LockedSeries; onDisband: () => void; onNextMatch?: () => void; onEnterArena?: () => void; arenaIssue?: boolean;
   resultId: string | null; onContinue: () => void; onNewDraft: () => void;
+  onRegister?: () => void; registrationStarted?: boolean;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [desk, setDesk] = useState(false);
@@ -66,7 +67,7 @@ export function DraftSeriesOverview({ series, onDisband, onNextMatch, onEnterAre
         <RecordLights label="Defeats" count={series.defeats} limit={DRAFT_SERIES_TARGET.defeats} latest={result === "defeat"} kind="loss" />
         {series.draws > 0 && <div className="series-draws"><dt>Draws</dt><dd>{series.draws}</dd></div>}
       </dl>
-      <p className="series-stakes">{qualified ? "Pro registration pending" : eliminated ? "Team disbanded" :
+      <p className="series-stakes">{qualified ? "Professional berth earned" : eliminated ? "Team disbanded" :
         `${needed === 1 ? "1 win" : `${needed} wins`} to qualify${series.defeats === DRAFT_SERIES_TARGET.defeats - 1 ? " · One loss left" : ""}`}</p>
       {confirming ? (
         <div role="group" aria-label="Confirm disbandment">
@@ -78,7 +79,9 @@ export function DraftSeriesOverview({ series, onDisband, onNextMatch, onEnterAre
         </div>
       ) : (
         <div className="draft-series-buttons">
-          {preMatch ? <button className="series-primary" type="button" onClick={onEnterArena}>Enter Arena</button> :
+          {qualified && onRegister ? <button className="series-primary qualify-register" type="button" onClick={onRegister}>
+            {registrationStarted ? "Resume Registration" : "Register Team"}
+          </button> : preMatch ? <button className="series-primary" type="button" onClick={onEnterArena}>Enter Arena</button> :
             result ? <button className="series-primary" type="button" onClick={onContinue}>Continue to Draft Series</button> :
               eliminated ? <button className="series-primary" type="button" onClick={onNewDraft}>New Draft</button> :
                 !qualified && <button className="series-primary" type="button" onClick={onNextMatch} disabled={!onNextMatch || arenaIssue}
@@ -86,7 +89,8 @@ export function DraftSeriesOverview({ series, onDisband, onNextMatch, onEnterAre
                   {series.currentMatch ? "Resume Match" : "Next Match"}
                 </button>}
           {arenaIssue && <p id="draft-series-match-status" role="status">The saved arena cannot be restored. This fixture can’t be restarted.</p>}
-          {commentary && <button className="series-secondary" type="button" onClick={() => setDesk(true)}>From the desk</button>}
+          {qualified && result && onRegister && <button className="series-secondary" type="button" onClick={onContinue}>Continue to Draft Series</button>}
+          {commentary && <button className="series-secondary" type="button" onClick={() => setDesk(true)}>{qualified ? "Qualification broadcast" : "From the desk"}</button>}
           {!preMatch && !result && !qualified && !eliminated &&
             <button className="series-secondary" type="button" onClick={() => setConfirming(true)}>Disband team</button>}
         </div>

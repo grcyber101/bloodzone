@@ -1,17 +1,21 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { playAIMatchTurn, playAISetup } from "../../engine/ai";
-import { prepareSeriesMatch } from "../../engine/draftSeries";
+import { prepareSeriesMatch, recordSeriesResult } from "../../engine/draftSeries";
 import { finishCombat } from "../../engine/effects";
+import { establishProfessionalTeam, isProfessionalTeam, type TeamIdentity } from "../../engine/professionalTeam";
 import { resolveAction } from "../../engine/resolve";
 import type { MatchWinner, Player } from "../../engine/types";
 import { DraftNight } from "./DraftNight";
 import { createDraftNightSession } from "./draftNightSession";
 import { createDraftSeriesStorage } from "./draftSeriesStorage";
 import { seriesCommentary, seriesScripts } from "./seriesBroadcast";
+import { TeamGallery } from "../teams/TeamGallery";
+import { TeamRegistration } from "../teams/TeamRegistration";
 
 const zero = () => 0;
 const random = { profile: zero, offers: zero, selections: zero };
+const identity: TeamIdentity = { name: "Iron & Thunder", primary: "brass", secondary: "crimson", emblemId: "hammer" };
 
 function fixture() {
   let raw: string | null = null;
@@ -64,6 +68,18 @@ function finish(session: Session, winner: MatchWinner) {
   return arena.matchId;
 }
 
+function v2Qualification(seriesId: string) {
+  const session = createDraftNightSession(zero, undefined, () => 5, () => seriesId);
+  draftRoster(session);
+  let series = session.getSnapshot().series!;
+  for (const [index, winner] of (["red", "draw", ...Array<MatchWinner>(10).fill("blue")] as const).entries()) {
+    const matchId = `${seriesId}-fixture-${index}`;
+    series = recordSeriesResult(prepareSeriesMatch(series, matchId, 6 + index * 2, random)!, matchId,
+      { phase: "complete", winner }, 7 + index * 2)!;
+  }
+  return { version: 2, series, arena: null, resultId: series.history.at(-1)!.id };
+}
+
 describe("Draft Series storage and navigation", () => {
   it("saves each selection and restores the exact offer without rolling again", () => {
     const saved = fixture();
@@ -79,7 +95,7 @@ describe("Draft Series storage and navigation", () => {
       expect(restored.getSnapshot()).toEqual(session.getSnapshot());
       expect(nextRandom).not.toHaveBeenCalled();
     }
-    expect(JSON.parse(saved.raw()!).version).toBe(2);
+    expect(JSON.parse(saved.raw()!).version).toBe(3);
   });
 
   it("resumes the overview from the locked save, including a prepared opponent and recorded results", () => {
@@ -173,7 +189,7 @@ describe("Draft Series storage and navigation", () => {
     expect(corrupt.resetCorruptSave()).toBe(true);
     corrupt.start();
     expect(corrupt.getSnapshot().series?.status).toBe("drafting");
-    const future = '{"version":3,"series":{}}';
+    const future = '{"version":4,"series":{}}';
     saved.replace(future);
     const newer = saved.session();
     newer.start();
@@ -241,8 +257,9 @@ describe("Draft Series storage and navigation", () => {
     resumed.open();
     resumed.start();
     expect(resumed.getSnapshot().series).toMatchObject({ status: "qualified", victories: 10 });
-    const markup = renderToStaticMarkup(<DraftNight session={resumed} onExit={() => {}} />);
-    expect(markup).toContain("Pro registration pending");
+    const markup = renderToStaticMarkup(<DraftNight session={resumed} onExit={() => {}} onRegister={() => {}} />);
+    expect(markup).toContain("Professional berth earned");
+    expect(markup).toContain("Register Team");
     expect(markup).toContain('data-tone="qualified"');
     const qualified = resumed.getSnapshot().series;
     if (qualified?.status !== "qualified") throw new Error("Expected qualified roster");
@@ -263,7 +280,7 @@ describe("Draft Series storage and navigation", () => {
       const shown = resumed.getDraft()!;
       resumed.pick(shown, shown.offer![0]);
     }
-    expect(JSON.parse(saved.raw()!).version).toBe(2);
+    expect(JSON.parse(saved.raw()!).version).toBe(3);
     const prepared = prepareSeriesMatch(resumed.getSnapshot().series!, "legacy-match", 43, random)!;
     saved.replace(JSON.stringify({ version: 1, series: prepared }));
     const neverRoll = vi.fn(zero);
@@ -281,6 +298,8 @@ describe("Draft Series storage and navigation", () => {
     const planned = resolveAction(arena.battle, { type: "play-card", cardId: arena.battle.resources.blue.hand[0].id,
       target: { x: 3, y: 11 } }).state;
     expect(original.commitBattle(arena, arena.battle, planned)).toBe(true);
+    const latest = original.getSnapshot();
+    saved.replace(JSON.stringify({ version: 2, series: latest.series, arena: latest.arena, resultId: latest.resultId }));
     const resumed = saved.session();
     const opening = resumed.openMatch(random)!.arena;
     expect(opening.battle).toEqual(planned);
@@ -331,5 +350,103 @@ describe("Draft Series storage and navigation", () => {
     saved.fail(false);
     expect(session.commitBattle(arena, revealed, won)).toBe(true);
     expect(saved.session().getSnapshot()).toMatchObject({ arena: null, resultId: arena.matchId, series: { victories: 1 } });
+  });
+});
+
+describe("Professional franchise registration", () => {
+  it("validates identities and only accepts a genuine completed qualification", () => {
+    const saved = fixture();
+    const session = saved.session();
+    draftRoster(session);
+    const active = session.getSnapshot().series!;
+    expect(establishProfessionalTeam(active, identity, [], "team", 100)).toBeUndefined();
+    expect(establishProfessionalTeam({ ...active, status: "qualified", victories: 10, currentMatch: null, roster: active.roster! },
+      identity, [], "team", 100)).toBeUndefined();
+    const eliminated = [0, 1, 2].reduce((series, index) => {
+      const match = `loss-${index}`;
+      return recordSeriesResult(prepareSeriesMatch(series, match, 50 + index, random)!, match, { phase: "complete", winner: "red" }, 50 + index)!;
+    }, active);
+    expect(establishProfessionalTeam(eliminated, identity, [], "team", 100)).toBeUndefined();
+    expect(session.disband(active)).toBe(true);
+    expect(establishProfessionalTeam(session.getSnapshot().series, identity, [], "team", 100)).toBeUndefined();
+    const { series } = v2Qualification("qualified");
+    for (const invalid of [
+      { ...identity, name: " " },
+      { ...identity, name: "A".repeat(25) },
+      { ...identity, name: "Bad\u202eName" },
+      { ...identity, primary: identity.secondary },
+      { ...identity, emblemId: "invalid" } as unknown as TeamIdentity,
+    ]) expect(establishProfessionalTeam(series, invalid, [], "team", 100)).toBeUndefined();
+    expect(establishProfessionalTeam(series, { ...identity, name: "  Brûlés   87 " }, [], "team", 100)?.name).toBe("Brûlés 87");
+  });
+
+  it("migrates v2 and resumes registration and its victory receipt after an interruption", () => {
+    const saved = fixture();
+    const old = v2Qualification("qualified");
+    saved.replace(JSON.stringify(old));
+    const session = saved.session();
+    expect(session.getSnapshot()).toMatchObject({ series: old.series, resultId: old.resultId, teams: [], registration: null });
+    const work = { seriesId: old.series.id, identity: { ...identity, name: "Iron" } };
+    expect(session.saveRegistration(work)).toBe(true);
+    const restored = saved.session();
+    expect(restored.getSnapshot()).toMatchObject({ registration: work, resultId: old.resultId, arena: null });
+    expect(JSON.parse(saved.raw()!).version).toBe(3);
+    const registration = renderToStaticMarkup(<TeamRegistration seriesId={old.series.id} saved={work}
+      onSave={restored.saveRegistration} onRegister={restored.registerTeam} onRegistered={() => {}} onBack={() => {}} onMenu={() => {}} />);
+    expect(registration).toContain('value="Iron"');
+    expect(registration).toContain('aria-pressed="true" aria-label="Twin Hammers"');
+    const overview = renderToStaticMarkup(<DraftNight session={restored} onExit={() => {}} onRegister={() => {}} />);
+    expect(overview).toContain("Resume Registration");
+    expect(overview).toContain("Qualification broadcast");
+    expect(overview).toContain("Continue to Draft Series");
+  });
+
+  it("commits the exact immutable founding data and retires the series in one write, with retry and stale protection", () => {
+    const saved = fixture();
+    const old = v2Qualification("founding");
+    saved.replace(JSON.stringify(old));
+    const session = saved.session();
+    expect(session.saveRegistration({ seriesId: old.series.id, identity })).toBe(true);
+    const stale = saved.session();
+    const previous = saved.raw();
+    saved.fail(true);
+    expect(session.registerTeam(old.series.id, identity)).toBeUndefined();
+    expect(saved.raw()).toBe(previous);
+    expect(session.getSnapshot()).toMatchObject({ notice: "unavailable", teams: [], resultId: old.resultId, series: { status: "qualified" } });
+    saved.fail(false);
+    const team = session.registerTeam(old.series.id, identity)!;
+    expect(team).toMatchObject({ ...identity, foundingSeriesId: old.series.id, roster: old.series.roster,
+      foundingHistory: old.series.history, foundingRecord: { victories: 10, defeats: 1, draws: 1 } });
+    expect(isProfessionalTeam(team)).toBe(true);
+    expect(Object.isFrozen(team.roster)).toBe(true);
+    expect(Object.isFrozen(team.foundingHistory[0].opponent.roster)).toBe(true);
+    expect(saved.session().getSnapshot()).toMatchObject({ series: null, arena: null, resultId: null, registration: null, teams: [team] });
+    expect(stale.registerTeam(old.series.id, identity)).toBeUndefined();
+    expect(stale.getSnapshot().notice).toBe("changed");
+    expect(stale.getSnapshot().teams).toEqual([team]);
+    expect(session.registerTeam(old.series.id, identity)).toBeUndefined();
+    expect(establishProfessionalTeam(old.series, identity, [team], "another-team", 100)).toBeUndefined();
+  });
+
+  it("retains multiple teams through a new Draft Series and exposes a read-only roster", () => {
+    const saved = fixture();
+    const first = v2Qualification("founding-one");
+    saved.replace(JSON.stringify(first));
+    const teamA = saved.session().registerTeam(first.series.id, identity)!;
+    const second = v2Qualification("founding-two");
+    saved.replace(JSON.stringify({ ...JSON.parse(saved.raw()!), series: second.series, resultId: second.resultId }));
+    const session = saved.session();
+    const teamB = session.registerTeam(second.series.id, { ...identity, name: "Lacquer Vipers" })!;
+    expect(teamA.id).not.toBe(teamB.id);
+    draftRoster(session);
+    expect(session.disband(session.getSnapshot().series!)).toBe(true);
+    const teams = saved.session().getSnapshot().teams;
+    expect(teams).toEqual([teamA, teamB]);
+    const gallery = renderToStaticMarkup(<TeamGallery teams={teams} onMenu={() => {}} registeredId={teamB.id} />);
+    expect(gallery).toContain("Franchise established");
+    expect(gallery).toContain("Iron &amp; Thunder");
+    expect(gallery).toContain("Lacquer Vipers");
+    expect(gallery.match(/Inspect roster card \d+,/g)).toHaveLength(10);
+    expect(gallery).not.toMatch(/<input|Edit team|Register Team|Play match/);
   });
 });

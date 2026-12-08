@@ -44,6 +44,8 @@ Draft Night uses the same studio frame and dialogue view for a skippable introdu
 
 Draft Series uses the same studio and dialogue view for optional **From the desk** segments. [Series scripts](../src/ui/draft/seriesBroadcast.ts) cover the opening fixture, first victory and defeat, match point, last chance, qualification and elimination. Coaches choose when to watch and can return to the record at any line. The standings graphic uses ten victory lamps and three defeat lamps, and outlines the lamp earned by the current result. The small entrance and result animations are static with reduced motion.
 
+The tenth victory carries a dedicated **Qualification broadcast**. Max and Nikki present the franchise's arrival before the Coach confirms its name, colours and insignia. Registration and the team gallery use the same chrome broadcast treatment and draft-room backdrop. Original team insignia are drawn as monochrome SVG paths in [FranchiseIdentity](../src/ui/teams/FranchiseIdentity.tsx).
+
 ## Generation prompts
 
 ### Draft Night backdrop

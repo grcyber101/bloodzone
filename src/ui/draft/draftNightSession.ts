@@ -1,5 +1,6 @@
 import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import { beginSeriesDraft, createSeriesBattle, disbandSeries, prepareSeriesMatch, recordSeriesResult, selectSeriesCard, type DraftSeries } from "../../engine/draftSeries";
+import { establishProfessionalTeam, isRegistrationDraft, type RegistrationDraft, type TeamIdentity } from "../../engine/professionalTeam";
 import { isCurrentFixture, isSeriesBattle, type SeriesFixture } from "../../engine/seriesBattle";
 import type { TeamDraftState } from "../../engine/teamDraft";
 import type { Battle } from "../../engine/types";
@@ -43,8 +44,9 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
     else publish({ ...emptySeriesSave, notice: loaded.kind });
   }
 
-  function save({ series, arena, resultId }: SeriesSave, requireDurability = false) {
-    const result = storage?.write({ series, arena, resultId }, saved);
+  function save({ series, arena, resultId, teams, registration }: SeriesSave, requireDurability = false) {
+    const next = { series, arena, resultId, teams, registration };
+    const result = storage?.write(next, saved);
     if (result?.kind === "conflict") {
       restore(true);
       return false;
@@ -55,7 +57,7 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
     }
     if (result?.kind === "saved") saved = result.raw;
     unsaved = result?.kind === "unavailable";
-    publish({ series, arena, resultId, notice: unsaved ? "unavailable" : undefined });
+    publish({ ...next, notice: unsaved ? "unavailable" : undefined });
     return true;
   }
 
@@ -76,18 +78,19 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       if (snapshot.notice === "corrupt" || snapshot.notice === "incompatible" ||
           (snapshot.series && snapshot.series.status !== "disbanded")) return;
       const series = beginSeriesDraft(snapshot.series, id(), now(), random);
-      if (series) save({ ...emptySeriesSave, series });
+      if (series && !snapshot.teams.some((team) => team.foundingSeriesId === series.id))
+        save({ ...emptySeriesSave, teams: snapshot.teams, series });
     },
     pick(shown: TeamDraftState, cardId: DraftCardId) {
       const { series } = snapshot;
       if (!series || series.draft !== shown) return;
       const next = selectSeriesCard(series, cardId, now(), random);
-      if (next && save({ ...emptySeriesSave, series: next })) return next.draft;
+      if (next && save({ ...snapshot, series: next })) return next.draft;
     },
     disband(shown: DraftSeries) {
       if (shown !== snapshot.series) return false;
       const next = disbandSeries(shown, now());
-      return !!next && save({ ...emptySeriesSave, series: next }, !!snapshot.arena || !!snapshot.arenaIssue);
+      return !!next && save({ ...snapshot, series: next, arena: null, resultId: null }, !!snapshot.arena || !!snapshot.arenaIssue);
     },
     openMatch(random: Parameters<typeof prepareSeriesMatch>[3]) {
       const { series, arena, arenaIssue, resultId } = snapshot;
@@ -98,7 +101,7 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       const { id: matchId, opponent } = prepared.currentMatch;
       const fresh = createSeriesBattle(prepared, matchId)!;
       const checkpoint = { seriesId: prepared.id, matchId, battle: fresh };
-      if (save({ ...emptySeriesSave, series: prepared, arena: checkpoint }, true))
+      if (save({ ...snapshot, series: prepared, arena: checkpoint }, true))
         return { arena: checkpoint, profile: opponent.profile, resumed: !!series.currentMatch };
     },
     commitBattle(fixture: SeriesFixture, previous: Battle, battle: Battle) {
@@ -109,10 +112,18 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
         ...snapshot, series: { ...series, updatedAt: Math.max(now(), series.updatedAt) }, arena: { ...fixture, battle },
       }, true);
       const next = recordSeriesResult(series, fixture.matchId, battle, now());
-      return !!next && save({ ...emptySeriesSave, series: next, resultId: fixture.matchId }, true);
+      return !!next && save({ ...snapshot, series: next, arena: null, resultId: fixture.matchId }, true);
     },
     acknowledgeResult(resultId: string) {
       return snapshot.resultId === resultId && save({ ...snapshot, resultId: null }, true);
+    },
+    saveRegistration(registration: RegistrationDraft) {
+      return !!storage && isRegistrationDraft(registration, snapshot.series) && save({ ...snapshot, registration }, true);
+    },
+    registerTeam(seriesId: string, identity: TeamIdentity) {
+      if (!storage || snapshot.series?.id !== seriesId) return;
+      const team = establishProfessionalTeam(snapshot.series, identity, snapshot.teams, id(), now());
+      if (team && save({ ...emptySeriesSave, teams: Object.freeze([...snapshot.teams, team]) }, true)) return team;
     },
     resetCorruptSave() {
       return snapshot.notice === "corrupt" && save(emptySeriesSave);

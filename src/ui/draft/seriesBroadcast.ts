@@ -29,8 +29,9 @@ export const seriesScripts = {
     { speaker: "nikki", text: "Three defeats. Back to the draft desk when you're ready. Your seat's still warm." },
   ],
   qualified: [
-    { speaker: "nikki", text: "Ten wins. You earned professional qualification, Coach. We counted every one." },
-    { speaker: "max", text: "Now there's a headline. Somebody get this Coach a better dressing room." },
+    { speaker: "max", text: "Ten wins, Coach! Hold that shot. You're looking at the birth of a professional franchise." },
+    { speaker: "nikki", text: "Cards get collected. Teams get earned. You earned this one in the arena." },
+    { speaker: "max", text: "Give them a name, give them colours, and for heaven's sake give the merchandise desk a head start." },
   ],
 } satisfies Record<string, DialogueSequence>;
 
