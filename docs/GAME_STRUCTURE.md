@@ -6,6 +6,8 @@ The default URL opens the main menu. **Team Draft** opens the full-screen Draft 
 
 Use `?dev=1` to boot directly into the arena prototype and its existing Game menu. Match Lab, test decks, hot-seat play and the Broadcast Studio preview are available there. Use `?dev=1&renderer=html` for the maintenance fallback. Existing local-only diagnostics retain their local build requirements.
 
+Use `?dev=progression` to playtest the normal game with development-only progression fixtures. It uses an isolated save and preference namespace, with a **DEV PLAYTEST** indicator and a fixture tool on the playtest main menu. [Playtest guide](PLAYTEST.md)
+
 ## Ownership and lifecycle
 
 - [GameShell](../src/ui/GameShell.tsx) owns the entry point, active player-facing screen and one local Draft Series session. The menu and Draft Night mount independently. Returning to the menu or reloading preserves the saved draft, offer or series record.

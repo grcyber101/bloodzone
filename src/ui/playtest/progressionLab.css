@@ -1,0 +1,48 @@
+.progression-dev-label {
+  position: fixed;
+  z-index: 20;
+  bottom: max(3px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border: 1px solid #d69941;
+  background: #1f1410;
+  color: #ffe1a5;
+  font: 800 10px/1.2 system-ui, sans-serif;
+  letter-spacing: .08em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.progression-lab {
+  width: min(calc(100% - 20px), 470px);
+  margin: max(14px, env(safe-area-inset-top)) auto 32px;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  border: 1px solid #7d606c;
+  border-top: 2px solid #d69941;
+  color: #fff1e4;
+  background: linear-gradient(#251a24, #141015);
+}
+.progression-lab header span { color: #ffe1a5; font: 700 .72rem var(--display-font); text-transform: uppercase; }
+.progression-lab h1 { margin: 3px 0 0; font: 900 1.45rem var(--display-font); text-transform: uppercase; }
+.progression-lab p { margin: 0; font-size: .9rem; }
+.progression-lab [role="alert"] { color: #ffb0bf; }
+.progression-lab label { display: grid; gap: 4px; font-size: .83rem; }
+.progression-lab :is(button, select) {
+  min-height: 44px;
+  padding: 5px 8px;
+  border: 1px solid #987281;
+  background: #382432;
+  color: #fff1e4;
+}
+.progression-lab select { min-width: 0; width: 100%; font-size: 1rem; }
+.progression-confirm, .progression-lab-secondary { display: grid; gap: 7px; }
+.progression-lab-secondary button { background: #241b23; }
+.main-menu-modes .progression-fixtures-link {
+  min-height: 44px;
+  border-color: #926f48;
+  background: #241813;
+  color: #ffe1a5;
+  font-size: .86rem;
+}

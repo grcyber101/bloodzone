@@ -12,11 +12,18 @@ describe("game entry", () => {
       expect(page).toContain('disabled="">Pro Leagues</button>');
       expect(page).not.toContain("Match lab");
       expect(page).not.toContain("Draft Night");
+      expect(page).not.toContain("Progression Fixtures");
     },
   );
 
   it("reserves the arena entry for the explicit developer link", () => {
     const page = renderToStaticMarkup(<GameShell search="?dev=1&renderer=html" />);
+    expect(page).toContain('role="status"');
+    expect(page).not.toContain('aria-label="BLOODZONE main menu"');
+  });
+
+  it("loads the explicit progression development entry outside the production menu", () => {
+    const page = renderToStaticMarkup(<GameShell search="?dev=progression" />);
     expect(page).toContain('role="status"');
     expect(page).not.toContain('aria-label="BLOODZONE main menu"');
   });

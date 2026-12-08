@@ -1,8 +1,8 @@
 import { isDraftSeries, type DraftSeries } from "../../engine/draftSeries";
 import { immutableProfessionalTeam, isProfessionalTeam, isRegistrationDraft, type ProfessionalTeam, type RegistrationDraft } from "../../engine/professionalTeam";
 import { isSeriesBattle, type SeriesArena } from "../../engine/seriesBattle";
+import { progressionStorageKey } from "../progressionStorageKey";
 
-const key = "bloodzone.draft-series";
 const version = 3;
 type StorageAccess = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -20,7 +20,8 @@ type StoredSeries =
   | { kind: "corrupt" | "incompatible"; raw: string }
   | { kind: "unavailable" };
 
-export function createDraftSeriesStorage(access: () => StorageAccess) {
+export function createDraftSeriesStorage(access: () => StorageAccess, playtest = false) {
+  const key = progressionStorageKey("bloodzone.draft-series", playtest);
   return {
     read(): StoredSeries {
       let raw: string | null;

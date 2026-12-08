@@ -26,6 +26,7 @@ import { arenaCardDefinition } from "../engine/coreSet";
 import { entryHazard, footprintTiles, solidTiles, terrainAt } from "../engine/terrain";
 import { combatCues } from "./pixi/combatCues";
 import { playCombatAudio, useMatchAudio } from "./pixi/useMatchAudio";
+import { progressionStorageKey } from "./progressionStorageKey";
 
 const eventLabels = { move: "Movement", shot: "Attack", damage: "Damage", knockout: "Knockout", card: "Card", setup: "Opening setup", ability: "Ability" };
 const appendLog = (old: ResolutionEvent[], events: ResolutionEvent[]) =>
@@ -58,6 +59,7 @@ function beginPlayback(
 }
 
 export type SeriesArenaContext = {
+  playtest?: boolean;
   matchId: string;
   initial: Battle;
   profile: AICoachProfile;
@@ -86,8 +88,9 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
   const manual = !series && (coreTestActive || manualPreference);
   const pixi = coreTestActive ? !coreTestFallback : pixiPreference;
   const [speed, setSpeed] = useState<"normal" | "fast">("normal");
+  const hapticKey = progressionStorageKey(hapticPreference, series?.playtest);
   const [haptics, setHaptics] = useState(() => {
-    try { return localStorage.getItem(hapticPreference) !== "off"; } catch { return true; }
+    try { return localStorage.getItem(hapticKey) !== "off"; } catch { return true; }
   });
   const [playback, setPlayback] = useState<Playback | null>(null);
   const [pendingSave, setPendingSave] = useState<{ result: Resolution; forcePlayback: boolean } | null>(null);
@@ -100,7 +103,7 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
   const lastConfirmation = useRef<object>(undefined);
   const lastImpactSignal = useRef<ResolutionEvent>(undefined);
   const lastAudioEvent = useRef<ResolutionEvent>(undefined);
-  const audio = useMatchAudio(pixi);
+  const audio = useMatchAudio(pixi, series?.playtest);
   const soundMatch = useRef(battle);
 
   const presentResolution = useCallback((result: Resolution, forcePlayback = false) => {
@@ -122,8 +125,8 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
 
   useEffect(() => {
     if (!haptics) cancelVibration();
-    try { localStorage.setItem(hapticPreference, haptics ? "on" : "off"); } catch { /* Session preference still applies. */ }
-  }, [haptics]);
+    try { localStorage.setItem(hapticKey, haptics ? "on" : "off"); } catch { /* Session preference still applies. */ }
+  }, [hapticKey, haptics]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
