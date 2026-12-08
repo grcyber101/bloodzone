@@ -66,10 +66,29 @@ describe("competitive simulation", () => {
           expect(turn?.available).toBe(6 - record.teams[team].openingSpent + openingActionBonus[role]);
           expect(turn?.spent).toBe(turn!.available - record.teams[team].unspentActions[0]);
         }
-        if (openingActionBonus.second === 1) {
+        if (openingActionBonus.first === 0 && openingActionBonus.second === 1) {
           expect(record).toEqual({ ...control, openingActionBonus: undefined });
         }
       }
+    }
+  });
+
+  it("tracks a separate controller by roster slot and reconciles expensive opening deployments", () => {
+    const roster = ["core-015", ...Array(9).fill("core-024")];
+    const input = { ...config, rosterA: roster, maxTurns: 1, traceResources: true,
+      openingActionBonus: { first: 1, second: 0 } };
+    const openingSides: string[] = [];
+    const inspected = runExperiment(input, noClock, { b: {
+      playAIMatchTurn,
+      playAISetup(state, chooseFirst, profile) {
+        openingSides.push(state.activeTeam);
+        return playAISetup(state, chooseFirst, profile);
+      },
+    } });
+    expect(openingSides.filter((side) => side === "blue")).toHaveLength(2);
+    for (const record of inspected.records) for (const team of ["blue", "red"] as const) {
+      const [entry] = Object.values(record.recruitment![team]);
+      expect(entry).toMatchObject({ definitionId: "core-015", deploymentTurn: 0, affordableTurns: 0, legalTurns: 0 });
     }
   });
 

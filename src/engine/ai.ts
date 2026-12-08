@@ -1,7 +1,7 @@
 import { hasShield } from "./abilities";
 import type { AICoachProfile } from "./aiCoach";
 import { chooseCardPlay } from "./aiCards";
-import { aiTuning, coachEvaluation, exchangeValue, exposure, followUpValue, type CoachEvaluation } from "./aiEvaluation";
+import { aiTuning, coachEvaluation, exchangeValue, exposure, followUpValue, initiativeValue, type CoachEvaluation } from "./aiEvaluation";
 import { effectiveAttribute, fighterTraits } from "./auras";
 import { attackTargets } from "./combat";
 import { key, movementDistance } from "./config";
@@ -48,18 +48,34 @@ function positionValue(battle: Battle, unit: Unit, coach: CoachEvaluation) {
 
 function approach(battle: Battle, unit: Unit, paths: ReturnType<typeof movementPaths>, coach: CoachEvaluation): Command {
   // Use the existing grid search to find firing positions beyond this turn's allowance.
-  let best: { target: Position; length: number; score: number } | undefined;
-  const reachable = new Set(paths.keys());
+  const skilled = coach.skill >= aiTuning.thresholds.projection;
+  const tuning = aiTuning.approach;
+  const candidates = new Map<string, { target: Position; score: number }>();
+  let shortest = Infinity;
   for (const path of tracePaths(battle, unit, battle.width * battle.height).values()) {
-    if (best && path.length > best.length) break;
+    if (path.length > shortest + (skilled ? tuning.detour : 0)) break;
     const tile = path.at(-1)!;
     if (!attackTargets(battle, { ...unit, ...tile }).length) continue;
-    const step = path.slice().reverse().find((position) => reachable.has(key(position)));
-    if (!step) continue;
-    const moved = { ...unit, ...step };
+    const reachable = path.filter((position) => paths.has(key(position)));
+    if (!reachable.length) continue;
+    shortest = Math.min(shortest, path.length);
+    for (const step of skilled ? reachable : reachable.slice(-1)) {
+      const route = paths.get(key(step))!;
+      const hazard = route.reduce((amount, point) => amount + (entryHazard(battle, point)?.amount ?? 0), 0);
+      const progress = path.indexOf(step) + 1 - (path.length - shortest);
+      const score = progress * tuning.progress - hazard * tuning.hazard;
+      const prior = candidates.get(key(step));
+      if (!prior || score > prior.score) candidates.set(key(step), { target: step, score });
+    }
+  }
+  const shortlist = [...candidates.values()].sort((a, b) => b.score - a.score).slice(0, tuning.alternatives);
+  let best: { target: Position; score: number } | undefined;
+  for (const candidate of shortlist) {
+    const moved = { ...unit, ...candidate.target };
     const projected = { ...battle, units: battle.units.map((fighter) => fighter === unit ? moved : fighter) };
-    const score = positionValue(projected, moved, coach) - exposure(projected, moved, coach, false);
-    if (!best || score > best.score) best = { target: step, length: path.length, score };
+    const score = candidate.score + positionValue(projected, moved, coach) -
+      exposure(projected, moved, coach, skilled) * tuning.replyRisk;
+    if (!best || score > best.score) best = { target: candidate.target, score };
   }
   return best ? { type: "move", target: best.target } : { type: "hold" };
 }
@@ -152,8 +168,11 @@ function immediateWinner(battle: Battle, coach: CoachEvaluation) {
 }
 
 export function playAITurn(initial: Battle, profile?: AICoachProfile): Resolution {
+  return playTurn(initial, coachEvaluation(profile), false);
+}
+
+function playTurn(initial: Battle, coach: CoachEvaluation, playCards: boolean): Resolution {
   if (initial.phase !== "combat" || initial.winner) return { state: initial, events: [] };
-  const coach = coachEvaluation(profile);
   let state = initial;
   const events: ResolutionEvent[] = [];
   const apply = (command: Command) => {
@@ -164,15 +183,20 @@ export function playAITurn(initial: Battle, profile?: AICoachProfile): Resolutio
     return state !== before;
   };
 
-  for (let remaining = initial.units.length; remaining > 0 && !state.winner; remaining--) {
+  let cardsLeft = playCards ? aiTuning.cardPlaysPerTurn : 0;
+  const activationBudget = initial.units.length + cardsLeft;
+  for (let remaining = activationBudget; remaining >= 0 && !state.winner; remaining--) {
     const active = state.activation?.unitId;
-    const finisher = active ? undefined : immediateWinner(state, coach)?.id;
+    let finisher = active ? undefined : immediateWinner(state, coach)?.id;
+    while (cardsLeft && !state.winner && !state.activation && !finisher && state.resources[state.activeTeam].actions) {
+      const card = chooseCardPlay(state, coach);
+      if (!card || !apply(card)) break;
+      cardsLeft--;
+      finisher = immediateWinner(state, coach)?.id;
+    }
+    if (state.winner || remaining === 0) break;
     const roster = state.units.filter((unit) => isAvailable(state, unit.id));
-    const priorities = new Map(roster.map((unit) => [unit.id, coach.skill < aiTuning.thresholds.initiative ? 0 :
-      Math.max(0, ...attackTargets(state, unit).map((target) => {
-        const power = effectiveAttribute(state, unit, "attack");
-        return hasShield(target) ? 0.5 : Math.min(power, target.defence) + Number(power >= target.defence) * 6;
-      }))]));
+    const priorities = new Map(roster.map((unit) => [unit.id, initiativeValue(state, unit, coach)]));
     roster.sort((a, b) => Number(b.id === active) - Number(a.id === active) ||
       Number(b.id === finisher) - Number(a.id === finisher) ||
       priorities.get(b.id)! - priorities.get(a.id)! || a.y - b.y || a.x - b.x);
@@ -218,21 +242,5 @@ export function playAISetup(initial: Battle, chooseFirst?: () => Player, profile
 }
 
 export function playAIMatchTurn(initial: Battle, profile?: AICoachProfile): Resolution {
-  if (initial.phase !== "combat" || initial.winner) return { state: initial, events: [] };
-  const coach = coachEvaluation(profile);
-  let state = initial;
-  const events: ResolutionEvent[] = [];
-  let deployed = false;
-  for (let count = 0; count < aiTuning.supportPlays + 1 && !state.winner && !state.activation; count++) {
-    if (immediateWinner(state, coach)) break;
-    const command = chooseCardPlay(state, coach, deployed);
-    if (!command) break;
-    const result = resolveAction(state, command);
-    if (result.state === state) break;
-    deployed ||= result.state.units.some(({ id }) => id === command.cardId);
-    state = result.state;
-    events.push(...result.events);
-  }
-  const combat = playAITurn(state, profile);
-  return { state: combat.state, events: [...events, ...combat.events] };
+  return playTurn(initial, coachEvaluation(profile), true);
 }

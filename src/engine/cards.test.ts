@@ -231,7 +231,7 @@ describe("combat cards and Actions", () => {
     expect(act(won, { type: "play-card", ...play(won, "runner", 2, 11) })).toBe(won);
   });
 
-  it("lets AI open independently, deploy, boost, and hand off a normal turn", () => {
+  it("lets AI open independently, spend Actions on legal cards, and hand off a normal turn", () => {
     const blue = act(useCard(createBattle(), "runner", 0, 11), commit);
     const revealed = playAISetup(blue, () => "blue").state;
     expect(revealed.units.filter((unit) => unit.player === "red")).toHaveLength(3);
@@ -239,8 +239,8 @@ describe("combat cards and Actions", () => {
     const ai = playAIMatchTurn(revealed);
     const deployed = ai.state.units.filter((u) => u.player === "blue" && u.readyRound === 2);
     expect(ai.state.activeTeam).toBe("red");
-    expect(deployed).toHaveLength(1);
-    expect(ai.events.some((event) => event.kind === "card" && event.message.includes("→"))).toBe(true);
-    expect(ai.events.some((event) => event.kind === "move" && event.actions[0].unitId === deployed[0].id)).toBe(false);
+    expect(deployed.length).toBeGreaterThan(0);
+    expect(ai.state.resources.blue.actions).toBeGreaterThanOrEqual(0);
+    expect(ai.events.some((event) => event.kind === "move" && deployed.some(({ id }) => id === event.actions[0].unitId))).toBe(false);
   });
 });

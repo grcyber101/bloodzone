@@ -1,4 +1,5 @@
 import { writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { createServer } from "vite";
 
@@ -15,6 +16,9 @@ const usage = `Usage: npm run simulate -- [options]
   --style-a NAME / --style-b NAME  Aggressive, Defensive, Tactical or Balanced
   --roster-a CHOICE / --roster-b CHOICE  draft, reference or ten comma-separated Core Set IDs
   --output FILE                 Write JSON, including individual matches and draft offers
+  --resource-trace              Include Action opportunities for Players costing at least four
+  --reference-root DIR          Compare against the AI in another BLOODZONE checkout
+  --reference-side a|b|both     Slots using the reference AI (default: b)
   --summary-only                Omit individual matches and series from output
   --help                        Show these options`;
 
@@ -31,17 +35,20 @@ function integer(raw, min, max, name) {
 
 async function main() {
   const strings = ["experiment", "seed", "matches", "max-turns", "first", "mirror", "opening-bonus", "output",
-    "draft-a", "draft-b", "tactical-a", "tactical-b", "style-a", "style-b", "roster-a", "roster-b"];
+    "draft-a", "draft-b", "tactical-a", "tactical-b", "style-a", "style-b", "roster-a", "roster-b",
+    "reference-root", "reference-side"];
   const { values } = parseArgs({ options: {
     ...Object.fromEntries(strings.map((key) => [key, { type: "string" }])),
-    help: { type: "boolean" }, "summary-only": { type: "boolean" },
+    help: { type: "boolean" }, "summary-only": { type: "boolean" }, "resource-trace": { type: "boolean" },
   } });
   if (values.help) {
     process.stdout.write(`${usage}\n`);
     return;
   }
-  const server = await createServer({ configFile: false, optimizeDeps: { noDiscovery: true, include: [] },
-    server: { middlewareMode: true, watch: null, ws: false } });
+  const headless = { configFile: false, optimizeDeps: { noDiscovery: true, include: [] },
+    server: { middlewareMode: true, watch: null, ws: false } };
+  const server = await createServer(headless);
+  let referenceServer;
   try {
     const { experiments, styles, runExperiment } = await server.ssrLoadModule("/src/simulation/experiments.ts");
     const experiment = member(values.experiment ?? "baseline", experiments, "experiment");
@@ -70,13 +77,28 @@ async function main() {
       maxTurns: integer(values["max-turns"] ?? "60", 0, Number.MAX_SAFE_INTEGER, "max-turns"),
       first: member(values.first ?? "random", ["blue", "red", "random"], "first"),
       mirrored: member(values.mirror ?? (experiment === "series" ? "no" : "yes"), ["yes", "no"], "mirror") === "yes",
-      openingActionBonus,
+      openingActionBonus, ...(values["resource-trace"] && { traceResources: true }),
       profileA: profile("a"), profileB: profile("b"), rosterA: roster("a"), rosterB: roster("b"),
     };
+    const controllers = {};
+    let reference;
+    const referenceRoot = values["reference-root"];
+    if (referenceRoot) {
+      if (!openingActionBonus) throw new Error("Supply an explicit --opening-bonus for a cross-revision comparison.");
+      const side = member(values["reference-side"] ?? "b", ["a", "b", "both"], "reference-side");
+      const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: referenceRoot, encoding: "utf8" }).trim();
+      reference = { commit, side };
+      referenceServer = await createServer({ ...headless, root: referenceRoot });
+      const ai = await referenceServer.ssrLoadModule("/src/engine/ai.ts");
+      if (side !== "b") controllers.a = ai;
+      if (side !== "a") controllers.b = ai;
+    } else if (values["reference-side"]) {
+      throw new Error("--reference-side requires --reference-root.");
+    }
     const start = performance.now();
-    const result = runExperiment(config);
+    const result = runExperiment(config, undefined, controllers);
     const elapsedMs = performance.now() - start;
-    const payload = { version: result.version, config, elapsedMs, summary: result.summary,
+    const payload = { version: result.version, config, ...(reference && { reference }), elapsedMs, summary: result.summary,
       ...(!values["summary-only"] && values.output && { records: result.records, series: result.series }) };
     const json = `${JSON.stringify(payload, null, 2)}\n`;
     if (values.output) {
@@ -86,6 +108,7 @@ async function main() {
       process.stdout.write(json);
     }
   } finally {
+    await referenceServer?.close();
     await server.close();
   }
 }

@@ -1,0 +1,3817 @@
+{
+  "version": 1,
+  "referenceCommit": "1eea2bc",
+  "retainedProductionBonus": {
+    "first": 0,
+    "second": 1
+  },
+  "bootstrapSeed": 20261203,
+  "bootstrapDraws": 10000,
+  "confirmation": {
+    "blocks": 50,
+    "bootstrapSeed": 7782,
+    "replicates": 10000,
+    "arms": {
+      "B": {
+        "config": {
+          "experiment": "core",
+          "seed": 20261127,
+          "matches": 200,
+          "maxTurns": 60,
+          "first": "random",
+          "mirrored": true,
+          "openingActionBonus": {
+            "first": 0,
+            "second": 1
+          }
+        },
+        "metrics": {
+          "firstWin": {
+            "sum": 86,
+            "n": 200,
+            "mean": 0.43,
+            "interval95": [
+              0.37,
+              0.485
+            ]
+          },
+          "secondWin": {
+            "sum": 114,
+            "n": 200,
+            "mean": 0.57,
+            "interval95": [
+              0.515,
+              0.63
+            ]
+          },
+          "blueWin": {
+            "sum": 104,
+            "n": 200,
+            "mean": 0.52,
+            "interval95": [
+              0.46,
+              0.58
+            ]
+          },
+          "redWin": {
+            "sum": 96,
+            "n": 200,
+            "mean": 0.48,
+            "interval95": [
+              0.42,
+              0.54
+            ]
+          },
+          "blueWinsWhenFirst": {
+            "sum": 45,
+            "n": 100,
+            "mean": 0.45,
+            "interval95": [
+              0.37,
+              0.53
+            ]
+          },
+          "blueWinsWhenSecond": {
+            "sum": 59,
+            "n": 100,
+            "mean": 0.59,
+            "interval95": [
+              0.51,
+              0.68
+            ]
+          },
+          "blueMinusRed": {
+            "sum": 8,
+            "n": 200,
+            "mean": 0.04,
+            "interval95": [
+              -0.08,
+              0.16
+            ]
+          },
+          "draw": {
+            "sum": 0,
+            "n": 200,
+            "mean": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "timeout": {
+            "sum": 0,
+            "n": 200,
+            "mean": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "duration": {
+            "sum": 3082,
+            "n": 200,
+            "mean": 15.41,
+            "interval95": [
+              13.905,
+              16.97
+            ]
+          },
+          "firstOpeningSpend": {
+            "sum": 954,
+            "n": 200,
+            "mean": 4.77,
+            "interval95": [
+              4.69,
+              4.85
+            ]
+          },
+          "firstFirstTurnPlayed": {
+            "sum": 200,
+            "n": 200,
+            "mean": 1,
+            "interval95": [
+              1,
+              1
+            ]
+          },
+          "firstFirstTurnAvailable": {
+            "sum": 246,
+            "n": 200,
+            "mean": 1.23,
+            "interval95": [
+              1.15,
+              1.31
+            ]
+          },
+          "firstFirstTurnSpend": {
+            "sum": 140,
+            "n": 200,
+            "mean": 0.7,
+            "interval95": [
+              0.56,
+              0.85
+            ]
+          },
+          "firstFirstTurnReinforced": {
+            "sum": 94,
+            "n": 200,
+            "mean": 0.47,
+            "interval95": [
+              0.37,
+              0.57
+            ]
+          },
+          "firstFirstDamage": {
+            "sum": 58,
+            "n": 200,
+            "mean": 0.29,
+            "interval95": [
+              0.2,
+              0.38
+            ]
+          },
+          "firstFirstElimination": {
+            "sum": 88,
+            "n": 200,
+            "mean": 0.44,
+            "interval95": [
+              0.36,
+              0.52
+            ]
+          },
+          "firstRoundOneDamage": {
+            "sum": 0,
+            "n": 200,
+            "mean": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "firstOpeningTurnDamage": {
+            "sum": 0,
+            "n": 200,
+            "mean": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "firstOwnTurnDamageTaken": {
+            "sum": 0,
+            "n": 200,
+            "mean": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "firstFinalUnspent": {
+            "sum": 281,
+            "n": 200,
+            "mean": 1.405,
+            "interval95": [
+              1.26,
+              1.56
+            ]
+          },
+          "firstTurnMeanUnspent": {
+            "sum": 146.5907310740515,
+            "n": 200,
+            "mean": 0.7329536553702575,
+            "interval95": [
+              0.6763567772097184,
+              0.7907610012106914
+            ]
+          },
+          "secondOpeningSpend": {
+            "sum": 954,
+            "n": 200,
+            "mean": 4.77,
+            "interval95": [
+              4.69,
+              4.85
+            ]
+          },
+          "secondFirstTurnPlayed": {
+            "sum": 200,
+            "n": 200,
+            "mean": 1,
+            "interval95": [
+              1,
+              1
+            ]
+          },
+          "secondFirstTurnAvailable": {
+            "sum": 446,
+            "n": 200,
+            "mean": 2.23,
+            "interval95": [
+              2.15,
+              2.31
+            ]
+          },
+          "secondFirstTurnSpend": {
+            "sum": 294,
+            "n": 200,
+            "mean": 1.47,
+            "interval95": [
+              1.27,
+              1.68
+            ]
+          },
+          "secondFirstTurnReinforced": {
+            "sum": 132,
+            "n": 200,
+            "mean": 0.66,
+            "interval95": [
+              0.56,
+              0.76
+            ]
+          },
+          "secondFirstDamage": {
+            "sum": 142,
+            "n": 200,
+            "mean": 0.71,
+            "interval95": [
+              0.62,
+              0.8
+            ]
+          },
+          "secondFirstElimination": {
+            "sum": 112,
+            "n": 200,
+            "mean": 0.56,
+            "interval95": [
+              0.48,
+              0.64
+            ]
+          },
+          "secondRoundOneDamage": {
+            "sum": 735,
+            "n": 200,
+            "mean": 3.675,
+            "interval95": [
+              3.145,
+              4.21
+            ]
+          },
+          "secondOpeningTurnDamage": {
+            "sum": 735,
+            "n": 200,
+            "mean": 3.675,
+            "interval95": [
+              3.145,
+              4.21
+            ]
+          },
+          "secondOwnTurnDamageTaken": {
+            "sum": 0,
+            "n": 200,
+            "mean": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "secondFinalUnspent": {
+            "sum": 321,
+            "n": 200,
+            "mean": 1.605,
+            "interval95": [
+              1.405,
+              1.82
+            ]
+          },
+          "secondTurnMeanUnspent": {
+            "sum": 174.7736710915504,
+            "n": 200,
+            "mean": 0.873868355457752,
+            "interval95": [
+              0.773769841634973,
+              0.9777260103802287
+            ]
+          }
+        },
+        "medianTurns": 13,
+        "p95Turns": 33,
+        "maxTurnsObserved": 49
+      },
+      "C": {
+        "config": {
+          "experiment": "core",
+          "seed": 20261127,
+          "matches": 200,
+          "maxTurns": 60,
+          "first": "random",
+          "mirrored": true,
+          "openingActionBonus": {
+            "first": 0,
+            "second": 0
+          }
+        },
+        "metrics": {
+          "firstWin": {
+            "sum": 100,
+            "n": 200,
+            "mean": 0.5,
+            "interval95": [
+              0.435,
+              0.565
+            ]
+          },
+          "secondWin": {
+            "sum": 100,
+            "n": 200,
+            "mean": 0.5,
+            "interval95": [
+              0.435,
+              0.565
+            ]
+          },
+          "blueWin": {
+            "sum": 98,
+            "n": 200,
+            "mean": 0.49,
+            "interval95": [
+              0.445,
+              0.535
+            ]
+          },
+          "redWin": {
+            "sum": 102,
+            "n": 200,
+            "mean": 0.51,
+            "interval95": [
+              0.465,
+              0.555
+            ]
+          },
+          "blueWinsWhenFirst": {
+            "sum": 49,
+            "n": 100,
+            "mean": 0.49,
+            "interval95": [
+              0.41,
+              0.57
+            ]
+          },
+          "blueWinsWhenSecond": {
+            "sum": 49,
+            "n": 100,
+            "mean": 0.49,
+            "interval95": [
+              0.41,
+              0.57
+            ]
+          },
+          "blueMinusRed": {
+            "sum": -4,
+            "n": 200,
+            "mean": -0.02,
+            "interval95": [
+              -0.11,
+              0.07
+            ]
+          },
+          "draw": {
+            "sum": 0,
+            "n": 200,
+            "mean": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "timeout": {
+            "sum": 0,
+            "n": 200,
+            "mean": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "duration": {
+            "sum": 2952,
+            "n": 200,
+            "mean": 14.76,
+            "interval95": [
+              13.38,
+              16.215
+            ]
+          },
+          "firstOpeningSpend": {
+            "sum": 954,
+            "n": 200,
+            "mean": 4.77,
+            "interval95": [
+              4.69,
+              4.85
+            ]
+          },
+          "firstFirstTurnPlayed": {
+            "sum": 200,
+            "n": 200,
+            "mean": 1,
+            "interval95": [
+              1,
+              1
+            ]
+          },
+          "firstFirstTurnAvailable": {
+            "sum": 246,
+            "n": 200,
+            "mean": 1.23,
+            "interval95": [
+              1.15,
+              1.31
+            ]
+          },
+          "firstFirstTurnSpend": {
+            "sum": 140,
+            "n": 200,
+            "mean": 0.7,
+            "interval95": [
+              0.56,
+              0.85
+            ]
+          },
+          "firstFirstTurnReinforced": {
+            "sum": 94,
+            "n": 200,
+            "mean": 0.47,
+            "interval95": [
+              0.37,
+              0.57
+            ]
+          },
+          "firstFirstDamage": {
+            "sum": 59,
+            "n": 200,
+            "mean": 0.295,
+            "interval95": [
+              0.205,
+              0.385
+            ]
+          },
+          "firstFirstElimination": {
+            "sum": 89,
+            "n": 200,
+            "mean": 0.445,
+            "interval95": [
+              0.37,
+              0.52
+            ]
+          },
+          "firstRoundOneDamage": {
+            "sum": 0,
+            "n": 200,
+            "mean": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "firstOpeningTurnDamage": {
+            "sum": 0,
+            "n": 200,
+            "mean": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "firstOwnTurnDamageTaken": {
+            "sum": 0,
+            "n": 200,
+            "mean": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "firstFinalUnspent": {
+            "sum": 283,
+            "n": 200,
+            "mean": 1.415,
+            "interval95": [
+              1.235,
+              1.6
+            ]
+          },
+          "firstTurnMeanUnspent": {
+            "sum": 147.84961683053785,
+            "n": 200,
+            "mean": 0.7392480841526893,
+            "interval95": [
+              0.6751683637999426,
+              0.8036005507650242
+            ]
+          },
+          "secondOpeningSpend": {
+            "sum": 954,
+            "n": 200,
+            "mean": 4.77,
+            "interval95": [
+              4.69,
+              4.85
+            ]
+          },
+          "secondFirstTurnPlayed": {
+            "sum": 200,
+            "n": 200,
+            "mean": 1,
+            "interval95": [
+              1,
+              1
+            ]
+          },
+          "secondFirstTurnAvailable": {
+            "sum": 246,
+            "n": 200,
+            "mean": 1.23,
+            "interval95": [
+              1.15,
+              1.31
+            ]
+          },
+          "secondFirstTurnSpend": {
+            "sum": 142,
+            "n": 200,
+            "mean": 0.71,
+            "interval95": [
+              0.57,
+              0.86
+            ]
+          },
+          "secondFirstTurnReinforced": {
+            "sum": 92,
+            "n": 200,
+            "mean": 0.46,
+            "interval95": [
+              0.36,
+              0.56
+            ]
+          },
+          "secondFirstDamage": {
+            "sum": 141,
+            "n": 200,
+            "mean": 0.705,
+            "interval95": [
+              0.615,
+              0.795
+            ]
+          },
+          "secondFirstElimination": {
+            "sum": 111,
+            "n": 200,
+            "mean": 0.555,
+            "interval95": [
+              0.48,
+              0.63
+            ]
+          },
+          "secondRoundOneDamage": {
+            "sum": 735,
+            "n": 200,
+            "mean": 3.675,
+            "interval95": [
+              3.145,
+              4.21
+            ]
+          },
+          "secondOpeningTurnDamage": {
+            "sum": 735,
+            "n": 200,
+            "mean": 3.675,
+            "interval95": [
+              3.145,
+              4.21
+            ]
+          },
+          "secondOwnTurnDamageTaken": {
+            "sum": 0,
+            "n": 200,
+            "mean": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "secondFinalUnspent": {
+            "sum": 281,
+            "n": 200,
+            "mean": 1.405,
+            "interval95": [
+              1.225,
+              1.6
+            ]
+          },
+          "secondTurnMeanUnspent": {
+            "sum": 146.84759734163623,
+            "n": 200,
+            "mean": 0.7342379867081812,
+            "interval95": [
+              0.6695750084456605,
+              0.8006800393415381
+            ]
+          }
+        },
+        "medianTurns": 12,
+        "p95Turns": 30,
+        "maxTurnsObserved": 51
+      },
+      "D": {
+        "config": {
+          "experiment": "core",
+          "seed": 20261127,
+          "matches": 200,
+          "maxTurns": 60,
+          "first": "random",
+          "mirrored": true,
+          "openingActionBonus": {
+            "first": 1,
+            "second": 0
+          }
+        },
+        "metrics": {
+          "firstWin": {
+            "sum": 111,
+            "n": 200,
+            "mean": 0.555,
+            "interval95": [
+              0.49,
+              0.62
+            ]
+          },
+          "secondWin": {
+            "sum": 89,
+            "n": 200,
+            "mean": 0.445,
+            "interval95": [
+              0.38,
+              0.51
+            ]
+          },
+          "blueWin": {
+            "sum": 95,
+            "n": 200,
+            "mean": 0.475,
+            "interval95": [
+              0.425,
+              0.525
+            ]
+          },
+          "redWin": {
+            "sum": 105,
+            "n": 200,
+            "mean": 0.525,
+            "interval95": [
+              0.475,
+              0.575
+            ]
+          },
+          "blueWinsWhenFirst": {
+            "sum": 53,
+            "n": 100,
+            "mean": 0.53,
+            "interval95": [
+              0.44,
+              0.62
+            ]
+          },
+          "blueWinsWhenSecond": {
+            "sum": 42,
+            "n": 100,
+            "mean": 0.42,
+            "interval95": [
+              0.34,
+              0.49
+            ]
+          },
+          "blueMinusRed": {
+            "sum": -10,
+            "n": 200,
+            "mean": -0.05,
+            "interval95": [
+              -0.15,
+              0.05
+            ]
+          },
+          "draw": {
+            "sum": 0,
+            "n": 200,
+            "mean": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "timeout": {
+            "sum": 0,
+            "n": 200,
+            "mean": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "duration": {
+            "sum": 3107,
+            "n": 200,
+            "mean": 15.535,
+            "interval95": [
+              14.065,
+              17.12
+            ]
+          },
+          "firstOpeningSpend": {
+            "sum": 954,
+            "n": 200,
+            "mean": 4.77,
+            "interval95": [
+              4.69,
+              4.85
+            ]
+          },
+          "firstFirstTurnPlayed": {
+            "sum": 200,
+            "n": 200,
+            "mean": 1,
+            "interval95": [
+              1,
+              1
+            ]
+          },
+          "firstFirstTurnAvailable": {
+            "sum": 446,
+            "n": 200,
+            "mean": 2.23,
+            "interval95": [
+              2.15,
+              2.31
+            ]
+          },
+          "firstFirstTurnSpend": {
+            "sum": 272,
+            "n": 200,
+            "mean": 1.36,
+            "interval95": [
+              1.14,
+              1.58
+            ]
+          },
+          "firstFirstTurnReinforced": {
+            "sum": 132,
+            "n": 200,
+            "mean": 0.66,
+            "interval95": [
+              0.56,
+              0.76
+            ]
+          },
+          "firstFirstDamage": {
+            "sum": 59,
+            "n": 200,
+            "mean": 0.295,
+            "interval95": [
+              0.205,
+              0.385
+            ]
+          },
+          "firstFirstElimination": {
+            "sum": 85,
+            "n": 200,
+            "mean": 0.425,
+            "interval95": [
+              0.35,
+              0.5
+            ]
+          },
+          "firstRoundOneDamage": {
+            "sum": 0,
+            "n": 200,
+            "mean": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "firstOpeningTurnDamage": {
+            "sum": 0,
+            "n": 200,
+            "mean": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "firstOwnTurnDamageTaken": {
+            "sum": 0,
+            "n": 200,
+            "mean": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "firstFinalUnspent": {
+            "sum": 310,
+            "n": 200,
+            "mean": 1.55,
+            "interval95": [
+              1.34,
+              1.775
+            ]
+          },
+          "firstTurnMeanUnspent": {
+            "sum": 174.92213724023694,
+            "n": 200,
+            "mean": 0.8746106862011847,
+            "interval95": [
+              0.7750280642560052,
+              0.9782027780655876
+            ]
+          },
+          "secondOpeningSpend": {
+            "sum": 954,
+            "n": 200,
+            "mean": 4.77,
+            "interval95": [
+              4.69,
+              4.85
+            ]
+          },
+          "secondFirstTurnPlayed": {
+            "sum": 200,
+            "n": 200,
+            "mean": 1,
+            "interval95": [
+              1,
+              1
+            ]
+          },
+          "secondFirstTurnAvailable": {
+            "sum": 246,
+            "n": 200,
+            "mean": 1.23,
+            "interval95": [
+              1.15,
+              1.31
+            ]
+          },
+          "secondFirstTurnSpend": {
+            "sum": 142,
+            "n": 200,
+            "mean": 0.71,
+            "interval95": [
+              0.57,
+              0.86
+            ]
+          },
+          "secondFirstTurnReinforced": {
+            "sum": 92,
+            "n": 200,
+            "mean": 0.46,
+            "interval95": [
+              0.36,
+              0.56
+            ]
+          },
+          "secondFirstDamage": {
+            "sum": 141,
+            "n": 200,
+            "mean": 0.705,
+            "interval95": [
+              0.615,
+              0.795
+            ]
+          },
+          "secondFirstElimination": {
+            "sum": 115,
+            "n": 200,
+            "mean": 0.575,
+            "interval95": [
+              0.5,
+              0.65
+            ]
+          },
+          "secondRoundOneDamage": {
+            "sum": 732,
+            "n": 200,
+            "mean": 3.66,
+            "interval95": [
+              3.135,
+              4.19
+            ]
+          },
+          "secondOpeningTurnDamage": {
+            "sum": 732,
+            "n": 200,
+            "mean": 3.66,
+            "interval95": [
+              3.135,
+              4.19
+            ]
+          },
+          "secondOwnTurnDamageTaken": {
+            "sum": 0,
+            "n": 200,
+            "mean": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "secondFinalUnspent": {
+            "sum": 273,
+            "n": 200,
+            "mean": 1.365,
+            "interval95": [
+              1.195,
+              1.54
+            ]
+          },
+          "secondTurnMeanUnspent": {
+            "sum": 143.74953908750354,
+            "n": 200,
+            "mean": 0.7187476954375177,
+            "interval95": [
+              0.6544376403824933,
+              0.7826635226658447
+            ]
+          }
+        },
+        "medianTurns": 13,
+        "p95Turns": 35,
+        "maxTurnsObserved": 48
+      }
+    },
+    "paired": {
+      "C-B": {
+        "firstWin": {
+          "sum": 14,
+          "n": 200,
+          "mean": 0.07,
+          "interval95": [
+            0.01,
+            0.13
+          ]
+        },
+        "secondWin": {
+          "sum": -14,
+          "n": 200,
+          "mean": -0.07,
+          "interval95": [
+            -0.13,
+            -0.01
+          ]
+        },
+        "firstRoundOneDamage": {
+          "sum": 0,
+          "n": 200,
+          "mean": 0,
+          "interval95": [
+            0,
+            0
+          ]
+        },
+        "secondRoundOneDamage": {
+          "sum": 0,
+          "n": 200,
+          "mean": 0,
+          "interval95": [
+            0,
+            0
+          ]
+        },
+        "firstFirstTurnReinforced": {
+          "sum": 0,
+          "n": 200,
+          "mean": 0,
+          "interval95": [
+            0,
+            0
+          ]
+        },
+        "secondFirstTurnReinforced": {
+          "sum": -40,
+          "n": 200,
+          "mean": -0.2,
+          "interval95": [
+            -0.27,
+            -0.13
+          ]
+        }
+      },
+      "D-C": {
+        "firstWin": {
+          "sum": 11,
+          "n": 200,
+          "mean": 0.055,
+          "interval95": [
+            -0.015,
+            0.135
+          ]
+        },
+        "secondWin": {
+          "sum": -11,
+          "n": 200,
+          "mean": -0.055,
+          "interval95": [
+            -0.135,
+            0.015
+          ]
+        },
+        "firstRoundOneDamage": {
+          "sum": 0,
+          "n": 200,
+          "mean": 0,
+          "interval95": [
+            0,
+            0
+          ]
+        },
+        "secondRoundOneDamage": {
+          "sum": -3,
+          "n": 200,
+          "mean": -0.015,
+          "interval95": [
+            -0.045,
+            0
+          ]
+        },
+        "firstFirstTurnReinforced": {
+          "sum": 38,
+          "n": 200,
+          "mean": 0.19,
+          "interval95": [
+            0.12,
+            0.26
+          ]
+        },
+        "secondFirstTurnReinforced": {
+          "sum": 0,
+          "n": 200,
+          "mean": 0,
+          "interval95": [
+            0,
+            0
+          ]
+        }
+      },
+      "D-B": {
+        "firstWin": {
+          "sum": 25,
+          "n": 200,
+          "mean": 0.125,
+          "interval95": [
+            0.035,
+            0.22
+          ]
+        },
+        "secondWin": {
+          "sum": -25,
+          "n": 200,
+          "mean": -0.125,
+          "interval95": [
+            -0.22,
+            -0.035
+          ]
+        },
+        "firstRoundOneDamage": {
+          "sum": 0,
+          "n": 200,
+          "mean": 0,
+          "interval95": [
+            0,
+            0
+          ]
+        },
+        "secondRoundOneDamage": {
+          "sum": -3,
+          "n": 200,
+          "mean": -0.015,
+          "interval95": [
+            -0.045,
+            0
+          ]
+        },
+        "firstFirstTurnReinforced": {
+          "sum": 38,
+          "n": 200,
+          "mean": 0.19,
+          "interval95": [
+            0.12,
+            0.26
+          ]
+        },
+        "secondFirstTurnReinforced": {
+          "sum": -40,
+          "n": 200,
+          "mean": -0.2,
+          "interval95": [
+            -0.27,
+            -0.13
+          ]
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "core-old": {
+      "config": {
+        "experiment": "core",
+        "seed": 20261202,
+        "matches": 144,
+        "maxTurns": 60,
+        "first": "random",
+        "mirrored": true,
+        "openingActionBonus": {
+          "first": 0,
+          "second": 1
+        },
+        "traceResources": true
+      },
+      "reference": {
+        "commit": "1eea2bc543320a66e8a5f917a56debc2b56726fc",
+        "side": "both"
+      },
+      "elapsedMs": 37145.36,
+      "totals": {
+        "blueWins": 65,
+        "redWins": 79,
+        "draws": 0,
+        "timeouts": 0
+      },
+      "duration": {
+        "n": 144,
+        "mean": 15.32638888888889,
+        "median": 12,
+        "p95": 34,
+        "max": 47
+      },
+      "resources": {
+        "unspentActionsPerTeamTurn": {
+          "n": 2207,
+          "mean": 0.9537834164023561,
+          "median": 1,
+          "p95": 3,
+          "max": 7
+        },
+        "finalActions": {
+          "n": 288,
+          "mean": 1.5659722222222223,
+          "median": 1,
+          "p95": 3,
+          "max": 7
+        },
+        "unused": {
+          "n": 288,
+          "mean": 4.065972222222222,
+          "median": 4,
+          "p95": 6,
+          "max": 8
+        }
+      },
+      "decisionMs": {
+        "draft": {
+          "n": 72,
+          "mean": 0.3743999999999801,
+          "median": 0.20980000000008658,
+          "p95": 1.0571999999999662,
+          "max": 5.876499999999851
+        },
+        "setup": {
+          "n": 288,
+          "mean": 9.408206944444442,
+          "median": 7.9433500000000095,
+          "p95": 21.81130000000121,
+          "max": 49.04589999999985
+        },
+        "turn": {
+          "n": 2207,
+          "mean": 15.451069823289558,
+          "median": 8.807799999999588,
+          "p95": 48.98869999999988,
+          "max": 122.2684999999999
+        }
+      },
+      "longestQuietStreak": {
+        "n": 144,
+        "mean": 0.8472222222222222,
+        "median": 1,
+        "p95": 2,
+        "max": 4
+      },
+      "qualification": {},
+      "first": {
+        "wins": 53,
+        "matches": 144,
+        "blocks": 36,
+        "rate": 0.3680555555555556,
+        "interval95": [
+          0.3194444444444444,
+          0.4166666666666667
+        ]
+      },
+      "recruitment": {
+        "core-010": {
+          "copies": 236,
+          "opening": 0,
+          "combat": 15,
+          "funded": 42,
+          "legal": 42,
+          "spentBelowCost": 33
+        },
+        "core-015": {
+          "copies": 76,
+          "opening": 0,
+          "combat": 5,
+          "funded": 5,
+          "legal": 5,
+          "spentBelowCost": 0
+        },
+        "core-006": {
+          "copies": 240,
+          "opening": 8,
+          "combat": 34,
+          "funded": 57,
+          "legal": 57,
+          "spentBelowCost": 30
+        },
+        "core-014": {
+          "copies": 40,
+          "opening": 0,
+          "combat": 1,
+          "funded": 7,
+          "legal": 7,
+          "spentBelowCost": 7
+        }
+      },
+      "meanActionsSpentPerCoach": 11.597222222222221
+    },
+    "core-new": {
+      "config": {
+        "experiment": "core",
+        "seed": 20261202,
+        "matches": 144,
+        "maxTurns": 60,
+        "first": "random",
+        "mirrored": true,
+        "openingActionBonus": {
+          "first": 0,
+          "second": 1
+        },
+        "traceResources": true
+      },
+      "elapsedMs": 50990.6159,
+      "totals": {
+        "blueWins": 64,
+        "redWins": 80,
+        "draws": 0,
+        "timeouts": 0
+      },
+      "duration": {
+        "n": 144,
+        "mean": 18.97222222222222,
+        "median": 15,
+        "p95": 41,
+        "max": 51
+      },
+      "resources": {
+        "unspentActionsPerTeamTurn": {
+          "n": 2732,
+          "mean": 1.079428989751098,
+          "median": 1,
+          "p95": 3,
+          "max": 8
+        },
+        "finalActions": {
+          "n": 288,
+          "mean": 1.6527777777777777,
+          "median": 1,
+          "p95": 4,
+          "max": 8
+        },
+        "unused": {
+          "n": 288,
+          "mean": 3.6041666666666665,
+          "median": 4,
+          "p95": 6,
+          "max": 8
+        }
+      },
+      "decisionMs": {
+        "draft": {
+          "n": 72,
+          "mean": 0.608370833333328,
+          "median": 0.20270000000004984,
+          "p95": 3.141099999999824,
+          "max": 8.117799999999988
+        },
+        "setup": {
+          "n": 288,
+          "mean": 9.025017013888812,
+          "median": 7.485249999999269,
+          "p95": 22.816999999999098,
+          "max": 35.91930000000002
+        },
+        "turn": {
+          "n": 2732,
+          "mean": 17.606070058565138,
+          "median": 8.304400000000896,
+          "p95": 64.46720000000005,
+          "max": 174.06620000000112
+        }
+      },
+      "longestQuietStreak": {
+        "n": 144,
+        "mean": 1.0833333333333333,
+        "median": 1,
+        "p95": 3,
+        "max": 6
+      },
+      "qualification": {},
+      "first": {
+        "wins": 62,
+        "matches": 144,
+        "blocks": 36,
+        "rate": 0.4305555555555556,
+        "interval95": [
+          0.3611111111111111,
+          0.5
+        ]
+      },
+      "recruitment": {
+        "core-010": {
+          "copies": 236,
+          "opening": 0,
+          "combat": 50,
+          "funded": 104,
+          "legal": 104,
+          "spentBelowCost": 94
+        },
+        "core-015": {
+          "copies": 76,
+          "opening": 0,
+          "combat": 6,
+          "funded": 7,
+          "legal": 7,
+          "spentBelowCost": 0
+        },
+        "core-006": {
+          "copies": 240,
+          "opening": 8,
+          "combat": 109,
+          "funded": 133,
+          "legal": 133,
+          "spentBelowCost": 51
+        },
+        "core-014": {
+          "copies": 40,
+          "opening": 0,
+          "combat": 7,
+          "funded": 18,
+          "legal": 18,
+          "spentBelowCost": 18
+        }
+      },
+      "meanActionsSpentPerCoach": 13.333333333333334
+    },
+    "cross": {
+      "config": {
+        "experiment": "baseline",
+        "seed": 20261202,
+        "matches": 144,
+        "maxTurns": 60,
+        "first": "random",
+        "mirrored": true,
+        "openingActionBonus": {
+          "first": 0,
+          "second": 1
+        },
+        "traceResources": true,
+        "rosterA": "draft"
+      },
+      "reference": {
+        "commit": "1eea2bc543320a66e8a5f917a56debc2b56726fc",
+        "side": "b"
+      },
+      "elapsedMs": 41896.477,
+      "totals": {
+        "blueWins": 64,
+        "redWins": 80,
+        "draws": 0,
+        "timeouts": 0
+      },
+      "duration": {
+        "n": 144,
+        "mean": 16.15277777777778,
+        "median": 13,
+        "p95": 37,
+        "max": 55
+      },
+      "resources": {
+        "unspentActionsPerTeamTurn": {
+          "n": 2326,
+          "mean": 0.8895098882201203,
+          "median": 1,
+          "p95": 3,
+          "max": 7
+        },
+        "finalActions": {
+          "n": 288,
+          "mean": 1.4861111111111112,
+          "median": 1,
+          "p95": 3,
+          "max": 7
+        },
+        "unused": {
+          "n": 288,
+          "mean": 3.732638888888889,
+          "median": 4,
+          "p95": 6,
+          "max": 7
+        }
+      },
+      "decisionMs": {
+        "draft": {
+          "n": 36,
+          "mean": 0.4641722222222218,
+          "median": 0.24220000000002528,
+          "p95": 1.774499999999989,
+          "max": 3.7117000000000644
+        },
+        "setup": {
+          "n": 288,
+          "mean": 9.183312500000048,
+          "median": 8.205200000000332,
+          "p95": 19.13720000000012,
+          "max": 67.36839999999984
+        },
+        "turn": {
+          "n": 2326,
+          "mean": 16.76500842648324,
+          "median": 9.658299999999826,
+          "p95": 50.80159999999887,
+          "max": 178.48629999999685
+        }
+      },
+      "longestQuietStreak": {
+        "n": 144,
+        "mean": 0.8472222222222222,
+        "median": 1,
+        "p95": 2,
+        "max": 3
+      },
+      "qualification": {},
+      "first": {
+        "wins": 58,
+        "matches": 144,
+        "blocks": 36,
+        "rate": 0.4027777777777778,
+        "interval95": [
+          0.3263888888888889,
+          0.4861111111111111
+        ]
+      },
+      "calibrated": {
+        "wins": 96,
+        "matches": 144,
+        "blocks": 36,
+        "rate": 0.6666666666666666,
+        "interval95": [
+          0.5972222222222222,
+          0.7291666666666666
+        ]
+      },
+      "recruitment": {
+        "core-010": {
+          "copies": 280,
+          "opening": 0,
+          "combat": 27,
+          "funded": 47,
+          "legal": 47,
+          "spentBelowCost": 35
+        },
+        "core-006": {
+          "copies": 232,
+          "opening": 0,
+          "combat": 28,
+          "funded": 34,
+          "legal": 34,
+          "spentBelowCost": 11
+        },
+        "core-015": {
+          "copies": 48,
+          "opening": 0,
+          "combat": 3,
+          "funded": 3,
+          "legal": 3,
+          "spentBelowCost": 0
+        },
+        "core-014": {
+          "copies": 48,
+          "opening": 0,
+          "combat": 2,
+          "funded": 6,
+          "legal": 6,
+          "spentBelowCost": 3
+        }
+      }
+    },
+    "fixed-old": {
+      "config": {
+        "experiment": "core",
+        "seed": 20261202,
+        "matches": 4,
+        "maxTurns": 60,
+        "first": "random",
+        "mirrored": true,
+        "openingActionBonus": {
+          "first": 0,
+          "second": 1
+        },
+        "traceResources": true,
+        "profileA": {
+          "draftingIntelligence": 55,
+          "tacticalIntelligence": 85,
+          "playingStyle": "Balanced"
+        },
+        "profileB": {
+          "draftingIntelligence": 55,
+          "tacticalIntelligence": 55,
+          "playingStyle": "Balanced"
+        },
+        "rosterA": [
+          "core-006",
+          "core-010",
+          "core-014",
+          "core-015",
+          "core-001",
+          "core-002",
+          "core-026",
+          "core-021",
+          "core-022",
+          "core-023"
+        ],
+        "rosterB": "reference"
+      },
+      "reference": {
+        "commit": "1eea2bc543320a66e8a5f917a56debc2b56726fc",
+        "side": "both"
+      },
+      "elapsedMs": 1484.8890000000001,
+      "totals": {
+        "blueWins": 2,
+        "redWins": 2,
+        "draws": 0,
+        "timeouts": 0
+      },
+      "duration": {
+        "n": 4,
+        "mean": 18.5,
+        "median": 16.5,
+        "p95": 25,
+        "max": 25
+      },
+      "resources": {
+        "unspentActionsPerTeamTurn": {
+          "n": 74,
+          "mean": 0.8108108108108109,
+          "median": 1,
+          "p95": 3,
+          "max": 3
+        },
+        "finalActions": {
+          "n": 8,
+          "mean": 1.875,
+          "median": 2,
+          "p95": 3,
+          "max": 3
+        },
+        "unused": {
+          "n": 8,
+          "mean": 2.25,
+          "median": 2.5,
+          "p95": 3,
+          "max": 3
+        }
+      },
+      "decisionMs": {
+        "draft": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "setup": {
+          "n": 8,
+          "mean": 23.827249999999992,
+          "median": 11.174999999999955,
+          "p95": 84.1996999999999,
+          "max": 84.1996999999999
+        },
+        "turn": {
+          "n": 74,
+          "mean": 17.100504054054035,
+          "median": 12.196049999999786,
+          "p95": 50.722099999999955,
+          "max": 66.88210000000026
+        }
+      },
+      "longestQuietStreak": {
+        "n": 4,
+        "mean": 0.5,
+        "median": 0.5,
+        "p95": 1,
+        "max": 1
+      },
+      "qualification": {},
+      "first": {
+        "wins": 2,
+        "matches": 4,
+        "blocks": 1,
+        "rate": 0.5,
+        "interval95": [
+          0.5,
+          0.5
+        ]
+      },
+      "recruitment": {
+        "core-006": {
+          "copies": 4,
+          "opening": 4,
+          "combat": 0,
+          "funded": 0,
+          "legal": 0,
+          "spentBelowCost": 0
+        },
+        "core-010": {
+          "copies": 4,
+          "opening": 0,
+          "combat": 1,
+          "funded": 1,
+          "legal": 1,
+          "spentBelowCost": 0
+        },
+        "core-014": {
+          "copies": 4,
+          "opening": 0,
+          "combat": 0,
+          "funded": 1,
+          "legal": 1,
+          "spentBelowCost": 1
+        },
+        "core-015": {
+          "copies": 4,
+          "opening": 0,
+          "combat": 0,
+          "funded": 0,
+          "legal": 0,
+          "spentBelowCost": 0
+        }
+      },
+      "fixedTraces": [
+        {
+          "block": 0,
+          "blue": "b",
+          "first": "red",
+          "seat": "red",
+          "card": "red-card-0",
+          "definitionId": "core-006",
+          "cost": 4,
+          "affordableTurns": 0,
+          "legalTurns": 0,
+          "deploymentTurn": 0
+        },
+        {
+          "block": 0,
+          "blue": "b",
+          "first": "red",
+          "seat": "red",
+          "card": "red-card-1",
+          "definitionId": "core-010",
+          "cost": 4,
+          "affordableTurns": 0,
+          "legalTurns": 0
+        },
+        {
+          "block": 0,
+          "blue": "b",
+          "first": "red",
+          "seat": "red",
+          "card": "red-card-2",
+          "definitionId": "core-014",
+          "cost": 4,
+          "affordableTurns": 0,
+          "legalTurns": 0
+        },
+        {
+          "block": 0,
+          "blue": "b",
+          "first": "red",
+          "seat": "red",
+          "card": "red-card-3",
+          "definitionId": "core-015",
+          "cost": 5,
+          "affordableTurns": 0,
+          "legalTurns": 0
+        },
+        {
+          "block": 0,
+          "blue": "b",
+          "first": "red",
+          "seat": "red",
+          "firstTurnAvailable": 1,
+          "firstTurnSpent": 1,
+          "firstTurnPlays": [
+            "D1 Defence 8 \u00e2\u2020\u2019 12"
+          ],
+          "turnEndActions": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            2
+          ],
+          "result": "blue"
+        },
+        {
+          "block": 0,
+          "blue": "a",
+          "first": "blue",
+          "seat": "blue",
+          "card": "blue-card-0",
+          "definitionId": "core-006",
+          "cost": 4,
+          "affordableTurns": 0,
+          "legalTurns": 0,
+          "deploymentTurn": 0
+        },
+        {
+          "block": 0,
+          "blue": "a",
+          "first": "blue",
+          "seat": "blue",
+          "card": "blue-card-1",
+          "definitionId": "core-010",
+          "cost": 4,
+          "affordableTurns": 0,
+          "legalTurns": 0
+        },
+        {
+          "block": 0,
+          "blue": "a",
+          "first": "blue",
+          "seat": "blue",
+          "card": "blue-card-2",
+          "definitionId": "core-014",
+          "cost": 4,
+          "affordableTurns": 0,
+          "legalTurns": 0
+        },
+        {
+          "block": 0,
+          "blue": "a",
+          "first": "blue",
+          "seat": "blue",
+          "card": "blue-card-3",
+          "definitionId": "core-015",
+          "cost": 5,
+          "affordableTurns": 0,
+          "legalTurns": 0
+        },
+        {
+          "block": 0,
+          "blue": "a",
+          "first": "blue",
+          "seat": "blue",
+          "firstTurnAvailable": 1,
+          "firstTurnSpent": 1,
+          "firstTurnPlays": [
+            "D12 Defence 8 \u00e2\u2020\u2019 12"
+          ],
+          "turnEndActions": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            2
+          ],
+          "result": "red"
+        },
+        {
+          "block": 0,
+          "blue": "b",
+          "first": "blue",
+          "seat": "red",
+          "card": "red-card-0",
+          "definitionId": "core-006",
+          "cost": 4,
+          "affordableTurns": 0,
+          "legalTurns": 0,
+          "deploymentTurn": 0
+        },
+        {
+          "block": 0,
+          "blue": "b",
+          "first": "blue",
+          "seat": "red",
+          "card": "red-card-1",
+          "definitionId": "core-010",
+          "cost": 4,
+          "affordableTurns": 0,
+          "legalTurns": 0
+        },
+        {
+          "block": 0,
+          "blue": "b",
+          "first": "blue",
+          "seat": "red",
+          "card": "red-card-2",
+          "definitionId": "core-014",
+          "cost": 4,
+          "affordableTurns": 0,
+          "legalTurns": 0
+        },
+        {
+          "block": 0,
+          "blue": "b",
+          "first": "blue",
+          "seat": "red",
+          "card": "red-card-3",
+          "definitionId": "core-015",
+          "cost": 5,
+          "affordableTurns": 0,
+          "legalTurns": 0
+        },
+        {
+          "block": 0,
+          "blue": "b",
+          "first": "blue",
+          "seat": "red",
+          "firstTurnAvailable": 2,
+          "firstTurnSpent": 2,
+          "firstTurnPlays": [
+            "Deploy Spook at C1 \u00c2\u00b7 ready next turn"
+          ],
+          "turnEndActions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            3
+          ],
+          "result": "blue"
+        },
+        {
+          "block": 0,
+          "blue": "a",
+          "first": "red",
+          "seat": "blue",
+          "card": "blue-card-0",
+          "definitionId": "core-006",
+          "cost": 4,
+          "affordableTurns": 0,
+          "legalTurns": 0,
+          "deploymentTurn": 0
+        },
+        {
+          "block": 0,
+          "blue": "a",
+          "first": "red",
+          "seat": "blue",
+          "card": "blue-card-1",
+          "definitionId": "core-010",
+          "cost": 4,
+          "affordableTurns": 1,
+          "legalTurns": 1,
+          "firstLegalTurn": 18,
+          "deploymentTurn": 18
+        },
+        {
+          "block": 0,
+          "blue": "a",
+          "first": "red",
+          "seat": "blue",
+          "card": "blue-card-2",
+          "definitionId": "core-014",
+          "cost": 4,
+          "affordableTurns": 1,
+          "legalTurns": 1,
+          "firstLegalTurn": 18,
+          "spentBelowCost": {
+            "turn": 18,
+            "from": 4,
+            "to": 0,
+            "plays": [
+              "core-010"
+            ]
+          }
+        },
+        {
+          "block": 0,
+          "blue": "a",
+          "first": "red",
+          "seat": "blue",
+          "card": "blue-card-3",
+          "definitionId": "core-015",
+          "cost": 5,
+          "affordableTurns": 0,
+          "legalTurns": 0
+        },
+        {
+          "block": 0,
+          "blue": "a",
+          "first": "red",
+          "seat": "blue",
+          "firstTurnAvailable": 2,
+          "firstTurnSpent": 2,
+          "firstTurnPlays": [
+            "Deploy Spook at C12 \u00c2\u00b7 ready next turn"
+          ],
+          "turnEndActions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            3,
+            0,
+            1,
+            2,
+            3
+          ],
+          "result": "red"
+        }
+      ]
+    },
+    "fixed-new": {
+      "config": {
+        "experiment": "core",
+        "seed": 20261202,
+        "matches": 4,
+        "maxTurns": 60,
+        "first": "random",
+        "mirrored": true,
+        "openingActionBonus": {
+          "first": 0,
+          "second": 1
+        },
+        "traceResources": true,
+        "profileA": {
+          "draftingIntelligence": 55,
+          "tacticalIntelligence": 85,
+          "playingStyle": "Balanced"
+        },
+        "profileB": {
+          "draftingIntelligence": 55,
+          "tacticalIntelligence": 55,
+          "playingStyle": "Balanced"
+        },
+        "rosterA": [
+          "core-006",
+          "core-010",
+          "core-014",
+          "core-015",
+          "core-001",
+          "core-002",
+          "core-026",
+          "core-021",
+          "core-022",
+          "core-023"
+        ],
+        "rosterB": "reference"
+      },
+      "elapsedMs": 1319.8561,
+      "totals": {
+        "blueWins": 1,
+        "redWins": 3,
+        "draws": 0,
+        "timeouts": 0
+      },
+      "duration": {
+        "n": 4,
+        "mean": 19.75,
+        "median": 16.5,
+        "p95": 30,
+        "max": 30
+      },
+      "resources": {
+        "unspentActionsPerTeamTurn": {
+          "n": 79,
+          "mean": 0.9240506329113924,
+          "median": 1,
+          "p95": 3,
+          "max": 4
+        },
+        "finalActions": {
+          "n": 8,
+          "mean": 2,
+          "median": 1.5,
+          "p95": 4,
+          "max": 4
+        },
+        "unused": {
+          "n": 8,
+          "mean": 2.375,
+          "median": 2,
+          "p95": 4,
+          "max": 4
+        }
+      },
+      "decisionMs": {
+        "draft": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "setup": {
+          "n": 8,
+          "mean": 16.276975000000007,
+          "median": 12.105099999999993,
+          "p95": 41.580299999999966,
+          "max": 41.580299999999966
+        },
+        "turn": {
+          "n": 79,
+          "mean": 14.733245569620268,
+          "median": 10.716799999999921,
+          "p95": 41.47919999999999,
+          "max": 54.48199999999997
+        }
+      },
+      "longestQuietStreak": {
+        "n": 4,
+        "mean": 0.5,
+        "median": 0.5,
+        "p95": 1,
+        "max": 1
+      },
+      "qualification": {},
+      "first": {
+        "wins": 1,
+        "matches": 4,
+        "blocks": 1,
+        "rate": 0.25,
+        "interval95": [
+          0.25,
+          0.25
+        ]
+      },
+      "recruitment": {
+        "core-006": {
+          "copies": 4,
+          "opening": 4,
+          "combat": 0,
+          "funded": 0,
+          "legal": 0,
+          "spentBelowCost": 0
+        },
+        "core-010": {
+          "copies": 4,
+          "opening": 0,
+          "combat": 1,
+          "funded": 2,
+          "legal": 2,
+          "spentBelowCost": 1
+        },
+        "core-014": {
+          "copies": 4,
+          "opening": 0,
+          "combat": 0,
+          "funded": 2,
+          "legal": 2,
+          "spentBelowCost": 1
+        },
+        "core-015": {
+          "copies": 4,
+          "opening": 0,
+          "combat": 1,
+          "funded": 1,
+          "legal": 1,
+          "spentBelowCost": 0
+        }
+      },
+      "fixedTraces": [
+        {
+          "block": 0,
+          "blue": "b",
+          "first": "red",
+          "seat": "red",
+          "card": "red-card-0",
+          "definitionId": "core-006",
+          "cost": 4,
+          "affordableTurns": 0,
+          "legalTurns": 0,
+          "deploymentTurn": 0
+        },
+        {
+          "block": 0,
+          "blue": "b",
+          "first": "red",
+          "seat": "red",
+          "card": "red-card-1",
+          "definitionId": "core-010",
+          "cost": 4,
+          "affordableTurns": 0,
+          "legalTurns": 0
+        },
+        {
+          "block": 0,
+          "blue": "b",
+          "first": "red",
+          "seat": "red",
+          "card": "red-card-2",
+          "definitionId": "core-014",
+          "cost": 4,
+          "affordableTurns": 0,
+          "legalTurns": 0
+        },
+        {
+          "block": 0,
+          "blue": "b",
+          "first": "red",
+          "seat": "red",
+          "card": "red-card-3",
+          "definitionId": "core-015",
+          "cost": 5,
+          "affordableTurns": 0,
+          "legalTurns": 0
+        },
+        {
+          "block": 0,
+          "blue": "b",
+          "first": "red",
+          "seat": "red",
+          "firstTurnAvailable": 1,
+          "firstTurnSpent": 1,
+          "firstTurnPlays": [
+            "D1 Defence 24 \u00e2\u2020\u2019 28"
+          ],
+          "turnEndActions": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            2,
+            3
+          ],
+          "result": "blue"
+        },
+        {
+          "block": 0,
+          "blue": "a",
+          "first": "blue",
+          "seat": "blue",
+          "card": "blue-card-0",
+          "definitionId": "core-006",
+          "cost": 4,
+          "affordableTurns": 0,
+          "legalTurns": 0,
+          "deploymentTurn": 0
+        },
+        {
+          "block": 0,
+          "blue": "a",
+          "first": "blue",
+          "seat": "blue",
+          "card": "blue-card-1",
+          "definitionId": "core-010",
+          "cost": 4,
+          "affordableTurns": 0,
+          "legalTurns": 0
+        },
+        {
+          "block": 0,
+          "blue": "a",
+          "first": "blue",
+          "seat": "blue",
+          "card": "blue-card-2",
+          "definitionId": "core-014",
+          "cost": 4,
+          "affordableTurns": 0,
+          "legalTurns": 0
+        },
+        {
+          "block": 0,
+          "blue": "a",
+          "first": "blue",
+          "seat": "blue",
+          "card": "blue-card-3",
+          "definitionId": "core-015",
+          "cost": 5,
+          "affordableTurns": 0,
+          "legalTurns": 0
+        },
+        {
+          "block": 0,
+          "blue": "a",
+          "first": "blue",
+          "seat": "blue",
+          "firstTurnAvailable": 1,
+          "firstTurnSpent": 1,
+          "firstTurnPlays": [
+            "D12 Defence 24 \u00e2\u2020\u2019 28"
+          ],
+          "turnEndActions": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            2,
+            2,
+            3
+          ],
+          "result": "red"
+        },
+        {
+          "block": 0,
+          "blue": "b",
+          "first": "blue",
+          "seat": "red",
+          "card": "red-card-0",
+          "definitionId": "core-006",
+          "cost": 4,
+          "affordableTurns": 0,
+          "legalTurns": 0,
+          "deploymentTurn": 0
+        },
+        {
+          "block": 0,
+          "blue": "b",
+          "first": "blue",
+          "seat": "red",
+          "card": "red-card-1",
+          "definitionId": "core-010",
+          "cost": 4,
+          "affordableTurns": 4,
+          "legalTurns": 4,
+          "firstLegalTurn": 16,
+          "spentBelowCost": {
+            "turn": 16,
+            "from": 4,
+            "to": 3,
+            "plays": [
+              "core-022"
+            ]
+          },
+          "deploymentTurn": 28
+        },
+        {
+          "block": 0,
+          "blue": "b",
+          "first": "blue",
+          "seat": "red",
+          "card": "red-card-2",
+          "definitionId": "core-014",
+          "cost": 4,
+          "affordableTurns": 4,
+          "legalTurns": 4,
+          "firstLegalTurn": 16,
+          "spentBelowCost": {
+            "turn": 16,
+            "from": 4,
+            "to": 3,
+            "plays": [
+              "core-022"
+            ]
+          }
+        },
+        {
+          "block": 0,
+          "blue": "b",
+          "first": "blue",
+          "seat": "red",
+          "card": "red-card-3",
+          "definitionId": "core-015",
+          "cost": 5,
+          "affordableTurns": 1,
+          "legalTurns": 1,
+          "firstLegalTurn": 20,
+          "deploymentTurn": 20
+        },
+        {
+          "block": 0,
+          "blue": "b",
+          "first": "blue",
+          "seat": "red",
+          "firstTurnAvailable": 2,
+          "firstTurnSpent": 2,
+          "firstTurnPlays": [
+            "D1 Defence 24 \u00e2\u2020\u2019 28",
+            "Deploy Runner at C1 \u00c2\u00b7 ready next turn"
+          ],
+          "turnEndActions": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            2,
+            3,
+            3,
+            4,
+            0,
+            1,
+            2,
+            3,
+            0,
+            1
+          ],
+          "result": "red"
+        },
+        {
+          "block": 0,
+          "blue": "a",
+          "first": "red",
+          "seat": "blue",
+          "card": "blue-card-0",
+          "definitionId": "core-006",
+          "cost": 4,
+          "affordableTurns": 0,
+          "legalTurns": 0,
+          "deploymentTurn": 0
+        },
+        {
+          "block": 0,
+          "blue": "a",
+          "first": "red",
+          "seat": "blue",
+          "card": "blue-card-1",
+          "definitionId": "core-010",
+          "cost": 4,
+          "affordableTurns": 1,
+          "legalTurns": 1,
+          "firstLegalTurn": 16
+        },
+        {
+          "block": 0,
+          "blue": "a",
+          "first": "red",
+          "seat": "blue",
+          "card": "blue-card-2",
+          "definitionId": "core-014",
+          "cost": 4,
+          "affordableTurns": 1,
+          "legalTurns": 1,
+          "firstLegalTurn": 16
+        },
+        {
+          "block": 0,
+          "blue": "a",
+          "first": "red",
+          "seat": "blue",
+          "card": "blue-card-3",
+          "definitionId": "core-015",
+          "cost": 5,
+          "affordableTurns": 0,
+          "legalTurns": 0
+        },
+        {
+          "block": 0,
+          "blue": "a",
+          "first": "red",
+          "seat": "blue",
+          "firstTurnAvailable": 2,
+          "firstTurnSpent": 2,
+          "firstTurnPlays": [
+            "D12 Defence 24 \u00e2\u2020\u2019 28",
+            "Deploy Runner at C12 \u00c2\u00b7 ready next turn"
+          ],
+          "turnEndActions": [
+            0,
+            0,
+            1,
+            2,
+            1,
+            2,
+            3,
+            4
+          ],
+          "result": "red"
+        }
+      ]
+    },
+    "tactical-old": {
+      "config": {
+        "experiment": "tactical",
+        "seed": 20261202,
+        "matches": 144,
+        "maxTurns": 60,
+        "first": "random",
+        "mirrored": true,
+        "openingActionBonus": {
+          "first": 0,
+          "second": 1
+        }
+      },
+      "reference": {
+        "commit": "1eea2bc543320a66e8a5f917a56debc2b56726fc",
+        "side": "both"
+      },
+      "elapsedMs": 43926.3914,
+      "totals": {
+        "blueWins": 72,
+        "redWins": 72,
+        "draws": 0,
+        "timeouts": 0
+      },
+      "duration": {
+        "n": 144,
+        "mean": 18.833333333333332,
+        "median": 16,
+        "p95": 43,
+        "max": 50
+      },
+      "resources": {
+        "unspentActionsPerTeamTurn": {
+          "n": 2712,
+          "mean": 0.9893067846607669,
+          "median": 1,
+          "p95": 3,
+          "max": 7
+        },
+        "finalActions": {
+          "n": 288,
+          "mean": 1.8159722222222223,
+          "median": 2,
+          "p95": 4,
+          "max": 7
+        },
+        "unused": {
+          "n": 288,
+          "mean": 3.3402777777777777,
+          "median": 4,
+          "p95": 6,
+          "max": 7
+        }
+      },
+      "decisionMs": {
+        "draft": {
+          "n": 36,
+          "mean": 0.7229666666666693,
+          "median": 0.2905000000000655,
+          "p95": 3.2547000000001844,
+          "max": 3.307900000000018
+        },
+        "setup": {
+          "n": 288,
+          "mean": 10.01205312499993,
+          "median": 9.223799999999756,
+          "p95": 20.4375,
+          "max": 97.44190000000003
+        },
+        "turn": {
+          "n": 2712,
+          "mean": 15.03372883480825,
+          "median": 8.779749999999694,
+          "p95": 46.02220000000125,
+          "max": 85.8643000000011
+        }
+      },
+      "longestQuietStreak": {
+        "n": 144,
+        "mean": 0.9513888888888888,
+        "median": 1,
+        "p95": 2,
+        "max": 4
+      },
+      "qualification": {},
+      "first": {
+        "wins": 48,
+        "matches": 144,
+        "blocks": 36,
+        "rate": 0.3333333333333333,
+        "interval95": [
+          0.24305555555555555,
+          0.4305555555555556
+        ]
+      },
+      "higher": {
+        "wins": 74,
+        "matches": 144,
+        "blocks": 36,
+        "rate": 0.5138888888888888,
+        "interval95": [
+          0.4513888888888889,
+          0.5763888888888888
+        ]
+      },
+      "byPair": {
+        "tactical/25-55": {
+          "wins": 24,
+          "losses": 24,
+          "draws": 0,
+          "timeouts": 0,
+          "entries": 48,
+          "winRate": 0.5,
+          "decisiveWinRate": 0.5
+        },
+        "tactical/55-85": {
+          "wins": 21,
+          "losses": 27,
+          "draws": 0,
+          "timeouts": 0,
+          "entries": 48,
+          "winRate": 0.4375,
+          "decisiveWinRate": 0.4375
+        },
+        "tactical/25-85": {
+          "wins": 29,
+          "losses": 19,
+          "draws": 0,
+          "timeouts": 0,
+          "entries": 48,
+          "winRate": 0.6041666666666666,
+          "decisiveWinRate": 0.6041666666666666
+        }
+      }
+    },
+    "series-old": {
+      "config": {
+        "experiment": "series",
+        "seed": 20261202,
+        "matches": 144,
+        "maxTurns": 60,
+        "first": "random",
+        "mirrored": false,
+        "openingActionBonus": {
+          "first": 0,
+          "second": 1
+        }
+      },
+      "reference": {
+        "commit": "1eea2bc543320a66e8a5f917a56debc2b56726fc",
+        "side": "both"
+      },
+      "elapsedMs": 33104.0082,
+      "totals": {
+        "blueWins": 66,
+        "redWins": 78,
+        "draws": 0,
+        "timeouts": 0
+      },
+      "duration": {
+        "n": 144,
+        "mean": 13.784722222222221,
+        "median": 12,
+        "p95": 28,
+        "max": 50
+      },
+      "resources": {
+        "unspentActionsPerTeamTurn": {
+          "n": 1985,
+          "mean": 0.8267002518891687,
+          "median": 1,
+          "p95": 2,
+          "max": 7
+        },
+        "finalActions": {
+          "n": 288,
+          "mean": 1.3923611111111112,
+          "median": 1,
+          "p95": 3,
+          "max": 7
+        },
+        "unused": {
+          "n": 288,
+          "mean": 4.152777777777778,
+          "median": 4,
+          "p95": 6,
+          "max": 7
+        }
+      },
+      "decisionMs": {
+        "draft": {
+          "n": 162,
+          "mean": 0.42219074074081375,
+          "median": 0.2676499999988664,
+          "p95": 0.6327000000001135,
+          "max": 16.535300000000007
+        },
+        "setup": {
+          "n": 288,
+          "mean": 10.262657291666796,
+          "median": 8.749949999999444,
+          "p95": 26.381199999999808,
+          "max": 68.71730000000002
+        },
+        "turn": {
+          "n": 1985,
+          "mean": 15.041516120906845,
+          "median": 9.144400000001042,
+          "p95": 45.859800000002,
+          "max": 103.1237000000001
+        }
+      },
+      "longestQuietStreak": {
+        "n": 144,
+        "mean": 0.7777777777777778,
+        "median": 1,
+        "p95": 2,
+        "max": 4
+      },
+      "qualification": {
+        "series/25": {
+          "started": 6,
+          "completed": 6,
+          "qualified": 1,
+          "eliminated": 5,
+          "incomplete": 0,
+          "qualificationRate": 0.16666666666666666,
+          "conditionalWilson95": [
+            0.03005258587173032,
+            0.563509436563646
+          ]
+        },
+        "series/55": {
+          "started": 6,
+          "completed": 6,
+          "qualified": 1,
+          "eliminated": 5,
+          "incomplete": 0,
+          "qualificationRate": 0.16666666666666666,
+          "conditionalWilson95": [
+            0.03005258587173032,
+            0.563509436563646
+          ]
+        },
+        "series/85": {
+          "started": 6,
+          "completed": 5,
+          "qualified": 2,
+          "eliminated": 3,
+          "incomplete": 1,
+          "qualificationRate": 0.4,
+          "conditionalWilson95": [
+            0.1176182311592533,
+            0.769280067791163
+          ]
+        }
+      },
+      "first": {
+        "wins": 61,
+        "matches": 144
+      },
+      "series": [
+        {
+          "group": "series/25",
+          "block": 0,
+          "wins": 2,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/55",
+          "block": 1,
+          "wins": 4,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/85",
+          "block": 2,
+          "wins": 1,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/25",
+          "block": 3,
+          "wins": 2,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/55",
+          "block": 4,
+          "wins": 6,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/85",
+          "block": 5,
+          "wins": 8,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/25",
+          "block": 6,
+          "wins": 3,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/55",
+          "block": 7,
+          "wins": 7,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/85",
+          "block": 8,
+          "wins": 10,
+          "losses": 1,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "qualified"
+        },
+        {
+          "group": "series/25",
+          "block": 9,
+          "wins": 10,
+          "losses": 2,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "qualified"
+        },
+        {
+          "group": "series/55",
+          "block": 10,
+          "wins": 3,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/85",
+          "block": 11,
+          "wins": 4,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/25",
+          "block": 12,
+          "wins": 2,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/55",
+          "block": 13,
+          "wins": 5,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/85",
+          "block": 14,
+          "wins": 10,
+          "losses": 2,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "qualified"
+        },
+        {
+          "group": "series/25",
+          "block": 15,
+          "wins": 3,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/55",
+          "block": 16,
+          "wins": 10,
+          "losses": 2,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "qualified"
+        },
+        {
+          "group": "series/85",
+          "block": 17,
+          "wins": 7,
+          "losses": 1,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "incomplete"
+        }
+      ]
+    },
+    "series-new": {
+      "config": {
+        "experiment": "series",
+        "seed": 20261202,
+        "matches": 144,
+        "maxTurns": 60,
+        "first": "random",
+        "mirrored": false,
+        "openingActionBonus": {
+          "first": 0,
+          "second": 1
+        }
+      },
+      "elapsedMs": 48642.9988,
+      "totals": {
+        "blueWins": 68,
+        "redWins": 76,
+        "draws": 0,
+        "timeouts": 0
+      },
+      "duration": {
+        "n": 144,
+        "mean": 16.15972222222222,
+        "median": 14,
+        "p95": 37,
+        "max": 48
+      },
+      "resources": {
+        "unspentActionsPerTeamTurn": {
+          "n": 2327,
+          "mean": 0.9235066609368285,
+          "median": 1,
+          "p95": 3,
+          "max": 6
+        },
+        "finalActions": {
+          "n": 288,
+          "mean": 1.4930555555555556,
+          "median": 1,
+          "p95": 3,
+          "max": 6
+        },
+        "unused": {
+          "n": 288,
+          "mean": 3.763888888888889,
+          "median": 4,
+          "p95": 6,
+          "max": 7
+        }
+      },
+      "decisionMs": {
+        "draft": {
+          "n": 163,
+          "mean": 0.2885067484662739,
+          "median": 0.26450000000477303,
+          "p95": 0.5592999999998938,
+          "max": 2.0148000000000366
+        },
+        "setup": {
+          "n": 288,
+          "mean": 9.45168819444459,
+          "median": 8.629650000000765,
+          "p95": 22.8054000000011,
+          "max": 32.13669999999911
+        },
+        "turn": {
+          "n": 2327,
+          "mean": 19.638449591749,
+          "median": 10.247800000000097,
+          "p95": 68.60170000000016,
+          "max": 235.2536999999993
+        }
+      },
+      "longestQuietStreak": {
+        "n": 144,
+        "mean": 0.7916666666666666,
+        "median": 1,
+        "p95": 2,
+        "max": 3
+      },
+      "qualification": {
+        "series/25": {
+          "started": 7,
+          "completed": 6,
+          "qualified": 0,
+          "eliminated": 6,
+          "incomplete": 1,
+          "qualificationRate": 0,
+          "conditionalWilson95": [
+            0,
+            0.3903430336530645
+          ]
+        },
+        "series/55": {
+          "started": 6,
+          "completed": 6,
+          "qualified": 0,
+          "eliminated": 6,
+          "incomplete": 0,
+          "qualificationRate": 0,
+          "conditionalWilson95": [
+            0,
+            0.3903430336530645
+          ]
+        },
+        "series/85": {
+          "started": 6,
+          "completed": 6,
+          "qualified": 1,
+          "eliminated": 5,
+          "incomplete": 0,
+          "qualificationRate": 0.16666666666666666,
+          "conditionalWilson95": [
+            0.03005258587173032,
+            0.563509436563646
+          ]
+        }
+      },
+      "first": {
+        "wins": 57,
+        "matches": 144
+      },
+      "series": [
+        {
+          "group": "series/25",
+          "block": 0,
+          "wins": 2,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/55",
+          "block": 1,
+          "wins": 3,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/85",
+          "block": 2,
+          "wins": 4,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/25",
+          "block": 3,
+          "wins": 2,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/55",
+          "block": 4,
+          "wins": 7,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/85",
+          "block": 5,
+          "wins": 8,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/25",
+          "block": 6,
+          "wins": 2,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/55",
+          "block": 7,
+          "wins": 9,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/85",
+          "block": 8,
+          "wins": 6,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/25",
+          "block": 9,
+          "wins": 4,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/55",
+          "block": 10,
+          "wins": 5,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/85",
+          "block": 11,
+          "wins": 4,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/25",
+          "block": 12,
+          "wins": 3,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/55",
+          "block": 13,
+          "wins": 5,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/85",
+          "block": 14,
+          "wins": 5,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/25",
+          "block": 15,
+          "wins": 3,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/55",
+          "block": 16,
+          "wins": 7,
+          "losses": 3,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "eliminated"
+        },
+        {
+          "group": "series/85",
+          "block": 17,
+          "wins": 10,
+          "losses": 0,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "qualified"
+        },
+        {
+          "group": "series/25",
+          "block": 18,
+          "wins": 4,
+          "losses": 0,
+          "draws": 0,
+          "timeouts": 0,
+          "status": "incomplete"
+        }
+      ]
+    },
+    "tactical-new": {
+      "config": {
+        "experiment": "tactical",
+        "seed": 20261202,
+        "matches": 144,
+        "maxTurns": 60,
+        "first": "random",
+        "mirrored": true,
+        "openingActionBonus": {
+          "first": 0,
+          "second": 1
+        }
+      },
+      "elapsedMs": 57889.5376,
+      "totals": {
+        "blueWins": 73,
+        "redWins": 71,
+        "draws": 0,
+        "timeouts": 0
+      },
+      "duration": {
+        "n": 144,
+        "mean": 18.4375,
+        "median": 16.5,
+        "p95": 41,
+        "max": 49
+      },
+      "resources": {
+        "unspentActionsPerTeamTurn": {
+          "n": 2655,
+          "mean": 1.0662900188323916,
+          "median": 1,
+          "p95": 3,
+          "max": 8
+        },
+        "finalActions": {
+          "n": 288,
+          "mean": 1.7048611111111112,
+          "median": 1,
+          "p95": 4,
+          "max": 8
+        },
+        "unused": {
+          "n": 288,
+          "mean": 3.4791666666666665,
+          "median": 4,
+          "p95": 6,
+          "max": 7
+        }
+      },
+      "decisionMs": {
+        "draft": {
+          "n": 36,
+          "mean": 0.24975555555555376,
+          "median": 0.17805000000001314,
+          "p95": 0.34739999999999327,
+          "max": 2.1464000000000283
+        },
+        "setup": {
+          "n": 288,
+          "mean": 8.228766319444368,
+          "median": 7.652399999999034,
+          "p95": 17.523300000000745,
+          "max": 24.988300000000038
+        },
+        "turn": {
+          "n": 2655,
+          "mean": 20.850834915254225,
+          "median": 10.150000000001455,
+          "p95": 77.59249999999884,
+          "max": 216.3495000000039
+        }
+      },
+      "longestQuietStreak": {
+        "n": 144,
+        "mean": 0.9166666666666666,
+        "median": 1,
+        "p95": 2,
+        "max": 4
+      },
+      "qualification": {},
+      "first": {
+        "wins": 65,
+        "matches": 144,
+        "blocks": 36,
+        "rate": 0.4513888888888889,
+        "interval95": [
+          0.3541666666666667,
+          0.5486111111111112
+        ]
+      },
+      "higher": {
+        "wins": 81,
+        "matches": 144,
+        "blocks": 36,
+        "rate": 0.5625,
+        "interval95": [
+          0.4791666666666667,
+          0.6458333333333334
+        ]
+      },
+      "byPair": {
+        "tactical/25-55": {
+          "wins": 34,
+          "losses": 14,
+          "draws": 0,
+          "timeouts": 0,
+          "entries": 48,
+          "winRate": 0.7083333333333334,
+          "decisiveWinRate": 0.7083333333333334
+        },
+        "tactical/55-85": {
+          "wins": 21,
+          "losses": 27,
+          "draws": 0,
+          "timeouts": 0,
+          "entries": 48,
+          "winRate": 0.4375,
+          "decisiveWinRate": 0.4375
+        },
+        "tactical/25-85": {
+          "wins": 26,
+          "losses": 22,
+          "draws": 0,
+          "timeouts": 0,
+          "entries": 48,
+          "winRate": 0.5416666666666666,
+          "decisiveWinRate": 0.5416666666666666
+        }
+      }
+    },
+    "core-C": {
+      "config": {
+        "experiment": "core",
+        "seed": 20261202,
+        "matches": 144,
+        "maxTurns": 60,
+        "first": "random",
+        "mirrored": true,
+        "openingActionBonus": {
+          "first": 0,
+          "second": 0
+        }
+      },
+      "elapsedMs": 40880.99939999999,
+      "totals": {
+        "blueWins": 72,
+        "redWins": 72,
+        "draws": 0,
+        "timeouts": 0
+      },
+      "duration": {
+        "n": 144,
+        "mean": 18.444444444444443,
+        "median": 14,
+        "p95": 45,
+        "max": 52
+      },
+      "resources": {
+        "unspentActionsPerTeamTurn": {
+          "n": 2656,
+          "mean": 1.0613704819277108,
+          "median": 1,
+          "p95": 3,
+          "max": 9
+        },
+        "finalActions": {
+          "n": 288,
+          "mean": 1.5833333333333333,
+          "median": 1,
+          "p95": 4,
+          "max": 9
+        },
+        "unused": {
+          "n": 288,
+          "mean": 3.8472222222222223,
+          "median": 4,
+          "p95": 6,
+          "max": 8
+        }
+      },
+      "decisionMs": {
+        "draft": {
+          "n": 72,
+          "mean": 0.1981208333333342,
+          "median": 0.14440000000001874,
+          "p95": 0.2936000000000263,
+          "max": 2.331600000000037
+        },
+        "setup": {
+          "n": 288,
+          "mean": 8.313537500000118,
+          "median": 7.066399999998794,
+          "p95": 20.1916999999994,
+          "max": 29.08730000000287
+        },
+        "turn": {
+          "n": 2656,
+          "mean": 14.429518787650645,
+          "median": 6.6606499999988955,
+          "p95": 50.797799999993,
+          "max": 187.0124999999971
+        }
+      },
+      "longestQuietStreak": {
+        "n": 144,
+        "mean": 1.0208333333333333,
+        "median": 1,
+        "p95": 3,
+        "max": 4
+      },
+      "qualification": {},
+      "first": {
+        "wins": 72,
+        "matches": 144,
+        "blocks": 36,
+        "rate": 0.5,
+        "interval95": [
+          0.4236111111111111,
+          0.5763888888888888
+        ]
+      }
+    },
+    "core-D": {
+      "config": {
+        "experiment": "core",
+        "seed": 20261202,
+        "matches": 144,
+        "maxTurns": 60,
+        "first": "random",
+        "mirrored": true,
+        "openingActionBonus": {
+          "first": 1,
+          "second": 0
+        },
+        "traceResources": true
+      },
+      "elapsedMs": 53969.9055,
+      "totals": {
+        "blueWins": 65,
+        "redWins": 79,
+        "draws": 0,
+        "timeouts": 0
+      },
+      "duration": {
+        "n": 144,
+        "mean": 17.993055555555557,
+        "median": 14,
+        "p95": 44,
+        "max": 59
+      },
+      "resources": {
+        "unspentActionsPerTeamTurn": {
+          "n": 2591,
+          "mean": 1.1119258973369355,
+          "median": 1,
+          "p95": 3,
+          "max": 10
+        },
+        "finalActions": {
+          "n": 288,
+          "mean": 1.7881944444444444,
+          "median": 1,
+          "p95": 5,
+          "max": 10
+        },
+        "unused": {
+          "n": 288,
+          "mean": 3.8333333333333335,
+          "median": 4,
+          "p95": 6,
+          "max": 8
+        }
+      },
+      "decisionMs": {
+        "draft": {
+          "n": 72,
+          "mean": 0.2823111111111132,
+          "median": 0.1793999999999869,
+          "p95": 1.0126000000000204,
+          "max": 2.233400000000074
+        },
+        "setup": {
+          "n": 288,
+          "mean": 10.515623958333473,
+          "median": 8.461700000001201,
+          "p95": 25.43489999999656,
+          "max": 64.60530000000017
+        },
+        "turn": {
+          "n": 2591,
+          "mean": 19.551835237360116,
+          "median": 9.769799999998213,
+          "p95": 69.47570000000269,
+          "max": 217.0525000000016
+        }
+      },
+      "longestQuietStreak": {
+        "n": 144,
+        "mean": 1.0208333333333333,
+        "median": 1,
+        "p95": 3,
+        "max": 7
+      },
+      "qualification": {},
+      "first": {
+        "wins": 87,
+        "matches": 144,
+        "blocks": 36,
+        "rate": 0.6041666666666666,
+        "interval95": [
+          0.5486111111111112,
+          0.6666666666666666
+        ]
+      },
+      "recruitment": {
+        "core-010": {
+          "copies": 236,
+          "opening": 0,
+          "combat": 41,
+          "funded": 94,
+          "legal": 94,
+          "spentBelowCost": 76
+        },
+        "core-015": {
+          "copies": 76,
+          "opening": 0,
+          "combat": 8,
+          "funded": 9,
+          "legal": 9,
+          "spentBelowCost": 1
+        },
+        "core-006": {
+          "copies": 240,
+          "opening": 8,
+          "combat": 95,
+          "funded": 115,
+          "legal": 115,
+          "spentBelowCost": 35
+        },
+        "core-014": {
+          "copies": 40,
+          "opening": 0,
+          "combat": 6,
+          "funded": 16,
+          "legal": 16,
+          "spentBelowCost": 14
+        }
+      }
+    },
+    "tactical-C": {
+      "config": {
+        "experiment": "tactical",
+        "seed": 20261202,
+        "matches": 144,
+        "maxTurns": 60,
+        "first": "random",
+        "mirrored": true,
+        "openingActionBonus": {
+          "first": 0,
+          "second": 0
+        }
+      },
+      "elapsedMs": 52364.1109,
+      "totals": {
+        "blueWins": 67,
+        "redWins": 77,
+        "draws": 0,
+        "timeouts": 0
+      },
+      "duration": {
+        "n": 144,
+        "mean": 18.006944444444443,
+        "median": 15,
+        "p95": 43,
+        "max": 55
+      },
+      "resources": {
+        "unspentActionsPerTeamTurn": {
+          "n": 2593,
+          "mean": 1.0231392209795604,
+          "median": 1,
+          "p95": 3,
+          "max": 9
+        },
+        "finalActions": {
+          "n": 288,
+          "mean": 1.6111111111111112,
+          "median": 1,
+          "p95": 4,
+          "max": 9
+        },
+        "unused": {
+          "n": 288,
+          "mean": 3.71875,
+          "median": 4,
+          "p95": 7,
+          "max": 7
+        }
+      },
+      "decisionMs": {
+        "draft": {
+          "n": 36,
+          "mean": 0.3494805555555571,
+          "median": 0.209699999999998,
+          "p95": 1.9650000000000318,
+          "max": 2.2001999999999953
+        },
+        "setup": {
+          "n": 288,
+          "mean": 8.838850694444524,
+          "median": 8.06025000000136,
+          "p95": 20.45259999999689,
+          "max": 27.384899999997288
+        },
+        "turn": {
+          "n": 2593,
+          "mean": 19.148270034708872,
+          "median": 8.893900000002759,
+          "p95": 68.54380000000128,
+          "max": 250.05200000000332
+        }
+      },
+      "longestQuietStreak": {
+        "n": 144,
+        "mean": 1.0416666666666667,
+        "median": 1,
+        "p95": 3,
+        "max": 4
+      },
+      "qualification": {},
+      "first": {
+        "wins": 83,
+        "matches": 144,
+        "blocks": 36,
+        "rate": 0.5763888888888888,
+        "interval95": [
+          0.4930555555555556,
+          0.6597222222222222
+        ]
+      },
+      "higher": {
+        "wins": 89,
+        "matches": 144,
+        "blocks": 36,
+        "rate": 0.6180555555555556,
+        "interval95": [
+          0.5347222222222222,
+          0.6944444444444444
+        ]
+      },
+      "byPair": {
+        "tactical/25-55": {
+          "wins": 32,
+          "losses": 16,
+          "draws": 0,
+          "timeouts": 0,
+          "entries": 48,
+          "winRate": 0.6666666666666666,
+          "decisiveWinRate": 0.6666666666666666
+        },
+        "tactical/55-85": {
+          "wins": 21,
+          "losses": 27,
+          "draws": 0,
+          "timeouts": 0,
+          "entries": 48,
+          "winRate": 0.4375,
+          "decisiveWinRate": 0.4375
+        },
+        "tactical/25-85": {
+          "wins": 36,
+          "losses": 12,
+          "draws": 0,
+          "timeouts": 0,
+          "entries": 48,
+          "winRate": 0.75,
+          "decisiveWinRate": 0.75
+        }
+      }
+    },
+    "tactical-D": {
+      "config": {
+        "experiment": "tactical",
+        "seed": 20261202,
+        "matches": 144,
+        "maxTurns": 60,
+        "first": "random",
+        "mirrored": true,
+        "openingActionBonus": {
+          "first": 1,
+          "second": 0
+        }
+      },
+      "elapsedMs": 63352.4482,
+      "totals": {
+        "blueWins": 65,
+        "redWins": 79,
+        "draws": 0,
+        "timeouts": 0
+      },
+      "duration": {
+        "n": 144,
+        "mean": 17.96527777777778,
+        "median": 15.5,
+        "p95": 40,
+        "max": 53
+      },
+      "resources": {
+        "unspentActionsPerTeamTurn": {
+          "n": 2587,
+          "mean": 1.0977966756861228,
+          "median": 1,
+          "p95": 3,
+          "max": 10
+        },
+        "finalActions": {
+          "n": 288,
+          "mean": 1.6909722222222223,
+          "median": 1,
+          "p95": 4,
+          "max": 10
+        },
+        "unused": {
+          "n": 288,
+          "mean": 3.6215277777777777,
+          "median": 4,
+          "p95": 6,
+          "max": 8
+        }
+      },
+      "decisionMs": {
+        "draft": {
+          "n": 36,
+          "mean": 0.26852222222224026,
+          "median": 0.1903500000000804,
+          "p95": 0.3898999999998978,
+          "max": 2.2770000000000437
+        },
+        "setup": {
+          "n": 288,
+          "mean": 9.284884027777967,
+          "median": 8.859749999998712,
+          "p95": 17.265400000000227,
+          "max": 68.16290000000004
+        },
+        "turn": {
+          "n": 2587,
+          "mean": 23.3850117124082,
+          "median": 11.409500000001572,
+          "p95": 84.31460000000152,
+          "max": 267.0450999999957
+        }
+      },
+      "longestQuietStreak": {
+        "n": 144,
+        "mean": 0.9513888888888888,
+        "median": 1,
+        "p95": 3,
+        "max": 3
+      },
+      "qualification": {},
+      "first": {
+        "wins": 97,
+        "matches": 144,
+        "blocks": 36,
+        "rate": 0.6736111111111112,
+        "interval95": [
+          0.5833333333333334,
+          0.7569444444444444
+        ]
+      },
+      "higher": {
+        "wins": 91,
+        "matches": 144,
+        "blocks": 36,
+        "rate": 0.6319444444444444,
+        "interval95": [
+          0.5694444444444444,
+          0.7013888888888888
+        ]
+      },
+      "byPair": {
+        "tactical/25-55": {
+          "wins": 31,
+          "losses": 17,
+          "draws": 0,
+          "timeouts": 0,
+          "entries": 48,
+          "winRate": 0.6458333333333334,
+          "decisiveWinRate": 0.6458333333333334
+        },
+        "tactical/55-85": {
+          "wins": 31,
+          "losses": 17,
+          "draws": 0,
+          "timeouts": 0,
+          "entries": 48,
+          "winRate": 0.6458333333333334,
+          "decisiveWinRate": 0.6458333333333334
+        },
+        "tactical/25-85": {
+          "wins": 29,
+          "losses": 19,
+          "draws": 0,
+          "timeouts": 0,
+          "entries": 48,
+          "winRate": 0.6041666666666666,
+          "decisiveWinRate": 0.6041666666666666
+        }
+      }
+    }
+  },
+  "pairedComparisons": {
+    "calibratedFirstDMinusB_Core": {
+      "difference": 0.1736111111111111,
+      "interval95": [
+        0.08333333333333333,
+        0.2638888888888889
+      ],
+      "blocks": 36
+    },
+    "calibratedFirstDMinusB_Tactical": {
+      "difference": 0.2222222222222222,
+      "interval95": [
+        0.09722222222222222,
+        0.3472222222222222
+      ],
+      "blocks": 36
+    },
+    "tacticalHigherNewMinusOld_B": {
+      "difference": 0.04861111111111111,
+      "interval95": [
+        -0.041666666666666664,
+        0.1388888888888889
+      ],
+      "blocks": 36
+    }
+  }
+}

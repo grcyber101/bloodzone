@@ -1,7 +1,7 @@
 import { hasShield } from "./abilities";
 import { aiTuning, directThreat, exchangeValue, type CoachEvaluation } from "./aiEvaluation";
 import { effectiveAttribute, fighterTraits } from "./auras";
-import { cardAllowedInPhase, cardDefinition } from "./cardDefinitions";
+import { ACTIONS, cardAllowedInPhase, cardDefinition } from "./cardDefinitions";
 import { cardTargets, openingView, planCard } from "./cards";
 import { attackTargets, canAttack } from "./combat";
 import { movementDistance, same } from "./config";
@@ -9,10 +9,36 @@ import { movementPaths } from "./movement";
 import { isAvailable } from "./resolve";
 import { isFrozen } from "./statuses";
 import { footprintTiles } from "./terrain";
-import type { Battle, Command, Position, Unit } from "./types";
+import type { Battle, CardInstance, Command, Position, Unit } from "./types";
 
 type CardCommand = Extract<Command, { type: "play-card" }>;
 type CardEffect = ReturnType<typeof cardDefinition>["effect"];
+type Recruit = { instance: CardInstance; cost: number; value: number };
+
+function recruits(hand: CardInstance[], coach: CoachEvaluation): Recruit[] {
+  return hand.flatMap((instance) => {
+    const { effect, cost } = cardDefinition(instance);
+    if (effect.type !== "deploy") return [];
+    const { attack, defence, range, movement } = effect.attributes;
+    const value = attack * 0.6 * coach.offence + defence * 0.16 * coach.protection +
+      range * 0.4 * coach.position + movement * 0.15 +
+      (effect.abilities?.length ?? 0) * 0.4;
+    return [{ instance, cost, value }];
+  });
+}
+
+function reserveForRecruitment(battle: Battle, options: Recruit[], coach: CoachEvaluation) {
+  const { activeTeam } = battle;
+  const { actions, hand } = battle.resources[activeTeam];
+  const tuning = aiTuning.economy;
+  const budget = Math.min(ACTIONS.cap, actions + Math.ceil(coach.skill * tuning.reserveHorizon) * ACTIONS.income);
+  // Extra Actions are only a forecast to ask whether a home tile would be legal
+  // at the saved budget. No projected economy is sent to the resolver.
+  const funded = { ...battle, resources: { ...battle.resources, [activeTeam]: { actions: budget, hand } } };
+  const candidates = options.filter(({ cost, value }) => cost >= tuning.reserveMinCost && cost <= budget && value > cost);
+  candidates.sort((a, b) => (b.value - b.cost) - (a.value - a.cost));
+  return candidates.find(({ instance }) => cardTargets(funded, instance.id).length > 0);
+}
 
 function pressure(battle: Battle, unit: Unit, allies: Unit[]) {
   const { threatOfKO, approachDiscount } = aiTuning.cards.freeze;
@@ -69,7 +95,7 @@ function terrainValue(before: Battle, after: Battle, tiles: Position[], effect: 
     (next.friendly - lanes.friendly) * coach.offence;
 }
 
-export function chooseCardPlay(battle: Battle, coach: CoachEvaluation, deployed = false): CardCommand | undefined {
+export function chooseCardPlay(battle: Battle, coach: CoachEvaluation): CardCommand | undefined {
   const team = battle.activeTeam;
   const visible = openingView(battle, team);
   const { hand, actions } = visible.resources[team];
@@ -78,11 +104,18 @@ export function chooseCardPlay(battle: Battle, coach: CoachEvaluation, deployed 
   const enemies = visible.units.filter((unit) => unit.player !== team);
   const mustDeploy = opening && !allies.length;
   const { economy, cards, thresholds } = aiTuning;
-  const canReinforce = !deployed && (opening || allies.length < economy.deployTarget ||
-    (coach.skill >= thresholds.initiative && actions >= 5 && allies.length <= enemies.length));
-  const lanes = opening ? { friendly: 0, hostile: 0 } : firingValue(visible, team);
+  const investments = recruits(hand, coach);
+  const reserve = !opening && coach.skill >= economy.planningSkill &&
+    allies.length <= Math.max(economy.sizeTarget, enemies.length) ? reserveForRecruitment(visible, investments, coach) : undefined;
   const threatCache = new Map<string, number>();
+  const directThreats = new Map<string, number>();
+  const incoming = (unit: Unit) => {
+    if (!directThreats.has(unit.id)) directThreats.set(unit.id, directThreat(visible, unit));
+    return directThreats.get(unit.id)!;
+  };
+  const lastAllyThreatened = !opening && allies.length === 1 && !hasShield(allies[0]) && incoming(allies[0]) >= allies[0].defence;
   const seen = new Set<string>();
+  let lanes: ReturnType<typeof firingValue> | undefined;
   let best: { command: CardCommand; score: number } | undefined;
 
   for (const instance of hand) {
@@ -91,7 +124,7 @@ export function chooseCardPlay(battle: Battle, coach: CoachEvaluation, deployed 
     seen.add(definition.id);
     const { effect, cost } = definition;
     const isDeploy = effect.type === "deploy";
-    if ((isDeploy && !canReinforce) || (mustDeploy && !isDeploy)) continue;
+    if (mustDeploy && !isDeploy) continue;
     const isTerrain = effect.type === "barricade" || effect.type === "terrain";
     const targets = cardTargets(battle, instance.id);
     const tilesAt = (target: Position) => effect.type === "terrain" ? footprintTiles(effect.definition.footprint, target) : [target];
@@ -112,6 +145,8 @@ export function chooseCardPlay(battle: Battle, coach: CoachEvaluation, deployed 
     }
     const price = cost * (opening ? economy.openingCost : economy.combatCost +
       coach.skill * economy.reserve * Number(actions - cost < economy.reserveBelow));
+    const delay = reserve && reserve.instance.id !== instance.id ? Math.max(0, reserve.cost - actions + cost) -
+      Math.max(0, reserve.cost - actions) : 0;
     for (const target of targets) {
       const occupant = visible.units.find((unit) => same(unit, target));
       const command: CardCommand = { type: "play-card", cardId: instance.id, target };
@@ -127,6 +162,7 @@ export function chooseCardPlay(battle: Battle, coach: CoachEvaluation, deployed 
         if (after.winner === team) return play.command;
         if (after.winner) continue;
         let value = exchangeValue(visible, after, team, coach);
+        let urgent = false;
         if (isDeploy && play.plan.unit) {
           const unit = after.units.find(({ id }) => id === play.plan.unit!.id) ?? play.plan.unit;
           const { attack, range, movement } = fighterTraits(after, unit).attributes;
@@ -153,14 +189,29 @@ export function chooseCardPlay(battle: Battle, coach: CoachEvaluation, deployed 
             (opening ? 0 : proximity * weights.distance);
           if (!opening) value -= directThreat(after, unit) * coach.skill * coach.protection * weights.risk;
           value += Number(!opening && allies.length === 1) * weights.lastAlly;
+          if (opening && coach.skill >= thresholds.initiative) {
+            const investment = investments.find(({ instance: copy }) => copy.id === instance.id);
+            const companion = Math.max(0, ...investments.filter((other) =>
+              other.instance.id !== instance.id && other.cost + cost <= actions).map((other) => other.value));
+            value += coach.skill * ((investment?.value ?? 0) * economy.openingInvestment + companion * economy.openingFollowUp);
+          } else if (!opening) {
+            const crowded = Math.max(0, allies.length - economy.sizeTarget + 1);
+            value -= crowded * economy.rosterPressure + Number(crowded > 0 && allies.length > enemies.length) *
+              economy.aheadPressure * coach.skill;
+            if (reserve?.instance.id === instance.id) value += coach.skill;
+            urgent = lastAllyThreatened;
+          }
         } else if (isTerrain) {
+          lanes ??= opening ? { friendly: 0, hostile: 0 } : firingValue(visible, team);
           value += terrainValue(visible, after, tilesAt(target), effect, allies, enemies, coach, lanes);
+          urgent = lastAllyThreatened && directThreat(after, allies[0]) < allies[0].defence;
         } else if (effect.type === "hostile-status" && occupant) {
           if (isFrozen(occupant)) continue;
           if (!threatCache.has(occupant.id)) threatCache.set(occupant.id, pressure(visible, occupant, allies));
           const danger = threatCache.get(occupant.id)!;
           if (!danger) continue;
           value += danger * (cards.freeze.base + coach.skill * cards.freeze.extra) * coach.protection;
+          urgent = lastAllyThreatened && directThreat(after, allies[0]) < allies[0].defence;
           // Freezing is less useful when the team already has an obvious finishing shot.
           if (coach.skill >= thresholds.initiative && !hasShield(occupant) && allies.some((ally) => isAvailable(visible, ally.id) &&
             canAttack(visible, ally, occupant) && effectiveAttribute(visible, ally, "attack") >= occupant.defence)) value -= cards.freeze.redundant;
@@ -168,16 +219,20 @@ export function chooseCardPlay(battle: Battle, coach: CoachEvaluation, deployed 
           const upgraded = after.units.find(({ id }) => id === occupant.id)!;
           const power = effectiveAttribute(after, upgraded, "attack");
           const attackGain = power - effectiveAttribute(visible, occupant, "attack");
+          const finishingShot = !opening && attackGain > 0 && isAvailable(after, upgraded.id) &&
+            attackTargets(after, upgraded).some((enemy) => !hasShield(enemy) && enemy.defence <= power && enemy.defence > power - attackGain);
+          const threatened = !opening && !hasShield(occupant) && incoming(occupant) >= occupant.defence;
+          const safer = threatened && (upgraded.defence > incoming(occupant) || hasShield(upgraded));
+          urgent = finishingShot || safer;
           value += attackGain * coach.offence * (opening ? 1 : cards.boost.attack) +
-            Number(!opening && attackGain > 0 && isAvailable(after, upgraded.id) &&
-              attackTargets(after, upgraded).some((enemy) => !hasShield(enemy) && enemy.defence <= power &&
-                enemy.defence > power - attackGain)) * (cards.boost.finisher + coach.skill * cards.boost.expertFinisher);
+            Number(finishingShot) * (cards.boost.finisher + coach.skill * cards.boost.expertFinisher) +
+            Number(safer) * economy.survival * coach.protection;
           if (effect.type === "friendly-effect" && effect.payload.type === "status" &&
-            !opening && !directThreat(visible, occupant)) value -= cards.boost.idleShield;
+            !opening && !incoming(occupant)) value -= cards.boost.idleShield;
           if (!opening && upgraded.defence > occupant.defence && isAvailable(after, upgraded.id)) value += cards.boost.readyHealth;
           if (opening) value *= cards.boost.setupFactor;
         }
-        const score = value - price;
+        const score = value - price - (urgent ? 0 : delay * economy.reserveDelay * coach.skill);
         if ((mustDeploy || score > 0) && (!best || score > best.score)) best = { command: play.command, score };
       }
     }

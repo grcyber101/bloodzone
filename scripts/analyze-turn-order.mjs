@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 
 const [output, ...files] = process.argv.slice(2);
-if (!output || files.length !== 4) throw new Error("Usage: node scripts/analyze-turn-order.mjs OUTPUT A.json B.json C.json D.json");
+if (!output || ![3, 4].includes(files.length)) throw new Error("Usage: node scripts/analyze-turn-order.mjs OUTPUT [A.json] B.json C.json D.json");
 const inputs = await Promise.all(files.map(async (path) => JSON.parse(await readFile(path, "utf8"))));
-const labels = ["A", "B", "C", "D"];
-const bonuses = [[0, 2], [0, 1], [0, 0], [1, 0]];
+const labels = files.length === 4 ? ["A", "B", "C", "D"] : ["B", "C", "D"];
+const bonuses = { A: [0, 2], B: [0, 1], C: [0, 0], D: [1, 0] };
 const roles = ["first", "second"];
 const opposite = (team) => team === "blue" ? "red" : "blue";
 const coachData = ({ profile, roster }) => ({ profile, roster });
@@ -15,7 +15,8 @@ const condition = ({ block, blue, first, openingFormation, teams }) => ({
 });
 const withoutBonus = ({ openingActionBonus, ...config }) => config;
 
-const control = inputs[1].records;
+const base = inputs[labels.indexOf("B")];
+const control = base.records;
 const blocks = [...new Set(control.map(({ block }) => block))];
 const blockIndices = blocks.map((block) => control.flatMap((match, index) => match.block === block ? [index] : []));
 for (const indices of blockIndices) {
@@ -24,9 +25,9 @@ for (const indices of blockIndices) {
   for (const index of indices) assert.deepEqual(coachesOf(control[index]), coachesOf(control[indices[0]]));
 }
 for (const [arm, { config, records }] of inputs.entries()) {
-  const [first, second] = bonuses[arm];
+  const [first, second] = bonuses[labels[arm]];
   assert.deepEqual(config.openingActionBonus, { first, second });
-  assert.deepEqual(withoutBonus(config), withoutBonus(inputs[1].config));
+  assert.deepEqual(withoutBonus(config), withoutBonus(base.config));
   assert.equal(config.mirrored, true);
   assert.equal(records.length, control.length);
   assert.equal(records.length, config.matches);
@@ -107,7 +108,8 @@ const arms = Object.fromEntries(inputs.map(({ config, records }, index) => {
     maxTurnsObserved: durations.at(-1) }];
 }));
 
-const paired = Object.fromEntries([["B", "A"], ["C", "B"], ["C", "A"], ["D", "C"], ["D", "B"]].map(([to, from]) => {
+const paired = Object.fromEntries([["B", "A"], ["C", "B"], ["C", "A"], ["D", "C"], ["D", "B"]]
+  .filter(([, from]) => labels.includes(from)).map(([to, from]) => {
   const after = observations[labels.indexOf(to)];
   const before = observations[labels.indexOf(from)];
   const metrics = ["firstWin", "secondWin", "firstRoundOneDamage", "secondRoundOneDamage",

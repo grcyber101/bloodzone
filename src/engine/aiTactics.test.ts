@@ -62,6 +62,20 @@ describe("profiled tactical AI", () => {
     expect(firstShot(cautious)).toMatchObject({ from: { x: 2, y: 4 }, amount: 5 });
   });
 
+  it("makes progress without rushing through a threatened firing lane when no shot is available", () => {
+    const actor = fighter("actor", "blue", 3, 9, { movement: 3, defence: 4 });
+    const sniper = fighter("sniper", "red", 3, 3, { movement: 1, range: 3, attack: 8 });
+    const battle = field([actor, sniper]);
+    const local = playAITurn(battle, coach(0));
+    const cautious = playAITurn(battle, expert);
+    const low = local.state.units.find(({ id }) => id === actor.id)!;
+    const high = cautious.state.units.find(({ id }) => id === actor.id)!;
+    expect(low.y).toBe(6);
+    expect(high.y).toBeGreaterThan(low.y);
+    expect(high.y).toBeLessThan(actor.y);
+    expect(firstShot(cautious)).toBeUndefined();
+  });
+
   it("lets Aggressive accept a modest Counter trade that Defensive avoids", () => {
     const actor = fighter("actor", "blue", 3, 5, { range: 3 });
     const counter = fighter("counter", "red", 1, 5, {
@@ -138,6 +152,68 @@ describe("profiled tactical AI", () => {
 });
 
 describe("Core Set tactical support", () => {
+  it("saves toward a named expensive reinforcement, then deploys it once the earned Action arrives", () => {
+    const ally = fighter("ally", "blue", 3, 9);
+    const enemy = fighter("enemy", "red", 0, 0);
+    const battle = field([ally, enemy], ["core-006", "core-022"], 3);
+    const saving = playAIMatchTurn(battle, expert);
+    expect(saving.state.resources.blue).toEqual(battle.resources.blue);
+    const funded = resolveAction(saving.state, { type: "end-turn" }).state;
+    expect(funded.resources.blue.actions).toBe(4);
+    const reinforced = playAIMatchTurn(funded, expert);
+    expect(reinforced.state.units).toContainEqual(expect.objectContaining({ kind: "core-006", player: "blue", readyRound: 3 }));
+    expect(reinforced.state.resources.blue.actions).toBe(0);
+  });
+
+  it("spends a reserved Action to protect a threatened last Player", () => {
+    const ally = fighter("ally", "blue", 3, 8, { defence: 4 });
+    const enemy = fighter("enemy", "red", 3, 6, { attack: 8, range: 3 });
+    const battle = field([ally, enemy], ["core-010", "core-023"], 3);
+    const result = playAIMatchTurn(battle, expert);
+    expect(hasShield(result.state.units.find(({ id }) => id === ally.id)!)).toBe(true);
+    expect(result.state.resources.blue).toMatchObject({ actions: 2, hand: [{ definitionId: "core-010" }] });
+  });
+
+  it.each(["core-006", "core-010", "core-014", "core-015"] as const)(
+    "considers a funded %s instead of spending Actions on a minor upgrade",
+    (id) => {
+      const battle = field([fighter("ally", "blue", 3, 9), fighter("foe", "red", 0, 0)], [id, "core-022"], 5);
+      const result = playAIMatchTurn(battle, expert);
+      expect(result.events.find(({ kind }) => kind === "card")?.state.units).toContainEqual(expect.objectContaining({ kind: id }));
+    },
+  );
+
+  it("can open with an expensive Player even when cheaper Players could fill two slots", () => {
+    const ids = ["core-015", "core-026", "core-001", ...Array(7).fill("core-024")];
+    const start = createBattle(8, 12, { core: { blue: ids, red: ids } });
+    const plan = playAISetup(start, () => "blue", expert).state;
+    expect(openingView(plan, "blue").units).toMatchObject([{ kind: "core-015" }]);
+  });
+
+  it.each([false, true])("plays a newly legal Medkit %s without reusing an activation", (secondActor) => {
+    const actor = fighter("actor", "blue", 3, 5);
+    const enemy = fighter("counter", "red", 3, 4, {
+      abilities: withAbility({ kind: "counter", trigger: "survived-positive-attack", damage: 3 }),
+    });
+    const extra = secondActor ? [fighter("other", "blue", 6, 5), fighter("foe", "red", 6, 4)] : [];
+    const battle = field([actor, enemy, ...extra], ["core-024"], 1);
+    const turn = playAIMatchTurn(battle, expert);
+    expect(turn).toEqual(playAIMatchTurn(battle, expert));
+    expect(turn.events.filter(({ kind }) => kind === "shot" || kind === "card").map(({ kind }) => kind))
+      .toEqual(secondActor ? ["shot", "card", "shot"] : ["shot", "card"]);
+    expect(turn.state).toMatchObject({ activeTeam: "red", activation: null });
+    expect(turn.state.units.find(({ id }) => id === actor.id)?.defence).toBe(actor.defence);
+  });
+
+  it("can deploy two funded reinforcements and still hand off the turn", () => {
+    const battle = field([fighter("ally", "blue", 3, 9), fighter("foe", "red", 0, 0)], ["core-001", "core-003"], 3);
+    const result = playAIMatchTurn(battle, expert);
+    const deployed = result.state.units.filter(({ readyRound }) => readyRound === 2);
+    expect(deployed.map(({ kind }) => kind).sort()).toEqual(["core-001", "core-003"]);
+    expect(result.state).toMatchObject({ activeTeam: "red", activation: null });
+    assertValidBattle(result.state);
+  });
+
   it("can deploy every Core Set Player as its only opening option", () => {
     for (const card of CORE_SET.filter(({ category }) => category === "Player")) {
       const ids = [card.id, ...Array(9).fill("core-024")];

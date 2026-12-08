@@ -10,7 +10,7 @@
 ## Combat turns
 
 - At the start of a combat turn, gain one Action up to a maximum of ten. The second team gains two on its first combat turn. A round advances after both teams have acted.
-- Spend Actions only on confirmed cards. Cards can be played before or between character activations. Character cards deploy on empty floor in the owning team's home row during setup and combat. Combat reinforcements can activate starting on their team's next turn.
+- Spend Actions only on confirmed cards. Cards can be played before, between or after character activations on the owning Coach's turn. Character cards deploy on empty floor in the owning team's home row during setup and combat. Combat reinforcements can activate starting on their team's next turn.
 - Barricades need empty floor. During setup they can use either of the owning team's two end rows. Specials target friendly characters. Their effects last for the match.
 - Select a ready character, then choose a legal move or **Hold**. Target a legal enemy or **Skip attack**. **Confirm** resolves the activation and starts playback. **Cancel** discards the draft. Each character activates once per team turn.
 - Finish or cancel the preview before switching interactions. End Turn can leave some characters unused. Movement and attacks are free.

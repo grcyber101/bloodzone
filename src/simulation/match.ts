@@ -2,6 +2,7 @@ import { playAIMatchTurn, playAISetup } from "../engine/ai";
 import type { AICoachProfile } from "../engine/aiCoach";
 import { assertValidBattle, createBattle } from "../engine/battle";
 import { cardDefinition } from "../engine/cardDefinitions";
+import { cardTargets } from "../engine/cards";
 import type { CoreCard } from "../engine/coreSet";
 import type { Battle, MatchWinner, OpeningActionBonus, Player, ResolutionEvent } from "../engine/types";
 
@@ -20,7 +21,10 @@ export type MatchSetup = {
   first: Player;
   coaches: Record<CoachSlot, ProfiledRoster>;
 };
-export type MatchPlan = MatchSetup & { maxTurns: number; openingActionBonus?: OpeningActionBonus };
+export type MatchPlan = MatchSetup & { maxTurns: number; openingActionBonus?: OpeningActionBonus; traceResources?: boolean };
+export type SimulationAI = { playAISetup: typeof playAISetup; playAIMatchTurn: typeof playAIMatchTurn };
+export type SimulationControllers = Partial<Record<CoachSlot, SimulationAI>>;
+const currentAI = { playAISetup, playAIMatchTurn };
 type Timing = { stage: "setup" | "turn"; team: Player; milliseconds: number };
 type CombatMilestone = {
   turn: number;
@@ -48,6 +52,15 @@ type TeamRecord = {
   finalActions: number;
   unspentActions: number[];
 };
+type RecruitmentRecord = {
+  definitionId: string;
+  cost: number;
+  affordableTurns: number;
+  legalTurns: number;
+  deploymentTurn?: number;
+  firstLegalTurn?: number;
+  spentBelowCost?: { turn: number; from: number; to: number; plays: string[] };
+};
 export type MatchRecord = MatchPlan & {
   result: MatchWinner | "timeout";
   turns: number;
@@ -64,6 +77,7 @@ export type MatchRecord = MatchPlan & {
   remaining: Record<Player, { fighters: number; defence: number }>;
   teams: Record<Player, TeamRecord>;
   decisions: Timing[];
+  recruitment?: Record<Player, Record<string, RecruitmentRecord>>;
 };
 
 export const seats = ["blue", "red"] as const;
@@ -97,18 +111,19 @@ function boardSignature(state: Battle) {
   });
 }
 
-export function simulateMatch(plan: MatchPlan, clock = () => performance.now()): MatchRecord {
+export function simulateMatch(plan: MatchPlan, clock = () => performance.now(), controllers: SimulationControllers = {}): MatchRecord {
   const { coaches, blue, first, maxTurns } = plan;
   if (!Number.isSafeInteger(maxTurns) || maxTurns < 0) throw new RangeError("Invalid match turn limit.");
   const entrants = { blue: coaches[blue], red: coaches[otherSlot(blue)] };
+  const ai = { blue: controllers[blue] ?? currentAI, red: controllers[otherSlot(blue)] ?? currentAI };
   const start = createBattle(8, 12, { core: { blue: entrants.blue.roster, red: entrants.red.roster } }, plan.openingActionBonus);
   const decisions: Timing[] = [];
   let state = start;
   const step = (stage: Timing["stage"]) => {
     const team = state.activeTeam;
     const begin = clock();
-    const result = stage === "setup" ? playAISetup(state, () => first, entrants[team].profile)
-      : playAIMatchTurn(state, entrants[team].profile);
+    const result = stage === "setup" ? ai[team].playAISetup(state, () => first, entrants[team].profile)
+      : ai[team].playAIMatchTurn(state, entrants[team].profile);
     decisions.push({ stage, team, milliseconds: clock() - begin });
     if (result.error || result.state === state || (stage === "turn" && !result.state.winner &&
       (result.state.activation || result.state.activeTeam === team))) {
@@ -124,6 +139,7 @@ export function simulateMatch(plan: MatchPlan, clock = () => performance.now()):
   if (state.phase === "setup") throw new Error("Both Coaches must finish opening setup.");
 
   const opening = state;
+  const recruitment = plan.traceResources ? recruitmentTrace(start, opening) : undefined;
   const firstRound: RoundTurn[] = [];
   const unspent = { blue: [] as number[], red: [] as number[] };
   let turns = 0;
@@ -138,11 +154,13 @@ export function simulateMatch(plan: MatchPlan, clock = () => performance.now()):
   const signatures = new Map([[boardSignature(state), 0]]);
   while (!state.winner && turns < maxTurns) {
     const team = state.activeTeam;
-    const available = state.resources[team].actions;
+    const preTurn = state;
+    const available = preTurn.resources[team].actions;
     const result = step("turn");
     state = result.state;
     unspent[team].push(state.resources[team].actions);
     turns++;
+    if (recruitment) recordRecruitmentTurn(recruitment[team], preTurn, state, team, turns, result.events);
     const roundTurn: RoundTurn | undefined = turns <= 2 ? {
       team, available, spent: available - state.resources[team].actions, reinforcements: [],
       damageInflicted: { blue: 0, red: 0 }, damageTaken: { blue: 0, red: 0 }, events: result.events.map(traceEvent),
@@ -199,9 +217,46 @@ export function simulateMatch(plan: MatchPlan, clock = () => performance.now()):
   return { ...plan, result: state.winner ?? "timeout", turns, moves, shots, lastDamageTurn, lastChangeTurn, longestQuietStreak, cyclePeriod,
     firstDamage, firstElimination, openingFormation: openingFormation(opening), firstRound,
     remaining: { blue: remaining("blue"), red: remaining("red") },
-    teams: { blue: teamRecord("blue"), red: teamRecord("red") }, decisions };
+    teams: { blue: teamRecord("blue"), red: teamRecord("red") }, decisions, ...(recruitment && { recruitment }) };
 }
 
 function affectsProgress(event: ResolutionEvent) {
   return event.kind === "card" || event.kind === "knockout" || !!event.damage?.actual || !!event.damage?.absorbed;
+}
+
+function recruitmentTrace(start: Battle, revealed: Battle) {
+  const traces = (team: Player): Record<string, RecruitmentRecord> => {
+    const deployed = new Set(consumedCards(start, revealed, team).map(({ id }) => id));
+    return Object.fromEntries(start.resources[team].hand.flatMap((card) => {
+      const { cost, effect } = cardDefinition(card);
+      return effect.type === "deploy" && cost >= 4 ? [[card.id, {
+        definitionId: card.definitionId, cost, affordableTurns: 0, legalTurns: 0,
+        ...(deployed.has(card.id) && { deploymentTurn: 0 }),
+      }]] : [];
+    }));
+  };
+  return { blue: traces("blue"), red: traces("red") };
+}
+
+function recordRecruitmentTurn(trace: Record<string, RecruitmentRecord>, before: Battle, after: Battle,
+  team: Player, turn: number, events: ResolutionEvent[]) {
+  const { actions, hand } = before.resources[team];
+  const played = consumedCards(before, after, team);
+  const meaningfulFrames = events.filter(({ state }) => state.phase === "combat" && state.activeTeam === team && !state.activation);
+  for (const { id } of hand) {
+    const entry = trace[id];
+    if (!entry || actions < entry.cost) continue;
+    entry.affordableTurns++;
+    const deployed = played.some((card) => card.id === id);
+    const legal = deployed || cardTargets(before, id).length > 0 ||
+      meaningfulFrames.some(({ state }) => state.resources[team].actions >= entry.cost && cardTargets(state, id).length > 0);
+    if (legal) {
+      entry.legalTurns++;
+      entry.firstLegalTurn ??= turn;
+    }
+    if (deployed) entry.deploymentTurn = turn;
+    else if (legal && after.resources[team].actions < entry.cost && played.length) {
+      entry.spentBelowCost ??= { turn, from: actions, to: after.resources[team].actions, plays: played.map(({ definitionId }) => definitionId) };
+    }
+  }
 }

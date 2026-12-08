@@ -2,7 +2,7 @@ import { createAICoachProfile, draftRoster, type AICoachProfile, type AIPlayingS
 import { validateCoreDeck } from "../engine/coreSet";
 import { otherTeam } from "../engine/config";
 import type { OpeningActionBonus, Player } from "../engine/types";
-import { otherSlot, simulateMatch, type MatchRecord, type MatchSetup, type ProfiledRoster } from "./match";
+import { otherSlot, simulateMatch, type MatchRecord, type MatchSetup, type ProfiledRoster, type SimulationControllers } from "./match";
 import { summarize } from "./metrics";
 
 export const experiments = ["baseline", "drafting", "tactical", "styles", "core", "series"] as const;
@@ -17,6 +17,7 @@ export type SimulationConfig = {
   mirrored: boolean;
   first: Player | "random";
   openingActionBonus?: OpeningActionBonus;
+  traceResources?: boolean;
   profileA?: Partial<AICoachProfile>;
   profileB?: Partial<AICoachProfile>;
   rosterA?: RosterChoice;
@@ -135,7 +136,7 @@ export function scheduledMatches(config: SimulationConfig, clock = () => perform
   }).flat();
 }
 
-function simulateSeries(config: SimulationConfig, records: MatchRecord[], clock: () => number) {
+function simulateSeries(config: SimulationConfig, records: MatchRecord[], clock: () => number, controllers: SimulationControllers) {
   const series: SeriesRecord[] = [];
   for (let block = 0; records.length < config.matches; block++) {
     const skill = config.profileA ? middle.tacticalIntelligence : [25, 55, 85][block % 3];
@@ -152,7 +153,7 @@ function simulateSeries(config: SimulationConfig, records: MatchRecord[], clock:
       const blue = roll() < 0.5 ? "a" : "b";
       const first = config.first !== "random" ? config.first : roll() < 0.5 ? "blue" : "red";
       const match = simulateMatch({ maxTurns: config.maxTurns, openingActionBonus: config.openingActionBonus,
-        block, group, blue, first, coaches: { a: subject, b: opponent } }, clock);
+        traceResources: config.traceResources, block, group, blue, first, coaches: { a: subject, b: opponent } }, clock, controllers);
       records.push(match);
       if (match.result === "timeout") result.timeouts++;
       else if (match.result === "draw") result.draws++;
@@ -167,7 +168,7 @@ function simulateSeries(config: SimulationConfig, records: MatchRecord[], clock:
   return series;
 }
 
-export function runExperiment(config: SimulationConfig, clock = () => performance.now()) {
+export function runExperiment(config: SimulationConfig, clock = () => performance.now(), controllers: SimulationControllers = {}) {
   if (!Number.isSafeInteger(config.seed) || config.seed < 0 || config.seed > 0xffffffff) throw new Error("Seed must be an unsigned 32-bit integer.");
   if (!Number.isSafeInteger(config.matches) || config.matches < 1) throw new Error("Match budget must be a positive integer.");
   if (!Number.isSafeInteger(config.maxTurns) || config.maxTurns < 0) throw new Error("Invalid match turn limit.");
@@ -183,10 +184,10 @@ export function runExperiment(config: SimulationConfig, clock = () => performanc
     if (roster && typeof roster !== "string" && !validateCoreDeck(roster).valid) throw new Error("Invalid fixed Core Set roster.");
   }
   const records: MatchRecord[] = [];
-  const series = config.experiment === "series" ? simulateSeries(config, records, clock) : [];
+  const series = config.experiment === "series" ? simulateSeries(config, records, clock, controllers) : [];
   if (config.experiment !== "series") {
     for (const match of scheduledMatches(config, clock)) records.push(simulateMatch({ ...match, maxTurns: config.maxTurns,
-      openingActionBonus: config.openingActionBonus }, clock));
+      openingActionBonus: config.openingActionBonus, traceResources: config.traceResources }, clock, controllers));
   }
   return { version: 1, config, records, series, summary: summarize(records, series) };
 }

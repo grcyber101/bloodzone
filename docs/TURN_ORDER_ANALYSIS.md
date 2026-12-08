@@ -1,10 +1,12 @@
 # BLOODZONE turn-order balance investigation
 
+This is the original comparison against the production rule, B. The [fresh-seed calibration](AI_CALIBRATION.md) retained B after measuring how the new AI policy changed the initiative balance.
+
 Removing the production second-Coach bonus improved first-Coach wins from **37.5% to 45.0%** in 200 matched games per configuration. The paired gain was **7.5 percentage points** (95% interval **1.5 to 13.5**). The second Coach still dealt first damage in **78.5%** of games with equal income. Both opening Actions and the opportunity to respond to the first advance contributed to the observed advantage. The Action bonus explained more of the win-rate gap in this sample. The response opportunity dominated the opening exchange.
 
 ## Configuration and method
 
-The [baseline](BALANCE_BASELINE.md) found 33.2% first-Coach wins across 840 mirrored games from several presets. The [production rules](../README.md) grant the second Coach **two Actions total** on its first combat turn, consisting of one normal Action and one bonus Action. Configuration B reproduces those rules. Configuration A tests the requested two-Action bonus, which gives the second Coach three Actions of first-turn income. All arms keep five Actions for private deployment, normal income of one per team turn, carry-over and a cap of ten.
+The [baseline](BALANCE_BASELINE.md) found 33.2% first-Coach wins across 840 mirrored games from several presets. The production rules at the time granted the second Coach **two Actions total** on its first combat turn, consisting of one normal Action and one bonus Action. Configuration B reproduces those rules. Configuration A tests the requested two-Action bonus, which gives the second Coach three Actions of first-turn income. All arms keep five Actions for private deployment, normal income of one per team turn, carry-over and a cap of ten.
 
 | Arm | Bonus to first Coach | Bonus to second Coach | First combat turn income, first / second |
 | --- | ---: | ---: | ---: |
@@ -66,7 +68,7 @@ Block numbers are zero-based. Coach slots `a` and `b` identify the same drafted 
 
 In the production comparison, eliminating the bonus removed 7.5 points of the observed 12.5-point first-Coach shortfall from parity. The remaining five-point shortfall in C is compatible with parity at this sample size. The early tactical asymmetry is clearer. The Coach moving second can target the first advance while the opening distance prevents the first Coach from dealing damage. The second-Coach bonus substantially increased immediate reinforcement from 48% to 57% in B (paired increase 4–16 points). Earlier reinforcement and carried Actions changed later exchanges while the first-round damage stayed fixed in A–C. The traces show plausible pathways through card affordability and timing. They do not estimate the separate share of wins attributable to each card choice.
 
-**Take D (+1 first, +0 second) forward for confirmation before any production change.** It was closest to parity and improved first-Coach wins by 14.5 points relative to B in paired games. C is also compatible with parity and is a useful comparator for confirmation. D could modestly favour either Coach within its interval. Production continues to use B.
+**The original recommendation was to take D (+1 first, +0 second) forward for confirmation.** It was closest to parity and improved first-Coach wins by 14.5 points relative to B in paired games. C was also compatible with parity and served as a comparator for confirmation. D could modestly favour either Coach within its interval.
 
 The opening planners, deterministic movement and retaliation estimates belong to this AI and arena. A human opener might delay or contest the first approach differently. The experiment samples one arena, one Core Set draft distribution and 50 independent roster pairs, partly reused from the original study. It cannot establish the precise parity point on fresh seeds or distinguish all interactions among initiative, roster and skill. No sampled match drew or timed out. Those zero counts do not establish that either outcome is impossible. Fresh roster blocks and human games with slower or more defensive openings would help confirm the recommendation.
 

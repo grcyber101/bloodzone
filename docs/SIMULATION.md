@@ -49,4 +49,15 @@ node scripts/simulate.mjs --experiment core --seed 7781 --matches 200 --opening-
 node scripts/analyze-turn-order.mjs turn-order-7781.json A.json B.json C.json D.json
 ```
 
-See the [turn-order analysis](TURN_ORDER_ANALYSIS.md) for results and trace examples.
+See the [turn-order analysis](TURN_ORDER_ANALYSIS.md) for the original results and trace examples. Reproducing those results requires the AI from that revision, and the analyzer also accepts just B, C and D.
+
+## Comparing AI revisions
+
+Use `--reference-root` with a trusted local BLOODZONE worktree at the reference commit. The simulator loads that revision's opening and combat controllers for slot B by default. `--reference-side both` runs both slots with the reference AI. Supply an explicit `--opening-bonus` and keep other flags and seeds fixed. Use compatible engine revisions. The export records the reference commit and slots.
+
+```powershell
+git worktree add --detach ../BLOODZONE-reference 1eea2bc
+node scripts/simulate.mjs --experiment baseline --seed 20261202 --matches 144 --roster-a draft --opening-bonus 0,1 --reference-root ../BLOODZONE-reference --resource-trace --output comparison.json
+```
+
+The optional `--resource-trace` follows individual Player cards costing at least four Actions. It records combat turns when the copy was affordable, turns with an observed legal deployment, actual deployment timing and the first eligible turn where other card spending left it unaffordable. Observation occurs at turn start and at recorded resolution frames with no active activation. A legal opportunity records what was possible, not whether deploying was tactically advisable.
