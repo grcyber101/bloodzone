@@ -1562,6 +1562,20 @@ h3 {
 }
 .draft-series-confirm { margin-block-start: 6px; }
 .draft-series-confirm button:last-child { border-color: #e86b83; }
+.series-save-retry {
+  position: fixed;
+  inset: auto 8px max(10px, env(safe-area-inset-bottom));
+  z-index: 12;
+  max-width: 360px;
+  margin-inline: auto;
+  padding: 8px;
+  border: 1px solid #e86b83;
+  background: #251825;
+  color: #fff1e4;
+  text-align: center;
+}
+.series-save-retry p { margin: 0 0 6px; }
+.series-save-retry button { margin-inline: 3px; padding-inline: 8px; }
 .draft-board:has(.draft-series-overview) {
   background: radial-gradient(ellipse at center, #160e1bc0, transparent 80%);
 }

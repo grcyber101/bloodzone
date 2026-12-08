@@ -1,10 +1,16 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { playAIMatchTurn, playAISetup } from "../../engine/ai";
+import { prepareSeriesMatch } from "../../engine/draftSeries";
+import { finishCombat } from "../../engine/effects";
+import { resolveAction } from "../../engine/resolve";
+import type { MatchWinner, Player } from "../../engine/types";
 import { DraftNight } from "./DraftNight";
 import { createDraftNightSession } from "./draftNightSession";
 import { createDraftSeriesStorage } from "./draftSeriesStorage";
 
 const zero = () => 0;
+const random = { profile: zero, offers: zero, selections: zero };
 
 function fixture() {
   let raw: string | null = null;
@@ -36,6 +42,27 @@ function draftRoster(session: Session) {
   }
 }
 
+function planOpening(session: Session, first: Player = "blue") {
+  const { arena, profile } = session.openMatch(random)!;
+  const initial = arena.battle;
+  const placed = resolveAction(initial, { type: "play-card", cardId: initial.resources.blue.hand[0].id,
+    target: { x: 3, y: 11 } }).state;
+  expect(session.commitBattle(arena, initial, placed)).toBe(true);
+  const locked = resolveAction(placed, { type: "commit-setup" }).state;
+  expect(session.commitBattle(arena, placed, locked)).toBe(true);
+  const revealed = playAISetup(locked, () => first, profile).state;
+  expect(session.commitBattle(arena, locked, revealed)).toBe(true);
+  return { arena, revealed };
+}
+
+function finish(session: Session, winner: MatchWinner) {
+  const { arena, revealed } = planOpening(session);
+  const result = finishCombat({ ...revealed, units: revealed.units.filter((unit) => unit.player === winner) });
+  expect(session.commitBattle(arena, revealed, result)).toBe(true);
+  expect(session.commitBattle(arena, revealed, result)).toBe(false);
+  return arena.matchId;
+}
+
 describe("Draft Series storage and navigation", () => {
   it("saves each selection and restores the exact offer without rolling again", () => {
     const saved = fixture();
@@ -51,24 +78,31 @@ describe("Draft Series storage and navigation", () => {
       expect(restored.getSnapshot()).toEqual(session.getSnapshot());
       expect(nextRandom).not.toHaveBeenCalled();
     }
-    expect(JSON.parse(saved.raw()!).version).toBe(1);
+    expect(JSON.parse(saved.raw()!).version).toBe(2);
   });
 
   it("resumes the overview from the locked save, including a prepared opponent and recorded results", () => {
     const saved = fixture();
     const first = saved.session();
     draftRoster(first);
-    const prepared = first.prepareMatch({ profile: zero, offers: zero, selections: zero })!;
+    const matchId = finish(first, "draw");
     const resumed = saved.session();
-    expect(resumed.getSnapshot().series?.currentMatch).toEqual(prepared);
-    expect(resumed.recordResult(prepared.id, { phase: "complete", winner: "draw" })).toBe(true);
-    expect(resumed.recordResult(prepared.id, { phase: "complete", winner: "draw" })).toBe(false);
+    expect(resumed.getSnapshot()).toMatchObject({ arena: null, resultId: matchId,
+      series: { currentMatch: null, draws: 1, history: [{ id: matchId, result: "draw" }] } });
+    expect(resumed.openMatch(random)).toBeUndefined();
     first.open();
     const markup = renderToStaticMarkup(<DraftNight session={first} onExit={() => {}} />);
     expect(markup).toContain('aria-label="Draft Series"');
     expect(markup).toContain("<dt>Draws</dt><dd>1</dd>");
     expect(markup).toContain('aria-label="Main menu"');
+    expect(markup).toContain("Continue to Draft Series");
     expect(markup.match(/Inspect drafted pick \d+,/g)).toHaveLength(10);
+    expect(resumed.acknowledgeResult(matchId)).toBe(true);
+    const next = saved.session().openMatch(random)!;
+    expect(next.arena.matchId).not.toBe(matchId);
+    expect(next.arena.battle).toMatchObject({ phase: "setup", units: [], winner: null });
+    expect(next.arena.battle.resources.blue.hand).toHaveLength(10);
+    expect(next.arena.battle.resources.red.hand).toHaveLength(10);
   });
 
   it("blocks silent replacement of corrupt and newer saves", () => {
@@ -76,12 +110,12 @@ describe("Draft Series storage and navigation", () => {
     saved.replace("{");
     const corrupt = saved.session();
     corrupt.start();
-    expect(corrupt.getSnapshot()).toEqual({ series: null, notice: "corrupt" });
+    expect(corrupt.getSnapshot()).toMatchObject({ series: null, notice: "corrupt" });
     expect(saved.raw()).toBe("{");
     expect(corrupt.resetCorruptSave()).toBe(true);
     corrupt.start();
     expect(corrupt.getSnapshot().series?.status).toBe("drafting");
-    const future = '{"version":2,"series":{}}';
+    const future = '{"version":3,"series":{}}';
     saved.replace(future);
     const newer = saved.session();
     newer.start();
@@ -137,8 +171,7 @@ describe("Draft Series storage and navigation", () => {
     const session = saved.session();
     draftRoster(session);
     for (let match = 0; match < 10; match++) {
-      const fixture = session.prepareMatch({ profile: zero, offers: zero, selections: zero })!;
-      expect(session.recordResult(fixture.id, { phase: "complete", winner: "blue" })).toBe(true);
+      expect(session.acknowledgeResult(finish(session, "blue"))).toBe(true);
     }
     const resumed = saved.session();
     resumed.open();
@@ -148,5 +181,87 @@ describe("Draft Series storage and navigation", () => {
     expect(markup).toContain("Registration pending.");
     expect(markup).not.toContain("Disband team");
     expect(markup).not.toContain("Next Match");
+  });
+
+  it("migrates a version 1 draft and prepared fixture without changing offers or rolling a new opponent", () => {
+    const saved = fixture();
+    const first = saved.session();
+    first.start();
+    const draft = first.getSnapshot().series!;
+    saved.replace(JSON.stringify({ version: 1, series: draft }));
+    const resumed = saved.session();
+    expect(resumed.getSnapshot().series).toEqual(draft);
+    for (let i = 0; i < 10; i++) {
+      const shown = resumed.getDraft()!;
+      resumed.pick(shown, shown.offer![0]);
+    }
+    expect(JSON.parse(saved.raw()!).version).toBe(2);
+    const prepared = prepareSeriesMatch(resumed.getSnapshot().series!, "legacy-match", 43, random)!;
+    saved.replace(JSON.stringify({ version: 1, series: prepared }));
+    const neverRoll = vi.fn(zero);
+    const next = saved.session().openMatch({ profile: neverRoll, offers: neverRoll, selections: neverRoll })!;
+    expect(neverRoll).not.toHaveBeenCalled();
+    expect(next.arena.matchId).toBe("legacy-match");
+    expect(next.arena.battle.resources.red.hand.map(({ definitionId }) => definitionId)).toEqual(prepared.currentMatch?.opponent.roster);
+  });
+
+  it("restores exact setup and combat checkpoints and applies an AI turn only from its saved starting state", () => {
+    const saved = fixture();
+    const original = saved.session();
+    draftRoster(original);
+    const { arena, profile } = original.openMatch(random)!;
+    const planned = resolveAction(arena.battle, { type: "play-card", cardId: arena.battle.resources.blue.hand[0].id,
+      target: { x: 3, y: 11 } }).state;
+    expect(original.commitBattle(arena, arena.battle, planned)).toBe(true);
+    const resumed = saved.session();
+    const opening = resumed.openMatch(random)!.arena;
+    expect(opening.battle).toEqual(planned);
+    const locked = resolveAction(opening.battle, { type: "commit-setup" }).state;
+    expect(resumed.commitBattle(opening, opening.battle, locked)).toBe(true);
+    const revealSession = saved.session();
+    const aiSetup = revealSession.openMatch(random)!.arena;
+    const revealed = playAISetup(aiSetup.battle, () => "red", profile).state;
+    expect(revealSession.commitBattle(aiSetup, aiSetup.battle, revealed)).toBe(true);
+    const combatSession = saved.session();
+    const combat = combatSession.openMatch(random)!.arena;
+    expect(combat.battle).toEqual(revealed);
+    expect(combat.battle.firstTeam).toBe("red");
+    const turn = playAIMatchTurn(combat.battle, profile).state;
+    expect(combatSession.commitBattle({ ...combat, matchId: "wrong" }, combat.battle, turn)).toBe(false);
+    expect(combatSession.commitBattle(combat, combat.battle, turn)).toBe(true);
+    expect(combatSession.commitBattle(combat, combat.battle, turn)).toBe(false);
+    expect(saved.session().openMatch(random)!.arena.battle).toEqual(JSON.parse(JSON.stringify(turn)));
+  });
+
+  it("keeps a damaged arena snapshot explicit and never replaces it with a fresh battle", () => {
+    const saved = fixture();
+    const session = saved.session();
+    draftRoster(session);
+    session.openMatch(random);
+    const data = JSON.parse(saved.raw()!);
+    data.arena.matchId = "different";
+    saved.replace(JSON.stringify(data));
+    const restored = saved.session();
+    expect(restored.getSnapshot().arenaIssue).toBe(true);
+    expect(restored.openMatch(random)).toBeUndefined();
+    expect(JSON.parse(saved.raw()!).arena.matchId).toBe("different");
+    const view = renderToStaticMarkup(<DraftNight session={restored} onExit={() => {}} onNextMatch={() => {}} />);
+    expect(view).toContain("The saved arena cannot be restored.");
+  });
+
+  it("keeps the previous checkpoint when an arena write fails and commits a result on retry", () => {
+    const saved = fixture();
+    const session = saved.session();
+    draftRoster(session);
+    const { arena, revealed } = planOpening(session);
+    const won = finishCombat({ ...revealed, units: revealed.units.filter(({ player }) => player === "blue") });
+    saved.fail(true);
+    expect(session.commitBattle(arena, revealed, won)).toBe(false);
+    const restored = saved.session().getSnapshot();
+    expect(restored.arena?.battle).toEqual(revealed);
+    expect(restored.series?.victories).toBe(0);
+    saved.fail(false);
+    expect(session.commitBattle(arena, revealed, won)).toBe(true);
+    expect(saved.session().getSnapshot()).toMatchObject({ arena: null, resultId: arena.matchId, series: { victories: 1 } });
   });
 });

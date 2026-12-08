@@ -63,7 +63,7 @@ function updateCompactCard(fighter: ReturnType<typeof compactCard>, unit: Unit, 
   if (chargeReady) drawStatusSymbol(g, "charge", 0, -15, color.ready);
 }
 
-export async function createMatchScene(host: HTMLElement) {
+export async function createMatchScene(host: HTMLElement, development: boolean) {
   const [textures, surroundings, floor] = await Promise.all([loadCardTextures(), loadArenaEnvironment(), loadArenaFloor()]);
   const app = new Application();
   try {
@@ -124,7 +124,7 @@ export async function createMatchScene(host: HTMLElement) {
   let inView = false;
   let floorReflections: Graphics | undefined;
   const atmosphere = environment.atmosphere;
-  const diagnostics = import.meta.env.DEV && new URLSearchParams(window.location.search).get("atmosphere") === "preview"
+  const diagnostics = development && import.meta.env.DEV && new URLSearchParams(window.location.search).get("atmosphere") === "preview"
     ? atmospherePreview(host, (effect) => {
       const reason = pauseReason();
       if (reason) return `Paused · ${reason}`;
@@ -838,7 +838,7 @@ export async function createMatchScene(host: HTMLElement) {
       }
     }
     conclusionAge += conclusionAge < 900 ? dt : 0;
-    if (import.meta.env.DEV && !latest.winner) {
+    if (development && import.meta.env.DEV && !latest.winner) {
       const outcome = demo?.frames[demo.index].find(({ kind }) => kind === "victory" || kind === "draw");
       result.visible = !!outcome;
       if (outcome) {
@@ -876,7 +876,7 @@ export async function createMatchScene(host: HTMLElement) {
     },
     cardAt,
     previewCombat(frames: readonly (readonly CombatCue[])[], play: (cues: readonly CombatCue[]) => void, reduced: boolean) {
-      if (!import.meta.env.DEV || latest?.resolving || !frames[0]) return;
+      if (!development || !import.meta.env.DEV || latest?.resolving || !frames[0]) return;
       demo = { frames, index: 0, age: 0, play, reduced };
       play(frames[0]);
     },

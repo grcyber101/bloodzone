@@ -20,9 +20,9 @@ function DraftDesk({ segment, onComplete }: { segment: Segment; onComplete: () =
   return <BroadcastDialogue {...dialogue} />;
 }
 
-export function DraftNight({ session, onExit }: { session: DraftNightSession; onExit: () => void }) {
-  const { series, notice } = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
-  const draft = series?.status === "disbanded" ? null : series?.draft ?? null;
+export function DraftNight({ session, onExit, onNextMatch }: { session: DraftNightSession; onExit: () => void; onNextMatch?: () => void }) {
+  const { series, notice, arenaIssue, resultId } = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
+  const draft = series?.status === "disbanded" && series.reason === "voluntary" ? null : series?.draft ?? null;
   const [desk, setDesk] = useState<"transition" | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [watched, setWatched] = useState(false);
@@ -41,7 +41,7 @@ export function DraftNight({ session, onExit }: { session: DraftNightSession; on
   const chosen = inspected === null ? undefined : roster[inspected];
   const preview = inspected === null ? undefined : cardPreviewPlacement(handPlacement(inspected, pickCount));
   const offer = draft?.offer;
-  const overview = !transition && (series?.status === "active" || series?.status === "qualified") ? series : undefined;
+  const overview = !transition && draft && series && series.status !== "drafting" ? series : undefined;
   const title = overview ? "Draft Series" : "Draft Night";
   const blocked = notice === "corrupt" || notice === "incompatible";
   const finishDesk = useCallback(() => {
@@ -147,12 +147,14 @@ export function DraftNight({ session, onExit }: { session: DraftNightSession; on
           <header className="draft-readout">
             <p className="draft-stage">{offer ? pickCount < 2 ? "Elite round" : "Open round" : "Roster locked"}</p>
             <h2 ref={heading} tabIndex={-1}>{offer ? `Pick ${pickCount + 1} of ${CORE_DECK_SIZE}` :
-              overview?.status === "qualified" ? "Qualified" : "Draft complete"}</h2>
+              overview?.status === "qualified" ? "Qualified" : overview?.status === "disbanded" ? "Team disbanded" : "Draft complete"}</h2>
             <progress aria-label="Cards drafted" value={pickCount} max={CORE_DECK_SIZE} />
           </header>
           <div className="draft-board" aria-busy={!!transition}>
             {overview ? (
-              <DraftSeriesOverview key={overview.id} series={overview} onDisband={() => {
+              <DraftSeriesOverview key={overview.id} series={overview} onNextMatch={onNextMatch} arenaIssue={arenaIssue}
+                resultId={resultId} onContinue={() => resultId && session.acknowledgeResult(resultId)} onNewDraft={session.start}
+                onDisband={() => {
                 if (session.disband(overview)) onExit();
               }} />
             ) : transition ? null : segment ? (

@@ -16,7 +16,7 @@ type Press = {
 };
 const inspectionDelay = 175;
 
-export function PixiMatch({ match }: { match: SceneMatch }) {
+export function PixiMatch({ match, development }: { match: SceneMatch; development: boolean }) {
   const host = useRef<HTMLElement>(null);
   const scene = useRef<Scene | null>(null);
   const recent = useRef(match);
@@ -76,7 +76,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
       abortPress();
       setRenderer("failed");
     };
-    void import("./scene").then(({ createMatchScene }) => createMatchScene(element)).then((stage) => {
+    void import("./scene").then(({ createMatchScene }) => createMatchScene(element, development)).then((stage) => {
       if (disposed) {
         stage.destroy();
         return;
@@ -98,7 +98,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
       created?.destroy();
       scene.current = null;
     };
-  }, [abortPress]);
+  }, [abortPress, development]);
 
   function point(event: PointerEvent, bounds: CanvasBounds) {
     return scenePoint({ x: event.clientX, y: event.clientY }, bounds);
@@ -247,7 +247,7 @@ export function PixiMatch({ match }: { match: SceneMatch }) {
         <button onClick={match.onFallback}>Use HTML renderer</button>
       </div>}
       {renderer === "ready" && <>
-        {import.meta.env.DEV && new URLSearchParams(window.location.search).get("combat") === "preview" &&
+        {development && import.meta.env.DEV && new URLSearchParams(window.location.search).get("combat") === "preview" &&
           <CombatPreview play={(frames, reduced) => scene.current?.previewCombat(frames, match.previewCombatAudio, reduced)}
             sound={match.previewSound} audioStatus={match.audioStatus} />}
         <div className="sr-only" role="status">{match.turnLabel}. {match.status}</div>

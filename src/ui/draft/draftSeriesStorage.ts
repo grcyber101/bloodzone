@@ -1,11 +1,19 @@
 import { isDraftSeries, type DraftSeries } from "../../engine/draftSeries";
+import { isSeriesBattle, type SeriesArena } from "../../engine/seriesBattle";
 
 const key = "bloodzone.draft-series";
-const version = 1;
+const version = 2;
 type StorageAccess = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
+export type SeriesSave = {
+  series: DraftSeries | null;
+  arena: SeriesArena | null;
+  resultId: string | null;
+};
+export const emptySeriesSave: SeriesSave = { series: null, arena: null, resultId: null };
+
 type StoredSeries =
-  | { kind: "ready"; raw: string | null; series: DraftSeries | null }
+  | { kind: "ready"; raw: string | null; save: SeriesSave; arenaIssue?: true }
   | { kind: "corrupt" | "incompatible"; raw: string }
   | { kind: "unavailable" };
 
@@ -14,24 +22,39 @@ export function createDraftSeriesStorage(access: () => StorageAccess) {
     read(): StoredSeries {
       let raw: string | null;
       try { raw = access().getItem(key); } catch { return { kind: "unavailable" }; }
-      if (raw === null) return { kind: "ready", raw, series: null };
+      if (raw === null) return { kind: "ready", raw, save: emptySeriesSave };
       try {
         const value: unknown = JSON.parse(raw);
         if (value && typeof value === "object" && "version" in value && Number.isInteger(value.version)) {
-          if (value.version !== version) return { kind: "incompatible", raw };
+          if (value.version !== 1 && value.version !== version) return { kind: "incompatible", raw };
           if ("series" in value && isDraftSeries(value.series)) {
-            if (value.series.roster) Object.freeze(value.series.roster);
-            return { kind: "ready", raw, series: value.series };
+            const { series } = value;
+            if (series.roster) Object.freeze(series.roster);
+            const save: SeriesSave = { ...emptySeriesSave, series };
+            // Version 1 could save a prepared opponent but could never start the arena.
+            if (value.version === 1) return { kind: "ready", raw, save };
+            if (series.currentMatch) {
+              const arena = "arena" in value && value.arena;
+              if (arena && typeof arena === "object" && "seriesId" in arena && "matchId" in arena &&
+                  "battle" in arena && arena.seriesId === series.id && arena.matchId === series.currentMatch.id &&
+                  isSeriesBattle(series, { seriesId: series.id, matchId: series.currentMatch.id }, arena.battle) &&
+                  arena.battle.phase !== "complete") {
+                save.arena = { seriesId: series.id, matchId: series.currentMatch.id, battle: arena.battle };
+              } else return { kind: "ready", raw, save, arenaIssue: true };
+            } else if ("resultId" in value && typeof value.resultId === "string" && series.history.at(-1)?.id === value.resultId) {
+              save.resultId = value.resultId;
+            }
+            return { kind: "ready", raw, save };
           }
         }
       } catch { /* Keep the original unreadable data until confirmed replacement. */ }
       return { kind: "corrupt", raw };
     },
-    write(series: DraftSeries | null, expected: string | null) {
+    write(save: SeriesSave, expected: string | null) {
       try {
         const storage = access();
         if (storage.getItem(key) !== expected) return { kind: "conflict" } as const;
-        const raw = series ? JSON.stringify({ version, series }) : null;
+        const raw = save.series ? JSON.stringify({ version, ...save }) : null;
         if (raw === null) storage.removeItem(key);
         else storage.setItem(key, raw);
         return { kind: "saved", raw } as const;

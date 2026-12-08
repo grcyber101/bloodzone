@@ -10,9 +10,9 @@ Use `?dev=1` to boot directly into the arena prototype and its existing Game men
 
 - [GameShell](../src/ui/GameShell.tsx) owns the entry point, active player-facing screen and one local Draft Series session. The menu and Draft Night mount independently. Returning to the menu or reloading preserves the saved draft, offer or series record.
 - [Draft Night](../src/ui/draft/DraftNight.tsx) owns its temporary dialogue, gestures, animation and card rendering. The [draft session](../src/ui/draft/draftNightSession.ts) connects the authoritative Team Draft and Draft Series engines to local persistence. Presentation resources are released when the screen closes.
-- [The arena prototype](../src/ui/App.tsx) owns combat state, AI, playback, audio and Match Lab. The shell loads and mounts it exclusively through the development entry point. Engine rules remain shared between arena renderers.
+- [The arena](../src/ui/App.tsx) owns combat interaction, AI, playback and audio. The shell mounts it with the saved fixture and opponent profile for a Draft Series match. The development entry mounts the same arena with Match Lab and test controls. The competitive context offers presentation, accessibility and audio settings and saves before playback.
 
-The route currently reaches **Main Menu → Team Draft → Draft Night → Draft Series**. The tenth pick opens the series overview. Arena fixtures and professional registration await future integration. See [Draft Series](DRAFT_SERIES.md) for the lifecycle and storage contract.
+The production route reaches **Main Menu → Team Draft → Draft Night → Draft Series → Arena Match → Match Result → Draft Series**. Leaving the arena for the menu releases its resources and keeps its last committed checkpoint. Professional registration remains pending. See [Draft Series](DRAFT_SERIES.md) for the lifecycle and storage contract.
 
 ## Main menu assets
 

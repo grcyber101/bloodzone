@@ -26,7 +26,7 @@ Weights live together in `valuation` in the AI Coach module. Player scoring comb
 
 The heuristic aims for five Players, including two costing at most two Actions. When remaining picks run short, considered choices prioritise filling those gaps when an eligible Player is offered. These are drafting preferences, not additional deck rules or guaranteed outcomes. The maximum style bonus is 0.8 valuation points. Aggressive weights pressure, Defensive favours protection, Tactical favours positioning, and Balanced primarily favours gaps in role coverage.
 
-The evaluator uses static roster estimates. It does not simulate matches, predict opposing drafts or weight future offers. The [Draft Series lifecycle](DRAFT_SERIES.md) supports preparing an AI fixture. The arena hand-off is pending.
+The evaluator uses static roster estimates. It does not simulate matches, predict opposing drafts or weight future offers. The [Draft Series lifecycle](DRAFT_SERIES.md) prepares the opponent and supplies the saved profile to the existing arena AI.
 
 ## Tactical AI
 

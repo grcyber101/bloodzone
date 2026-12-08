@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { playAIMatchTurn, playAISetup } from "../engine/ai";
+import type { AICoachProfile } from "../engine/aiCoach";
 import { advanceActivation, type EditableDraft } from "../engine/activationPlan";
 import { fighterTraits } from "../engine/auras";
 import { createBattle } from "../engine/battle";
@@ -56,11 +57,21 @@ function beginPlayback(
   else setBattle(result.state);
 }
 
-export default function App() {
-  const [battle, setBattle] = useState(() => createBattle(undefined, undefined, matchDeck(initialDeck)));
+export type SeriesArenaContext = {
+  matchId: string;
+  initial: Battle;
+  profile: AICoachProfile;
+  checkpoint: (previous: Battle, next: Battle) => boolean;
+  onExit: () => void;
+  onResult: () => void;
+};
+
+export default function App({ series }: { series?: SeriesArenaContext }) {
+  const [battle, setBattle] = useState(() => series?.initial ?? createBattle(undefined, undefined, matchDeck(initialDeck)));
+  const authoritative = useRef(battle);
   const [deck, setDeck] = useState<MatchDeck>(initialDeck);
   const [activeDeck, setActiveDeck] = useState<MatchDeck>(initialDeck);
-  const coreTestActive = isCoreTestDeck(activeDeck);
+  const coreTestActive = !series && isCoreTestDeck(activeDeck);
   const [cardDraft, setCardDraft] = useState<{ cardId: string; target?: Position; rallyTargetId?: string } | null>(null);
   const [resolutionError, setResolutionError] = useState<string>();
   const [cardDrag, setCardDrag] = useState<CardDrag | null>(null);
@@ -70,17 +81,18 @@ export default function App() {
   const [draft, setDraft] = useState<EditableDraft | null>(null);
   const [editStep, setEditStep] = useState<"move" | number>();
   const [manualPreference, setManual] = useState(false);
-  const [pixiPreference, setPixi] = useState(() => new URLSearchParams(window.location.search).get("renderer") !== "html");
+  const [pixiPreference, setPixi] = useState(() => !!series || new URLSearchParams(window.location.search).get("renderer") !== "html");
   const [coreTestFallback, setCoreTestFallback] = useState(false);
-  const manual = coreTestActive || manualPreference;
+  const manual = !series && (coreTestActive || manualPreference);
   const pixi = coreTestActive ? !coreTestFallback : pixiPreference;
   const [speed, setSpeed] = useState<"normal" | "fast">("normal");
   const [haptics, setHaptics] = useState(() => {
     try { return localStorage.getItem(hapticPreference) !== "off"; } catch { return true; }
   });
   const [playback, setPlayback] = useState<Playback | null>(null);
+  const [pendingSave, setPendingSave] = useState<{ result: Resolution; forcePlayback: boolean } | null>(null);
   const [log, setLog] = useState<ResolutionEvent[]>([]);
-  const [overlay, setOverlay] = useState<"menu" | "help" | "lab" | "studio" | null>(null);
+  const [overlay, setOverlay] = useState<"menu" | "help" | "lab" | "studio" | "settings" | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const tilesRef = useRef<HTMLDivElement>(null);
   const cardPress = useRef<CardPress | null>(null);
@@ -90,6 +102,23 @@ export default function App() {
   const lastAudioEvent = useRef<ResolutionEvent>(undefined);
   const audio = useMatchAudio(pixi);
   const soundMatch = useRef(battle);
+
+  const presentResolution = useCallback((result: Resolution, forcePlayback = false) => {
+    if (result.error || result.state === battle) return;
+    if (series) {
+      // Advance the saved board before showing any transient frames. This also
+      // rejects callbacks from an older turn before React has repainted.
+      if (authoritative.current !== battle) return;
+      if (!series.checkpoint(battle, result.state)) {
+        setPendingSave({ result, forcePlayback });
+        return;
+      }
+      authoritative.current = result.state;
+    }
+    setPendingSave(null);
+    if (forcePlayback) setPlayback({ result, index: -1 });
+    else beginPlayback(result, setBattle, setPlayback);
+  }, [battle, series]);
 
   useEffect(() => {
     if (!haptics) cancelVibration();
@@ -127,7 +156,7 @@ export default function App() {
   const cyanCount = counted.units.filter((unit) => unit.player === "blue").length;
   const magentaCount = counted.units.length - cyanCount;
   const aiTurn = !manual && battle.activeTeam === "red" && !battle.winner;
-  const frozen = resolving || aiTurn || !!handover || !!battle.winner;
+  const frozen = resolving || aiTurn || !!handover || !!battle.winner || !!pendingSave;
   const ownResources = shown.resources[viewer];
   const opponentResources = shown.resources[opponent];
   const activeCard = cardDrag ?? cardDraft;
@@ -253,12 +282,14 @@ export default function App() {
   }, [playback, playbackMs, pixi]);
 
   useEffect(() => {
-    if (!aiTurn || resolving) return;
+    if (!aiTurn || resolving || pendingSave || (series && overlay)) return;
     const timer = window.setTimeout(() => {
-      beginPlayback(setup ? playAISetup(battle) : playAIMatchTurn(battle), setBattle, setPlayback);
+      const result = setup ? playAISetup(battle, undefined, series?.profile) : playAIMatchTurn(battle, series?.profile);
+      setResolutionError(result.error);
+      presentResolution(result);
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [aiTurn, battle, resolving, setup]);
+  }, [aiTurn, battle, overlay, pendingSave, presentResolution, resolving, series, setup]);
 
   function command(action: ActivationCommand | Extract<Command, { type: "cancel" }>) {
     if (frozen || activeCard || setup || (pixi && overlay)) return;
@@ -286,7 +317,7 @@ export default function App() {
     if (result.state !== battle) setInspectedUnitId(undefined);
     if (manual && result.state !== battle && (action.type === "commit-setup" || action.type === "end-turn"))
       setHandover({ team: result.state.activeTeam, opening: action.type === "commit-setup" });
-    beginPlayback(result, setBattle, setPlayback);
+    presentResolution(result);
   }
 
   function startCardPress(event: PointerEvent<HTMLButtonElement>, cardId: string, affordable: boolean) {
@@ -353,9 +384,8 @@ export default function App() {
       if (pixi) {
         vibrate(haptics, "confirm");
         audio.manager.current?.play("confirm");
-        setPlayback({ result: draft.confirmation, index: -1 });
       }
-      else beginPlayback(draft.confirmation, setBattle, setPlayback);
+      presentResolution(draft.confirmation, pixi);
     }
   }
 
@@ -368,6 +398,7 @@ export default function App() {
   }
 
   function restart(nextDeck: MatchDeck) {
+    if (series) return;
     audio.manager.current?.clearEffects();
     setCardDraft(null);
     setHandover(null);
@@ -517,7 +548,7 @@ export default function App() {
     : selected ? (stage === "review" ? "Preview" : stage === "move" ? "Movement" : stage === "momentum" ? "Momentum" : stage === "retreat" ? "Retreat" : "Attack")
     : `${ready} available`;
   const toggleSpeed = () => setSpeed(speed === "normal" ? "fast" : "normal");
-  const endOrRestart = () => battle.winner ? restart(activeDeck) : applyMatchCommand({ type: "end-turn" });
+  const endOrRestart = () => battle.winner ? (series ? series.onResult() : restart(activeDeck)) : applyMatchCommand({ type: "end-turn" });
   const undo = () => applyMatchCommand({ type: "undo-setup" });
   const commit = () => applyMatchCommand({ type: "commit-setup" });
   const cancelCard = () => setCardDraft(null);
@@ -551,7 +582,7 @@ export default function App() {
   } } : undefined;
   const turnControl: SceneControl = handover && !resolving
     ? { label: "Ready", run: () => setHandover(null) }
-    : battle.winner ? { label: "Rematch", run: endOrRestart, emphasis: true }
+    : battle.winner ? { label: series ? "Draft Series" : "Rematch", run: endOrRestart, emphasis: true }
     : resolving && pixi ? { label: "Resolving", run: endOrRestart, disabled: true }
     : !frozen && cardDraft ? { label: choosingRally && !proposal?.ready ? "Aim Rally" : "Confirm", run: confirm, disabled: !proposal?.ready, emphasis: true }
     : setup ? { label: "Commit setup", run: commit, disabled: !setupReady }
@@ -595,7 +626,7 @@ export default function App() {
           </button>
         </div>
       </header>
-      {pixi ? <PixiMatch match={{
+      {pixi ? <PixiMatch development={!series} match={{
         tiles, width: shown.width, height: shown.height, phase: shown.phase, viewer, activeTeam: shown.activeTeam,
         ownActions: ownResources.actions, opposingActions: opponentResources.actions,
         opposingCount: opponentResources.hand.length, hand: handover ? [] : ownResources.hand,
@@ -828,7 +859,7 @@ export default function App() {
           ) : !aiTurn && !selected && (
             <button className="resolve-button"
               onClick={endOrRestart}>
-              {battle.winner ? "Rematch" : "End Turn"}
+              {battle.winner ? series ? "Draft Series" : "Rematch" : "End Turn"}
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.5" />
               </svg>
@@ -843,12 +874,17 @@ export default function App() {
         </div>
       )}
       </>}
-      {overlay && (
+      {pendingSave && <div className="series-save-retry" role="alert">
+        <p>Match progress could not be saved.</p>
+        <button type="button" onClick={() => presentResolution(pendingSave.result, pendingSave.forcePlayback)}>Retry save</button>
+        <button type="button" onClick={series?.onExit}>Main Menu</button>
+      </div>}
+      {overlay && (overlay !== "lab" && overlay !== "studio" || !series) && (
         <dialog className={overlay === "studio" ? "game-dialog studio-dialog" : "game-dialog"}
           ref={dialogRef} aria-labelledby="overlay-title" onClose={() => setOverlay(null)}>
           <div className="dialog-heading">
             <h2 id="overlay-title" className={overlay === "menu" ? "sr-only" : undefined}>
-              {{ menu: "BLOODZONE", help: "How to play", lab: "Match lab", studio: "Broadcast Studio" }[overlay]}
+              {{ menu: "BLOODZONE", help: "How to play", lab: "Match lab", studio: "Broadcast Studio", settings: "Settings" }[overlay]}
             </h2>
             <form method="dialog"><button aria-label="Close dialog">Close</button></form>
           </div>
@@ -863,13 +899,16 @@ export default function App() {
                   alt="BLOODZONE. PRIME TIME. NO MERCY."
                 />
               </div>
-              <button onClick={() => setOverlay("lab")}>Match lab</button>
+              {series ? <>
+                <button onClick={() => setOverlay("settings")}>Settings</button>
+                <button onClick={series.onExit}>Main Menu</button>
+              </> : <button onClick={() => setOverlay("lab")}>Match lab</button>}
               <button onClick={() => setOverlay("help")}>How to play</button>
               {pixi && <button aria-pressed={audio.settings.muted}
                 onClick={() => audio.setMuted(!audio.settings.muted)}>
                 {audio.settings.muted ? "Unmute audio" : "Mute audio"}
               </button>}
-              <div className="build-info" aria-label="Build information">
+              {!series && <div className="build-info" aria-label="Build information">
                 <strong>BLOODZONE — Development Build</strong>
                 <span>{__BUILD_INFO__.local ? "Local" : "GitHub Pages"} · {__BUILD_INFO__.branch}</span>
                 <span>
@@ -878,7 +917,7 @@ export default function App() {
                     : <a href={`https://github.com/grcyber101/bloodzone/commit/${__BUILD_INFO__.revision}`}>{__BUILD_INFO__.commit}</a>}
                 </span>
                 <time dateTime={__BUILD_INFO__.builtAt}>{__BUILD_INFO__.builtAt.slice(0, 19).replace("T", " ")} UTC</time>
-              </div>
+              </div>}
             </div>
           ) : overlay === "studio" ? (
             <BroadcastStudio onBack={() => setOverlay("lab")} />
@@ -893,12 +932,12 @@ export default function App() {
             </div>
           ) : (
             <div className="debug-content">
-              {!coreTestActive && <label className="check">
+              {!series && !coreTestActive && <label className="check">
                 <input type="checkbox" checked={pixi}
                   onChange={(e) => { resetSceneInteraction(); setPixi(e.target.checked); }} />
                 Use PixiJS renderer
               </label>}
-              {!coreTestActive && <label className="check">
+              {!series && !coreTestActive && <label className="check">
                 <input type="checkbox" checked={manual} disabled={resolving || !!cardDraft || !!handover || !!draft || (setup && battle.setup.blue.committed)}
                   onChange={(e) => {
                     setDraft(null);
@@ -912,7 +951,7 @@ export default function App() {
                   <option value="fast">Fast</option>
                 </select>
               </label>
-              <label>Match deck
+              {!series && <label>Match deck
                 <select value={deck} onChange={(event) => {
                   const selection = event.target.value;
                   setDeck(isCoreTestDeck(selection) || selection === "mechanics" ? selection : "prototype");
@@ -922,8 +961,8 @@ export default function App() {
                   <option value="arena-test">Arena Test Deck</option>
                   <option value="special-test">Special Test Deck</option>
                 </select>
-              </label>
-              {isCoreTestDeck(deck) && <p>Pass the device between Coaches during setup and between turns.</p>}
+              </label>}
+              {!series && isCoreTestDeck(deck) && <p>Pass the device between Coaches during setup and between turns.</p>}
               {pixi && <label><input type="checkbox" checked={haptics} onChange={(event) => setHaptics(event.target.checked)} /> Haptic feedback</label>}
               {pixi && <fieldset className="audio-settings">
                 <legend>Audio</legend>
@@ -934,7 +973,7 @@ export default function App() {
                     value={Math.round(audio.settings[key] * 100)}
                     onChange={(event) => audio.setSettings({ ...audio.settings, [key]: Number(event.target.value) / 100 })} /></label>)}
               </fieldset>}
-              <button className="restart" onClick={() => {
+              {!series && <><button className="restart" onClick={() => {
                 restart(deck);
                 dialogRef.current?.close();
               }}>{deck === "arena-test" ? (activeDeck === deck ? "Restart Arena Test" : "Start Arena Test Deck")
@@ -950,7 +989,7 @@ export default function App() {
                     <p>{entry.message}</p>
                   </article>
                 ))}
-              </div>
+              </div></>}
             </div>
           )}
         </dialog>
