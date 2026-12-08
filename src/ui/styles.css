@@ -1518,28 +1518,6 @@ h3 {
   color: #fff1e4;
   background: linear-gradient(90deg, transparent, #100e16ee 12% 88%, transparent);
 }
-.draft-series-score {
-  display: flex;
-  justify-content: space-evenly;
-  gap: 6px;
-  margin: 0;
-  padding: 6px 0;
-  border-block: 1px solid #b38194;
-  background: var(--broadcast-panel);
-}
-.draft-series-score dt {
-  font-size: .72rem;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-.draft-series-score dd {
-  margin: 0;
-  color: #b7faff;
-  font: 800 clamp(1.25rem, 5cqh, 2rem)/1.05 var(--display-font);
-  font-variant-numeric: tabular-nums;
-}
-.draft-series-score div:nth-child(2) dd { color: #ff8ba8; }
-.draft-series-score dd span { color: #ded2de; font-size: .65em; }
 .draft-series-overview p { margin: 0; font-size: .83rem; }
 .draft-series-buttons, .draft-series-confirm {
   display: flex;

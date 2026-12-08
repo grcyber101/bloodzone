@@ -12,29 +12,28 @@ function GameModes() {
   const [screen, setScreen] = useState<"main-menu" | "team-draft">("main-menu");
   const [draft] = useState(() => createDraftNightSession(Math.random, createDraftSeriesStorage(() => globalThis.localStorage)));
   const [returning, setReturning] = useState(false);
-  const [fixture, setFixture] = useState<SeriesArenaContext>();
+  const [fixture, setFixture] = useState<{ arena: SeriesArenaContext; preview: boolean }>();
 
   function returnToMenu() {
     setFixture(undefined);
     setReturning(true);
     setScreen("main-menu");
   }
-  if (fixture) return <Arena key={fixture.matchId} series={fixture} />;
+  if (fixture && !fixture.preview) return <Arena key={fixture.arena.matchId} series={fixture.arena} />;
   if (screen === "team-draft") {
-    return <DraftNight session={draft} onExit={returnToMenu} onNextMatch={() => {
-      const match = draft.openMatch({ profile: Math.random, offers: Math.random, selections: Math.random });
-      if (!match) return;
-      const { arena, profile } = match;
-      setFixture({
-        matchId: arena.matchId, initial: arena.battle, profile,
-        checkpoint: (previous, next) => draft.commitBattle(arena, previous, next),
-        onExit: returnToMenu,
-        onResult: () => {
-          draft.acknowledgeResult(arena.matchId);
-          setFixture(undefined);
-        },
-      });
-    }} />;
+    return <DraftNight session={draft} onExit={returnToMenu}
+      onEnterArena={fixture?.preview ? () => setFixture((current) => current && { ...current, preview: false }) : undefined}
+      onNextMatch={() => {
+        const match = draft.openMatch({ profile: Math.random, offers: Math.random, selections: Math.random });
+        if (!match) return;
+        const { arena, profile, resumed } = match;
+        setFixture((current) => current ?? { preview: !resumed, arena: {
+          matchId: arena.matchId, initial: arena.battle, profile,
+          checkpoint: (previous, next) => draft.commitBattle(arena, previous, next),
+          onExit: returnToMenu,
+          onResult: () => setFixture(undefined),
+        } });
+      }} />;
   }
 
   return (

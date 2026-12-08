@@ -8,6 +8,7 @@ import type { MatchWinner, Player } from "../../engine/types";
 import { DraftNight } from "./DraftNight";
 import { createDraftNightSession } from "./draftNightSession";
 import { createDraftSeriesStorage } from "./draftSeriesStorage";
+import { seriesCommentary, seriesScripts } from "./seriesBroadcast";
 
 const zero = () => 0;
 const random = { profile: zero, offers: zero, selections: zero };
@@ -96,13 +97,70 @@ describe("Draft Series storage and navigation", () => {
     expect(markup).toContain("<dt>Draws</dt><dd>1</dd>");
     expect(markup).toContain('aria-label="Main menu"');
     expect(markup).toContain("Continue to Draft Series");
+    expect(markup).not.toContain('data-latest="true"');
     expect(markup.match(/Inspect drafted pick \d+,/g)).toHaveLength(10);
     expect(resumed.acknowledgeResult(matchId)).toBe(true);
+    expect(renderToStaticMarkup(<DraftNight session={resumed} onExit={() => {}} />)).not.toContain("Continue to Draft Series");
+    expect(resumed.getSnapshot().series?.draws).toBe(1);
     const next = saved.session().openMatch(random)!;
     expect(next.arena.matchId).not.toBe(matchId);
     expect(next.arena.battle).toMatchObject({ phase: "setup", units: [], winner: null });
     expect(next.arena.battle.resources.blue.hand).toHaveLength(10);
     expect(next.arena.battle.resources.red.hand).toHaveLength(10);
+  });
+
+  it("shows a prelude only for a newly prepared fixture and resumes the same saved board", () => {
+    const saves = fixture();
+    const session = saves.session();
+    draftRoster(session);
+    const fresh = session.openMatch(random)!;
+    expect(fresh.resumed).toBe(false);
+    const prelude = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} onEnterArena={() => {}} />);
+    expect(prelude).toContain("Match 1");
+    expect(prelude).toContain("Enter Arena");
+    expect(prelude).not.toContain("Resume Match");
+    expect(prelude).not.toContain(JSON.stringify(fresh.profile));
+    const restored = saves.session();
+    const next = restored.openMatch(random)!;
+    expect(next.resumed).toBe(true);
+    expect(next.arena).toEqual(fresh.arena);
+    const resume = renderToStaticMarkup(<DraftNight session={restored} onExit={() => {}} onNextMatch={() => {}} />);
+    expect(resume).toContain("Resume Match");
+    expect(resume).not.toContain("Enter Arena");
+  });
+
+  it("uses optional desk scripts for series milestones and highlights just the newest result lamp", () => {
+    const session = fixture().session();
+    draftRoster(session);
+    const view = () => {
+      const { series, resultId } = session.getSnapshot();
+      if (!series || series.status === "drafting") throw new Error("Expected locked roster");
+      return { series, resultId };
+    };
+    const readScript = (preMatch = false) => {
+      const { series, resultId } = view();
+      return seriesCommentary(series, preMatch, resultId);
+    };
+    const render = () => renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} />);
+    expect(readScript(true)).toBe(seriesScripts.premiere);
+    const firstVictory = finish(session, "blue");
+    expect(readScript()).toBe(seriesScripts.firstWin);
+    expect(render()).toContain('data-tone="victory"');
+    expect(render().match(/data-latest="true"/g)).toHaveLength(1);
+    expect(session.acknowledgeResult(firstVictory)).toBe(true);
+    expect(readScript(true)).toBeUndefined();
+    expect(readScript()).toBeUndefined();
+    for (const [index, script] of [seriesScripts.firstLoss, seriesScripts.lastChance, seriesScripts.eliminated].entries()) {
+      const result = finish(session, "red");
+      expect(readScript()).toBe(script);
+      expect(render().match(/data-latest="true"/g)).toHaveLength(1);
+      expect(render()).toContain('>Continue to Draft Series</button>');
+      expect(render()).not.toContain('>New Draft</button>');
+      if (index === 1) expect(render()).toContain("One loss left");
+      expect(session.acknowledgeResult(result)).toBe(true);
+    }
+    expect(render()).toContain('data-tone="eliminated"');
+    expect(render()).toContain('>New Draft</button>');
   });
 
   it("blocks silent replacement of corrupt and newer saves", () => {
@@ -171,14 +229,24 @@ describe("Draft Series storage and navigation", () => {
     const session = saved.session();
     draftRoster(session);
     for (let match = 0; match < 10; match++) {
-      expect(session.acknowledgeResult(finish(session, "blue"))).toBe(true);
+      const id = finish(session, "blue");
+      if (match === 8) {
+        const series = session.getSnapshot().series;
+        if (series?.status !== "active") throw new Error("Expected an active series at match point");
+        expect(seriesCommentary(series, false, id)).toBe(seriesScripts.matchPoint);
+      }
+      expect(session.acknowledgeResult(id)).toBe(true);
     }
     const resumed = saved.session();
     resumed.open();
     resumed.start();
     expect(resumed.getSnapshot().series).toMatchObject({ status: "qualified", victories: 10 });
     const markup = renderToStaticMarkup(<DraftNight session={resumed} onExit={() => {}} />);
-    expect(markup).toContain("Registration pending.");
+    expect(markup).toContain("Pro registration pending");
+    expect(markup).toContain('data-tone="qualified"');
+    const qualified = resumed.getSnapshot().series;
+    if (qualified?.status !== "qualified") throw new Error("Expected qualified roster");
+    expect(seriesCommentary(qualified, false, null)).toBe(seriesScripts.qualified);
     expect(markup).not.toContain("Disband team");
     expect(markup).not.toContain("Next Match");
   });

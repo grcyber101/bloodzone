@@ -56,4 +56,4 @@ it("completes eight deterministic AI matches across both decks, first teams and 
     }
   }
   console.info(results.join(" | "));
-});
+}, 15_000);

@@ -1,44 +1,96 @@
-import { useState } from "react";
-import { DRAFT_SERIES_TARGET, type DraftSeries } from "../../engine/draftSeries";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { DRAFT_SERIES_TARGET } from "../../engine/draftSeries";
+import { BroadcastDialogue } from "../broadcast/BroadcastDialogue";
+import type { DialogueSequence } from "../broadcast/dialogue";
+import { useBroadcastDialogue } from "../broadcast/useBroadcastDialogue";
+import { resultBroadcast, seriesCommentary, type LockedSeries } from "./seriesBroadcast";
+import "./seriesBroadcast.css";
 
-type LockedSeries = Exclude<DraftSeries, { status: "drafting" }>;
+function RecordLights({ label, count, limit, latest, kind }: {
+  label: string; count: number; limit: number; latest: boolean; kind: "win" | "loss";
+}) {
+  return <div className="series-record-track" data-kind={kind}>
+    <dt>{label}</dt>
+    <dd>
+      <span className="series-record-total">{count}<span> / {limit}</span></span>
+      <span className="series-lights" aria-hidden="true">
+        {Array.from({ length: limit }, (_, index) => <i key={index}
+          data-lit={index < count} data-latest={latest && index === count - 1} />)}
+      </span>
+    </dd>
+  </div>;
+}
 
-export function DraftSeriesOverview({ series, onDisband, onNextMatch, arenaIssue, resultId, onContinue, onNewDraft }: {
-  series: LockedSeries; onDisband: () => void; onNextMatch?: () => void; arenaIssue?: boolean;
+function SeriesDesk({ script, onClose }: { script: DialogueSequence; onClose: () => void }) {
+  const dialogue = useBroadcastDialogue();
+  const { start } = dialogue;
+  useEffect(() => { start(script, onClose); }, [script, start, onClose]);
+  return <section className="broadcast-studio draft-desk" aria-label="Draft Series studio">
+    <BroadcastDialogue {...dialogue} />
+  </section>;
+}
+
+export function DraftSeriesOverview({ series, onDisband, onNextMatch, onEnterArena, arenaIssue, resultId, onContinue, onNewDraft }: {
+  series: LockedSeries; onDisband: () => void; onNextMatch?: () => void; onEnterArena?: () => void; arenaIssue?: boolean;
   resultId: string | null; onContinue: () => void; onNewDraft: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
-  const last = series.history.at(-1);
-  const result = last?.id === resultId ? last.result : undefined;
+  const [desk, setDesk] = useState(false);
+  const closeDesk = useCallback(() => setDesk(false), []);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const preMatch = !!onEnterArena;
+  const result = resultBroadcast(series, resultId);
+  const outcome = result === "victory" ? "Victory" : result === "defeat" ? "Defeat" : result === "draw" ? "Draw" : undefined;
+  const matchNumber = series.history.length + (preMatch ? 1 : 0);
+  const qualified = series.status === "qualified";
+  const eliminated = series.status === "disbanded";
+  const title = qualified ? "Qualified" : eliminated ? "Eliminated" : preMatch ? `Match ${matchNumber}` : outcome ?? "Road to Prime Time";
+  const needed = DRAFT_SERIES_TARGET.victories - series.victories;
+  const commentary = seriesCommentary(series, preMatch, resultId);
+  useEffect(() => {
+    if (!desk) heading.current?.focus({ preventScroll: true });
+  }, [desk, result, title]);
+
+  if (desk && commentary) return <SeriesDesk script={commentary} onClose={closeDesk} />;
+
   return (
-    <section className="draft-series-overview" aria-label="Series record">
-      {result && <h2>{result === "victory" ? "Victory" : result === "defeat" ? "Defeat" : "Draw"}</h2>}
+    <section className="draft-series-overview series-broadcast" aria-label="Series record"
+      data-tone={qualified ? "qualified" : eliminated ? "eliminated" : result ?? (preMatch ? "prematch" : "series")}>
+      <header className="series-broadcast-mast">
+        <p>{outcome ? `Match ${matchNumber}${qualified || eliminated ? ` · ${outcome}` : " · Final"}` :
+          preMatch ? "Up next" : "Professional qualification"}</p>
+        <h2 ref={heading} tabIndex={-1}>{title}</h2>
+      </header>
       <dl className="draft-series-score">
-        <div><dt>Victories</dt><dd>{series.victories}<span> / {DRAFT_SERIES_TARGET.victories}</span></dd></div>
-        <div><dt>Defeats</dt><dd>{series.defeats}<span> / {DRAFT_SERIES_TARGET.defeats}</span></dd></div>
-        {series.draws > 0 && <div><dt>Draws</dt><dd>{series.draws}</dd></div>}
+        <RecordLights label="Victories" count={series.victories} limit={DRAFT_SERIES_TARGET.victories} latest={result === "victory"} kind="win" />
+        <RecordLights label="Defeats" count={series.defeats} limit={DRAFT_SERIES_TARGET.defeats} latest={result === "defeat"} kind="loss" />
+        {series.draws > 0 && <div className="series-draws"><dt>Draws</dt><dd>{series.draws}</dd></div>}
       </dl>
-      {result ? <button type="button" onClick={onContinue}>Continue to Draft Series</button> :
-        series.status === "qualified" ? <p>Professionally qualified. Registration pending.</p> :
-        series.status === "disbanded" ? <button type="button" onClick={onNewDraft}>New Draft</button> :
-        confirming ? (
-          <div role="group" aria-label="Confirm disbandment">
-            <p>Disband this team and end its series?</p>
-            <div className="draft-series-confirm">
-              <button type="button" autoFocus onClick={() => setConfirming(false)}>Keep team</button>
-              <button type="button" onClick={onDisband}>Disband team</button>
-            </div>
+      <p className="series-stakes">{qualified ? "Pro registration pending" : eliminated ? "Team disbanded" :
+        `${needed === 1 ? "1 win" : `${needed} wins`} to qualify${series.defeats === DRAFT_SERIES_TARGET.defeats - 1 ? " · One loss left" : ""}`}</p>
+      {confirming ? (
+        <div role="group" aria-label="Confirm disbandment">
+          <p>Disband this team and end its series?</p>
+          <div className="draft-series-confirm">
+            <button type="button" autoFocus onClick={() => setConfirming(false)}>Keep team</button>
+            <button type="button" onClick={onDisband}>Disband team</button>
           </div>
-        ) : (
-          <div className="draft-series-buttons">
-            <button type="button" onClick={onNextMatch} disabled={!onNextMatch || arenaIssue}
-              aria-describedby={arenaIssue ? "draft-series-match-status" : undefined}>
-              {series.currentMatch ? "Resume Match" : "Next Match"}
-            </button>
-            {arenaIssue && <p id="draft-series-match-status" role="status">The saved arena cannot be restored. This fixture can’t be restarted.</p>}
-            <button type="button" onClick={() => setConfirming(true)}>Disband team</button>
-          </div>
-        )}
+        </div>
+      ) : (
+        <div className="draft-series-buttons">
+          {preMatch ? <button className="series-primary" type="button" onClick={onEnterArena}>Enter Arena</button> :
+            result ? <button className="series-primary" type="button" onClick={onContinue}>Continue to Draft Series</button> :
+              eliminated ? <button className="series-primary" type="button" onClick={onNewDraft}>New Draft</button> :
+                !qualified && <button className="series-primary" type="button" onClick={onNextMatch} disabled={!onNextMatch || arenaIssue}
+                  aria-describedby={arenaIssue ? "draft-series-match-status" : undefined}>
+                  {series.currentMatch ? "Resume Match" : "Next Match"}
+                </button>}
+          {arenaIssue && <p id="draft-series-match-status" role="status">The saved arena cannot be restored. This fixture can’t be restarted.</p>}
+          {commentary && <button className="series-secondary" type="button" onClick={() => setDesk(true)}>From the desk</button>}
+          {!preMatch && !result && !qualified && !eliminated &&
+            <button className="series-secondary" type="button" onClick={() => setConfirming(true)}>Disband team</button>}
+        </div>
+      )}
     </section>
   );
 }

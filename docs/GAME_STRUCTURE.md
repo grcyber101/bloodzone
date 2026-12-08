@@ -14,6 +14,8 @@ Use `?dev=1` to boot directly into the arena prototype and its existing Game men
 
 The production route reaches **Main Menu → Team Draft → Draft Night → Draft Series → Arena Match → Match Result → Draft Series**. Leaving the arena for the menu releases its resources and keeps its last committed checkpoint. Professional registration remains pending. See [Draft Series](DRAFT_SERIES.md) for the lifecycle and storage contract.
 
+The shell holds a fresh fixture at the Draft Series pre-match graphic until the Coach selects **Enter Arena**. Resumed fixtures mount the arena directly. The shell returns from completed arena playback to the persisted result receipt. Only the series screen acknowledges that receipt, and optional studio dialogue leaves it intact.
+
 ## Main menu assets
 
 The temporary logo lives at `public/assets/bloodzone-logo.png` and includes the tagline. Replace the asset at that path or update the URL and intrinsic dimensions in GameShell. The generated tunnel artwork lives at `public/assets/broadcast/main-menu.webp` and is loaded using the Vite base path. It was generated as a portrait, straight-on view of a black lacquer and chrome arena entrance with practical red lighting, CRT equipment and dark space for the menu. The quiet lighting animation is CSS-only and becomes static with reduced motion.

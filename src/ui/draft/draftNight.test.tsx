@@ -87,10 +87,11 @@ describe("Draft Night integration", () => {
     expect(roster.map(({ card }) => card.id)).toEqual(complete.picks);
     expect(roster[2].card).toBe(roster[9].card);
     const markup = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} onNextMatch={() => {}} />);
-    expect(markup).toContain("Draft complete");
+    expect(markup).toContain("Road to Prime Time");
     expect(markup).toContain('aria-label="Draft Series"');
     expect(markup).toContain("Series roster");
-    expect(markup).toContain('<button type="button">Next Match</button>');
+    expect(markup).toContain('>Next Match</button>');
+    expect(markup.match(/data-lit="false"/g)).toHaveLength(13);
     expect(markup.match(/Inspect drafted pick \d+,/g)).toHaveLength(10);
     expect(markup.match(/Inspect drafted pick \d+, [^"]+, Elite Player/g)).toHaveLength(2);
     expect(markup).not.toContain("Confirm pick");

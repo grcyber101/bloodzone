@@ -582,7 +582,7 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
   } } : undefined;
   const turnControl: SceneControl = handover && !resolving
     ? { label: "Ready", run: () => setHandover(null) }
-    : battle.winner ? { label: series ? "Draft Series" : "Rematch", run: endOrRestart, emphasis: true }
+    : battle.winner ? { label: series ? "Series Result" : "Rematch", run: endOrRestart, emphasis: true }
     : resolving && pixi ? { label: "Resolving", run: endOrRestart, disabled: true }
     : !frozen && cardDraft ? { label: choosingRally && !proposal?.ready ? "Aim Rally" : "Confirm", run: confirm, disabled: !proposal?.ready, emphasis: true }
     : setup ? { label: "Commit setup", run: commit, disabled: !setupReady }
@@ -859,7 +859,7 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
           ) : !aiTurn && !selected && (
             <button className="resolve-button"
               onClick={endOrRestart}>
-              {battle.winner ? series ? "Draft Series" : "Rematch" : "End Turn"}
+              {battle.winner ? series ? "Series Result" : "Rematch" : "End Turn"}
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.5" />
               </svg>

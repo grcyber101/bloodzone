@@ -42,6 +42,8 @@ Choose **Play intro** in the Broadcast Studio preview. Tap the studio shot or th
 
 Draft Night uses the same studio frame and dialogue view for a skippable introduction and optional desk segments after the Elite round and draft completion. [Draft Night scripts](../src/ui/draft/draftNightScript.ts) are fixed broadcast segments. Card offers and picks are handled separately by the draft engine. Studio commentary has no effect on either.
 
+Draft Series uses the same studio and dialogue view for optional **From the desk** segments. [Series scripts](../src/ui/draft/seriesBroadcast.ts) cover the opening fixture, first victory and defeat, match point, last chance, qualification and elimination. Coaches choose when to watch and can return to the record at any line. The standings graphic uses ten victory lamps and three defeat lamps, and outlines the lamp earned by the current result. The small entrance and result animations are static with reduced motion.
+
 ## Generation prompts
 
 ### Draft Night backdrop

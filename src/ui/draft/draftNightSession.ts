@@ -92,13 +92,14 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
     openMatch(random: Parameters<typeof prepareSeriesMatch>[3]) {
       const { series, arena, arenaIssue, resultId } = snapshot;
       if (series?.status !== "active" || arenaIssue || resultId) return;
-      if (arena && series.currentMatch) return { arena, profile: series.currentMatch.opponent.profile };
+      if (arena && series.currentMatch) return { arena, profile: series.currentMatch.opponent.profile, resumed: true };
       const prepared = series.currentMatch ? series : prepareSeriesMatch(series, id(), now(), random);
       if (prepared?.status !== "active" || !prepared.currentMatch) return;
       const { id: matchId, opponent } = prepared.currentMatch;
       const fresh = createSeriesBattle(prepared, matchId)!;
       const checkpoint = { seriesId: prepared.id, matchId, battle: fresh };
-      if (save({ ...emptySeriesSave, series: prepared, arena: checkpoint }, true)) return { arena: checkpoint, profile: opponent.profile };
+      if (save({ ...emptySeriesSave, series: prepared, arena: checkpoint }, true))
+        return { arena: checkpoint, profile: opponent.profile, resumed: !!series.currentMatch };
     },
     commitBattle(fixture: SeriesFixture, previous: Battle, battle: Battle) {
       const { series, arena } = snapshot;
