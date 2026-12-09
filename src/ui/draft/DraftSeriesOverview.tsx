@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { DRAFT_SERIES_TARGET } from "../../engine/draftSeries";
 import { BroadcastDialogue } from "../broadcast/BroadcastDialogue";
 import type { DialogueSequence } from "../broadcast/dialogue";
@@ -30,10 +30,10 @@ function SeriesDesk({ script, onClose }: { script: DialogueSequence; onClose: ()
   </section>;
 }
 
-export function DraftSeriesOverview({ series, onDisband, onNextMatch, onEnterArena, arenaIssue, resultId, onContinue, onNewDraft, onRegister, registrationStarted }: {
+export function DraftSeriesOverview({ series, onDisband, onNextMatch, onEnterArena, arenaIssue, resultId, onContinue, onNewDraft, onRegister, registrationStarted, roster }: {
   series: LockedSeries; onDisband: () => void; onNextMatch?: () => void; onEnterArena?: () => void; arenaIssue?: boolean;
   resultId: string | null; onContinue: () => void; onNewDraft: () => void;
-  onRegister?: () => void; registrationStarted?: boolean;
+  onRegister?: () => void; registrationStarted?: boolean; roster?: ReactNode;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [desk, setDesk] = useState(false);
@@ -47,6 +47,7 @@ export function DraftSeriesOverview({ series, onDisband, onNextMatch, onEnterAre
   const eliminated = series.status === "disbanded";
   const title = qualified ? "Qualified" : eliminated ? "Eliminated" : preMatch ? `Match ${matchNumber}` : outcome ?? "Road to Prime Time";
   const needed = DRAFT_SERIES_TARGET.victories - series.victories;
+  const latest = series.history.at(-1);
   const commentary = seriesCommentary(series, preMatch, resultId);
   useEffect(() => {
     if (!desk) heading.current?.focus({ preventScroll: true });
@@ -63,12 +64,15 @@ export function DraftSeriesOverview({ series, onDisband, onNextMatch, onEnterAre
         <h2 ref={heading} tabIndex={-1}>{title}</h2>
       </header>
       <dl className="draft-series-score">
+
         <RecordLights label="Victories" count={series.victories} limit={DRAFT_SERIES_TARGET.victories} latest={result === "victory"} kind="win" />
         <RecordLights label="Defeats" count={series.defeats} limit={DRAFT_SERIES_TARGET.defeats} latest={result === "defeat"} kind="loss" />
         {series.draws > 0 && <div className="series-draws"><dt>Draws</dt><dd>{series.draws}</dd></div>}
       </dl>
       <p className="series-stakes">{qualified ? "Professional berth earned" : eliminated ? "Team disbanded" :
         `${needed === 1 ? "1 win" : `${needed} wins`} to qualify${series.defeats === DRAFT_SERIES_TARGET.defeats - 1 ? " · One loss left" : ""}`}</p>
+      {roster && latest && !result && <p className="road-last" data-result={latest.result}>Last match <strong>{latest.result}</strong></p>}
+      {roster}
       {confirming ? (
         <div role="group" aria-label="Confirm disbandment">
           <p>Disband this team and end its series?</p>

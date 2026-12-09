@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
 import { CORE_DECK_SIZE, coreCardDefinition } from "../../engine/coreSet";
 import type { TeamDraftState } from "../../engine/teamDraft";
-import { ChannelTitle, Stadium } from "../broadcast/Channel";
+import { ChannelTitle, ChannelWipe, Stadium } from "../broadcast/Channel";
 import "./draftChannel.css";
+import "./roadToPrimeTime.css";
 import { BroadcastDialogue } from "../broadcast/BroadcastDialogue";
 import { useBroadcastDialogue } from "../broadcast/useBroadcastDialogue";
 import { cardPreviewPlacement, cardPreviewSize, handPlacement, sceneWidth, skimCardIndex } from "../pixi/layout";
@@ -23,7 +24,7 @@ function DraftDesk({ segment, onComplete }: { segment: Segment; onComplete: () =
 }
 
 export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, onRegister }: {
-  onCue?: (sound: "card" | "deploy") => void;
+  onCue?: (sound: "card" | "deploy" | "switch") => void;
   session: DraftNightSession; onExit: () => void; onNextMatch?: () => void; onEnterArena?: () => void; onRegister?: () => void;
 }) {
   const { series, notice, arenaIssue, resultId, registration } = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
@@ -34,10 +35,12 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
   const [inspected, setInspected] = useState<number | null>(null);
   const [held, setHeld] = useState(false);
   const [transition, setTransition] = useState<DraftPickTransition | null>(null);
+  const [seriesWipe, setSeriesWipe] = useState(false);
   const gesture = useRef<HandGesture>(null);
   const lastPointerPick = useRef(-Infinity);
   const heading = useRef<HTMLHeadingElement>(null);
   const offers = useRef<HTMLDivElement>(null);
+  const inspectedTrigger = useRef<HTMLButtonElement>(null);
   const incomingCard = useRef<HTMLLIElement>(null);
   const segment = !draft ? "intro" : desk;
   const pickCount = draft?.picks.length ?? 0;
@@ -49,12 +52,19 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
   const title = overview ? "Draft Series" : "Draft Night";
   const blocked = notice === "corrupt" || notice === "incompatible";
   const channel = !overview && !blocked;
-  const art = useDraftCardArt(!!draft || channel, channel);
+  const road = !!overview && overview.status !== "qualified" && !blocked;
+  const art = useDraftCardArt(!!draft || channel, channel || road);
   const finishDesk = useCallback(() => {
     session.start();
     setDesk(null);
   }, [session]);
-  const finishPick = useCallback(() => setTransition(null), []);
+  const finishPick = useCallback(() => {
+    setTransition(null);
+    if (pickCount === CORE_DECK_SIZE) {
+      setSeriesWipe(true);
+      onCue?.("switch");
+    }
+  }, [pickCount, onCue]);
 
   useEffect(() => () => { window.clearTimeout(gesture.current?.timer); }, []);
   useEffect(() => {
@@ -114,16 +124,41 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
     else setInspected((previous) => previous === active.index ? null : active.index);
   }
 
+  function closeInspection() {
+    setInspected(null);
+    requestAnimationFrame(() => inspectedTrigger.current?.focus({ preventScroll: true }));
+  }
+
+  const roadRoster = road && <section className="road-roster" aria-label="Series roster">
+    <h3>Series roster</h3>
+    <ol>
+      {roster.map(({ card, position }, index) => <li key={position}>
+        <button type="button" aria-label={`Inspect drafted pick ${position}, ${card.name}, ${draftCardType(card)}`}
+          aria-pressed={inspected === index} onClick={(event) => {
+            inspectedTrigger.current = event.currentTarget;
+            setInspected(index);
+            onCue?.("card");
+          }}>
+          <DraftCardFace card={card} art={art} />
+        </button>
+      </li>)}
+    </ol>
+  </section>;
+
   return (
-    <main className={channel ? "draft-screen pixi-app channel draft-channel" : "draft-screen pixi-app"} aria-label={title}
-      style={channel ? undefined : { backgroundImage: `url(${import.meta.env.BASE_URL}assets/broadcast/draft-night.webp)` }}
+    <main className={channel ? "draft-screen pixi-app channel draft-channel" : road ? "draft-screen pixi-app channel road-channel" : "draft-screen pixi-app"} aria-label={title}
+      style={channel || road ? undefined : { backgroundImage: `url(${import.meta.env.BASE_URL}assets/broadcast/draft-night.webp)` }}
       onKeyDown={(event) => {
-        if (event.key === "Escape" && inspected !== null) setInspected(null);
+        if (event.key !== "Escape" || inspected === null) return;
+        if (road) closeInspection();
+        else setInspected(null);
       }}>
-      {channel && <Stadium />}
-      <div>
-        {channel ? <header className="draft-mast">
-          <ChannelTitle draft />
+      {(channel || road) && <Stadium road={road} />}
+      {road && seriesWipe && <ChannelWipe opening onDone={() => setSeriesWipe(false)} />}
+      <div inert={road && !!chosen}>
+        {channel || road ? <header className={road ? "draft-mast road-mast" : "draft-mast"}>
+          {road && <img className="road-host" src={`${import.meta.env.BASE_URL}assets/branding/road-nikki.webp`} alt="" />}
+          <ChannelTitle draft={!road} road={road} />
           <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
         </header> : <header className="draft-header">
           <span className="live-bug"><i aria-hidden="true" /> LIVE</span>
@@ -160,10 +195,10 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
             <h2 ref={heading} tabIndex={-1}>{offer ? `Pick ${pickCount + 1} of ${CORE_DECK_SIZE}` : "Draft complete"}</h2>
             <progress aria-label="Cards drafted" value={pickCount} max={CORE_DECK_SIZE} />
           </header>}
-          <div className="draft-board" aria-busy={!!transition}>
+          <div className="draft-board" aria-busy={!!transition} inert={road && (!!chosen || seriesWipe)}>
             {overview ? (
               <DraftSeriesOverview key={overview.id} series={overview} onNextMatch={onNextMatch} onEnterArena={onEnterArena} arenaIssue={arenaIssue}
-                onRegister={onRegister} registrationStarted={!!registration}
+                onRegister={onRegister} registrationStarted={!!registration} roster={roadRoster || undefined}
                 resultId={resultId} onContinue={() => resultId && session.acknowledgeResult(resultId)} onNewDraft={session.start}
                 onDisband={() => {
                   if (session.disband(overview)) onExit();
@@ -188,48 +223,56 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
               </div>
             ) : null}
           </div>
-          <div className="draft-dock">
-            <p>{overview ? "Series roster" : "Drafted hand"} <strong>{pickCount}/{CORE_DECK_SIZE}</strong></p>
-            {!segment && !transition && pickCount === 2 && !watched && <button type="button" onClick={() => {
-              setWatched(true);
-              setDesk("transition");
-            }}>Draft desk</button>}
-          </div>
-          <div className="draft-hand-zone">
-            <ol className="draft-hand" aria-label="Drafted hand"
-              onPointerDown={pressHand} onPointerMove={skimHand} onPointerUp={releaseHand}
-              onContextMenu={(event) => event.preventDefault()}
-              onPointerCancel={(event) => releaseHand(event, true)}
-              onLostPointerCapture={(event) => releaseHand(event, true)}>
-              {roster.map(({ card, position }, index) => {
-                const resting = handPlacement(index, pickCount);
-                const incoming = !!transition && position === pickCount;
-                return <li key={position} ref={incoming ? incomingCard : undefined}
-                  className={incoming ? "draft-hand-incoming" : index === inspected ? "draft-hand-active" : undefined}
-                  style={{ left: `${resting.x / sceneWidth * 100}%`,
-                    top: `calc(4px + ${(resting.y - handPlacement(0, 1).y) / sceneWidth * 100}cqw)`,
-                    "--hand-angle": `${resting.rotation}rad` } as CSSProperties}>
-                  <button type="button" data-hand-index={index} aria-pressed={index === inspected}
-                    aria-label={`Inspect drafted pick ${position}, ${card.name}, ${draftCardType(card)}`}
-                    onClick={(event) => {
-                      if (event.detail === 0) setInspected((previous) => previous === index ? null : index);
-                    }}>
-                    <DraftCardFace card={card} art={art} />
-                  </button>
-                </li>;
-              })}
-            </ol>
-            {chosen && preview && <div className={held ? "draft-peek draft-peek-held" : "draft-peek"}
-              style={{ left: `${preview.x / sceneWidth * 100}%`,
-                "--preview-width": `${preview.scale * cardPreviewSize.width / sceneWidth * 100}cqw` } as CSSProperties}>
-              {held ? <DraftCardFace card={chosen.card} art={art} /> :
-                <button type="button" onClick={() => setInspected(null)} aria-label={`Close ${chosen.card.name} preview`}
-                  aria-describedby="draft-card-readout">
-                  <DraftCardFace card={chosen.card} art={art} />
-                </button>}
-              <DraftCardReadout card={chosen.card} />
-            </div>}
-          </div>
+          {!road && <>
+            <div className="draft-dock">
+              <p>{overview ? "Series roster" : "Drafted hand"} <strong>{pickCount}/{CORE_DECK_SIZE}</strong></p>
+              {!segment && !transition && pickCount === 2 && !watched && <button type="button" onClick={() => {
+                setWatched(true);
+                setDesk("transition");
+              }}>Draft desk</button>}
+            </div>
+            <div className="draft-hand-zone">
+              <ol className="draft-hand" aria-label="Drafted hand"
+                onPointerDown={pressHand} onPointerMove={skimHand} onPointerUp={releaseHand}
+                onContextMenu={(event) => event.preventDefault()}
+                onPointerCancel={(event) => releaseHand(event, true)}
+                onLostPointerCapture={(event) => releaseHand(event, true)}>
+                {roster.map(({ card, position }, index) => {
+                  const resting = handPlacement(index, pickCount);
+                  const incoming = !!transition && position === pickCount;
+                  return <li key={position} ref={incoming ? incomingCard : undefined}
+                    className={incoming ? "draft-hand-incoming" : index === inspected ? "draft-hand-active" : undefined}
+                    style={{ left: `${resting.x / sceneWidth * 100}%`,
+                      top: `calc(4px + ${(resting.y - handPlacement(0, 1).y) / sceneWidth * 100}cqw)`,
+                      "--hand-angle": `${resting.rotation}rad` } as CSSProperties}>
+                    <button type="button" data-hand-index={index} aria-pressed={index === inspected}
+                      aria-label={`Inspect drafted pick ${position}, ${card.name}, ${draftCardType(card)}`}
+                      onClick={(event) => {
+                        if (event.detail === 0) setInspected((previous) => previous === index ? null : index);
+                      }}>
+                      <DraftCardFace card={card} art={art} />
+                    </button>
+                  </li>;
+                })}
+              </ol>
+              {chosen && preview && <div className={held ? "draft-peek draft-peek-held" : "draft-peek"}
+                style={{ left: `${preview.x / sceneWidth * 100}%`,
+                  "--preview-width": `${preview.scale * cardPreviewSize.width / sceneWidth * 100}cqw` } as CSSProperties}>
+                {held ? <DraftCardFace card={chosen.card} art={art} /> :
+                  <button type="button" onClick={() => setInspected(null)} aria-label={`Close ${chosen.card.name} preview`}
+                    aria-describedby="draft-card-readout">
+                    <DraftCardFace card={chosen.card} art={art} />
+                  </button>}
+                <DraftCardReadout card={chosen.card} />
+              </div>}
+            </div>
+          </>}
+          {road && chosen && <button className="road-inspect" type="button" autoFocus
+            onClick={closeInspection}
+            aria-label={`Close ${chosen.card.name} preview`} aria-describedby="draft-card-readout">
+            <span><DraftCardFace card={chosen.card} art={art} /></span>
+            <DraftCardReadout card={chosen.card} />
+          </button>}
           {transition && <DraftPickEffect transition={transition} handCard={incomingCard} art={art} onFinish={finishPick} />}
           <p className="sr-only" role="status">{roster.length ? `${roster.at(-1)!.card.name} drafted. ${pickCount} of ${CORE_DECK_SIZE}.` : ""}</p>
         </section>

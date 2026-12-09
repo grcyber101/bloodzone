@@ -1,0 +1,204 @@
+.road-channel {
+  background: #10092c;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.road-channel .stadium {
+  background: radial-gradient(ellipse at 50% 30%, #281787, #120b42 40%, #100623 70%);
+}
+.road-channel .stadium::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 16px;
+  aspect-ratio: 1.9;
+  background: url("/assets/branding/road-arena.webp") center / cover no-repeat;
+  mask-image: linear-gradient(transparent, black 24% 86%, transparent);
+}
+.road-channel .rig i { top: 88%; height: 65%; transform-origin: top left; transform: rotate(-137deg); }
+.road-channel .flood { top: 43%; }
+.road-mast.draft-mast { height: clamp(88px, 15.5cqh, 141px); margin-top: 0; }
+.road-mast.draft-mast::before { display: none; }
+.road-host {
+  position: absolute;
+  left: -2%;
+  top: 0;
+  width: 45%;
+  max-height: 145%;
+  object-fit: contain;
+  object-position: left top;
+  mask-image: linear-gradient(black 68%, transparent);
+  pointer-events: none;
+}
+.road-mast .channel-title { width: 73%; }
+.road-mast .channel-title img { width: 83%; left: -1%; top: -10cqw; }
+.road-mast .channel-title h1 span { font-size: 13cqw; left: 3%; top: 20cqw; }
+.road-mast.draft-mast button { top: 46px; }
+.road-channel .draft-night.draft-series,
+.road-channel .draft-board { display: block; min-height: 0; height: 100%; }
+.road-channel .draft-board { overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
+.road-channel .series-broadcast.draft-series-overview {
+  min-height: 100%;
+  width: 100%;
+  max-height: none;
+  padding: 0 clamp(10px, 3cqw, 20px) 2px;
+  border: 0;
+  gap: clamp(3px, 1cqh, 10px);
+  align-content: space-between;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.road-channel .series-broadcast-mast {
+  justify-self: center;
+  min-width: 55%;
+  padding: 0 8px 4px;
+  transform: skew(-12deg);
+  background: linear-gradient(90deg, transparent, #0e093c 22% 78%, transparent);
+  border-image: linear-gradient(90deg, transparent, var(--ice), var(--pink), transparent) 1;
+}
+.road-channel .series-broadcast-mast h2 { font: var(--call); font-size: clamp(20px, 6.7cqw, 40px); }
+.road-channel .series-broadcast-mast p { font: var(--call); font-size: 12px; letter-spacing: .09em; }
+.road-channel .draft-series-score {
+  grid-template-columns: minmax(0, 1fr) 32% minmax(0, 1fr);
+  align-items: end;
+  gap: 4px;
+  padding-top: 4px;
+}
+.road-channel .draft-series-score::before { content: "";
+  grid-column: 2;
+  grid-row: 1;
+  min-height: clamp(69px, 16cqh, 142px);
+  margin-inline: -15%;
+  background: url("/assets/branding/road-cup.webp") center bottom / contain no-repeat;
+}
+.road-channel .series-record-track {
+  --lamp: #95ff66;
+  --plate: #14592d;
+  grid-column: 1;
+  grid-row: 1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  border: 1px solid var(--lamp);
+  background: var(--scan), linear-gradient(150deg, var(--plate), #101129 60%, var(--plate));
+  box-shadow: inset 0 0 0 2px #080b20, 0 0 10px color-mix(in srgb, var(--lamp) 45%, transparent);
+  transform: skew(-9deg);
+  text-align: center;
+}
+.road-channel .series-record-track[data-kind="loss"] { --lamp: #ff87ce; --plate: #721351; grid-column: 3; }
+.road-channel .series-record-track dt { font: var(--call); font-size: clamp(12px, 3.7cqw, 20px); }
+.road-channel .series-record-track dd { grid-template-columns: minmax(0, 1fr); }
+.road-channel .series-record-total { font: var(--call); font-size: clamp(25px, 9cqw, 46px); }
+.road-channel .series-lights { justify-content: center; }
+.road-channel .series-lights i {
+  flex: 0 1 12px;
+  height: clamp(8px, 2.8cqw, 15px);
+  background: #080819;
+  clip-path: polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%);
+  border-color: color-mix(in srgb, var(--lamp) 60%, #191139);
+}
+.road-channel .series-lights i[data-lit="true"] { background: var(--lamp); }
+.road-channel .series-draws { grid-column: 1 / -1; }
+.road-channel .series-stakes { color: #fff5c0; text-shadow: 0 1px 4px #100623; }
+.road-last { color: #e1c4fa; }
+.road-last strong { text-transform: uppercase; color: #fff; }
+.road-last[data-result="victory"] strong { color: #bcff85; }
+.road-last[data-result="defeat"] strong { color: #ffa1c5; }
+.road-roster h3 {
+  margin: 0 0 4px;
+  font: var(--call);
+  font-size: clamp(15px, 4.8cqw, 25px);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  text-shadow: 2px 2px #5b125c;
+}
+.road-roster h3::before, .road-roster h3::after {
+  content: "";
+  width: 18%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--pink), var(--ice));
+  box-shadow: 0 0 6px var(--pink);
+}
+.road-roster ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.road-channel .road-roster button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  touch-action: manipulation;
+}
+.road-roster .draft-card-face { height: auto; width: 100%; }
+.road-roster .draft-card-face img { display: block; width: 100%; height: auto; }
+.road-roster button:is(:hover, :focus-visible) { filter: brightness(1.16) drop-shadow(0 0 4px var(--ice)); }
+.road-channel .draft-series-buttons {
+  align-self: end;
+  padding-top: clamp(38px, 11cqh, 105px);
+  gap: 0 10px;
+  background: linear-gradient(transparent 56%, #0c031be8 100%);
+}
+.road-channel .series-primary:enabled {
+  flex-basis: 90%;
+  justify-self: center;
+  min-height: clamp(46px, 7cqh, 64px);
+  background: var(--scan), linear-gradient(#fff9a8, #ffe315 36%, #ffb700 82%, #ffa711);
+  border: 2px solid #fff8cc;
+  box-shadow: inset 0 0 0 2px #7f3350, 0 0 0 3px #c92792, 0 0 16px #ff0eaa;
+  color: #1b0922;
+  font: var(--call);
+  font-size: clamp(17px, 6.2cqw, 32px);
+  transform: skew(-10deg);
+  transition: transform var(--hit), filter var(--hit);
+}
+.road-channel .series-primary:enabled::before { content: ""; display: inline-block; width: .68em; height: .72em; clip-path: polygon(0 0, 100% 50%, 0 100%); background: currentColor; margin-inline-end: .4em; }
+.road-channel .series-primary:active { transform: skew(-10deg) translateY(2px) scale(.97); }
+.road-channel .series-primary:enabled:is(:hover,:focus-visible) { filter: brightness(1.13); }
+.road-channel .series-secondary { color: white; text-shadow: 0 1px 4px #000; padding-inline: 12px; background: #100825b0; }
+.road-channel [role="group"] { align-self: end; padding: 5px; background: #14091ce8; }
+.road-inspect {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  background: #080515dd;
+  padding: 0;
+  border: 0;
+}
+.road-inspect > span { width: min(72cqw, 52cqh); filter: drop-shadow(0 0 14px #db21a1a0); }
+.road-inspect img { display: block; width: 100%; height: auto; }
+.road-channel .draft-board:has(.draft-desk) { display: grid; place-items: center; }
+@media (max-height: 720px) {
+  .road-channel .draft-series-buttons { padding-top: 30px; }
+  .road-channel .road-roster ol { max-width: min(100%, 49dvh); margin-inline: auto; }
+}
+
+
+.road-channel .series-broadcast[data-tone="victory"] .series-broadcast-mast { --ice: #acff70; }
+.road-channel .series-broadcast:is([data-tone="defeat"],[data-tone="eliminated"]) .series-broadcast-mast { --ice: #ff4d91; }
+.road-channel .series-broadcast:is([data-tone="victory"],[data-tone="defeat"],[data-tone="draw"]) .series-broadcast-mast h2 { color: var(--signal); }
+.road-channel .road-last + .road-roster { margin-block-start: 3px; }
+@media (max-height: 760px) {
+  .road-mast.draft-mast { height: max(87px, 13cqh); }
+  .road-channel .series-broadcast.draft-series-overview { gap: 4px; }
+  .road-channel .draft-series-buttons { padding-top: 24px; }
+  .road-channel .draft-series-score::before { min-height: 10.8cqh; }
+  .road-channel .road-roster ol { max-width: min(100%, 42dvh); margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .road-channel .channel-wipe.uncover { animation: clear-stage 1ms both !important; }
+}
+
+
+.road-channel .series-broadcast.draft-series-overview { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+.road-channel .draft-series-buttons:not(:has(.series-secondary)) { margin-bottom: 22px; }
+.progression-dev-label ~ .road-channel .series-broadcast.draft-series-overview { padding-bottom: 26px; }

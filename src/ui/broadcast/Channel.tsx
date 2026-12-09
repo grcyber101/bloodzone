@@ -1,10 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { audioPreference, MatchAudio, readAudioSettings } from "../pixi/matchAudio";
 import { progressionStorageKey } from "../progressionStorageKey";
 
 const assets = `${import.meta.env.BASE_URL}assets/branding/`;
 
-// One effects-only bus for the two studio scenes. Never start arena ambience.
+// One effects-only bus for the broadcast scenes. Never start arena ambience.
 export function useChannelAudio(enabled: boolean, playtest: boolean) {
   const bus = useRef<MatchAudio>(null);
   useEffect(() => {
@@ -20,7 +20,7 @@ export function useChannelAudio(enabled: boolean, playtest: boolean) {
       bus.current = null;
     };
   }, [enabled]);
-  return (sound: "switch" | "card" | "deploy") => {
+  return useCallback((sound: "switch" | "card" | "deploy") => {
     const audio = bus.current;
     if (!audio) return;
     try {
@@ -28,10 +28,10 @@ export function useChannelAudio(enabled: boolean, playtest: boolean) {
     } catch { return; }
     audio.unlock();
     audio.play(sound);
-  };
+  }, [playtest]);
 }
 
-export function Stadium({ menu = false }: { menu?: boolean }) {
+export function Stadium({ menu = false, road = false }: { menu?: boolean; road?: boolean }) {
   const stage = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const host = stage.current!;
@@ -44,7 +44,7 @@ export function Stadium({ menu = false }: { menu?: boolean }) {
       const current = ++revision;
       dispose?.();
       dispose = undefined;
-      if (document.hidden || motion.matches || !menu) return;
+      if (document.hidden || motion.matches || (!menu && !road)) return;
       void import("../pixi/stadiumLights").then(async ({ lightStadium }) => {
         if (current !== revision) return;
         const stop = await lightStadium(host);
@@ -61,7 +61,7 @@ export function Stadium({ menu = false }: { menu?: boolean }) {
       document.removeEventListener("visibilitychange", sync);
       motion.removeEventListener("change", sync);
     };
-  }, [menu]);
+  }, [menu, road]);
   return <div ref={stage} className="stadium" aria-hidden="true">
     <div className="rig"><i /><i /></div>
     {menu && <img className="lineup" src={assets + "cast.webp"} alt="" fetchPriority="high" />}
@@ -69,11 +69,11 @@ export function Stadium({ menu = false }: { menu?: boolean }) {
   </div>;
 }
 
-export function ChannelTitle({ draft = false }: { draft?: boolean }) {
+export function ChannelTitle({ draft = false, road = false }: { draft?: boolean; road?: boolean }) {
   return <div className="channel-title">
     <h1>
       <img src={assets + "bloodzone-logo.png"} width="1672" height="941" alt="BLOODZONE" fetchPriority="high" />
-      <span>{draft ? "Draft Night" : "Prime Time. No Mercy."}</span>
+      <span>{road ? "Draft Series" : draft ? "Draft Night" : "Prime Time. No Mercy."}</span>
     </h1>
     <span className="channel-bug" role="img" aria-label="BLOODZONE LIVE"><b>LIVE</b></span>
   </div>;

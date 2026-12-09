@@ -90,7 +90,7 @@ describe("Draft Night integration", () => {
     expect(roster[2].card).toBe(roster[9].card);
     const markup = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} onNextMatch={() => {}} />);
     expect(markup).toContain("Road to Prime Time");
-    expect(markup).not.toContain("draft-mast");
+    expect(markup).toContain("road-mast");
     expect(markup).toContain('aria-label="Draft Series"');
     expect(markup).toContain("Series roster");
     expect(markup).toContain('>Next Match</button>');

@@ -22,8 +22,8 @@ function GameModes({ openFixtures }: { openFixtures?: () => void }) {
   const [fixture, setFixture] = useState<{ arena: SeriesArenaContext; preview: boolean }>();
 
   const [wipe, setWipe] = useState<"cover" | "uncover">();
-  const cue = useChannelAudio(screen === "main-menu" || (screen === "team-draft" && !fixture &&
-    (!series || series.status === "drafting" || series.status === "disbanded")), playtest);
+  const cue = useChannelAudio(screen === "main-menu" || (screen === "team-draft" && (!fixture || fixture.preview) &&
+    series?.status !== "qualified"), playtest);
 
   function cutToDraft() {
     draft.open();

@@ -21,3 +21,5 @@ The shell holds a fresh fixture at the Draft Series pre-match graphic until the 
 ## Opening broadcast
 
 [Channel](../src/ui/broadcast/Channel.tsx) shares the stadium, masthead, station bug, effects bus and diagonal cut between the menu and Draft Night. The React shell retains accessible mode buttons and navigation. PixiJS renders the menu lights and the existing card pipeline supplies Draft Night faces. The optional broadcast skin ends at the series overview. See [slice assets and motion](../design/OPENING_BROADCAST.md).
+
+Road to Prime Time presents the existing Draft Series overview and result receipt in the Creative Renaissance broadcast style. See [Road to Prime Time](../design/ROAD_TO_PRIME_TIME.md) for its transition, artwork and presentation lifecycle.
