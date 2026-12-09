@@ -26,8 +26,8 @@ type VoiceRecipe = readonly [seconds: number, high: number, low: number, grit: n
 const recipes: Record<Exclude<Sound, "crowd">, VoiceRecipe> = {
   switch: [.35, 870, 62, .62],
   move: [.13, 141, 59, .53], retreat: [.19, 320, 96, .37], ranged: [.16, 192, 52, .65],
-  melee: [.17, 81, 38, .77], damage: [.19, 122, 49, .58], knockout: [.42, 172, 36, .64, [0, -4, -10]],
-  deploy: [.23, 220, 92, .35], rally: [.30, 359, 305, .14, [0, 5, 12]], charge: [.23, 294, 380, .32, [0, 7]],
+  melee: [.17, 81, 38, .77], damage: [.19, 122, 49, .58], knockout: [.42, 220, 49, .55, [0, -5, -12]],
+  deploy: [.24, 220, 116, .34, [0, 7]], rally: [.30, 359, 305, .14, [0, 5, 12]], charge: [.23, 294, 380, .32, [0, 7]],
   aftershock: [.43, 84, 35, .72], shield: [.26, 466, 630, .08, [0, 4, 9]],
   "shield-break": [.29, 675, 117, .47, [0, -2, -9]], enrage: [.28, 164, 268, .32, [0, 6, 12]],
   freeze: [.28, 850, 440, .24, [0, 5, -2]], thaw: [.23, 710, 210, .18],

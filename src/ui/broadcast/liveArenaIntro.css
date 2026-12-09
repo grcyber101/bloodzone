@@ -1,0 +1,45 @@
+.arena-intro {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  background: #130935;
+}
+.arena-intro .channel-title { width: 94%; margin: 0; }
+.arena-intro .channel-title h1 span { color: #fff5dd; font-size: 7cqw; }
+.arena-intro .stadium {
+  background: linear-gradient(#100622a8, transparent 60%), url("/assets/branding/road-arena.webp") center bottom / auto 64% no-repeat, #140b40;
+}
+.arena-intro-call {
+  margin: 3cqh 0 14cqh;
+  color: #b4f1ff;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 2px 3px #2c0a40, 0 0 12px #f41bcd;
+  font: var(--call);
+  letter-spacing: .1em;
+}
+.arena-intro-call strong {
+  display: block;
+  color: var(--shock);
+  font: 400 clamp(40px, 13cqw, 72px)/1.22 Shout, Impact, sans-serif;
+  letter-spacing: 0;
+  transform: rotate(-4deg);
+  animation: arena-call-in 330ms 190ms ease-out both;
+}
+@keyframes arena-call-in { from { opacity: 0; scale: 1.24; } to { opacity: 1; scale: 1; } }
+.arena-intro-skip {
+  position: absolute;
+  bottom: max(5dvh, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0 16px;
+  color: white;
+  background: #15082c;
+  border: 1px solid #ffabda;
+  font: var(--call);
+  text-transform: uppercase;
+  z-index: 20;
+}
+.arena-intro .channel-wipe { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .arena-intro .channel-wipe.uncover { animation: clear-stage 1ms both !important; }
+}

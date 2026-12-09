@@ -47,3 +47,13 @@ describe("LED scoreboard", () => {
     expect(markup).not.toContain("score-sparks");
   });
 });
+
+it("marks only the affected scoreboard window on a knockout playback frame", () => {
+  const markup = renderToStaticMarkup(
+    <MatchScoreboard cyan={2} magenta={1} phase="combat" winner={null} knockoutTeams={["red"]} />,
+  );
+  expect(markup.match(/data-knockout="true"/g)).toHaveLength(1);
+  expect(markup.indexOf('data-knockout="true"')).toBeGreaterThan(markup.indexOf('class="score-team red"'));
+  expect(markup).toContain("Fighters on the board. Cyan 2, Magenta 1.");
+  expect(render(2, 1, "combat")).not.toContain("data-knockout");
+});

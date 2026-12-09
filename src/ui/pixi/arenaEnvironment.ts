@@ -1,12 +1,17 @@
 import { Assets, Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js";
 import { arenaAtmosphere } from "./arenaAtmosphere";
-import { arenaFrame, dockRail, sceneWidth, type fitScene } from "./layout";
+import { label, plate } from "./art";
+import { arena, arenaFrame, dockRail, sceneWidth, type fitScene } from "./layout";
 
 const splitY = dockRail.y + dockRail.height;
 const sideWidth = arenaFrame.x;
 
 export function loadArenaEnvironment() {
   return Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/arena-surround.webp`).catch(() => undefined);
+}
+
+export function loadLiveStands() {
+  return Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/branding/live-stands.webp`).catch(() => undefined);
 }
 
 export function loadArenaFloor() {
@@ -39,7 +44,7 @@ function drawCardBay(g: Graphics, width: number, depth: number, trim: number) {
   return g;
 }
 
-export function arenaEnvironment(texture?: Texture) {
+export function arenaEnvironment(texture?: Texture, crowd?: Texture) {
   const layer = new Container({ eventMode: "none" });
   const sprites: Sprite[] = [];
   if (texture) {
@@ -62,9 +67,35 @@ export function arenaEnvironment(texture?: Texture) {
     }
   }
 
-  const visitor = drawCardBay(new Graphics(), 218, 72, 0xb86a84);
+  // Both stands and the commercial boards stay outside the tactical footprint.
+  if (crowd) {
+    for (const side of [0, 1]) {
+      const stand = new Sprite({ texture: crowd, x: side ? sceneWidth : 1, y: arena.y + 6 });
+      stand.setSize(sideWidth - 1, arena.tile * 12 - 9);
+      if (side) stand.scale.x *= -1;
+      layer.addChild(stand);
+    }
+  }
+  for (const [side, brands] of [["OVERVOLT", "CHROME COLA"], ["K.O. CABLE", "NEON MOTOR"]].entries()) {
+    const tint = side === 0 ? 0xff64ce : 0x64efff;
+    for (const [index, name] of brands.entries()) {
+      const sign = new Container({ x: side ? sceneWidth - 16 : 16, y: arena.y + (index === 0 ? 90 : 367) });
+      sign.rotation = (side ? 1 : -1) * Math.PI / 2;
+      const letters = label(name, 11, 0xfff4fb, "900");
+      letters.style.fontFamily = "BloodzoneDisplay, Impact, sans-serif";
+      letters.style.fontStyle = "italic";
+      letters.anchor.set(.5);
+      const screen = plate(new Graphics(), -46, -9, 92, 18, 5)
+        .fill(0x210c43).stroke({ color: tint, width: 1.5 })
+        .moveTo(-39, 6).lineTo(39, 6).stroke({ color: tint, width: 1, alpha: .6 });
+      sign.addChild(screen, letters);
+      layer.addChild(sign);
+    }
+  }
+
+  const visitor = drawCardBay(new Graphics(), 218, 72, 0xff3ca6);
   visitor.position.set((sceneWidth - 218) / 2, 5);
-  const home = drawCardBay(new Graphics(), 398, 148, 0xa0647a);
+  const home = drawCardBay(new Graphics(), 398, 148, 0x876cf0);
   const atmosphere = arenaAtmosphere(!!texture);
   layer.addChild(visitor, home, atmosphere.layer);
 

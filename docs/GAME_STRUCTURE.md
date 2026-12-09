@@ -16,10 +16,12 @@ Use `?dev=progression` to playtest the normal game with development-only progres
 
 The production route reaches **Main Menu → Team Draft → Draft Night → Draft Series → Arena Match → Match Result → Draft Series**. Leaving the arena for the menu releases its resources and keeps its last committed checkpoint. The tenth victory opens **Qualification → Team Registration → Professional Teams**. The professional gallery shows the founding record and original cards with inspection. Registration and the gallery load separately from the arena. See [Draft Series](DRAFT_SERIES.md) for the lifecycle and storage contract.
 
-The shell holds a fresh fixture at the Draft Series pre-match graphic until the Coach selects **Enter Arena**. Resumed fixtures mount the arena directly. The shell returns from completed arena playback to the persisted result receipt. Only the series screen acknowledges that receipt, and optional studio dialogue leaves it intact.
+The shell holds a fresh fixture at the Draft Series pre-match graphic until the Coach selects **Enter Arena**, then plays the short skippable Live Arena intro. Resumed fixtures mount the arena directly. The shell returns from completed arena playback to the persisted result receipt. Only the series screen acknowledges that receipt, and optional studio dialogue leaves it intact.
 
 ## Opening broadcast
 
-[Channel](../src/ui/broadcast/Channel.tsx) shares the stadium, masthead, station bug, effects bus and diagonal cut between the menu and Draft Night. The React shell retains accessible mode buttons and navigation. PixiJS renders the menu lights and the existing card pipeline supplies Draft Night faces. The optional broadcast skin ends at the series overview. See [slice assets and motion](../design/OPENING_BROADCAST.md).
+[Channel](../src/ui/broadcast/Channel.tsx) shares the stadium, masthead, station bug, effects bus and diagonal cut between the menu and Draft Night. The React shell retains accessible mode buttons and navigation. PixiJS renders the menu lights and the existing card pipeline supplies Draft Night faces. Live Arena uses the same broadcast identity in the PixiJS match renderer. See [slice assets and motion](../design/OPENING_BROADCAST.md).
 
 Road to Prime Time presents the existing Draft Series overview and result receipt in the Creative Renaissance broadcast style. See [Road to Prime Time](../design/ROAD_TO_PRIME_TIME.md) for its transition, artwork and presentation lifecycle.
+
+See [Live Arena](../design/LIVE_ARENA.md) for the arena assets, scoreboard timing and presentation lifecycle.

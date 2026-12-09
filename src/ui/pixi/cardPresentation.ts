@@ -1,6 +1,6 @@
 import { abilityDescription } from "../../engine/abilities";
 import { cardDefinition } from "../../engine/cardDefinitions";
-import type { CoreCard } from "../../engine/coreSet";
+import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import type { Attributes, CardDefinitionId, CardInstance, Player, Unit } from "../../engine/types";
 import type { FighterReadout } from "./fighterReadout";
 import type { Mechanic } from "./mechanicIcons";
@@ -23,10 +23,15 @@ export type CardPresentation = {
   adjustments?: Partial<Attributes>;
 };
 
+function playerClass(id: CardDefinitionId) {
+  const card = coreCardDefinition(id);
+  return card?.category === "Player" ? card.classification : undefined;
+}
+
 export function handPresentation(instance: CardInstance, team: Player): CardPresentation {
   const { id, name, category, cost, description, effect } = cardDefinition(instance);
   return {
-    id, name, category, team, cost, description,
+    id, name, category, team, cost, description, playerClass: playerClass(id),
     abilities: effect.type === "deploy" ? (effect.abilities ?? []).map((ability) => {
       const [name, detail] = abilityDescription(ability).split(" · ");
       return { kind: ability.kind, name, detail };
@@ -44,7 +49,7 @@ export function deployedPresentation(unit: Unit, readout: FighterReadout): CardP
     adjustments[field] = Math.sign(value - permanent);
   }
   return {
-    id: unit.kind, name: readout.name, team: unit.player, category, cost,
+    id: unit.kind, name: readout.name, team: unit.player, category, cost, playerClass: playerClass(unit.kind),
     description: category === "Player" ? "Deployed Player" : "Deployed fighter",
     attributes, adjustments,
     abilities: readout.abilities.map(({ kind, name, detail, status }) => ({ kind, name, detail, suppressed: status?.startsWith("Suppressed") })),
@@ -52,10 +57,7 @@ export function deployedPresentation(unit: Unit, readout: FighterReadout): CardP
 }
 
 export function draftCardPresentation(card: CoreCard): CardPresentation {
-  return {
-    ...handPresentation({ id: card.id, definitionId: card.id }, "blue"),
-    playerClass: card.category === "Player" ? card.classification : undefined,
-  };
+  return handPresentation({ id: card.id, definitionId: card.id }, "blue");
 }
 
 export function battlefieldEffects(readout?: FighterReadout, previews: readonly ("freeze" | "ensnared")[] = []) {

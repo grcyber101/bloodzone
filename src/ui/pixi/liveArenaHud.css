@@ -1,0 +1,69 @@
+/* The Pixi arena keeps the same 34px header and its existing touch targets. */
+.app.pixi-app .match-header {
+  background: repeating-linear-gradient(0deg, #19053155 0 1px, transparent 1px 3px),
+    linear-gradient(108deg, #381047, #140d34 21% 79%, #461348);
+  box-shadow: inset 0 1px #9e78bf, inset 0 -1px #ee64c4;
+}
+.app.pixi-app .match-header::after {
+  height: 2px;
+  background: linear-gradient(90deg, #f32ca1, #7348cb 18%, #5cf4ff 50%, #7348cb 82%, #f32ca1);
+}
+.app.pixi-app .live-bug {
+  font: italic 900 12px/1 BloodzoneDisplay, Impact, sans-serif;
+  letter-spacing: .08em;
+}
+.app.pixi-app .match-scoreboard {
+  grid-template-columns: minmax(0, 1fr) minmax(45px, 27%) minmax(0, 1fr);
+  gap: 3px;
+  width: clamp(208px, 65vw, 325px);
+  padding: 1px 4px;
+  border: 0;
+  box-shadow: none;
+  background: none;
+}
+.match-scoreboard .score-divider {
+  width: 100%;
+  height: 27px;
+  background: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.score-divider img { width: 110%; height: 100%; scale: 1.25; object-fit: cover; }
+.match-scoreboard .score-team {
+  color: var(--team);
+  padding-inline: 4px;
+  min-height: 27px;
+  transform: skewX(-11deg);
+  border: 1px solid color-mix(in srgb, var(--team) 80%, white);
+  background: repeating-linear-gradient(0deg, #180c3818 0 1px, transparent 1px 3px),
+    linear-gradient(165deg, color-mix(in srgb, var(--team) 39%, #251345), #120929 60%);
+  box-shadow: inset 0 0 0 1px #21133f, 0 0 6px color-mix(in srgb, var(--team) 45%, transparent);
+}
+.match-scoreboard .score-team-name {
+  font: italic 900 clamp(9px, 2.7vw, 13px)/1 BloodzoneDisplay, Impact, sans-serif;
+  color: #eff5ff;
+  letter-spacing: 0;
+}
+.score-window[data-knockout]::after {
+  content: "";
+  position: absolute;
+  inset: 0 -4px;
+  border: 1px solid #fff3cb;
+  background: #fff5bc61;
+  box-shadow: 0 0 7px #fff6bc;
+  opacity: 0;
+  animation: live-score-hit 340ms ease-out both;
+  pointer-events: none;
+}
+@keyframes live-score-hit {
+  0% { opacity: .86; transform: scale(.86); }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+.app.pixi-app .menu-toggle::before {
+  background: linear-gradient(#64175a, #271232);
+  border-color: #ac6bbb;
+}
+@media (prefers-reduced-motion: reduce) {
+  .score-window[data-knockout]::after { animation: none; opacity: .5; background: transparent; }
+}

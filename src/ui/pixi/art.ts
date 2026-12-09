@@ -44,7 +44,7 @@ export function broadcastPlate(g: Graphics, { x, y, width, height }: Bounds, fac
 }
 
 export function teamStrip(g: Graphics, { x, y, width, height }: Bounds, tint: number, active: boolean) {
-  broadcastPlate(g, { x, y, width, height }, 0x17131e, tint, active ? 1 : 0.62);
+  broadcastPlate(g, { x, y, width, height }, 0x190f34, tint, active ? 1 : 0.62);
   plate(g, x + 3, y + 3, 104, height - 6, 5).fill({ color: tint, alpha: active ? 0.14 : 0.07 });
   g.moveTo(x + 7, y + 10).lineTo(x + 7, y + height - 6)
     .stroke({ color: tint, alpha: active ? 1 : 0.50, width: 2 });
@@ -53,12 +53,12 @@ export function teamStrip(g: Graphics, { x, y, width, height }: Bounds, tint: nu
 }
 
 export function turnSwitch(g: Graphics, { x, y, width, height }: Bounds, disabled: boolean, emphasized: boolean) {
-  const accent = disabled ? 0x726276 : emphasized ? 0xffa2a3 : 0xff526b;
-  broadcastPlate(g, { x, y, width, height }, disabled ? 0x1d1923 : emphasized ? 0x72203a : 0x491226, accent, disabled ? 0.58 : 1);
+  const accent = disabled ? 0x726276 : emphasized ? 0xfff2ad : 0xffda63;
+  broadcastPlate(g, { x, y, width, height }, disabled ? 0x1d1923 : emphasized ? 0xffe43c : 0xf5bf38, accent, disabled ? 0.58 : 1);
   g.poly([x + width - 19, y + 3, x + width - 3, y + 3, x + width - 3, y + height - 7,
     x + width - 7, y + height - 3, x + width - 23, y + height - 3]).fill({ color: accent, alpha: disabled ? 0.07 : 0.20 });
   g.moveTo(x + width - 14, y + height / 2 - 3.4).lineTo(x + width - 10, y + height / 2)
-    .lineTo(x + width - 14, y + height / 2 + 3.4).stroke({ color: accent, width: 1.7 });
+    .lineTo(x + width - 14, y + height / 2 + 3.4).stroke({ color: disabled ? accent : 0x281427, width: 1.7 });
 }
 
 export function resultPlate(g: Graphics) {
@@ -134,7 +134,7 @@ export function arenaArt(width: number, height: number, floor?: Texture) {
   });
   const frameHeight = bottom - top;
   plate(g, left - 1, top + 3, frameWidth + 3, frameHeight + 2, 9).fill({ color: 0, alpha: 0.72 });
-  plate(g, left, top, frameWidth, frameHeight, 9).fill(steel).stroke({ color: 0x967585, width: 1.3 });
+  plate(g, left, top, frameWidth, frameHeight, 9).fill(steel).stroke({ color: 0xb96fea, width: 1.3 });
   g.moveTo(left + 1.5, bottom - 5).lineTo(left + 1.5, top + 10).lineTo(left + 9, top + 1.5).lineTo(right - 2, top + 1.5)
     .stroke({ color: 0xf5dce5, alpha: 0.54, width: 1 });
   g.moveTo(right - 1.5, top + 4).lineTo(right - 1.5, bottom - 9).lineTo(right - 9, bottom - 2)
@@ -148,11 +148,11 @@ export function arenaArt(width: number, height: number, floor?: Texture) {
       g.circle(x + 2, p + 33, 1.35).fill(0xc2a4b1).stroke({ color: 0x241c25, width: 0.7 });
     }
   }
-  broadcastPlate(g, dockRail, 0x100c17, 0xbb2852, 0.82);
+  broadcastPlate(g, dockRail, 0x160c2a, 0xf634a5, 0.94);
   hazard(g, dockRail.x + 229, bottom - 4.3, 105, 2.7, color.red, 0.85);
   hazard(g, dockRail.x + 13, bottom - 4.3, 86, 2.7, color.red, 0.70);
   g.rect(arena.x - 3, arena.y - 2, w + 6, h + 4).fill(0x120d18).stroke({ color: 0x82717f, width: 0.85 });
-  g.rect(arena.x, arena.y, w, h).fill(0x25242c);
+  g.rect(arena.x, arena.y, w, h).fill(0x25223a);
   if (floor) {
     const surface = new Sprite({ texture: floor, alpha: 0.74 });
     surface.position.set(arena.x, arena.y);

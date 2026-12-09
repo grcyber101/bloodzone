@@ -1,3 +1,4 @@
+import "./liveArenaHud.css";
 import type { Battle, MatchWinner, Player } from "../../engine/types";
 
 const segments = {
@@ -41,8 +42,9 @@ function ScoreSparks() {
   );
 }
 
-function ScoreTeam({ team, count, warnLastFighter, winner }: {
+function ScoreTeam({ team, count, warnLastFighter, winner, knockout }: {
   team: Player;
+  knockout?: boolean;
   count: number;
   warnLastFighter: boolean;
   winner: MatchWinner | null;
@@ -55,7 +57,7 @@ function ScoreTeam({ team, count, warnLastFighter, winner }: {
   return (
     <span className={`score-team ${team}`} data-led-state={state} aria-hidden="true">
       {cyan && name}
-      <span className="score-window">
+      <span key={count} className="score-window" data-knockout={knockout || undefined}>
         <ScoreDigits count={count} />
         {state === "eliminated" && <ScoreSparks />}
       </span>
@@ -64,19 +66,22 @@ function ScoreTeam({ team, count, warnLastFighter, winner }: {
   );
 }
 
-export function MatchScoreboard({ cyan, magenta, phase, winner, openingHandover }: {
+export function MatchScoreboard({ cyan, magenta, phase, winner, openingHandover, knockoutTeams }: {
   cyan: number;
   magenta: number;
   phase: Battle["phase"];
   winner: MatchWinner | null;
   openingHandover?: boolean;
+  knockoutTeams?: readonly Player[];
 }) {
   const warnLastFighter = phase === "combat" && !winner && !openingHandover;
   return (
     <h1 className="match-scoreboard" aria-label={`Fighters on the board. Cyan ${cyan}, Magenta ${magenta}.`}>
-      <ScoreTeam team="blue" count={cyan} warnLastFighter={warnLastFighter} winner={winner} />
-      <span className="score-divider" aria-hidden="true" />
-      <ScoreTeam team="red" count={magenta} warnLastFighter={warnLastFighter} winner={winner} />
+      <ScoreTeam team="blue" count={cyan} warnLastFighter={warnLastFighter} winner={winner} knockout={knockoutTeams?.includes("blue")} />
+      <span className="score-divider" aria-hidden="true">
+        <img src={`${import.meta.env.BASE_URL}assets/branding/bloodzone-logo.png`} alt="" />
+      </span>
+      <ScoreTeam team="red" count={magenta} warnLastFighter={warnLastFighter} winner={winner} knockout={knockoutTeams?.includes("red")} />
     </h1>
   );
 }

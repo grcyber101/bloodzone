@@ -615,7 +615,8 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
       <header className={rallyFocus ? "match-header rally-focus-header" : "match-header"}>
         {pixi && <span className="live-bug"><i aria-hidden="true" /> LIVE</span>}
         {pixi ? <MatchScoreboard cyan={cyanCount} magenta={magentaCount} phase={battle.phase} winner={battle.winner}
-          openingHandover={pendingHandover?.opening} /> : <div className="brand">
+          openingHandover={pendingHandover?.opening}
+          knockoutTeams={event?.kind === "knockout" ? event.knockouts?.map(({ player }) => player) : undefined} /> : <div className="brand">
           <h1 className="wordmark">BLOODZONE</h1>
           <p className="brand-tagline">PRIME TIME. NO MERCY.</p>
         </div>}

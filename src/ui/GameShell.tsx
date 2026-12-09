@@ -1,8 +1,9 @@
-import { lazy, startTransition, Suspense, useState, useSyncExternalStore } from "react";
+import { lazy, startTransition, Suspense, useCallback, useState, useSyncExternalStore } from "react";
 import { createDraftNightSession } from "./draft/draftNightSession";
 import { createDraftSeriesStorage } from "./draft/draftSeriesStorage";
 import type { SeriesArenaContext } from "./App";
 import { ChannelTitle, ChannelWipe, Stadium, useChannelAudio } from "./broadcast/Channel";
+import { ArenaIntro } from "./broadcast/ArenaIntro";
 import "./mainMenu.css";
 
 const Arena = lazy(() => import("./App"));
@@ -21,8 +22,10 @@ function GameModes({ openFixtures }: { openFixtures?: () => void }) {
   const [returning, setReturning] = useState(false);
   const [fixture, setFixture] = useState<{ arena: SeriesArenaContext; preview: boolean }>();
 
+  const [arenaIntro, setArenaIntro] = useState(false);
+  const finishIntro = useCallback(() => setArenaIntro(false), []);
   const [wipe, setWipe] = useState<"cover" | "uncover">();
-  const cue = useChannelAudio(screen === "main-menu" || (screen === "team-draft" && (!fixture || fixture.preview) &&
+  const cue = useChannelAudio(screen === "main-menu" || (screen === "team-draft" && (!fixture || fixture.preview || arenaIntro) &&
     series?.status !== "qualified"), playtest);
 
   function cutToDraft() {
@@ -40,6 +43,7 @@ function GameModes({ openFixtures }: { openFixtures?: () => void }) {
     setReturning(true);
     setScreen("main-menu");
   }
+  if (fixture && !fixture.preview && arenaIntro) return <ArenaIntro onComplete={finishIntro} />;
   if (fixture && !fixture.preview) return <Arena key={fixture.arena.matchId} series={fixture.arena} />;
   if (screen === "teams" && teams.length) return <TeamGallery registeredId={registeredId} teams={teams} onMenu={returnToMenu} />;
   if (screen === "registration" && series?.status === "qualified") {
@@ -52,7 +56,12 @@ function GameModes({ openFixtures }: { openFixtures?: () => void }) {
       {wipe === "uncover" && <ChannelWipe opening onDone={() => setWipe(undefined)} />}
       <DraftNight onCue={cue} session={draft} onExit={returnToMenu}
         onRegister={() => setScreen("registration")}
-        onEnterArena={fixture?.preview ? () => setFixture((current) => current && { ...current, preview: false }) : undefined}
+        onEnterArena={fixture?.preview ? () => {
+          cue("switch");
+          void import("./App");
+          setArenaIntro(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+          setFixture((current) => current && { ...current, preview: false });
+        } : undefined}
         onNextMatch={() => {
           const match = draft.openMatch({ profile: Math.random, offers: Math.random, selections: Math.random });
           if (!match) return;

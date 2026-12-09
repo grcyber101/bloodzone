@@ -1,16 +1,10 @@
-import { Assets, autoDetectRenderer, Rectangle, type Texture } from "pixi.js";
+import { autoDetectRenderer, Rectangle } from "pixi.js";
 import type { CoreCard } from "../../engine/coreSet";
 import { fullCard, loadCardTextures } from "./cardArt";
 import { cardSize, draftCardPresentation } from "./cardPresentation";
 
 export async function createDraftCardArt(channel = false) {
-  const base = await loadCardTextures();
-  // Keep the broadcast variants out of the arena and gallery texture cache.
-  const portraits = channel ? await Promise.all(["core-012", "core-013", "core-014", "core-015"].map(async id => {
-    const full = await Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/branding/${id}.webp`).catch(() => undefined);
-    return [id, full && { full, compact: full }] as const;
-  })) : [];
-  const textures = { ...base, portraits: { ...base.portraits, ...Object.fromEntries(portraits) } };
+  const textures = await loadCardTextures();
   const renderer = await autoDetectRenderer({ preference: "webgl", width: 1, height: 1, antialias: true });
   const frame = new Rectangle(0, 0, cardSize.width, cardSize.height);
   const cache = new Map<CoreCard["id"], Promise<string>>();

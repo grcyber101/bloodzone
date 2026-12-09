@@ -75,11 +75,20 @@ function drawCue(g: Graphics, cue: CombatCue, phase: number, reduced: boolean) {
       g.stroke({ color: tint, width: 2.5 + fade, alpha: fade });
       break;
     }
+    case "deploy":
+      g.ellipse(x, y + 12, 14 + motion * 7, 5 + motion * 3).stroke({ color: tint, width: 2, alpha: fade });
+      if (!reduced) g.moveTo(x - 16, y - 17).lineTo(x - 16, y + 7).moveTo(x + 16, y - 17).lineTo(x + 16, y + 7)
+        .stroke({ color: tint, width: 2, alpha: fade * .65 });
+      break;
     case "knockout":
+      g.poly([x - 18, y - 20, x + 19, y - 20, x + 13, y + 19, x - 23, y + 19])
+        .stroke({ color: 0xff67d2, width: 2.5, alpha: fade });
+      if (!reduced) sparks(g, x, y, 12 + motion * 23, 0xffe089, fade, 9);
+      break;
     case "damage":
-      g.circle(x, y, cue.kind === "knockout" ? 13 + motion * 10 : 10 + motion * 6)
+      g.circle(x, y, 10 + motion * 6)
         .fill({ color: tint, alpha: fade * (reduced ? .12 : .25) });
-      if (!reduced) sparks(g, x + dx * 3, y + dy * 3, (cue.kind === "knockout" ? 17 : 11) + motion * 13, tint, fade);
+      if (!reduced) sparks(g, x + dx * 3, y + dy * 3, 11 + motion * 13, tint, fade);
       break;
     case "aftershock":
       g.circle(x, y, 8 + motion * 49).stroke({ color: tint, width: 3, alpha: fade });

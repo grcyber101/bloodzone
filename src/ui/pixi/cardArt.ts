@@ -17,13 +17,17 @@ interface CardTextures {
   portraits: Partial<Record<CardDefinitionId, { full: Texture; compact: Texture }>>;
 }
 
-async function loadPortrait(kind: PrototypeUnitKind | "core-011") {
-  if (kind === "core-011") {
+const broadcastPlayers = ["core-011", "core-012", "core-013", "core-014", "core-015"] as const;
+
+async function loadPortrait(kind: PrototypeUnitKind | typeof broadcastPlayers[number]) {
+  if (kind.startsWith("core-")) {
     const full = await Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/branding/core-011.webp`);
     // The approved 13:10 painting already fits the full window. Keep her grin,
     // streaks and the arc of Shield together above the two battlefield crests.
-    const side = full.height * .72;
-    const compact = new Texture({ source: full.source, frame: new Rectangle(0, 0, side, side) });
+    const side = Math.min(full.width, full.height) * (kind === "core-011" ? .72 : 1);
+    const x = kind === "core-011" ? 0 : (full.width - side) / 2;
+    const y = kind === "core-011" ? 0 : (full.height - side) * .35;
+    const compact = new Texture({ source: full.source, frame: new Rectangle(x, y, side, side) });
     return [kind, { full, compact }] as const;
   }
   const compact = await Assets.load<Texture>(assetUrl(kind + ".webp"));
@@ -34,7 +38,7 @@ async function loadPortrait(kind: PrototypeUnitKind | "core-011") {
 
 export function loadCardTextures() {
   return assetCache ??= (async () => {
-    const kinds = ["runner", "brawler", "gunner", "enforcer", "core-011"] as const;
+    const kinds = ["runner", "brawler", "gunner", "enforcer", ...broadcastPlayers] as const;
     const [chrome, portraits] = await Promise.all([
       Promise.all(panels.map(async (name) => [name, await Assets.load<Texture>(assetUrl(name + ".svg"))] as const)),
       Promise.all(kinds.map(loadPortrait)),
@@ -200,7 +204,7 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
   }
   title.anchor.set(0.5);
   title.position.set(width / 2, rulesTop - 18);
-  const code = label(shortNames[card.id] ?? card.name.slice(0, 4).toUpperCase(), 22, 0xf0e7ee, "900");
+  const code = label(shortNames[card.id] ?? card.name.slice(0, 4).toUpperCase(), 22, channel ? 0x110522 : 0xf0e7ee, "900");
   code.anchor.set(0, 0.5);
   code.position.set(17, rulesTop - 18);
   code.visible = false;
@@ -240,7 +244,7 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
 }
 
 export function handCard(textures: CardTextures, instance: CardInstance, team: Player) {
-  const art = fullCard(textures, handPresentation(instance, team));
+  const art = fullCard(textures, handPresentation(instance, team), undefined, true);
   const node = new Container();
   art.node.position.set(cardFace.x, cardFace.y);
   art.node.scale.set(cardHandScale);

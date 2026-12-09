@@ -10,7 +10,7 @@ import type { CardPeek, FighterPeek, SceneControl, SceneMatch } from "./model";
 import type { FighterReadout } from "./fighterReadout";
 import { compactCard, drawStatusSymbol, fullCard, handCard, loadCardTextures, opponentBack, updateCompactNumber } from "./cardArt";
 import { battlefieldEffects, deployedPresentation, handPresentation } from "./cardPresentation";
-import { arenaEnvironment, loadArenaEnvironment, loadArenaFloor } from "./arenaEnvironment";
+import { arenaEnvironment, loadArenaEnvironment, loadArenaFloor, loadLiveStands } from "./arenaEnvironment";
 import { atmospherePause, type AtmospherePause } from "./atmosphereTiming";
 import { atmospherePreview } from "./atmospherePreview";
 import { combatEffects, movementProgress } from "./combatEffects";
@@ -64,7 +64,10 @@ function updateCompactCard(fighter: ReturnType<typeof compactCard>, unit: Unit, 
 }
 
 export async function createMatchScene(host: HTMLElement, development: boolean) {
-  const [textures, surroundings, floor] = await Promise.all([loadCardTextures(), loadArenaEnvironment(), loadArenaFloor()]);
+  const [textures, surroundings, floor, stands] = await Promise.all([
+    loadCardTextures(), loadArenaEnvironment(), loadArenaFloor(), loadLiveStands(),
+    document.fonts.load("italic 900 14px BloodzoneDisplay").catch(() => []),
+  ]);
   const app = new Application();
   try {
     await app.init({
@@ -82,7 +85,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean) 
   canvas.setAttribute("aria-hidden", "true");
   host.prepend(canvas);
   const root = new Container();
-  const environment = arenaEnvironment(surroundings);
+  const environment = arenaEnvironment(surroundings, stands);
   const terrain = new Container();
   const obstacles = new Graphics();
   const highlights = new Graphics();
@@ -139,12 +142,18 @@ export async function createMatchScene(host: HTMLElement, development: boolean) 
     if (floorReflections) floorReflections.alpha = light;
     diagnostics?.update(pauseReason(), false, atmosphere.flashCount);
   };
+  const syncVisibility = () => {
+    if (document.hidden || !inView) {
+      app.stop();
+      pauseAtmosphere();
+    } else app.start();
+  };
   const visibility = new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
-    if (!inView) pauseAtmosphere();
+    syncVisibility();
   });
   visibility.observe(host);
-  document.addEventListener("visibilitychange", pauseAtmosphere);
+  document.addEventListener("visibilitychange", syncVisibility);
   motion.addEventListener("change", pauseAtmosphere);
   const cards = new Map<string, CardNode>();
   const units = new Map<string, UnitNode>();
@@ -154,7 +163,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean) 
     const { x, y, width, height } = bounds;
     const midY = y + height / 2;
     const count = label("", 17, color.white, "900");
-    count.style.fontFamily = displayFont;
+    count.style.fontFamily = "BloodzoneDisplay, Impact, sans-serif";
     count.style.fontStyle = "italic";
     count.anchor.set(0.5);
     count.position.set(x + width - 46, midY);
@@ -162,7 +171,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean) 
     resource.anchor.set(0.5);
     resource.position.set(x + width - 22, midY);
     const team = label("", 14, color.white, "900");
-    team.style.fontFamily = displayFont;
+    team.style.fontFamily = "BloodzoneDisplay, Impact, sans-serif";
     team.style.fontStyle = "italic";
     team.style.letterSpacing = 0.65;
     team.anchor.set(0, 0.5);
@@ -518,8 +527,8 @@ export async function createMatchScene(host: HTMLElement, development: boolean) 
     inspection = undefined;
     if (!position) return;
     if (card) inspection = fullCard(textures, handPresentation(card, match.viewer),
-      !allowed ? "COMBAT ONLY" : !affordable ? "NOT ENOUGH ACTIONS" : undefined).node;
-    else if (fighter) inspection = fullCard(textures, fighter).node;
+      !allowed ? "COMBAT ONLY" : !affordable ? "NOT ENOUGH ACTIONS" : undefined, true).node;
+    else if (fighter) inspection = fullCard(textures, fighter, undefined, true).node;
     else return;
     inspection.zIndex = 40;
     inspectionScale = position.scale;
@@ -652,7 +661,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean) 
       text.text = action.label.toUpperCase();
       text.style.fontSize = turn && action.label.length > 9 ? 11 : 13;
       text.style.letterSpacing = turn ? 0.55 : 0.35;
-      text.style.fill = action.disabled ? color.muted : color.white;
+      text.style.fill = action.disabled ? color.muted : turn ? 0x210b27 : color.white;
       text.position.set(x + width / 2 - (turn ? 9 : 0), y + height / 2);
     });
   }
@@ -747,7 +756,8 @@ export async function createMatchScene(host: HTMLElement, development: boolean) 
     if (!latest) return;
     const dt = Math.min(40, tick.deltaMS);
     const reason = pauseReason();
-    const impact = (eventAge === 0 && (event?.kind === "shot" || event?.kind === "damage" || event?.kind === "knockout")) || conclusionAge === 0;
+    const impact = (eventAge === 0 && (event?.kind === "knockout" || latest.combatCues.some(({ kind, value }) =>
+      kind === "aftershock" || kind === "shield-break" || (kind === "damage" && (value ?? 0) >= 6)))) || conclusionAge === 0;
     const light = atmosphere.update(Math.min(100, tick.elapsedMS), !reason, latest.resolving || conclusionAge < 700, impact);
     if (floorReflections) floorReflections.alpha = light;
     diagnostics?.update(reason, latest.resolving || atmosphere.preview === "combat", atmosphere.flashCount, atmosphere.preview);
@@ -883,7 +893,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean) 
     destroy() {
       observer.disconnect();
       visibility.disconnect();
-      document.removeEventListener("visibilitychange", pauseAtmosphere);
+      document.removeEventListener("visibilitychange", syncVisibility);
       motion.removeEventListener("change", pauseAtmosphere);
       diagnostics?.destroy();
       app.destroy({ removeView: true }, { children: true });
