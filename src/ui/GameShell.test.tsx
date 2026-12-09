@@ -8,8 +8,11 @@ describe("game entry", () => {
     (search) => {
       const page = renderToStaticMarkup(<GameShell search={search} />);
       expect(page).toContain('aria-label="BLOODZONE main menu"');
-      expect(page).toContain('>Team Draft</button>');
-      expect(page).toContain('disabled="">Pro Leagues</button>');
+      expect(page).toContain('<span>Team Draft</span>');
+      expect(page).toContain('disabled=""><span>Pro Leagues</span>');
+      expect(page).toContain("branding/bloodzone-logo.png");
+      expect(page).toContain("branding/cast.webp");
+      expect(page).not.toContain("design/references");
       expect(page).not.toContain("Match lab");
       expect(page).not.toContain("Draft Night");
       expect(page).not.toContain("Progression Fixtures");

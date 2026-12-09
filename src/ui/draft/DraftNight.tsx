@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
 import { CORE_DECK_SIZE, coreCardDefinition } from "../../engine/coreSet";
 import type { TeamDraftState } from "../../engine/teamDraft";
+import { ChannelTitle, Stadium } from "../broadcast/Channel";
+import "./draftChannel.css";
 import { BroadcastDialogue } from "../broadcast/BroadcastDialogue";
 import { useBroadcastDialogue } from "../broadcast/useBroadcastDialogue";
 import { cardPreviewPlacement, cardPreviewSize, handPlacement, sceneWidth, skimCardIndex } from "../pixi/layout";
@@ -17,10 +19,11 @@ function DraftDesk({ segment, onComplete }: { segment: Segment; onComplete: () =
   const dialogue = useBroadcastDialogue();
   const { start } = dialogue;
   useEffect(() => { start(draftNightScript[segment], onComplete); }, [start, segment, onComplete]);
-  return <BroadcastDialogue {...dialogue} />;
+  return <BroadcastDialogue {...dialogue} studio={`${import.meta.env.BASE_URL}assets/branding/desk.webp`} />;
 }
 
-export function DraftNight({ session, onExit, onNextMatch, onEnterArena, onRegister }: {
+export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, onRegister }: {
+  onCue?: (sound: "card" | "deploy") => void;
   session: DraftNightSession; onExit: () => void; onNextMatch?: () => void; onEnterArena?: () => void; onRegister?: () => void;
 }) {
   const { series, notice, arenaIssue, resultId, registration } = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
@@ -36,7 +39,6 @@ export function DraftNight({ session, onExit, onNextMatch, onEnterArena, onRegis
   const heading = useRef<HTMLHeadingElement>(null);
   const offers = useRef<HTMLDivElement>(null);
   const incomingCard = useRef<HTMLLIElement>(null);
-  const art = useDraftCardArt(!!draft);
   const segment = !draft ? "intro" : desk;
   const pickCount = draft?.picks.length ?? 0;
   const roster = draft ? draftedRoster(draft) : [];
@@ -46,6 +48,8 @@ export function DraftNight({ session, onExit, onNextMatch, onEnterArena, onRegis
   const overview = !transition && draft && series && series.status !== "drafting" ? series : undefined;
   const title = overview ? "Draft Series" : "Draft Night";
   const blocked = notice === "corrupt" || notice === "incompatible";
+  const channel = !overview && !blocked;
+  const art = useDraftCardArt(!!draft || channel, channel);
   const finishDesk = useCallback(() => {
     session.start();
     setDesk(null);
@@ -65,6 +69,7 @@ export function DraftNight({ session, onExit, onNextMatch, onEnterArena, onRegis
       ? shown.offer.map((id, index) => ({ id, pose: cardPose(buttons[index], index % 2 === 0 ? "-2deg" : "2deg") }))
       : undefined;
     if (!session.pick(shown, id)) return;
+    onCue?.("deploy");
     if (cards) setTransition({ chosen: id, cards });
     if (detail) lastPointerPick.current = now;
     setInspected(null);
@@ -110,17 +115,21 @@ export function DraftNight({ session, onExit, onNextMatch, onEnterArena, onRegis
   }
 
   return (
-    <main className="draft-screen pixi-app" aria-label={title}
-      style={{ backgroundImage: `url(${import.meta.env.BASE_URL}assets/broadcast/draft-night.webp)` }}
+    <main className={channel ? "draft-screen pixi-app channel draft-channel" : "draft-screen pixi-app"} aria-label={title}
+      style={channel ? undefined : { backgroundImage: `url(${import.meta.env.BASE_URL}assets/broadcast/draft-night.webp)` }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && inspected !== null) setInspected(null);
       }}>
+      {channel && <Stadium />}
       <div>
-        <header className="draft-header">
+        {channel ? <header className="draft-mast">
+          <ChannelTitle draft />
+          <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
+        </header> : <header className="draft-header">
           <span className="live-bug"><i aria-hidden="true" /> LIVE</span>
           <h1>{title}</h1>
           <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
-        </header>
+        </header>}
         {notice === "unavailable" && <p className="draft-save-notice" role="status">Saving is unavailable. Keep this tab open to retain your latest progress.</p>}
         {notice === "changed" && <p className="draft-save-notice" role="status">The saved series changed in another tab. The current save has been loaded.</p>}
       </div>
@@ -141,7 +150,7 @@ export function DraftNight({ session, onExit, onNextMatch, onEnterArena, onRegis
           </section>
         </div>
       ) : !draft ? (
-        <section className="broadcast-studio draft-desk" aria-label="Draft Night studio">
+        <section onClickCapture={() => onCue?.("card")} className="broadcast-studio draft-desk" aria-label="Draft Night studio">
           <DraftDesk segment="intro" onComplete={finishDesk} />
         </section>
       ) : (

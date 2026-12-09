@@ -138,7 +138,7 @@ function abilityArtwork(card: CardPresentation) {
   return body;
 }
 
-export function fullCard(textures: CardTextures, card: CardPresentation, hint?: string) {
+export function fullCard(textures: CardTextures, card: CardPresentation, hint?: string, channel = false) {
   const { width, height } = cardSize;
   const node = new Container();
   const rulesTop = card.attributes ? fighterRulesTop : 203;
@@ -172,10 +172,24 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
     .moveTo(7, 74).lineTo(7, 159).moveTo(233, 156).lineTo(233, 106)
     .moveTo(22, 337).lineTo(218, 337).stroke({ color: categoryTint, width: 1.8, alpha: 0.86 });
   node.addChild(rails);
-  const title = label(card.name.toUpperCase(), 26, 0xf0e7ee, "900");
+  if (channel) {
+    node.addChild(plate(new Graphics(), 4, 4, 232, 334, 16).stroke({ color: 0xff0baf, width: 5 })
+      .stroke({ color: 0xffd9fb, width: 1.5 }));
+    const ribbon = new Graphics().poly([9,192,26,161,231,159,215,190]).fill(0xff1298)
+      .stroke({ color: 0xffc9fc, width: 2 });
+    ribbon.y = rulesTop - fighterRulesTop;
+    ribbon.moveTo(21,187).lineTo(215,185).stroke({ color: 0xb4006c, width: 3 });
+    node.addChild(ribbon);
+  }
+  const title = label(card.name.toUpperCase(), 26, channel ? 0x110522 : 0xf0e7ee, "900");
   title.style.fontFamily = "Impact, Arial Narrow, system-ui, sans-serif";
   title.style.fontStyle = "italic";
   title.style.letterSpacing = 1.4;
+  if (channel) {
+    title.style.fontFamily = "BTV, Impact, sans-serif";
+    title.style.stroke = { color: 0xffa1e9, width: 1.2 };
+    title.scale.x = Math.min(1, 178 / title.width);
+  }
   title.anchor.set(0.5);
   title.position.set(width / 2, rulesTop - 18);
   const code = label(shortNames[card.id] ?? card.name.slice(0, 4).toUpperCase(), 22, 0xf0e7ee, "900");
@@ -183,13 +197,18 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
   code.position.set(17, rulesTop - 18);
   code.visible = false;
   node.addChild(title, code, crest(textures, "cost", card.cost, 1, 1, 62, 62).node);
-  const type = label((card.playerClass ? `${card.playerClass} Player` : card.category).toUpperCase(), 10, categoryTint, "900");
-  type.style.letterSpacing = 1.9;
-  type.anchor.set(1, 0);
-  type.position.set(216, 24);
-  const typeBacking = plate(new Graphics(), 216 - type.width - 7, 21, type.width + 13, 17, 4)
-    .fill({ color: 0x100b16, alpha: 0.9 }).stroke({ color: categoryTint, width: 0.9, alpha: 0.72 });
-  node.addChild(typeBacking, type);
+  if (channel && card.playerClass === "Elite") {
+    const star = new Graphics().star(210, 28, 5, 19, 9).fill(0xffe600).stroke({ color: 0x240025, width: 2 });
+    node.addChild(star);
+  } else {
+    const type = label((card.playerClass ? `${card.playerClass} Player` : card.category).toUpperCase(), 10, categoryTint, "900");
+    type.style.letterSpacing = 1.9;
+    type.anchor.set(1, 0);
+    type.position.set(216, 24);
+    const typeBacking = plate(new Graphics(), 216 - type.width - 7, 21, type.width + 13, 17, 4)
+      .fill({ color: 0x100b16, alpha: 0.9 }).stroke({ color: categoryTint, width: 0.9, alpha: 0.72 });
+    node.addChild(typeBacking, type);
+  }
   node.addChild(abilityArtwork(card));
   if (card.attributes) statOrder.forEach((stat, i) => {
     const badge = crest(textures, stat, card.attributes![stat], 7 + i * 57, fighterCrestTop, 55, fighterCrestHeight);

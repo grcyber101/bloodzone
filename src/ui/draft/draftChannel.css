@@ -1,0 +1,132 @@
+.channel.draft-channel {
+  width: min(100%, 63dvh, 530px);
+  background-image: none;
+}
+.draft-mast {
+  position: relative;
+  height: min(31cqw, 15cqh);
+  margin: 1.4cqh auto 0;
+}
+.draft-mast::before {
+  content: "";
+  position: absolute;
+  inset: -10% auto -32% -4%;
+  width: 43%;
+  background: url("/assets/branding/max.webp") center / cover;
+  mask-image: linear-gradient(100deg, black 53%, transparent 93%), linear-gradient(black 65%, transparent);
+  mask-composite: intersect;
+}
+.draft-mast .channel-title {
+  margin: 0 0 0 auto;
+  width: min(76%, 37cqh);
+}
+.draft-mast .channel-title h1 span {
+  font-size: 13cqw;
+  left: 11%;
+  top: 22cqw;
+  text-shadow: -1px 2px var(--pink), -3px 4px var(--ink), 0 0 8px #fa0077;
+}
+.draft-mast button, .draft-channel .draft-dock button, .draft-channel .dialogue-skip {
+  color: white;
+  font: var(--call);
+  font-size: 18px;
+  text-transform: uppercase;
+  text-shadow: 1px 2px #470045;
+  background: var(--scan), linear-gradient(#ff128f, #720457);
+  border: 1px solid white;
+  box-shadow: 0 0 0 2px #730055, 0 0 8px var(--pink);
+  transform: skew(-12deg);
+  min-height: 40px;
+  padding: 0 16px;
+}
+.draft-mast button {
+  position: absolute;
+  top: max(47%, 6.9cqh);
+  right: 3%;
+  font-size: 15px;
+  padding-inline: 8px;
+  min-height: 44px;
+}
+.draft-channel .draft-desk {
+  align-self: center;
+  align-content: safe center;
+  width: min(95%, 444px);
+  padding: 10px;
+  background: transparent;
+}
+.draft-channel .studio-dialogue {
+  --speaker-light: var(--shock);
+  gap: 2.4cqh;
+}
+.draft-channel [data-speaker="nikki"] { --speaker-light: var(--ice); }
+.draft-channel .studio-dialogue img {
+  border: 2px solid #ff98e7;
+  box-shadow: 0 0 0 3px #380044, 0 0 12px var(--pink);
+  max-height: 44dvh;
+  object-fit: cover;
+  object-position: 50% 38%;
+}
+.draft-channel .dialogue-bubble {
+  padding: 12px 14px;
+  gap: 8px;
+  background: var(--scan), linear-gradient(114deg, #300533, #0a0925 74%);
+  border: 1px solid var(--speaker-light);
+  box-shadow: inset 0 0 14px #bc007744;
+}
+.draft-channel .dialogue-bubble strong, .draft-channel .dialogue-next {
+  font: var(--call);
+  text-transform: uppercase;
+  font-size: 23px;
+}
+.draft-channel .dialogue-next { font-size: 16px; }
+.draft-channel .dialogue-skip { margin-right: 7px; }
+.draft-channel .draft-readout, .draft-channel .draft-dock {
+  font: var(--call);
+  text-transform: uppercase;
+  background: var(--scan), linear-gradient(100deg,#43044d,#110629 50%,#43044d);
+  border: 1px solid #ffb4f8;
+  box-shadow: 0 0 7px #ff009d;
+  transform: skew(-12deg);
+  margin-inline: 7%;
+  padding: 0 4%;
+  min-height: 4cqh;
+}
+.draft-channel .draft-readout { margin: .45cqh 6% 0 14%; }
+.draft-channel .draft-stage, .draft-channel .draft-dock strong { color: var(--shock); font: var(--call); }
+.draft-channel .draft-readout h2 { font: var(--call); font-size: 5.2cqw; letter-spacing: 0; }
+.draft-channel progress {
+  accent-color: var(--pink);
+  mask-image: repeating-linear-gradient(90deg, black 0 8%, transparent 8% 10%);
+}
+.draft-channel progress::-webkit-progress-bar { background: #803e79; }
+.draft-channel progress::-webkit-progress-value { background: var(--pink); }
+.draft-channel .draft-board { margin: 1.4cqh 4%; }
+.draft-channel .draft-offers {
+  width: min(95%, 68cqh);
+  gap: 3.2cqw;
+}
+.draft-channel .draft-offer {
+  filter: drop-shadow(0 0 4px #ff17b8) drop-shadow(0 4px 4px #040221);
+  animation: broadcast-deal var(--deal) cubic-bezier(.2,.8,.2,1) backwards;
+}
+.draft-channel .draft-offer:nth-child(even) { animation-delay: 50ms; }
+.draft-channel .draft-offer:is(:active,:focus-visible) {
+  filter: drop-shadow(0 0 6px var(--shock)) brightness(1.18);
+}
+.draft-channel .draft-dock {
+  justify-content: center;
+  gap: 12px;
+  justify-self: center;
+  margin: 0 0 .75cqh;
+}
+.draft-channel .draft-dock button { min-height: 34px; }
+.draft-channel .draft-card-text { background: var(--scan), linear-gradient(135deg,#54065d,#0e0932); border: 2px solid var(--pink); }
+@keyframes broadcast-deal {
+  from { opacity: .25; transform: translateY(-16%) scale(.83); }
+  72% { transform: translateY(1%) scale(1.015); }
+}
+@media (max-height: 620px) {
+  .draft-channel .draft-desk { align-content: start; max-height: 100%; }
+  .draft-mast button { top: 43%; padding-inline: 5px; }
+  .draft-channel .draft-stage { font-size: 12px; }
+}

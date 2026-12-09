@@ -1,0 +1,87 @@
+import { useEffect, useRef } from "react";
+import { audioPreference, MatchAudio, readAudioSettings } from "../pixi/matchAudio";
+import { progressionStorageKey } from "../progressionStorageKey";
+
+const assets = `${import.meta.env.BASE_URL}assets/branding/`;
+
+// One effects-only bus for the two studio scenes. Never start arena ambience.
+export function useChannelAudio(enabled: boolean, playtest: boolean) {
+  const bus = useRef<MatchAudio>(null);
+  useEffect(() => {
+    if (!enabled) return;
+    const audio = new MatchAudio(undefined, false);
+    bus.current = audio;
+    const visibility = () => audio.setHidden(document.hidden);
+    visibility();
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      document.removeEventListener("visibilitychange", visibility);
+      audio.dispose();
+      bus.current = null;
+    };
+  }, [enabled]);
+  return (sound: "switch" | "card" | "deploy") => {
+    const audio = bus.current;
+    if (!audio) return;
+    try {
+      audio.configure(readAudioSettings(localStorage.getItem(progressionStorageKey(audioPreference, playtest))));
+    } catch { return; }
+    audio.unlock();
+    audio.play(sound);
+  };
+}
+
+export function Stadium({ menu = false }: { menu?: boolean }) {
+  const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const host = stage.current!;
+    const scene = host.parentElement!;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let dispose: (() => void) | undefined;
+    let revision = 0;
+    const sync = () => {
+      scene.classList.toggle("channel-paused", document.hidden);
+      const current = ++revision;
+      dispose?.();
+      dispose = undefined;
+      if (document.hidden || motion.matches || !menu) return;
+      void import("../pixi/stadiumLights").then(async ({ lightStadium }) => {
+        if (current !== revision) return;
+        const stop = await lightStadium(host);
+        if (current === revision) dispose = stop;
+        else stop();
+      }).catch(() => { /* Practical lights and controls still work without WebGL. */ });
+    };
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    motion.addEventListener("change", sync);
+    return () => {
+      revision++;
+      dispose?.();
+      document.removeEventListener("visibilitychange", sync);
+      motion.removeEventListener("change", sync);
+    };
+  }, [menu]);
+  return <div ref={stage} className="stadium" aria-hidden="true">
+    <div className="rig"><i /><i /></div>
+    {menu && <img className="lineup" src={assets + "cast.webp"} alt="" fetchPriority="high" />}
+    <div className="flood" /><div className="flood right" />
+  </div>;
+}
+
+export function ChannelTitle({ draft = false }: { draft?: boolean }) {
+  return <div className="channel-title">
+    <h1>
+      <img src={assets + "bloodzone-logo.png"} width="1672" height="941" alt="BLOODZONE" fetchPriority="high" />
+      <span>{draft ? "Draft Night" : "Prime Time. No Mercy."}</span>
+    </h1>
+    <span className="channel-bug" aria-label="BTV Live"><b>BTV<em>Live</em></b></span>
+  </div>;
+}
+
+export function ChannelWipe({ opening, onDone }: { opening: boolean; onDone: () => void }) {
+  return <div aria-hidden="true" className={`channel-wipe ${opening ? "uncover" : "cover"}`}
+    onAnimationEnd={(event) => { if (event.target === event.currentTarget) onDone(); }}>
+    <b>BTV</b>
+  </div>;
+}

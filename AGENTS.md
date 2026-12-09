@@ -1,6 +1,7 @@
 # BLOODZONE development guidance
 
-- Read [the Creative Bible](docs/CREATIVE_BIBLE.md) before presentation, content or asset work. Read [Game Structure](docs/GAME_STRUCTURE.md) before changing entry points, modes, navigation or development tools.
+- Read [Creative Renaissance](design/CREATIVE_RENAISSANCE.md) and [the Creative Bible](docs/CREATIVE_BIBLE.md) before presentation, content or asset work. Renaissance supersedes conflicting visual guidance. Inspect the relevant artwork in `design/references/` and compare running mobile views against it. Read [Game Structure](docs/GAME_STRUCTURE.md) before changing entry points, modes, navigation or development tools.
+- Never flatten a concept into a runtime screen, slice a reference sheet into production textures or overlay hotspots on a screenshot. Compose independent artwork, live labels, controls, lighting and motion. Keep references out of the build. The master logo lives at `public/assets/branding/bloodzone-logo.png`. Keep the new treatment confined to the menu and Draft Night until approved.
 
 - The `main` branch of `https://github.com/grcyber101/bloodzone` is the authoritative source. Work in this project only. Never modify the original Echoes of Albra project.
 - Inspect local Git status, remotes and branch divergence before starting. Preserve user changes. Safely reconcile incoming commits before publishing.

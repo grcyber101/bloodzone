@@ -11,7 +11,7 @@ In an alternate 1987, professional arena combat is the world's biggest televised
 The Coach never leaves the broadcast. Menus, Draft Night, arena matches and future qualification should feel like different segments of the same show. Build a premium digital card game with direct, physical-feeling interactions, legible tactical information and a composition designed for a portrait screen.
 
 - Imagine the future through late-1980s technology and taste. Use analogue CRTs, period broadcast graphics, practical lighting and cinematic artwork.
-- Pair black lacquer, chrome and gunmetal with blood red. Use cyan and magenta selectively for practical lighting and team identity.
+- Follow [Creative Renaissance](../design/CREATIVE_RENAISSANCE.md) for the approved art direction. Push the glamour, humour and excess of painted 1987 arcade marquees. Pair chrome and midnight blue with fluorescent pink, electric blue, cyan and shock yellow. Reserve gold for professional achievements.
 - Put the industrial venue and glossy commercial production in the same world. Give cards, controls and environmental fixtures weight and material detail.
 - Keep tactical planning calm and legible. Reserve spectacle for moments that earn it.
 - Avoid generic modern military science fiction, contemporary esports branding, synthwave sunsets and grids, heavy-metal fantasy, excessive VHS distortion and conventional website layouts.

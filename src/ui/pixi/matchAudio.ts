@@ -19,11 +19,12 @@ export function readAudioSettings(saved: string | null): AudioSettings {
   }
 }
 
-export type Sound = CombatEffect | "card" | "confirm" | "turn" | "start" | "invalid" | "crowd" | "elimination";
+export type Sound = CombatEffect | "card" | "confirm" | "turn" | "start" | "invalid" | "crowd" | "elimination" | "switch";
 
 // Duration, opening pitch, closing pitch, grit and optional electronic stinger notes.
 type VoiceRecipe = readonly [seconds: number, high: number, low: number, grit: number, notes?: readonly number[]];
 const recipes: Record<Exclude<Sound, "crowd">, VoiceRecipe> = {
+  switch: [.35, 870, 62, .62],
   move: [.13, 141, 59, .53], retreat: [.19, 320, 96, .37], ranged: [.16, 192, 52, .65],
   melee: [.17, 81, 38, .77], damage: [.19, 122, 49, .58], knockout: [.42, 172, 36, .64, [0, -4, -10]],
   deploy: [.23, 220, 92, .35], rally: [.30, 359, 305, .14, [0, 5, 12]], charge: [.23, 294, 380, .32, [0, 7]],
@@ -102,7 +103,7 @@ export class MatchAudio {
   constructor(private readonly createContext = () => {
     const Audio = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     return Audio ? new Audio() : undefined;
-  }) {}
+  }, private readonly ambienceEnabled = true) {}
 
   get status() { return this.settings.muted ? "muted" : this.context?.state ?? "awaiting gesture"; }
 
@@ -213,7 +214,7 @@ export class MatchAudio {
   }
 
   private startBed() {
-    if (this.bed || !this.arena || this.disposed || this.hidden || this.settings.muted) return;
+    if (!this.ambienceEnabled || this.bed || !this.arena || this.disposed || this.hidden || this.settings.muted) return;
     const source = this.context!.createBufferSource();
     source.buffer = this.buffer("bed");
     source.loop = true;

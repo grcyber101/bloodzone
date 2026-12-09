@@ -9,7 +9,7 @@ export function StudioMaster() {
     alt="Max Sterling on the left and Nikki Vice on the right behind the chrome BLOODZONE broadcast desk." />;
 }
 
-export function BroadcastDialogue({ state, advance, skip }: ReturnType<typeof useBroadcastDialogue>) {
+export function BroadcastDialogue({ state, advance, skip, studio }: ReturnType<typeof useBroadcastDialogue> & { studio?: string }) {
   const advanceButton = useRef<HTMLButtonElement>(null);
   const frame = state.status === "playing" ? state : undefined;
   const speaker = frame ? presenters[frame.line.speaker] : undefined;
@@ -33,7 +33,7 @@ export function BroadcastDialogue({ state, advance, skip }: ReturnType<typeof us
               if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
             }}
             onClick={(event) => { if (event.detail <= 1) advance(); }}>
-            <StudioMaster />
+            {studio ? <img src={studio} width="900" height="900" alt="Max Sterling and Nikki Vice at the BTV desk" /> : <StudioMaster />}
             <span className="dialogue-bubble" aria-hidden="true">
               <strong>{speaker.name}</strong>
               <span className="dialogue-line">

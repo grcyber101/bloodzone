@@ -18,6 +18,6 @@ The production route reaches **Main Menu → Team Draft → Draft Night → Draf
 
 The shell holds a fresh fixture at the Draft Series pre-match graphic until the Coach selects **Enter Arena**. Resumed fixtures mount the arena directly. The shell returns from completed arena playback to the persisted result receipt. Only the series screen acknowledges that receipt, and optional studio dialogue leaves it intact.
 
-## Main menu assets
+## Opening broadcast
 
-The temporary logo lives at `public/assets/bloodzone-logo.png` and includes the tagline. Replace the asset at that path or update the URL and intrinsic dimensions in GameShell. The generated tunnel artwork lives at `public/assets/broadcast/main-menu.webp` and is loaded using the Vite base path. It was generated as a portrait, straight-on view of a black lacquer and chrome arena entrance with practical red lighting, CRT equipment and dark space for the menu. The quiet lighting animation is CSS-only and becomes static with reduced motion.
+[Channel](../src/ui/broadcast/Channel.tsx) shares the stadium, masthead, station bug, effects bus and diagonal cut between the menu and Draft Night. The React shell retains accessible mode buttons and navigation. PixiJS renders the menu lights and the existing card pipeline supplies Draft Night faces. The optional broadcast skin ends at the series overview. See [slice assets and motion](../design/OPENING_BROADCAST.md).

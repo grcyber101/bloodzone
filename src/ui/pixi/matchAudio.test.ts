@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { audioDefaults, MatchAudio, readAudioSettings } from "./matchAudio";
 
-function testAudio() {
+function testAudio(ambience = true) {
   const sources: { start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn>; loop: boolean }[] = [];
   const node = () => ({ connect: vi.fn(), disconnect: vi.fn() });
   const context = {
@@ -17,7 +17,7 @@ function testAudio() {
     suspend: vi.fn(async () => { context.state = "suspended"; }),
     close: vi.fn(async () => { context.state = "closed"; }),
   };
-  const audio = new MatchAudio(() => context as unknown as AudioContext);
+  const audio = new MatchAudio(() => context as unknown as AudioContext, ambience);
   return { audio, context, sources };
 }
 
@@ -54,6 +54,19 @@ describe("match audio", () => {
     audio.dispose();
     expect(context.state).toBe("closed");
     expect(sources.at(-1)?.stop).toHaveBeenCalledOnce();
+  });
+
+  it("plays a gesture-driven channel switch without an arena bed and respects mute", () => {
+    const { audio, sources } = testAudio(false);
+    audio.unlock();
+    audio.play("switch");
+    expect(sources).toHaveLength(1);
+    expect(sources[0].loop).toBe(false);
+    audio.configure({ ...audioDefaults, muted: true });
+    audio.play("card");
+    expect(sources).toHaveLength(1);
+    expect(sources[0].stop).toHaveBeenCalledOnce();
+    audio.dispose();
   });
 
   it("caps low-priority voices and reserves room for significant impacts", () => {

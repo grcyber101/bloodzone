@@ -27,6 +27,8 @@ describe("Draft Night integration", () => {
     expect(random).toHaveBeenCalledTimes(4);
     const markup = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} />);
     expect(markup).toContain("Elite round");
+    expect(markup).toContain("branding/bloodzone-logo.png");
+    expect(markup).toContain("draft-mast");
     expect(markup).toContain("Pick 1 of 10");
     expect(markup.match(/class="draft-offer"/g)).toHaveLength(4);
     expect(markup).not.toContain("<dialog");
@@ -88,6 +90,7 @@ describe("Draft Night integration", () => {
     expect(roster[2].card).toBe(roster[9].card);
     const markup = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} onNextMatch={() => {}} />);
     expect(markup).toContain("Road to Prime Time");
+    expect(markup).not.toContain("draft-mast");
     expect(markup).toContain('aria-label="Draft Series"');
     expect(markup).toContain("Series roster");
     expect(markup).toContain('>Next Match</button>');
