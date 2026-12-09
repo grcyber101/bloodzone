@@ -3,8 +3,8 @@ import { cameraDelay, cameraDuration, cameraMinGap, pulseEnvelope, type Atmosphe
 import { arena, arenaFrame, dockRail, sceneWidth, type fitScene } from "./layout";
 
 const cameraPositions = [
-  [0.039, 0.25], [0.025, 0.48], [0.034, 0.69],
-  [0.955, 0.31], [0.974, 0.56], [0.965, 0.77],
+  [0.085, 0.051], [0.2, 0.069], [0.34, 0.044],
+  [0.64, 0.042], [0.8, 0.063], [0.93, 0.049],
 ];
 const cyan = 0x37e4ed;
 const magenta = 0xff42b5;

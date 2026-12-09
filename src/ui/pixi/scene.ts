@@ -10,7 +10,7 @@ import type { CardPeek, FighterPeek, SceneControl, SceneMatch } from "./model";
 import type { FighterReadout } from "./fighterReadout";
 import { compactCard, drawStatusSymbol, fullCard, handCard, loadCardTextures, opponentBack, updateCompactNumber } from "./cardArt";
 import { battlefieldEffects, deployedPresentation, handPresentation } from "./cardPresentation";
-import { arenaEnvironment, loadArenaEnvironment, loadArenaFloor, loadLiveStands } from "./arenaEnvironment";
+import { arenaEnvironment, loadArenaFloor, loadLiveStands, loadFloorMark } from "./arenaEnvironment";
 import { atmospherePause, type AtmospherePause } from "./atmosphereTiming";
 import { atmospherePreview } from "./atmospherePreview";
 import { combatEffects, movementProgress } from "./combatEffects";
@@ -64,8 +64,8 @@ function updateCompactCard(fighter: ReturnType<typeof compactCard>, unit: Unit, 
 }
 
 export async function createMatchScene(host: HTMLElement, development: boolean) {
-  const [textures, surroundings, floor, stands] = await Promise.all([
-    loadCardTextures(), loadArenaEnvironment(), loadArenaFloor(), loadLiveStands(),
+  const [textures, floor, stands, floorMark] = await Promise.all([
+    loadCardTextures(), loadArenaFloor(), loadLiveStands(), loadFloorMark(),
     document.fonts.load("italic 900 14px BloodzoneDisplay").catch(() => []),
   ]);
   const app = new Application();
@@ -85,7 +85,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean) 
   canvas.setAttribute("aria-hidden", "true");
   host.prepend(canvas);
   const root = new Container();
-  const environment = arenaEnvironment(surroundings, stands);
+  const environment = arenaEnvironment(stands);
   const terrain = new Container();
   const obstacles = new Graphics();
   const highlights = new Graphics();
@@ -261,7 +261,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean) 
     const size = `${match.width}:${match.height}`;
     if (dimensions !== size) {
       for (const child of terrain.removeChildren()) child.destroy({ children: true });
-      const art = arenaArt(match.width, match.height, floor);
+      const art = arenaArt(match.width, match.height, floor, floorMark);
       floorReflections = art.reflections;
       floorReflections.alpha = atmosphere.staticFloor;
       terrain.addChild(art.layer);

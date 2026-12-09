@@ -1,50 +1,70 @@
-/* The Pixi arena keeps the same 34px header and its existing touch targets. */
+.app.pixi-app {
+  --pixi-gutter: max(0px, env(safe-area-inset-left), env(safe-area-inset-right));
+}
 .app.pixi-app .match-header {
-  background: repeating-linear-gradient(0deg, #19053155 0 1px, transparent 1px 3px),
-    linear-gradient(108deg, #381047, #140d34 21% 79%, #461348);
-  box-shadow: inset 0 1px #9e78bf, inset 0 -1px #ee64c4;
+  height: 55px;
+  background: repeating-linear-gradient(0deg, #06041745 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 100%, #3a1a66, transparent 67%),
+    linear-gradient(105deg, #17102f, #0a081e 36% 64%, #221034);
+  box-shadow: inset 0 1px #8f6bac, inset 0 -1px #ee64c4;
 }
 .app.pixi-app .match-header::after {
   height: 2px;
-  background: linear-gradient(90deg, #f32ca1, #7348cb 18%, #5cf4ff 50%, #7348cb 82%, #f32ca1);
+  background: linear-gradient(90deg, #f32ca1, #674cbc 27%, #ffc6fc 50%, #674cbc 73%, #6bf1ff);
 }
 .app.pixi-app .live-bug {
+  justify-self: start;
+  padding-left: 4px;
+  gap: 4px;
   font: italic 900 12px/1 BloodzoneDisplay, Impact, sans-serif;
-  letter-spacing: .08em;
+  letter-spacing: .055em;
 }
 .app.pixi-app .match-scoreboard {
-  grid-template-columns: minmax(0, 1fr) minmax(45px, 27%) minmax(0, 1fr);
-  gap: 3px;
-  width: clamp(208px, 65vw, 325px);
-  padding: 1px 4px;
+  grid-template-columns: minmax(0, 1fr) minmax(88px, 42%) minmax(0, 1fr);
+  gap: 4px;
+  width: clamp(238px, 74vw, 405px);
+  padding: 0;
   border: 0;
   box-shadow: none;
   background: none;
 }
 .match-scoreboard .score-divider {
   width: 100%;
-  height: 27px;
+  height: 48px;
   background: none;
   display: grid;
   place-items: center;
-  overflow: hidden;
 }
-.score-divider img { width: 110%; height: 100%; scale: 1.25; object-fit: cover; }
+.score-divider img {
+  width: min(100%, 164px);
+  height: 50px;
+  object-fit: cover;
+  object-position: center 51%;
+  filter: drop-shadow(0 2px 2px #0a051a);
+}
 .match-scoreboard .score-team {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 12px 28px;
+  gap: 0;
+  justify-items: center;
   color: var(--team);
-  padding-inline: 4px;
-  min-height: 27px;
-  transform: skewX(-11deg);
+  padding: 2px 4px;
+  min-height: 42px;
+  transform: skewX(-10deg);
   border: 1px solid color-mix(in srgb, var(--team) 80%, white);
-  background: repeating-linear-gradient(0deg, #180c3818 0 1px, transparent 1px 3px),
-    linear-gradient(165deg, color-mix(in srgb, var(--team) 39%, #251345), #120929 60%);
-  box-shadow: inset 0 0 0 1px #21133f, 0 0 6px color-mix(in srgb, var(--team) 45%, transparent);
+  background: repeating-linear-gradient(0deg, #180c3828 0 1px, transparent 1px 3px),
+    linear-gradient(165deg, color-mix(in srgb, var(--team) 35%, #19123a), #100921 58%);
+  box-shadow: inset 0 0 0 1px #070717, 0 0 6px color-mix(in srgb, var(--team) 42%, transparent);
 }
 .match-scoreboard .score-team-name {
-  font: italic 900 clamp(9px, 2.7vw, 13px)/1 BloodzoneDisplay, Impact, sans-serif;
+  grid-row: 1;
+  font: italic 900 clamp(9px, 2.9vw, 14px)/1 BloodzoneDisplay, Impact, sans-serif;
   color: #eff5ff;
-  letter-spacing: 0;
+  letter-spacing: .04em;
 }
+.match-scoreboard .score-window { grid-row: 2; }
+.match-scoreboard .score-digits { height: 28px; padding: 1px; }
+
 .score-window[data-knockout]::after {
   content: "";
   position: absolute;
@@ -60,9 +80,10 @@
   0% { opacity: .86; transform: scale(.86); }
   100% { opacity: 0; transform: scale(1.18); }
 }
+.app.pixi-app .header-tools { inset-block-start: 6px; }
 .app.pixi-app .menu-toggle::before {
-  background: linear-gradient(#64175a, #271232);
-  border-color: #ac6bbb;
+  background: linear-gradient(#621b62, #201232);
+  border-color: #c997e0;
 }
 @media (prefers-reduced-motion: reduce) {
   .score-window[data-knockout]::after { animation: none; opacity: .5; background: transparent; }

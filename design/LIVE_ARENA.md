@@ -4,9 +4,9 @@ Road to Prime Time hands a fresh match to a 1.7-second arena ident using the mas
 
 ## Venue and presentation
 
-- `public/assets/branding/live-stands.webp` is a transparent, 970 px tall grandstand illustration. The arena concepts guided its production. The prompt called for a narrow high-angle section of cheering 1987 punk and glam spectators, chrome catwalks and pink and cobalt light strips. The same asset is mirrored on the two rails.
-- The arena retains its industrial floor, spectator concourse and existing compact Player cards. Pixi draws Overvolt, Chrome Cola, K.O. Cable and Neon Motor sponsor displays separately. These are original provisional brands. Existing ambient flashes and rail fixtures animate over the venue.
-- The reference's perspective battlefield becomes the established top-down 8 × 12 grid. Sponsors and spectators sit outside its footprint. The lower chrome dock borrows the shock yellow of the Draft Series primary action. The heading combines the master logo with two team-coloured active-Player counters.
+- `public/assets/branding/live-grandstand.webp` is a 920 px wide panoramic illustration of cheering spectators and contrasting floodlight towers. It appears at the arena ends as a separate environment layer so spectator proportions remain intact.
+- The arena retains its industrial floor and compact Player cards. The floor carries a translucent BLOODZONE decal beneath the grid. Rendered chrome rail sections frame the sides. Pixi draws the Overvolt and Chrome Cola boards below the dock when the viewport leaves enough room. Existing ambient flashes originate in the grandstand.
+- The reference's perspective battlefield becomes the established top-down 8 × 12 grid. Sponsors and spectators sit outside its footprint. The lower chrome dock borrows the shock yellow of the Draft Series primary action. The taller heading gives the master logo and the stacked active-Player counters room to read. Tile coordinates and the existing turn dock are shared with the original layout.
 - Draft, arena hand, card inspection and compact battlefield art share the existing card pipeline. VIPER retains the approved image and dedicated compact crop. The other Elites use their existing provisional illustrations. Remaining Players use the current art or badge placeholders.
 
 ## Playback and lifecycle
@@ -17,4 +17,4 @@ The stage uses the existing Pixi and audio lifecycle. Ambient reactions pause wh
 
 Use `?dev=progression` for the full broadcast handoff and `?dev=1&combat=preview` on a local Vite dev server to preview effects. The HTML fallback retains its existing presentation.
 
-Mobile emulation covered 360 × 800, 390 × 844 and 430 × 932. A three-second idle setup sample at 390 × 844 measured 6 frame callbacks per second in headless SwiftShader on both the previous public build and the Live Arena local build. Hardware-accelerated phone performance remains unverified.
+Mobile emulation covers 360 × 800, 390 × 844 and 430 × 932. Hardware-accelerated phone performance remains unverified.
