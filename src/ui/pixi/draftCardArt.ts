@@ -6,7 +6,7 @@ import { cardSize, draftCardPresentation } from "./cardPresentation";
 export async function createDraftCardArt(channel = false) {
   const base = await loadCardTextures();
   // Keep the broadcast variants out of the arena and gallery texture cache.
-  const portraits = channel ? await Promise.all(["core-011", "core-012", "core-013", "core-014", "core-015"].map(async id => {
+  const portraits = channel ? await Promise.all(["core-012", "core-013", "core-014", "core-015"].map(async id => {
     const full = await Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/branding/${id}.webp`).catch(() => undefined);
     return [id, full && { full, compact: full }] as const;
   })) : [];

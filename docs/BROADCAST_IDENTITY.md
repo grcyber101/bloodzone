@@ -4,6 +4,8 @@
 
 ## Presenters
 
+Max and Nikki represent BLOODZONE directly. Use the master logo for transitions, BLOODZONE on microphone flags and BLOODZONE LIVE for on-air graphics. Older reference sheets show superseded branding. The [opening broadcast](../design/OPENING_BROADCAST.md) uses its own painted studio shot.
+
 ### Max Sterling — The King of Prime Time
 
 Max is the theatrical host. He talks up the spectacle, courts celebrities, flirts shamelessly and treats ratings as a competitive sport. His look pairs sculpted dark hair and an athletic build with a dazzling smile, an ivory designer suit, an open black silk shirt and gold jewellery. He sits camera-left.

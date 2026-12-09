@@ -1,5 +1,5 @@
 @font-face {
-  font-family: BTV;
+  font-family: BloodzoneDisplay;
   src: url("/assets/branding/fonts/barlow-black-italic.ttf");
   font-style: italic;
   font-weight: 900;
@@ -20,7 +20,7 @@
   --hit: 120ms;
   --cut: 185ms;
   --deal: 450ms;
-  --call: italic 900 1rem/1 BTV, Impact, sans-serif;
+  --call: italic 900 1rem/1 BloodzoneDisplay, Impact, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 .channel {
@@ -155,7 +155,7 @@
   display: grid;
   text-align: center;
   font: var(--call);
-  font-size: 5.7cqw;
+  font-size: 5.1cqw;
   color: white;
   line-height: .87;
   text-transform: uppercase;
@@ -175,7 +175,16 @@
   background: linear-gradient(transparent 42%, #fff7, transparent 58%);
   animation: roll 3s linear infinite;
 }
-.channel-bug em { font-size: .84em; }
+.channel-bug b::before {
+  content: "";
+  justify-self: center;
+  width: 2.4cqw;
+  aspect-ratio: 1;
+  margin-bottom: .8cqw;
+  border-radius: 50%;
+  background: radial-gradient(#fff, #ff545b 42%, #ff002b 68%);
+  box-shadow: 0 0 5px 2px #ff0049;
+}
 @keyframes roll { from { translate: 0 -85%; } to { translate: 0 95%; } }
 
 .main-menu-modes {
@@ -268,12 +277,11 @@
   animation: sweep var(--cut) ease-in both;
 }
 .channel-wipe.uncover { animation: clear-stage var(--cut) ease-in 65ms both; }
-.channel-wipe b {
-  font: var(--call);
-  font-size: min(42vw,32vh);
-  transform: skewX(14deg);
-  color: white;
-  text-shadow: -4px 2px var(--pink), 4px -2px var(--ice);
+.channel-wipe img {
+  width: min(91vw, 80dvh);
+  height: auto;
+  transform: skewX(22deg);
+  filter: drop-shadow(0 6px 5px #100225);
 }
 @keyframes clear-stage { from { translate: 0 0; } to { translate: 110% 0; } }
 @keyframes sweep { from { translate: -110% 0; } to { translate: 0 0; } }

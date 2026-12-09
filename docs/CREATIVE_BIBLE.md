@@ -10,6 +10,8 @@ In an alternate 1987, professional arena combat is the world's biggest televised
 
 The Coach never leaves the broadcast. Menus, Draft Night, arena matches and future qualification should feel like different segments of the same show. Build a premium digital card game with direct, physical-feeling interactions, legible tactical information and a composition designed for a portrait screen.
 
+BLOODZONE owns the sport, broadcast and spectacle. Use the master logo and **BLOODZONE LIVE** throughout. A Coach should want a card for the scene it captures as much as for its value in play. Follow the [Character Bible](../design/CHARACTER_BIBLE.md) for approved identities and provisional directions. [VIPER](../design/references/viper.png) sets the standard for a complete story in one frame.
+
 - Imagine the future through late-1980s technology and taste. Use analogue CRTs, period broadcast graphics, practical lighting and cinematic artwork.
 - Follow [Creative Renaissance](../design/CREATIVE_RENAISSANCE.md) for the approved art direction. Push the glamour, humour and excess of painted 1987 arcade marquees. Pair chrome and midnight blue with fluorescent pink, electric blue, cyan and shock yellow. Reserve gold for professional achievements.
 - Put the industrial venue and glossy commercial production in the same world. Give cards, controls and environmental fixtures weight and material detail.

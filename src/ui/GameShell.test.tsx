@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { GameShell } from "./GameShell";
+import { ChannelWipe } from "./broadcast/Channel";
 
 describe("game entry", () => {
   it.each(["", "?dev=0", "?renderer=html", "?arena=preview"])(
@@ -12,12 +13,18 @@ describe("game entry", () => {
       expect(page).toContain('disabled=""><span>Pro Leagues</span>');
       expect(page).toContain("branding/bloodzone-logo.png");
       expect(page).toContain("branding/cast.webp");
+      expect(page).toContain('aria-label="BLOODZONE LIVE"');
       expect(page).not.toContain("design/references");
       expect(page).not.toContain("Match lab");
       expect(page).not.toContain("Draft Night");
       expect(page).not.toContain("Progression Fixtures");
     },
   );
+
+  it.each([true, false])("uses the master wordmark on both sides of the cut (%s)", (opening) => {
+    expect(renderToStaticMarkup(<ChannelWipe opening={opening} onDone={() => {}} />))
+      .toContain("branding/bloodzone-logo.png");
+  });
 
   it("reserves the arena entry for the explicit developer link", () => {
     const page = renderToStaticMarkup(<GameShell search="?dev=1&renderer=html" />);

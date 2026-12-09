@@ -14,10 +14,18 @@ let assetCache: Promise<CardTextures> | undefined;
 
 interface CardTextures {
   panels: Record<Panel, Texture>;
-  portraits: Record<PrototypeUnitKind, { full: Texture; compact: Texture }>;
+  portraits: Partial<Record<CardDefinitionId, { full: Texture; compact: Texture }>>;
 }
 
-async function loadPortrait(kind: PrototypeUnitKind) {
+async function loadPortrait(kind: PrototypeUnitKind | "core-011") {
+  if (kind === "core-011") {
+    const full = await Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/branding/core-011.webp`);
+    // The approved 13:10 painting already fits the full window. Keep her grin,
+    // streaks and the arc of Shield together above the two battlefield crests.
+    const side = full.height * .72;
+    const compact = new Texture({ source: full.source, frame: new Rectangle(0, 0, side, side) });
+    return [kind, { full, compact }] as const;
+  }
   const compact = await Assets.load<Texture>(assetUrl(kind + ".webp"));
   const height = compact.width * portraitBounds.height / portraitBounds.width;
   const frame = new Rectangle(0, (compact.height - height) * 0.28, compact.width, height);
@@ -26,13 +34,13 @@ async function loadPortrait(kind: PrototypeUnitKind) {
 
 export function loadCardTextures() {
   return assetCache ??= (async () => {
-    const kinds = ["runner", "brawler", "gunner", "enforcer"] as const;
+    const kinds = ["runner", "brawler", "gunner", "enforcer", "core-011"] as const;
     const [chrome, portraits] = await Promise.all([
       Promise.all(panels.map(async (name) => [name, await Assets.load<Texture>(assetUrl(name + ".svg"))] as const)),
       Promise.all(kinds.map(loadPortrait)),
     ]);
     return { panels: Object.fromEntries(chrome) as CardTextures["panels"],
-      portraits: Object.fromEntries(portraits) as CardTextures["portraits"] };
+      portraits: Object.fromEntries(portraits) };
   })().catch((error: unknown) => {
     assetCache = undefined;
     throw error;
@@ -81,14 +89,14 @@ const corePortraits: Partial<Record<CardDefinitionId, PrototypeUnitKind>> = {
 };
 
 const draftInsignia: Partial<Record<CardDefinitionId, CardDefinitionId>> = {
-  "core-005": "firepower", "core-006": "enforcer", "core-007": "enforcer", "core-011": "runner",
+  "core-005": "firepower", "core-006": "enforcer", "core-007": "enforcer",
   "core-013": "firepower", "core-014": "enforcer", "core-015": "gunner",
   "core-026": "runner", "core-027": "core-024",
 };
 
 function fighterArtwork(textures: CardTextures, id: CardDefinitionId) {
   const artwork = corePortraits[id] ?? id;
-  return (textures.portraits as Partial<Record<CardDefinitionId, CardTextures["portraits"][PrototypeUnitKind]>>)[artwork];
+  return textures.portraits[artwork];
 }
 
 const escapeTags = (text: string) => text.replaceAll("<", "‹").replaceAll(">", "›");
@@ -186,7 +194,7 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
   title.style.fontStyle = "italic";
   title.style.letterSpacing = 1.4;
   if (channel) {
-    title.style.fontFamily = "BTV, Impact, sans-serif";
+    title.style.fontFamily = "BloodzoneDisplay, Impact, sans-serif";
     title.style.stroke = { color: 0xffa1e9, width: 1.2 };
     title.scale.x = Math.min(1, 178 / title.width);
   }

@@ -75,13 +75,13 @@ export function ChannelTitle({ draft = false }: { draft?: boolean }) {
       <img src={assets + "bloodzone-logo.png"} width="1672" height="941" alt="BLOODZONE" fetchPriority="high" />
       <span>{draft ? "Draft Night" : "Prime Time. No Mercy."}</span>
     </h1>
-    <span className="channel-bug" aria-label="BTV Live"><b>BTV<em>Live</em></b></span>
+    <span className="channel-bug" role="img" aria-label="BLOODZONE LIVE"><b>LIVE</b></span>
   </div>;
 }
 
 export function ChannelWipe({ opening, onDone }: { opening: boolean; onDone: () => void }) {
   return <div aria-hidden="true" className={`channel-wipe ${opening ? "uncover" : "cover"}`}
     onAnimationEnd={(event) => { if (event.target === event.currentTarget) onDone(); }}>
-    <b>BTV</b>
+    <img src={assets + "bloodzone-logo.png"} width="1672" height="941" alt="" />
   </div>;
 }

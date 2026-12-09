@@ -33,7 +33,7 @@ export function BroadcastDialogue({ state, advance, skip, studio }: ReturnType<t
               if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
             }}
             onClick={(event) => { if (event.detail <= 1) advance(); }}>
-            {studio ? <img src={studio} width="900" height="900" alt="Max Sterling and Nikki Vice at the BTV desk" /> : <StudioMaster />}
+            {studio ? <img src={studio} width="900" height="900" alt="Max Sterling and Nikki Vice at the BLOODZONE desk" /> : <StudioMaster />}
             <span className="dialogue-bubble" aria-hidden="true">
               <strong>{speaker.name}</strong>
               <span className="dialogue-line">
