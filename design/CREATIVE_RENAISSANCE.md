@@ -1,5 +1,8 @@
 # BLOODZONE — Creative Renaissance
 
+## Status
+The Creative Renaissance is suspended. See [Feature Completeness](FEATURE_COMPLETENESS.md) for the active development priorities. The approved direction below describes the existing presentation.
+
 ## Authority
 Approved direction: arcade excess + analogue television + pulp action + exploitation glamour. Alternate 1987 hyperviolent commercial sport; irreverent, glamorous, exaggerated adult sporting celebrities. Fluorescent pink, cyan, electric blue, yellow, chrome, midnight blue; gold reserved for professional achievements. PRIME TIME. NO MERCY. The Coach never leaves the broadcast.
 

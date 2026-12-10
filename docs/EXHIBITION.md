@@ -1,0 +1,19 @@
+# Exhibition
+
+Register a professional team to unlock Exhibition in the main menu. Select any registered team and choose Easy, Normal or Hard. The match uses the registered ten-card roster. The AI drafts an opponent through the existing Team Draft engine.
+
+Easy samples drafting and tactical intelligence independently from 10–40, Normal from 30–70 and Hard from 60–100. Playing style still uses the shared random selection. Standard arena rules and resources apply.
+
+Entry is free and matches are unlimited. Results award no currency or rewards and carry no defeat penalty. Draft Series progress and professional ownership are independent.
+
+## Resuming and finishing
+
+Return to the main menu from the arena and select **Exhibition → Resume Match** to continue. **Abandon Match** requires confirmation and clears the current Exhibition only.
+
+**Match Result** opens the saved outcome. **Play Again** acknowledges it and saves a new match with the same team and difficulty and a newly generated opponent. **Change Team** acknowledges it and returns to configuration. **Main Menu** acknowledges it and exits. Leaving directly from the arena or reloading before acknowledging the outcome preserves it.
+
+## Persistence
+
+The versioned `bloodzone.exhibition` key holds one match, including the team ID, a copy of its roster, difficulty, AI roster and profile, and the last committed battle. The battle contains the result when complete. Exhibition writes the checkpoint before playing its effects. The same validator checks Draft Series and Exhibition battle boundaries. Production and `?dev=progression` use separate keys.
+
+A failed save blocks the pending move and allows retry. If another tab changes the slot, leave the arena and reopen Exhibition to load the new checkpoint. Unsupported or unreadable saves can be cleared with confirmation. Exhibition state is local to this browser. Setup and combat checkpoints resume from the last committed action.

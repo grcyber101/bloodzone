@@ -19,8 +19,12 @@ export function isCurrentFixture(series: DraftSeries | null, fixture: SeriesFixt
 
 /** Check persisted command boundaries. Selection drafts and animation frames are never checkpoints. */
 export function isSeriesBattle(series: DraftSeries, fixture: SeriesFixture, value: unknown): value is Battle {
-  if (!isCurrentFixture(series, fixture) || !value || typeof value !== "object") return false;
-  const fresh = createSeriesBattle(series, fixture.matchId)!;
+  if (!isCurrentFixture(series, fixture)) return false;
+  return isBattleCheckpoint(createSeriesBattle(series, fixture.matchId)!, value);
+}
+
+export function isBattleCheckpoint(fresh: Battle, value: unknown): value is Battle {
+  if (!value || typeof value !== "object") return false;
   const battle = value as Battle;
   try {
     if (battle.width !== fresh.width || battle.height !== fresh.height || battle.openingActionBonus !== undefined ||

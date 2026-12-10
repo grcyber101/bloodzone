@@ -58,7 +58,7 @@ function beginPlayback(
   else setBattle(result.state);
 }
 
-export type SeriesArenaContext = {
+export type ManagedArenaContext = {
   playtest?: boolean;
   matchId: string;
   initial: Battle;
@@ -66,14 +66,15 @@ export type SeriesArenaContext = {
   checkpoint: (previous: Battle, next: Battle) => boolean;
   onExit: () => void;
   onResult: () => void;
+  resultLabel: "Series Result" | "Match Result";
 };
 
-export default function App({ series }: { series?: SeriesArenaContext }) {
-  const [battle, setBattle] = useState(() => series?.initial ?? createBattle(undefined, undefined, matchDeck(initialDeck)));
+export default function App({ managed }: { managed?: ManagedArenaContext }) {
+  const [battle, setBattle] = useState(() => managed?.initial ?? createBattle(undefined, undefined, matchDeck(initialDeck)));
   const authoritative = useRef(battle);
   const [deck, setDeck] = useState<MatchDeck>(initialDeck);
   const [activeDeck, setActiveDeck] = useState<MatchDeck>(initialDeck);
-  const coreTestActive = !series && isCoreTestDeck(activeDeck);
+  const coreTestActive = !managed && isCoreTestDeck(activeDeck);
   const [cardDraft, setCardDraft] = useState<{ cardId: string; target?: Position; rallyTargetId?: string } | null>(null);
   const [resolutionError, setResolutionError] = useState<string>();
   const [cardDrag, setCardDrag] = useState<CardDrag | null>(null);
@@ -83,12 +84,12 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
   const [draft, setDraft] = useState<EditableDraft | null>(null);
   const [editStep, setEditStep] = useState<"move" | number>();
   const [manualPreference, setManual] = useState(false);
-  const [pixiPreference, setPixi] = useState(() => !!series || new URLSearchParams(window.location.search).get("renderer") !== "html");
+  const [pixiPreference, setPixi] = useState(() => !!managed || new URLSearchParams(window.location.search).get("renderer") !== "html");
   const [coreTestFallback, setCoreTestFallback] = useState(false);
-  const manual = !series && (coreTestActive || manualPreference);
+  const manual = !managed && (coreTestActive || manualPreference);
   const pixi = coreTestActive ? !coreTestFallback : pixiPreference;
   const [speed, setSpeed] = useState<"normal" | "fast">("normal");
-  const hapticKey = progressionStorageKey(hapticPreference, series?.playtest);
+  const hapticKey = progressionStorageKey(hapticPreference, managed?.playtest);
   const [haptics, setHaptics] = useState(() => {
     try { return localStorage.getItem(hapticKey) !== "off"; } catch { return true; }
   });
@@ -103,16 +104,16 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
   const lastConfirmation = useRef<object>(undefined);
   const lastImpactSignal = useRef<ResolutionEvent>(undefined);
   const lastAudioEvent = useRef<ResolutionEvent>(undefined);
-  const audio = useMatchAudio(pixi, series?.playtest);
+  const audio = useMatchAudio(pixi, managed?.playtest);
   const soundMatch = useRef(battle);
 
   const presentResolution = useCallback((result: Resolution, forcePlayback = false) => {
     if (result.error || result.state === battle) return;
-    if (series) {
+    if (managed) {
       // Advance the saved board before showing any transient frames. This also
       // rejects callbacks from an older turn before React has repainted.
       if (authoritative.current !== battle) return;
-      if (!series.checkpoint(battle, result.state)) {
+      if (!managed.checkpoint(battle, result.state)) {
         setPendingSave({ result, forcePlayback });
         return;
       }
@@ -121,7 +122,7 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
     setPendingSave(null);
     if (forcePlayback) setPlayback({ result, index: -1 });
     else beginPlayback(result, setBattle, setPlayback);
-  }, [battle, series]);
+  }, [battle, managed]);
 
   useEffect(() => {
     if (!haptics) cancelVibration();
@@ -285,14 +286,14 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
   }, [playback, playbackMs, pixi]);
 
   useEffect(() => {
-    if (!aiTurn || resolving || pendingSave || (series && overlay)) return;
+    if (!aiTurn || resolving || pendingSave || (managed && overlay)) return;
     const timer = window.setTimeout(() => {
-      const result = setup ? playAISetup(battle, undefined, series?.profile) : playAIMatchTurn(battle, series?.profile);
+      const result = setup ? playAISetup(battle, undefined, managed?.profile) : playAIMatchTurn(battle, managed?.profile);
       setResolutionError(result.error);
       presentResolution(result);
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [aiTurn, battle, overlay, pendingSave, presentResolution, resolving, series, setup]);
+  }, [aiTurn, battle, overlay, pendingSave, presentResolution, resolving, managed, setup]);
 
   function command(action: ActivationCommand | Extract<Command, { type: "cancel" }>) {
     if (frozen || activeCard || setup || (pixi && overlay)) return;
@@ -401,7 +402,7 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
   }
 
   function restart(nextDeck: MatchDeck) {
-    if (series) return;
+    if (managed) return;
     audio.manager.current?.clearEffects();
     setCardDraft(null);
     setHandover(null);
@@ -551,7 +552,7 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
     : selected ? (stage === "review" ? "Preview" : stage === "move" ? "Movement" : stage === "momentum" ? "Momentum" : stage === "retreat" ? "Retreat" : "Attack")
     : `${ready} available`;
   const toggleSpeed = () => setSpeed(speed === "normal" ? "fast" : "normal");
-  const endOrRestart = () => battle.winner ? (series ? series.onResult() : restart(activeDeck)) : applyMatchCommand({ type: "end-turn" });
+  const endOrRestart = () => battle.winner ? (managed ? managed.onResult() : restart(activeDeck)) : applyMatchCommand({ type: "end-turn" });
   const undo = () => applyMatchCommand({ type: "undo-setup" });
   const commit = () => applyMatchCommand({ type: "commit-setup" });
   const cancelCard = () => setCardDraft(null);
@@ -585,7 +586,7 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
   } } : undefined;
   const turnControl: SceneControl = handover && !resolving
     ? { label: "Ready", run: () => setHandover(null) }
-    : battle.winner ? { label: series ? "Series Result" : "Rematch", run: endOrRestart, emphasis: true }
+    : battle.winner ? { label: managed?.resultLabel ?? "Rematch", run: endOrRestart, emphasis: true }
     : resolving && pixi ? { label: "Resolving", run: endOrRestart, disabled: true }
     : !frozen && cardDraft ? { label: choosingRally && !proposal?.ready ? "Aim Rally" : "Confirm", run: confirm, disabled: !proposal?.ready, emphasis: true }
     : setup ? { label: "Commit setup", run: commit, disabled: !setupReady }
@@ -630,7 +631,7 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
           </button>
         </div>
       </header>
-      {pixi ? <PixiMatch development={!series} match={{
+      {pixi ? <PixiMatch development={!managed} match={{
         tiles, width: shown.width, height: shown.height, phase: shown.phase, viewer, activeTeam: shown.activeTeam,
         ownActions: ownResources.actions, opposingActions: opponentResources.actions,
         opposingCount: opponentResources.hand.length, hand: handover ? [] : ownResources.hand,
@@ -863,7 +864,7 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
           ) : !aiTurn && !selected && (
             <button className="resolve-button"
               onClick={endOrRestart}>
-              {battle.winner ? series ? "Series Result" : "Rematch" : "End Turn"}
+              {battle.winner ? managed?.resultLabel ?? "Rematch" : "End Turn"}
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.5" />
               </svg>
@@ -881,9 +882,9 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
       {pendingSave && <div className="series-save-retry" role="alert">
         <p>Match progress could not be saved.</p>
         <button type="button" onClick={() => presentResolution(pendingSave.result, pendingSave.forcePlayback)}>Retry save</button>
-        <button type="button" onClick={series?.onExit}>Main Menu</button>
+        <button type="button" onClick={managed?.onExit}>Main Menu</button>
       </div>}
-      {overlay && (overlay !== "lab" && overlay !== "studio" || !series) && (
+      {overlay && (overlay !== "lab" && overlay !== "studio" || !managed) && (
         <dialog className={overlay === "studio" ? "game-dialog studio-dialog" : "game-dialog"}
           ref={dialogRef} aria-labelledby="overlay-title" onClose={() => setOverlay(null)}>
           <div className="dialog-heading">
@@ -903,16 +904,16 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
                   alt="BLOODZONE. PRIME TIME. NO MERCY."
                 />
               </div>
-              {series ? <>
+              {managed ? <>
                 <button onClick={() => setOverlay("settings")}>Settings</button>
-                <button onClick={series.onExit}>Main Menu</button>
+                <button onClick={managed.onExit}>Main Menu</button>
               </> : <button onClick={() => setOverlay("lab")}>Match lab</button>}
               <button onClick={() => setOverlay("help")}>How to play</button>
               {pixi && <button aria-pressed={audio.settings.muted}
                 onClick={() => audio.setMuted(!audio.settings.muted)}>
                 {audio.settings.muted ? "Unmute audio" : "Mute audio"}
               </button>}
-              {!series && <div className="build-info" aria-label="Build information">
+              {!managed && <div className="build-info" aria-label="Build information">
                 <strong>BLOODZONE — Development Build</strong>
                 <span>{__BUILD_INFO__.local ? "Local" : "GitHub Pages"} · {__BUILD_INFO__.branch}</span>
                 <span>
@@ -936,12 +937,12 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
             </div>
           ) : (
             <div className="debug-content">
-              {!series && !coreTestActive && <label className="check">
+              {!managed && !coreTestActive && <label className="check">
                 <input type="checkbox" checked={pixi}
                   onChange={(e) => { resetSceneInteraction(); setPixi(e.target.checked); }} />
                 Use PixiJS renderer
               </label>}
-              {!series && !coreTestActive && <label className="check">
+              {!managed && !coreTestActive && <label className="check">
                 <input type="checkbox" checked={manual} disabled={resolving || !!cardDraft || !!handover || !!draft || (setup && battle.setup.blue.committed)}
                   onChange={(e) => {
                     setDraft(null);
@@ -955,7 +956,7 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
                   <option value="fast">Fast</option>
                 </select>
               </label>
-              {!series && <label>Match deck
+              {!managed && <label>Match deck
                 <select value={deck} onChange={(event) => {
                   const selection = event.target.value;
                   setDeck(isCoreTestDeck(selection) || selection === "mechanics" ? selection : "prototype");
@@ -966,7 +967,7 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
                   <option value="special-test">Special Test Deck</option>
                 </select>
               </label>}
-              {!series && isCoreTestDeck(deck) && <p>Pass the device between Coaches during setup and between turns.</p>}
+              {!managed && isCoreTestDeck(deck) && <p>Pass the device between Coaches during setup and between turns.</p>}
               {pixi && <label><input type="checkbox" checked={haptics} onChange={(event) => setHaptics(event.target.checked)} /> Haptic feedback</label>}
               {pixi && <fieldset className="audio-settings">
                 <legend>Audio</legend>
@@ -977,7 +978,7 @@ export default function App({ series }: { series?: SeriesArenaContext }) {
                     value={Math.round(audio.settings[key] * 100)}
                     onChange={(event) => audio.setSettings({ ...audio.settings, [key]: Number(event.target.value) / 100 })} /></label>)}
               </fieldset>}
-              {!series && <><button className="restart" onClick={() => {
+              {!managed && <><button className="restart" onClick={() => {
                 restart(deck);
                 dialogRef.current?.close();
               }}>{deck === "arena-test" ? (activeDeck === deck ? "Restart Arena Test" : "Start Arena Test Deck")

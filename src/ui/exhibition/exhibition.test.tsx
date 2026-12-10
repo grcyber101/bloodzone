@@ -1,0 +1,128 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { cardDefinition } from "../../engine/cardDefinitions";
+import { commitSetup, playCard } from "../../engine/cards";
+import { exhibitionResult, isExhibitionMatch, type ExhibitionMatch } from "../../engine/exhibition";
+import type { MatchWinner } from "../../engine/types";
+import { buildProgressionFixture } from "../playtest/progressionFixtures";
+import { Exhibition } from "./Exhibition";
+import { createExhibitionSession, exhibitionStorageKey } from "./exhibitionSession";
+
+const teams = buildProgressionFixture("severalTeams").teams;
+function harness() {
+  const raw = new Map<string, string>([["bloodzone.draft-series", "untouched"]]);
+  const access = () => ({
+    getItem: (key: string) => raw.get(key) ?? null,
+    setItem: (key: string, value: string) => { raw.set(key, value); },
+    removeItem: (key: string) => { raw.delete(key); },
+  });
+  let id = 0;
+  let roll = 0;
+  const values = [0, .999, .72];
+  const session = (playtest = false) => createExhibitionSession(access, playtest, {
+    profile: () => values[roll++ % values.length], offers: () => .35, selections: () => .63,
+  }, () => `match-${++id}`);
+  return { raw, access, session };
+}
+
+function combat(match: ExhibitionMatch) {
+  let battle = match.battle;
+  for (const player of ["blue", "red"] as const) {
+    const card = battle.resources[player].hand.find((card) => cardDefinition(card).effect.type === "deploy")!;
+    battle = playCard(battle, { cardId: card.id, target: { x: 0, y: player === "blue" ? 11 : 0 } }).state;
+    battle = commitSetup(battle, () => "blue").state;
+  }
+  expect(battle.phase).toBe("combat");
+  return battle;
+}
+
+describe("Exhibition", () => {
+  it.each([["Easy", 10, 40], ["Normal", 30, 70], ["Hard", 60, 100]] as const)(
+    "uses the registered roster and independent %s rolls",
+    (difficulty, min, max) => {
+      const match = harness().session().start(teams[1], difficulty)!;
+      expect(match).toMatchObject({
+        teamId: teams[1].id, difficulty, roster: teams[1].roster,
+        opponent: { profile: { draftingIntelligence: min, tacticalIntelligence: max, playingStyle: "Tactical" } },
+      });
+      expect(match.roster).not.toBe(teams[1].roster);
+      expect(match.battle.resources.blue.hand.map((card) => card.definitionId)).toEqual(teams[1].roster);
+      expect(match.battle.resources.red.hand.map((card) => card.definitionId)).toEqual(match.opponent.roster);
+      expect(isExhibitionMatch(JSON.parse(JSON.stringify(match)))).toBe(true);
+    },
+  );
+
+  it("restores private setup and locks a match until explicitly abandoned", () => {
+    const { session, raw } = harness();
+    const play = session();
+    const match = play.start(teams[0], "Normal")!;
+    const card = match.battle.resources.blue.hand[0];
+    const planned = playCard(match.battle, { cardId: card.id, target: { x: 0, y: 11 } }).state;
+    expect(planned.setup.blue.plays).toHaveLength(1);
+    expect(play.checkpoint(match.id, match.battle, planned)).toBe(true);
+    expect(play.checkpoint(match.id, match.battle, planned)).toBe(false);
+    const restored = session();
+    expect(restored.getSnapshot().match).toEqual({ ...match, battle: planned });
+    expect(restored.start(teams[1], "Hard")).toBeUndefined();
+    expect(restored.replay(match.id, teams[0])).toBeUndefined();
+    expect(restored.close(match.id, true)).toBe(false);
+    expect(restored.close(match.id, false)).toBe(true);
+    expect(session().getSnapshot().match).toBeNull();
+    expect(raw.get("bloodzone.draft-series")).toBe("untouched");
+  });
+
+  it.each(["blue", "red", "draw"] as const)("keeps a %s result until acknowledged", (winner: MatchWinner) => {
+    const { session } = harness();
+    const active = session();
+    const match = active.start(teams[0], "Easy")!;
+    const board = combat(match);
+    const outcome = { ...board, phase: "complete" as const, winner, units: board.units.filter(({ player }) => player === winner) };
+    expect(active.checkpoint(match.id, match.battle, outcome)).toBe(true);
+    const restored = session();
+    expect(restored.getSnapshot().match?.battle).toEqual(outcome);
+    expect(restored.close(match.id, false)).toBe(false);
+    expect(restored.start(teams[1], "Hard")).toBeUndefined();
+    const markup = renderToStaticMarkup(<Exhibition session={restored} match={restored.getSnapshot().match} teams={teams}
+      notice={undefined} onEnter={() => {}} onMenu={() => {}} />);
+    expect(markup).toContain(`<h2>${exhibitionResult(winner)}</h2>`);
+    expect(markup).toContain("Play Again");
+    expect(markup).toContain("Change Team");
+    expect(restored.replay(match.id, teams[1])).toBeUndefined();
+    const rematch = restored.replay(match.id, teams[0])!;
+    expect(rematch.id).not.toBe(match.id);
+    expect(rematch.battle.phase).toBe("setup");
+    expect(rematch).toMatchObject({ teamId: match.teamId, roster: match.roster, difficulty: match.difficulty });
+    expect(restored.replay(match.id, teams[0])).toBeUndefined();
+  });
+
+  it("isolates playtest saves and rejects stale writes without replacing another tab's match", () => {
+    const { session } = harness();
+    const one = session();
+    const two = session();
+    const match = one.start(teams[0], "Easy")!;
+    expect(two.start(teams[1], "Normal")).toBeUndefined();
+    expect(two.getSnapshot().notice).toBe("changed");
+    expect(session(true).getSnapshot().match).toBeNull();
+    expect(session(true).start(teams[1], "Hard")).toBeDefined();
+    expect(session().getSnapshot().match).toEqual(match);
+  });
+
+  it("preserves malformed saves and refuses checkpoints when storage is unavailable", () => {
+    const { session, raw, access } = harness();
+    raw.set(exhibitionStorageKey, "{bad");
+    const broken = session();
+    expect(broken.getSnapshot().notice).toBe("corrupt");
+    expect(broken.start(teams[0], "Easy")).toBeUndefined();
+    expect(raw.get(exhibitionStorageKey)).toBe("{bad");
+    expect(broken.resetUnreadable()).toBe(true);
+    let blocked = false;
+    const safe = createExhibitionSession(() => {
+      if (blocked) throw new Error("Storage blocked");
+      return access();
+    });
+    const match = safe.start(teams[0], "Easy")!;
+    blocked = true;
+    expect(safe.checkpoint(match.id, match.battle, combat(match))).toBe(false);
+    expect(safe.getSnapshot()).toEqual({ match, notice: "unavailable" });
+  });
+});

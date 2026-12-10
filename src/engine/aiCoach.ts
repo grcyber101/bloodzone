@@ -14,11 +14,11 @@ type Random = () => number;
 type AICoachRandomness = { profile: Random; offers: Random; selections: Random };
 type DraftCardId = CoreCard["id"];
 
-const qualificationBands = [
+export const aiIntelligenceBands = [
   { through: 3, min: 10, max: 40 },
   { through: 6, min: 30, max: 70 },
   { through: 9, min: 60, max: 100 },
-];
+] as const;
 
 // Provisional drafting weights. These do not affect card rules or offer generation.
 const valuation = {
@@ -51,7 +51,7 @@ function randomUnit(random: Random): number {
 }
 
 export function createAICoachProfile(victories: number, random: Random): AICoachProfile {
-  const band = qualificationBands.find(({ through }) => victories <= through);
+  const band = aiIntelligenceBands.find(({ through }) => victories <= through);
   if (!Number.isInteger(victories) || victories < 0 || !band) {
     throw new RangeError("Qualification victories must be an integer from 0 through 9.");
   }

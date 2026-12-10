@@ -25,3 +25,7 @@ The shell holds a fresh fixture at the Draft Series pre-match graphic until the 
 Road to Prime Time presents the existing Draft Series overview and result receipt in the Creative Renaissance broadcast style. See [Road to Prime Time](../design/ROAD_TO_PRIME_TIME.md) for its transition, artwork and presentation lifecycle.
 
 See [Live Arena](../design/LIVE_ARENA.md) for the arena assets, scoreboard timing and presentation lifecycle.
+
+## Exhibition
+
+**Exhibition** unlocks after registering a professional team. The Coach selects a team and difficulty, then enters the shared arena against an AI-drafted opponent. Exhibition has its own persistent match slot and result acknowledgement. See [Exhibition](EXHIBITION.md).

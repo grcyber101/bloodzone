@@ -258,6 +258,8 @@
   --face: linear-gradient(#ff81fe, #f2008a 33%, #7e0054);
   font-size: min(5.6cqw, 3.3cqh);
 }
+.main-menu-modes .exhibition-entry:disabled { opacity: .75; filter: saturate(.6); }
+#exhibition-unlock { color: #fff5f8; font-size: .75rem; text-shadow: 0 1px 3px #000; }
 .main-menu-modes .leagues { opacity: 1; color: #b2d8f4; filter: saturate(.67) brightness(.82); }
 .arcade:disabled::after { display: none; }
 .main-menu-modes .arcade:enabled:is(:hover,:focus-visible) { filter: drop-shadow(0 0 8px var(--metal)) brightness(1.13); }

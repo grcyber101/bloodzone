@@ -1,11 +1,14 @@
 import { lazy, startTransition, Suspense, useCallback, useState, useSyncExternalStore } from "react";
 import { createDraftNightSession } from "./draft/draftNightSession";
 import { createDraftSeriesStorage } from "./draft/draftSeriesStorage";
-import type { SeriesArenaContext } from "./App";
+import type { ManagedArenaContext } from "./App";
 import { ChannelTitle, ChannelWipe, Stadium, useChannelAudio } from "./broadcast/Channel";
 import { ArenaIntro } from "./broadcast/ArenaIntro";
+import { createExhibitionSession } from "./exhibition/exhibitionSession";
+import type { ExhibitionMatch } from "../engine/exhibition";
 import "./mainMenu.css";
 
+const Exhibition = lazy(() => import("./exhibition/Exhibition").then(({ Exhibition }) => ({ default: Exhibition })));
 const Arena = lazy(() => import("./App"));
 const loadDraft = () => import("./draft/DraftNight").then(({ DraftNight }) => ({ default: DraftNight }));
 const DraftNight = lazy(loadDraft);
@@ -14,13 +17,15 @@ const TeamGallery = lazy(() => import("./teams/TeamGallery").then(({ TeamGallery
 const ProgressionLab = lazy(() => import("./playtest/ProgressionLab").then(({ ProgressionLab }) => ({ default: ProgressionLab })));
 
 function GameModes({ openFixtures }: { openFixtures?: () => void }) {
-  const [screen, setScreen] = useState<"main-menu" | "team-draft" | "registration" | "teams">("main-menu");
+  const [screen, setScreen] = useState<"main-menu" | "team-draft" | "registration" | "teams" | "exhibition">("main-menu");
   const playtest = !!openFixtures;
   const [draft] = useState(() => createDraftNightSession(Math.random, createDraftSeriesStorage(() => globalThis.localStorage, playtest)));
+  const [exhibition] = useState(() => createExhibitionSession(() => globalThis.localStorage, playtest));
+  const exhibitionSave = useSyncExternalStore(exhibition.subscribe, exhibition.getSnapshot, exhibition.getSnapshot);
   const { series, teams, registration } = useSyncExternalStore(draft.subscribe, draft.getSnapshot, draft.getSnapshot);
   const [registeredId, setRegisteredId] = useState<string>();
   const [returning, setReturning] = useState(false);
-  const [fixture, setFixture] = useState<{ arena: SeriesArenaContext; preview: boolean }>();
+  const [fixture, setFixture] = useState<{ arena: ManagedArenaContext; preview: boolean }>();
 
   const [arenaIntro, setArenaIntro] = useState(false);
   const finishIntro = useCallback(() => setArenaIntro(false), []);
@@ -36,6 +41,14 @@ function GameModes({ openFixtures }: { openFixtures?: () => void }) {
     });
   }
 
+  function enterExhibition(match: ExhibitionMatch) {
+    setFixture({ preview: false, arena: {
+      matchId: match.id, initial: match.battle, profile: match.opponent.profile, playtest,
+      checkpoint: (previous, next) => exhibition.checkpoint(match.id, previous, next),
+      onExit: returnToMenu, resultLabel: "Match Result", onResult: () => setFixture(undefined),
+    } });
+  }
+
   function returnToMenu() {
     setWipe(undefined);
     setFixture(undefined);
@@ -44,7 +57,9 @@ function GameModes({ openFixtures }: { openFixtures?: () => void }) {
     setScreen("main-menu");
   }
   if (fixture && !fixture.preview && arenaIntro) return <ArenaIntro onComplete={finishIntro} />;
-  if (fixture && !fixture.preview) return <Arena key={fixture.arena.matchId} series={fixture.arena} />;
+  if (fixture && !fixture.preview) return <Arena key={fixture.arena.matchId} managed={fixture.arena} />;
+  if (screen === "exhibition") return <Exhibition session={exhibition} match={exhibitionSave.match} notice={exhibitionSave.notice} teams={teams}
+    onEnter={enterExhibition} onMenu={returnToMenu} />;
   if (screen === "teams" && teams.length) return <TeamGallery registeredId={registeredId} teams={teams} onMenu={returnToMenu} />;
   if (screen === "registration" && series?.status === "qualified") {
     return <TeamRegistration key={series.id} seriesId={series.id} saved={registration} onSave={draft.saveRegistration}
@@ -69,7 +84,7 @@ function GameModes({ openFixtures }: { openFixtures?: () => void }) {
           setFixture((current) => current ?? { preview: !resumed, arena: {
             matchId: arena.matchId, initial: arena.battle, profile, playtest,
             checkpoint: (previous, next) => draft.commitBattle(arena, previous, next),
-            onExit: returnToMenu,
+            onExit: returnToMenu, resultLabel: "Series Result",
             onResult: () => setFixture(undefined),
           } });
         }} />
@@ -90,6 +105,13 @@ function GameModes({ openFixtures }: { openFixtures?: () => void }) {
             startTransition(() => setScreen("team-draft"));
           } else setWipe("cover");
         }}><span>Team Draft</span></button>
+        <button type="button" className="arcade exhibition-entry" disabled={!teams.length}
+          aria-describedby={!teams.length ? "exhibition-unlock" : undefined} onClick={() => {
+            draft.open();
+            exhibition.open();
+            if (draft.getSnapshot().teams.length) setScreen("exhibition");
+          }}><span>Exhibition</span></button>
+        {!teams.length && <small id="exhibition-unlock">Register a professional team to unlock</small>}
         {teams.length > 0 && <button type="button" className="arcade franchises" onClick={() => { draft.open(); setScreen("teams"); }}><span>Professional Teams</span></button>}
         <button type="button" className="arcade leagues" disabled><span>Pro Leagues</span></button>
         {openFixtures && <button type="button" className="progression-fixtures-link" onClick={openFixtures}>Progression Fixtures</button>}
