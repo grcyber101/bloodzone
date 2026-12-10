@@ -1,0 +1,17 @@
+# Card Collection
+
+Card Collection is available from the main menu. The browser shows the active Core Set, owned quantities, and total and unique counts. Card type and ownership filters can be combined. The full-card inspection is shared with the professional team gallery.
+
+A new Coach owns zero cards. Draft picks are temporary until the tenth Draft Series victory. That victory commits the qualification, result receipt and all ten card copies in the same save. Losses and voluntary disbandment award nothing. Registration and acknowledging a result preserve the existing balance.
+
+## Ownership rules
+
+Ownership is shared across every professional team. A team uses copies without consuming or reserving them. Each roster must independently pass the existing Core Set deck validator and have enough copies. The collection retains duplicate Elites. The deck validator still limits each unique Elite to one copy in a roster.
+
+The engine's `acquireCards` adds one or more active Core Set IDs to a copy of the collection. Counts remain positive safe integers. The same module provides quantity and total queries and the `ownsLegalRoster` check for future team editing. The collection is read-only in FC.3.
+
+## Storage and migration
+
+The Coach's existing `bloodzone.draft-series` save uses a version 4 envelope containing `collection`. In versions 1–3 the adapter derives ownership from each registered team's founding roster and any currently qualified but unregistered series. It derives the same counts on every legacy read, then persists them in version 4 on the next successful save. Version 4 reads the stored balances directly. Invalid card IDs and quantities trigger existing corruption recovery.
+
+The existing checkpoint identity and result guards reject repeated or stale qualification callbacks. Storage failures keep the original checkpoint and ownership so the outcome can be retried. The collection stays browser-local and uses the same separate progression playtest namespace. The Exhibition slot and schema are independent of this migration.

@@ -231,7 +231,7 @@
 .leagues span::before {
   clip-path: polygon(0 40%,14% 40%,14% 15%,30% 0,70% 0,86% 15%,86% 40%,68% 40%,68% 22%,57% 15%,43% 15%,32% 22%,32% 40%,100% 40%,100% 100%,0 100%);
 }
-.franchises span::before { display: none; }
+:is(.franchises, .collection-entry) span::before { display: none; }
 .arcade::before {
   content: "";
   position: absolute;
@@ -253,7 +253,7 @@
   text-shadow: 0 1px white;
 }
 .primary::after { left: 85%; top: 42%; animation-delay: -1.6s; }
-.main-menu-modes .franchises {
+.main-menu-modes :is(.franchises, .collection-entry) {
   --metal: var(--pink);
   --face: linear-gradient(#ff81fe, #f2008a 33%, #7e0054);
   font-size: min(5.6cqw, 3.3cqh);

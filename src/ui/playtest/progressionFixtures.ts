@@ -1,3 +1,4 @@
+import { acquireCards, emptyCollection } from "../../engine/cardCollection";
 import { beginSeriesDraft, DRAFT_SERIES_TARGET, prepareSeriesMatch, recordSeriesResult, selectSeriesCard } from "../../engine/draftSeries";
 import { establishProfessionalTeam, type ProfessionalTeam, type TeamIdentity } from "../../engine/professionalTeam";
 import { CORE_DECK_SIZE } from "../../engine/coreSet";
@@ -63,8 +64,10 @@ export function buildProgressionFixture(id: ProgressionFixture): SeriesSave {
     teams.push(establishProfessionalTeam(founding, identities[index], teams, `playtest-team-${index + 1}`, founding.updatedAt + 1)!);
   }
   const series = recipe.picks ? fixtureSeries(`playtest-${id}`, 1987, recipe.picks, recipe.wins, recipe.losses) : null;
+  const earned = teams.flatMap(({ roster }) => roster);
+  if (series?.status === "qualified") earned.push(...series.roster);
   return {
-    ...emptySeriesSave, series, teams,
+    ...emptySeriesSave, series, teams, collection: acquireCards(emptyCollection, earned),
     resultId: series?.status === "qualified" ? series.history.at(-1)!.id : null,
     registration: recipe.registration && series
       ? { seriesId: series.id, identity: { name: "Night", primary: "violet", secondary: "ivory", emblemId: "bolt" } } : null,

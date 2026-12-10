@@ -1,0 +1,25 @@
+.collection-count { margin: 0; }
+.collection-filters, .collection-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.collection-filters label { display: grid; gap: 4px; }
+.collection-filters select { min-height: 44px; width: 100%; }
+.collection-cards { padding: 0; margin: 0; list-style: none; }
+.collection-cards button {
+  display: grid;
+  padding: 4px;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  align-content: start;
+  background: #181119;
+  border: 1px solid #74546f;
+}
+.collection-cards .draft-card-face { width: 100%; height: auto; }
+.collection-cards img { width: 100%; height: auto; display: block; }
+.collection-cards [data-owned="false"] .draft-card-face { opacity: .62; }
+.collection-card-name { font-weight: 700; }
+.collection-quantity { font-size: .82rem; color: #a9f5f9; }
+.collection-cards [data-owned="false"] .collection-quantity { color: #e3cbd6; }

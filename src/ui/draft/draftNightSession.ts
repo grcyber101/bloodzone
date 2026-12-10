@@ -1,3 +1,4 @@
+import { acquireCards } from "../../engine/cardCollection";
 import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import { beginSeriesDraft, createSeriesBattle, disbandSeries, prepareSeriesMatch, recordSeriesResult, selectSeriesCard, type DraftSeries } from "../../engine/draftSeries";
 import { establishProfessionalTeam, isRegistrationDraft, type RegistrationDraft, type TeamIdentity } from "../../engine/professionalTeam";
@@ -44,8 +45,8 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
     else publish({ ...emptySeriesSave, notice: loaded.kind });
   }
 
-  function save({ series, arena, resultId, teams, registration }: SeriesSave, requireDurability = false) {
-    const next = { series, arena, resultId, teams, registration };
+  function save({ series, arena, resultId, teams, registration, collection }: SeriesSave, requireDurability = false) {
+    const next = { series, arena, resultId, teams, registration, collection };
     const result = storage?.write(next, saved);
     if (result?.kind === "conflict") {
       restore(true);
@@ -79,7 +80,7 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
           (snapshot.series && snapshot.series.status !== "disbanded")) return;
       const series = beginSeriesDraft(snapshot.series, id(), now(), random);
       if (series && !snapshot.teams.some((team) => team.foundingSeriesId === series.id))
-        save({ ...emptySeriesSave, teams: snapshot.teams, series });
+        save({ ...emptySeriesSave, teams: snapshot.teams, collection: snapshot.collection, series });
     },
     pick(shown: TeamDraftState, cardId: DraftCardId) {
       const { series } = snapshot;
@@ -112,7 +113,9 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
         ...snapshot, series: { ...series, updatedAt: Math.max(now(), series.updatedAt) }, arena: { ...fixture, battle },
       }, true);
       const next = recordSeriesResult(series, fixture.matchId, battle, now());
-      return !!next && save({ ...snapshot, series: next, arena: null, resultId: fixture.matchId }, true);
+      if (!next) return false;
+      const collection = next.status === "qualified" ? acquireCards(snapshot.collection, next.roster) : snapshot.collection;
+      return save({ ...snapshot, series: next, arena: null, resultId: fixture.matchId, collection }, true);
     },
     acknowledgeResult(resultId: string) {
       return snapshot.resultId === resultId && save({ ...snapshot, resultId: null }, true);
@@ -123,7 +126,7 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
     registerTeam(seriesId: string, identity: TeamIdentity) {
       if (!storage || snapshot.series?.id !== seriesId) return;
       const team = establishProfessionalTeam(snapshot.series, identity, snapshot.teams, id(), now());
-      if (team && save({ ...emptySeriesSave, teams: Object.freeze([...snapshot.teams, team]) }, true)) return team;
+      if (team && save({ ...emptySeriesSave, teams: Object.freeze([...snapshot.teams, team]), collection: snapshot.collection }, true)) return team;
     },
     resetCorruptSave() {
       return snapshot.notice === "corrupt" && save(emptySeriesSave);

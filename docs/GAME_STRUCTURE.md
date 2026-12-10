@@ -2,7 +2,7 @@
 
 ## Entry points
 
-The default URL opens the main menu. **Team Draft** opens the full-screen Draft Night broadcast. **Professional Teams** appears once the Coach has registered a qualified roster. **Pro Leagues** is visible and disabled. The opening menu has no automatic dialogue. The menu, Draft Night and team gallery can operate without an arena match.
+The default URL opens the main menu. **Team Draft** opens the full-screen Draft Night broadcast. **Card Collection** browses the Core Set and the Coach’s owned cards. **Professional Teams** appears once the Coach has registered a qualified roster. **Pro Leagues** is visible and disabled. The opening menu has no automatic dialogue. The menu, Draft Night and team gallery can operate without an arena match.
 
 Use `?dev=1` to boot directly into the arena prototype and its existing Game menu. Match Lab, test decks, hot-seat play and the Broadcast Studio preview are available there. Use `?dev=1&renderer=html` for the maintenance fallback. Existing local-only diagnostics retain their local build requirements.
 
@@ -29,3 +29,7 @@ See [Live Arena](../design/LIVE_ARENA.md) for the arena assets, scoreboard timin
 ## Exhibition
 
 **Exhibition** unlocks after registering a professional team. The Coach selects a team and difficulty, then enters the shared arena against an AI-drafted opponent. Exhibition has its own persistent match slot and result acknowledgement. See [Exhibition](EXHIBITION.md).
+
+## Card Collection
+
+Qualification adds the drafted roster to the Coach’s shared ownership in the same save as the tenth victory. See [Card Collection](CARD_COLLECTION.md) for the rules and migration.
