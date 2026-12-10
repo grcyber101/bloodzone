@@ -1,4 +1,5 @@
 import { acquireCards, emptyCollection } from "../../engine/cardCollection";
+import { awardUnopenedPacks, drawPack, emptyPacks, openOwnedPack } from "../../engine/cardPacks";
 import { beginSeriesDraft, DRAFT_SERIES_TARGET, prepareSeriesMatch, recordSeriesResult, selectSeriesCard } from "../../engine/draftSeries";
 import { establishProfessionalTeam, type ProfessionalTeam, type TeamIdentity } from "../../engine/professionalTeam";
 import { CORE_DECK_SIZE } from "../../engine/coreSet";
@@ -11,6 +12,8 @@ type Recipe = {
   losses?: number;
   teams?: number;
   registration?: boolean;
+  unopenedPacks?: number;
+  openedPack?: boolean;
 };
 
 export const progressionFixtures = {
@@ -23,6 +26,10 @@ export const progressionFixtures = {
   qualified: { label: "Qualified · awaiting registration", picks: CORE_DECK_SIZE, wins: DRAFT_SERIES_TARGET.victories, losses: 2 },
   registration: { label: "Qualified · registration in progress", picks: CORE_DECK_SIZE, wins: DRAFT_SERIES_TARGET.victories, registration: true },
   oneTeam: { label: "One professional team", teams: 1 },
+  singlePack: { label: "One unopened Core Pack", unopenedPacks: 1 },
+  severalPacks: { label: "Multiple unopened Core Packs", unopenedPacks: 3 },
+  teamsAndPacks: { label: "Professional teams + unopened Core Packs", teams: 2, unopenedPacks: 2 },
+  pendingPackReceipt: { label: "Unacknowledged Core Pack", unopenedPacks: 2, openedPack: true },
   severalTeams: { label: "Multiple professional teams", teams: 2 },
   teamsAndSeries: { label: "Professional teams + active series · 0 wins, 2 losses", picks: CORE_DECK_SIZE, losses: 2, teams: 2 },
 } satisfies Record<string, Recipe>;
@@ -66,8 +73,13 @@ export function buildProgressionFixture(id: ProgressionFixture): SeriesSave {
   const series = recipe.picks ? fixtureSeries(`playtest-${id}`, 1987, recipe.picks, recipe.wins, recipe.losses) : null;
   const earned = teams.flatMap(({ roster }) => roster);
   if (series?.status === "qualified") earned.push(...series.roster);
+  const unopened = recipe.unopenedPacks ? awardUnopenedPacks(emptyPacks.unopened, "core-pack", recipe.unopenedPacks)! : emptyPacks.unopened;
+  const inventory = { ...emptyPacks, unopened };
+  const receipt = recipe.openedPack ? drawPack("core-pack", fixtureRandom(890)) : null;
+  const packs = receipt ? openOwnedPack(inventory, receipt)! : inventory;
+  if (receipt) earned.push(...receipt.cards);
   return {
-    ...emptySeriesSave, series, teams, collection: acquireCards(emptyCollection, earned),
+    ...emptySeriesSave, series, teams, packs, collection: acquireCards(emptyCollection, earned),
     resultId: series?.status === "qualified" ? series.history.at(-1)!.id : null,
     registration: recipe.registration && series
       ? { seriesId: series.id, identity: { name: "Night", primary: "violet", secondary: "ivory", emblemId: "bolt" } } : null,

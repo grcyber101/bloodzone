@@ -1,4 +1,5 @@
 import { acquireCards } from "../../engine/cardCollection";
+import { awardUnopenedPacks, drawPack, openOwnedPack, unopenedQuantity, type PackId, type PackReceipt, type PackState } from "../../engine/cardPacks";
 import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import { beginSeriesDraft, createSeriesBattle, disbandSeries, prepareSeriesMatch, recordSeriesResult, selectSeriesCard, type DraftSeries } from "../../engine/draftSeries";
 import { establishProfessionalTeam, isRegistrationDraft, type RegistrationDraft, type TeamIdentity } from "../../engine/professionalTeam";
@@ -20,10 +21,11 @@ function seriesId() {
   return Array.from(crypto.getRandomValues(new Uint32Array(4)), (part) => part.toString(16).padStart(8, "0")).join("");
 }
 
-export function createDraftNightSession(random: () => number, storage?: DraftSeriesStorage, now = Date.now, id = seriesId) {
+export function createDraftNightSession(random: () => number, storage?: DraftSeriesStorage, now = Date.now, id = seriesId, packRandom = random) {
   let snapshot: Snapshot = emptySeriesSave;
   let saved: string | null = null;
   let unsaved = false;
+  let pendingOpening: PackReceipt | undefined;
   const listeners = new Set<() => void>();
 
   function publish(next: Snapshot) {
@@ -39,14 +41,15 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
         publish({ ...snapshot, notice: "unavailable" });
       return;
     }
+    if (loaded.raw !== saved) pendingOpening = undefined;
     saved = loaded.raw;
     unsaved = false;
     if (loaded.kind === "ready") publish({ ...loaded.save, arenaIssue: loaded.arenaIssue, notice: changed ? "changed" : undefined });
     else publish({ ...emptySeriesSave, notice: loaded.kind });
   }
 
-  function save({ series, arena, resultId, teams, registration, collection }: SeriesSave, requireDurability = false) {
-    const next = { series, arena, resultId, teams, registration, collection };
+  function save({ series, arena, resultId, teams, registration, collection, packs }: SeriesSave, requireDurability = false) {
+    const next = { series, arena, resultId, teams, registration, collection, packs };
     const result = storage?.write(next, saved);
     if (result?.kind === "conflict") {
       restore(true);
@@ -60,6 +63,11 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
     unsaved = result?.kind === "unavailable";
     publish({ ...next, notice: unsaved ? "unavailable" : undefined });
     return true;
+  }
+
+  function canWritePacks(shown: PackState) {
+    return !!storage && shown === snapshot.packs && !snapshot.arenaIssue &&
+      snapshot.notice !== "corrupt" && snapshot.notice !== "incompatible";
   }
 
   restore();
@@ -80,7 +88,7 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
           (snapshot.series && snapshot.series.status !== "disbanded")) return;
       const series = beginSeriesDraft(snapshot.series, id(), now(), random);
       if (series && !snapshot.teams.some((team) => team.foundingSeriesId === series.id))
-        save({ ...emptySeriesSave, teams: snapshot.teams, collection: snapshot.collection, series });
+        save({ ...emptySeriesSave, teams: snapshot.teams, collection: snapshot.collection, packs: snapshot.packs, series });
     },
     pick(shown: TeamDraftState, cardId: DraftCardId) {
       const { series } = snapshot;
@@ -126,7 +134,26 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
     registerTeam(seriesId: string, identity: TeamIdentity) {
       if (!storage || snapshot.series?.id !== seriesId) return;
       const team = establishProfessionalTeam(snapshot.series, identity, snapshot.teams, id(), now());
-      if (team && save({ ...emptySeriesSave, teams: Object.freeze([...snapshot.teams, team]), collection: snapshot.collection }, true)) return team;
+      if (team && save({ ...emptySeriesSave, teams: Object.freeze([...snapshot.teams, team]), collection: snapshot.collection, packs: snapshot.packs }, true)) return team;
+    },
+    awardPacks(shown: PackState, packId: PackId, quantity = 1) {
+      if (!canWritePacks(shown)) return false;
+      const unopened = awardUnopenedPacks(shown.unopened, packId, quantity);
+      return !!unopened && save({ ...snapshot, packs: { ...shown, unopened } }, true);
+    },
+    openPack(shown: PackState, packId: PackId, acknowledged: PackReceipt | null = null) {
+      if (!canWritePacks(shown) || shown.receipt !== acknowledged || !unopenedQuantity(shown.unopened, packId)) return false;
+      if (pendingOpening && pendingOpening.packId !== packId) return false;
+      const draw = pendingOpening ?? drawPack(packId, packRandom);
+      pendingOpening = draw;
+      const packs = openOwnedPack(shown, draw, acknowledged)!;
+      const collection = acquireCards(snapshot.collection, draw.cards);
+      if (!save({ ...snapshot, packs, collection }, true)) return false;
+      pendingOpening = undefined;
+      return true;
+    },
+    acknowledgePack(shown: PackState) {
+      return canWritePacks(shown) && !!shown.receipt && save({ ...snapshot, packs: { ...shown, receipt: null } }, true);
     },
     resetCorruptSave() {
       return snapshot.notice === "corrupt" && save(emptySeriesSave);

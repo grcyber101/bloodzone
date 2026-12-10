@@ -1,0 +1,18 @@
+.packs-list {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.packs-list li {
+  display: grid;
+  gap: 8px;
+  border: 1px solid #74546f;
+  padding: 12px;
+  background: #181119;
+}
+.packs-list :is(h2, p), .packs-heading { margin: 0; }
+.packs-actions { display: grid; gap: 8px; }
+.packs-actions button, .packs-list button { min-height: 44px; }
+.pack-receipt { grid-template-columns: repeat(3, minmax(0, 1fr)); }

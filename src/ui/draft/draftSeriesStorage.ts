@@ -1,10 +1,11 @@
 import { acquireCards, collectionTotals, emptyCollection, isCardCollection, type CardCollection } from "../../engine/cardCollection";
+import { emptyPacks, immutablePacks, isPackState, type PackState } from "../../engine/cardPacks";
 import { isDraftSeries, type DraftSeries } from "../../engine/draftSeries";
 import { immutableProfessionalTeam, isProfessionalTeam, isRegistrationDraft, type ProfessionalTeam, type RegistrationDraft } from "../../engine/professionalTeam";
 import { isSeriesBattle, type SeriesArena } from "../../engine/seriesBattle";
 import { progressionStorageKey } from "../progressionStorageKey";
 
-const version = 4;
+const version = 5;
 type StorageAccess = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 export type SeriesSave = {
@@ -14,8 +15,9 @@ export type SeriesSave = {
   teams: readonly ProfessionalTeam[];
   registration: RegistrationDraft | null;
   collection: CardCollection;
+  packs: PackState;
 };
-export const emptySeriesSave: SeriesSave = { series: null, arena: null, resultId: null, teams: [], registration: null, collection: emptyCollection };
+export const emptySeriesSave: SeriesSave = { series: null, arena: null, resultId: null, teams: [], registration: null, collection: emptyCollection, packs: emptyPacks };
 
 type StoredSeries =
   | { kind: "ready"; raw: string | null; save: SeriesSave; arenaIssue?: true }
@@ -32,7 +34,7 @@ export function createDraftSeriesStorage(access: () => StorageAccess, playtest =
       try {
         const value: unknown = JSON.parse(raw);
         if (value && typeof value === "object" && "version" in value && Number.isInteger(value.version)) {
-          if (value.version !== 1 && value.version !== 2 && value.version !== 3 && value.version !== version) return { kind: "incompatible", raw };
+          if (value.version !== 1 && value.version !== 2 && value.version !== 3 && value.version !== 4 && value.version !== version) return { kind: "incompatible", raw };
           if ("series" in value && (isDraftSeries(value.series) || (value.version >= 3 && value.series === null))) {
             const { series } = value;
             if (series?.roster) Object.freeze(series.roster);
@@ -47,7 +49,7 @@ export function createDraftSeriesStorage(access: () => StorageAccess, playtest =
               save.teams = Object.freeze(value.teams.map(immutableProfessionalTeam));
               save.registration = value.registration;
             }
-            if (value.version === version) {
+            if (value.version >= 4) {
               if (!("collection" in value) || !isCardCollection(value.collection)) return { kind: "corrupt", raw };
               save.collection = Object.freeze(value.collection);
             } else {
@@ -55,6 +57,15 @@ export function createDraftSeriesStorage(access: () => StorageAccess, playtest =
               const earned = save.teams.flatMap(({ roster }) => roster);
               if (series?.status === "qualified") earned.push(...series.roster);
               save.collection = acquireCards(emptyCollection, earned);
+            }
+            if (value.version === version) {
+              if (!("packs" in value) || !isPackState(value.packs)) return { kind: "corrupt", raw };
+              const { receipt } = value.packs;
+              if (receipt) {
+                const received = acquireCards(emptyCollection, receipt.cards);
+                if (receipt.cards.some((id) => (save.collection[id] ?? 0) < received[id]!)) return { kind: "corrupt", raw };
+              }
+              save.packs = immutablePacks(value.packs);
             }
             // Version 1 could save a prepared opponent but could never start the arena.
             if (value.version === 1 || !series) return { kind: "ready", raw, save };
@@ -79,7 +90,9 @@ export function createDraftSeriesStorage(access: () => StorageAccess, playtest =
       try {
         const storage = access();
         if (storage.getItem(key) !== expected) return { kind: "conflict" } as const;
-        const raw = save.series || save.teams.length || collectionTotals(save.collection).total ? JSON.stringify({ version, ...save }) : null;
+        const hasProgress = save.series || save.teams.length || collectionTotals(save.collection).total ||
+          Object.keys(save.packs.unopened).length || save.packs.receipt;
+        const raw = hasProgress ? JSON.stringify({ version, ...save }) : null;
         if (raw === null) storage.removeItem(key);
         else storage.setItem(key, raw);
         return { kind: "saved", raw } as const;

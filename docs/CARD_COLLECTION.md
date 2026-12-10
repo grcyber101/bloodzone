@@ -12,6 +12,6 @@ The engine's `acquireCards` adds one or more active Core Set IDs to a copy of th
 
 ## Storage and migration
 
-The Coach's existing `bloodzone.draft-series` save uses a version 4 envelope containing `collection`. In versions 1–3 the adapter derives ownership from each registered team's founding roster and any currently qualified but unregistered series. It derives the same counts on every legacy read, then persists them in version 4 on the next successful save. Version 4 reads the stored balances directly. Invalid card IDs and quantities trigger existing corruption recovery.
+The Coach's `bloodzone.draft-series` save stores `collection` from version 4 onward. Version 5 adds [Card Packs](CARD_PACKS.md). In versions 1–3 the adapter derives ownership from each registered team's founding roster and any currently qualified but unregistered series. It derives the same counts on every legacy read, then persists them in the current format on the next successful save. Versions 4 and 5 read the stored balances directly. Invalid card IDs and quantities trigger existing corruption recovery.
 
 The existing checkpoint identity and result guards reject repeated or stale qualification callbacks. Storage failures keep the original checkpoint and ownership so the outcome can be retried. The collection stays browser-local and uses the same separate progression playtest namespace. The Exhibition slot and schema are independent of this migration.
