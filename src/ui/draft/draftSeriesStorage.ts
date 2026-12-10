@@ -20,6 +20,7 @@ export type SeriesSave = {
   rewards: ExhibitionRewards;
 };
 export const emptySeriesSave: SeriesSave = { series: null, arena: null, resultId: null, teams: [], registration: null, collection: emptyCollection, packs: emptyPacks, rewards: emptyExhibitionRewards };
+export const draftSeriesStorageKey = "bloodzone.draft-series";
 
 type StoredSeries =
   | { kind: "ready"; raw: string | null; save: SeriesSave; arenaIssue?: true; rosterIssues?: readonly string[] }
@@ -27,7 +28,7 @@ type StoredSeries =
   | { kind: "unavailable" };
 
 export function createDraftSeriesStorage(access: () => StorageAccess, playtest = false) {
-  const key = progressionStorageKey("bloodzone.draft-series", playtest);
+  const key = progressionStorageKey(draftSeriesStorageKey, playtest);
   return {
     read(): StoredSeries {
       let raw: string | null;

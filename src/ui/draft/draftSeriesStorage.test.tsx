@@ -335,7 +335,8 @@ describe("Draft Series storage and navigation", () => {
     expect(restored.openMatch(random)).toBeUndefined();
     expect(JSON.parse(saved.raw()!).arena.matchId).toBe("different");
     const view = renderToStaticMarkup(<DraftNight session={restored} onExit={() => {}} onNextMatch={() => {}} />);
-    expect(view).toContain("The saved arena cannot be restored.");
+    expect(view).toContain("The saved match cannot be restored.");
+    expect(view).toContain("Disbanding ends this series and keeps your teams and collection.");
   });
 
   it("keeps the previous checkpoint when an arena write fails and commits a result on retry", () => {

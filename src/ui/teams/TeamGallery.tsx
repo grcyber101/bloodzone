@@ -8,9 +8,10 @@ import { draftCardType, useDraftCardArt } from "../draft/DraftCard";
 import { FranchiseFrame, FranchisePlate } from "./FranchiseIdentity";
 import "./franchise.css";
 
-export function TeamGallery({ teams, registeredId, collection, rosterIssues, arenaIssue, onSaveRoster, onMenu }: {
+export function TeamGallery({ teams, registeredId, collection, rosterIssues, arenaIssue, onSaveRoster, onMenu, onExhibition }: {
   teams: readonly ProfessionalTeam[]; registeredId?: string; collection: CardCollection;
   rosterIssues?: readonly string[]; arenaIssue?: boolean;
+  onExhibition?: (teamId: string) => void;
   onSaveRoster: (team: ProfessionalTeam, roster: readonly CoreCard["id"][]) => boolean; onMenu: () => void;
 }) {
   const [selectedId, setSelectedId] = useState(registeredId ?? teams.at(-1)?.id);
@@ -32,6 +33,7 @@ export function TeamGallery({ teams, registeredId, collection, rosterIssues, are
       </label>}
       <FranchisePlate identity={team} established={team.id === registeredId}
         tagline={team.id === registeredId ? "Franchise established" : "Professional franchise"} />
+      {onExhibition && <button type="button" className="franchise-primary" onClick={() => onExhibition(team.id)}>Play Exhibition</button>}
       <section className="franchise-founding" aria-labelledby="founding-title">
         <h2 id="founding-title">Founding Series</h2>
         <dl>

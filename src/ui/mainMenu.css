@@ -189,12 +189,12 @@
 
 .main-menu-modes {
   position: absolute;
-  bottom: max(calc(env(safe-area-inset-bottom) + 3cqh), 11cqh);
+  bottom: max(calc(env(safe-area-inset-bottom) + 1cqh), 3cqh);
   left: 0;
   width: 100%;
   display: grid;
   justify-items: center;
-  gap: 1.4cqh;
+  gap: .9cqh;
 }
 .main-menu-modes .arcade {
   --metal: #00bfff;
@@ -203,6 +203,7 @@
   isolation: isolate;
   width: 60%;
   height: 6.9cqh;
+  min-height: 44px;
   padding: 0;
   border: 0;
   color: #fff;
@@ -264,7 +265,31 @@
 .arcade:disabled::after { display: none; }
 .main-menu-modes .arcade:enabled:is(:hover,:focus-visible) { filter: drop-shadow(0 0 8px var(--metal)) brightness(1.13); }
 .main-menu-modes .arcade:enabled:active { transform: skewX(-19deg) translateY(3px) scale(.96); }
-.main-menu-modes .progression-fixtures-link { position: absolute; bottom: -7cqh; }
+.menu-context {
+  margin: -2px 0 1px;
+  color: #fff5f8;
+  font-size: .75rem;
+  line-height: 1;
+  text-shadow: 0 1px 3px #000;
+}
+.main-menu-support {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .25rem;
+}
+.main-menu-support button {
+  min-height: 44px;
+  padding-inline: .65rem;
+  background: #171225dd;
+  color: #fff;
+  border: 1px solid #847099;
+}
+@media (max-height: 650px) {
+  .main-menu.channel { overflow-y: auto; }
+  .main-menu-modes { position: relative; bottom: auto; padding: .75rem 0 max(.75rem, env(safe-area-inset-bottom)); }
+  .main-menu-modes .arcade { width: max(60%, 170px); font-size: clamp(.9rem, 5cqw, 1.4rem); }
+}
 .game-loading { min-height: 100dvh; display: grid; place-items: center; }
 .channel-wipe {
   position: fixed;

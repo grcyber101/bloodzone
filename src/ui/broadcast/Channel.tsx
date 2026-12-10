@@ -80,8 +80,20 @@ export function ChannelTitle({ draft = false, road = false }: { draft?: boolean;
 }
 
 export function ChannelWipe({ opening, onDone }: { opening: boolean; onDone: () => void }) {
+  const completion = useRef(onDone);
+  const finished = useRef(false);
+  useEffect(() => { completion.current = onDone; }, [onDone]);
+  const finish = useCallback(() => {
+    if (finished.current) return;
+    finished.current = true;
+    completion.current();
+  }, []);
+  useEffect(() => {
+    const timer = window.setTimeout(finish, 500);
+    return () => window.clearTimeout(timer);
+  }, [finish]);
   return <div aria-hidden="true" className={`channel-wipe ${opening ? "uncover" : "cover"}`}
-    onAnimationEnd={(event) => { if (event.target === event.currentTarget) onDone(); }}>
+    onAnimationEnd={(event) => { if (event.target === event.currentTarget) finish(); }}>
     <img src={assets + "bloodzone-logo.png"} width="1672" height="941" alt="" />
   </div>;
 }

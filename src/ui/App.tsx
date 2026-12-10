@@ -19,14 +19,15 @@ import { Symbol } from "./Symbol";
 import { UnitActions } from "./UnitActions";
 import { MatchScoreboard } from "./pixi/MatchScoreboard";
 import { PixiMatch } from "./pixi/PixiMatch";
-import { abilityForecast, attackForecast, canConfirm, cancelVibration, hapticPreference, knockoutVictimIds, nextReadyFighter, playbackFrame, temporaryStatusDetails, vibrate } from "./pixi/matchFeedback";
+import { abilityForecast, attackForecast, canConfirm, cancelVibration, knockoutVictimIds, nextReadyFighter, playbackFrame, temporaryStatusDetails, vibrate } from "./pixi/matchFeedback";
 import { fighterReadout } from "./pixi/fighterReadout";
 import type { MatchTile, SceneControl } from "./pixi/model";
 import { arenaCardDefinition } from "../engine/coreSet";
 import { entryHazard, footprintTiles, solidTiles, terrainAt } from "../engine/terrain";
 import { combatCues } from "./pixi/combatCues";
 import { playCombatAudio, useMatchAudio } from "./pixi/useMatchAudio";
-import { progressionStorageKey } from "./progressionStorageKey";
+import { HowToPlay } from "./HowToPlay";
+import { MatchPreferenceControls, useMatchPreferences } from "./matchPreferences";
 
 const eventLabels = { move: "Movement", shot: "Attack", damage: "Damage", knockout: "Knockout", card: "Card", setup: "Opening setup", ability: "Ability" };
 const appendLog = (old: ResolutionEvent[], events: ResolutionEvent[]) =>
@@ -88,11 +89,9 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
   const [coreTestFallback, setCoreTestFallback] = useState(false);
   const manual = !managed && (coreTestActive || manualPreference);
   const pixi = coreTestActive ? !coreTestFallback : pixiPreference;
-  const [speed, setSpeed] = useState<"normal" | "fast">("normal");
-  const hapticKey = progressionStorageKey(hapticPreference, managed?.playtest);
-  const [haptics, setHaptics] = useState(() => {
-    try { return localStorage.getItem(hapticKey) !== "off"; } catch { return true; }
-  });
+  const preferences = useMatchPreferences(managed?.playtest);
+  const { speed, setSpeed, haptics } = preferences;
+  const [backgrounded, setBackgrounded] = useState(() => document.hidden);
   const [playback, setPlayback] = useState<Playback | null>(null);
   const [pendingSave, setPendingSave] = useState<{ result: Resolution; forcePlayback: boolean } | null>(null);
   const [log, setLog] = useState<ResolutionEvent[]>([]);
@@ -125,9 +124,16 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
   }, [battle, managed]);
 
   useEffect(() => {
-    if (!haptics) cancelVibration();
-    try { localStorage.setItem(hapticKey, haptics ? "on" : "off"); } catch { /* Session preference still applies. */ }
-  }, [hapticKey, haptics]);
+    function onVisibility() {
+      setBackgrounded(document.hidden);
+      if (document.hidden) cancelVibration();
+    }
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      cancelVibration();
+    };
+  }, []);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -271,7 +277,7 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
   }, [event, pixi, haptics]);
 
   useEffect(() => {
-    if (!playback) return;
+    if (!playback || backgrounded) return;
     const { result, index } = playback;
     const timer = window.setTimeout(() => {
       if (index >= 0) setLog((old) => appendLog(old, [result.events[index]]));
@@ -283,17 +289,17 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
       }
     }, index < 0 ? (pixi && !result.events.length ? 180 : 80) : playbackMs);
     return () => window.clearTimeout(timer);
-  }, [playback, playbackMs, pixi]);
+  }, [playback, playbackMs, pixi, backgrounded]);
 
   useEffect(() => {
-    if (!aiTurn || resolving || pendingSave || (managed && overlay)) return;
+    if (backgrounded || !aiTurn || resolving || pendingSave || (managed && overlay)) return;
     const timer = window.setTimeout(() => {
       const result = setup ? playAISetup(battle, undefined, managed?.profile) : playAIMatchTurn(battle, managed?.profile);
       setResolutionError(result.error);
       presentResolution(result);
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [aiTurn, battle, overlay, pendingSave, presentResolution, resolving, managed, setup]);
+  }, [backgrounded, aiTurn, battle, overlay, pendingSave, presentResolution, resolving, managed, setup]);
 
   function command(action: ActivationCommand | Extract<Command, { type: "cancel" }>) {
     if (frozen || activeCard || setup || (pixi && overlay)) return;
@@ -891,6 +897,7 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
             <h2 id="overlay-title" className={overlay === "menu" ? "sr-only" : undefined}>
               {{ menu: "BLOODZONE", help: "How to play", lab: "Match lab", studio: "Broadcast Studio", settings: "Settings" }[overlay]}
             </h2>
+            {(overlay === "help" || overlay === "settings") && <button type="button" onClick={() => setOverlay("menu")}>Game Menu</button>}
             <form method="dialog"><button aria-label="Close dialog">Close</button></form>
           </div>
           {overlay === "menu" ? (
@@ -927,14 +934,7 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
           ) : overlay === "studio" ? (
             <BroadcastStudio onBack={() => setOverlay("lab")} />
           ) : overlay === "help" ? (
-            <div className="how-to">
-              <p>{pixi && "Hold a card to preview it, then slide left or right to browse. Pull the previewed card towards the arena to drag it. "}Drag a card onto a highlighted target and release. If a preview stays open, confirm to play the card. For tap play, select the card, then tap a target and confirm. Deploy at least one character on your home row before committing your private setup.</p>
-              <p>{pixi
-                ? "Tap a fighter to plan or hold your touch to inspect. Tap destinations and highlighted enemies in any order to revise your plan. Tap the selected enemy again to clear the shot, or tap the starting square to return there. The dock confirms the plan, and tapping away cancels it. Tap your team's nameplate to cycle ready fighters."
-                : "Activate characters in any order. Choose a destination or Hold, then target an enemy or choose Skip attack. The controls beside the character let you confirm the preview or cancel."} Each character can activate once per team turn.</p>
-              <p>Diagonal moves cost one tile. Range 1 reaches all adjacent tiles. Solid obstacles and intervening characters block shots, including when the line of sight clips a corner of their tile. Attacks reduce Defence and knock out characters at zero.</p>
-              <p>Confirm or cancel the current selection to return to End Turn. The first team to eliminate its opponents wins.</p>
-            </div>
+            <HowToPlay pixi={pixi} />
           ) : (
             <div className="debug-content">
               {!managed && !coreTestActive && <label className="check">
@@ -950,12 +950,7 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
                   }} />
                 Manual control of both teams
               </label>}
-              <label>Animation speed
-                <select value={speed} onChange={(e) => setSpeed(e.target.value === "fast" ? "fast" : "normal")}>
-                  <option value="normal">Normal</option>
-                  <option value="fast">Fast</option>
-                </select>
-              </label>
+              <MatchPreferenceControls preferences={preferences} audio={pixi ? audio : undefined} />
               {!managed && <label>Match deck
                 <select value={deck} onChange={(event) => {
                   const selection = event.target.value;
@@ -968,16 +963,6 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
                 </select>
               </label>}
               {!managed && isCoreTestDeck(deck) && <p>Pass the device between Coaches during setup and between turns.</p>}
-              {pixi && <label><input type="checkbox" checked={haptics} onChange={(event) => setHaptics(event.target.checked)} /> Haptic feedback</label>}
-              {pixi && <fieldset className="audio-settings">
-                <legend>Audio</legend>
-                <label className="check"><input type="checkbox" checked={audio.settings.muted}
-                  onChange={(event) => audio.setMuted(event.target.checked)} /> Mute all audio</label>
-                {([["master", "Master volume"], ["effects", "Sound effects volume"], ["ambience", "Arena ambience volume"]] as const)
-                  .map(([key, title]) => <label key={key}>{title}<input type="range" min="0" max="100"
-                    value={Math.round(audio.settings[key] * 100)}
-                    onChange={(event) => audio.setSettings({ ...audio.settings, [key]: Number(event.target.value) / 100 })} /></label>)}
-              </fieldset>}
               {!managed && <><button className="restart" onClick={() => {
                 restart(deck);
                 dialogRef.current?.close();

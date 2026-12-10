@@ -92,7 +92,7 @@ export function DraftSeriesOverview({ series, onDisband, onNextMatch, onEnterAre
                   aria-describedby={arenaIssue ? "draft-series-match-status" : undefined}>
                   {series.currentMatch ? "Resume Match" : "Next Match"}
                 </button>}
-          {arenaIssue && <p id="draft-series-match-status" role="status">The saved arena cannot be restored. This fixture can’t be restarted.</p>}
+          {arenaIssue && <p id="draft-series-match-status" role="status">The saved match cannot be restored. Disbanding ends this series and keeps your teams and collection.</p>}
           {qualified && result && onRegister && <button className="series-secondary" type="button" onClick={onContinue}>Continue to Draft Series</button>}
           {commentary && <button className="series-secondary" type="button" onClick={() => setDesk(true)}>{qualified ? "Qualification broadcast" : "From the desk"}</button>}
           {!preMatch && !result && !qualified && !eliminated &&

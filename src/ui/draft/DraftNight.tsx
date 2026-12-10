@@ -66,7 +66,25 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
     }
   }, [pickCount, onCue]);
 
-  useEffect(() => () => { window.clearTimeout(gesture.current?.timer); }, []);
+  useEffect(() => {
+    function cancelGesture() {
+      if (!gesture.current) return;
+      window.clearTimeout(gesture.current.timer);
+      gesture.current = null;
+      setHeld(false);
+      setInspected(null);
+    }
+    function onVisibility() { if (document.hidden) cancelGesture(); }
+    window.addEventListener("blur", cancelGesture);
+    window.addEventListener("resize", cancelGesture);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.clearTimeout(gesture.current?.timer);
+      window.removeEventListener("blur", cancelGesture);
+      window.removeEventListener("resize", cancelGesture);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
   useEffect(() => {
     if (!segment) heading.current?.focus({ preventScroll: true });
   }, [segment, pickCount, title]);

@@ -37,3 +37,11 @@ Qualification adds the drafted roster to the Coach’s shared ownership in the s
 See [Card Packs](CARD_PACKS.md) for opening, recovery and isolated test fixtures.
 
 See [Professional Team Management](PROFESSIONAL_TEAMS.md) for roster editing, migration and Exhibition snapshot behaviour.
+
+## Navigation and support
+
+The main menu shows draft or series progress, suspended matches, unread or pending results, pack inventory and established teams when relevant. Existing Exhibition saves remain reachable for result acknowledgement or recovery if the Coach save is unreadable. Registering a team is still required to start an Exhibition match. The gallery can open Exhibition with its selected team. A suspended match takes priority and keeps its original roster and team.
+
+How to Play and Settings are available from the main menu and in the arena. They share the same rules guide and presentation preferences. The main menu can refresh saved progress when another tab writes or the page becomes visible. Editor and match writes retain their existing stale-save checks.
+
+From an Exhibition reward receipt, go directly to Card Packs, then to Card Collection. If you have a registered team, Collection links to Professional Teams and the roster editor. See the [FC.7 functional audit](FUNCTIONAL_AUDIT.md) for verification and remaining storage limitations.

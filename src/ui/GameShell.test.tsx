@@ -12,6 +12,8 @@ describe("game entry", () => {
       expect(page).toContain('<span>Team Draft</span>');
       expect(page).toContain('disabled=""><span>Pro Leagues</span>');
       expect(page).toContain('disabled="" aria-describedby="exhibition-unlock"><span>Exhibition</span>');
+      expect(page).toContain(">How to Play</button>");
+      expect(page).toContain(">Settings</button>");
       expect(page).toContain("branding/bloodzone-logo.png");
       expect(page).toContain("branding/cast.webp");
       expect(page).toContain('aria-label="BLOODZONE LIVE"');

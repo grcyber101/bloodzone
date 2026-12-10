@@ -1,0 +1,43 @@
+import { ACTIONS } from "../engine/cardDefinitions";
+import { RULES } from "../engine/config";
+import { CORE_DECK_SIZE } from "../engine/coreSet";
+import { DRAFT_SERIES_TARGET } from "../engine/draftSeries";
+import { EXHIBITION_REWARD } from "../engine/exhibitionRewards";
+
+export function HowToPlay({ pixi = true }: { pixi?: boolean }) {
+  return <div className="how-to">
+    <section>
+      <h3>Arena and cards</h3>
+      <p>Eliminate every enemy Player on the {RULES.width} × {RULES.height} board to win. A Player is knocked out at zero Defence. If both sides run out of Players in the same resolution, the match is a draw.</p>
+      <p>Player Cards deploy on your home row. Attack is the power of a hit, Movement is how many tiles the Player can move, Range is how far they can attack, and Defence is how much damage they can take.</p>
+      <p>Arena Cards occupy the shown fixed footprint. Core Set Arena Cards block movement and shots. During setup the full footprint must fit in your three home-end rows. Special Cards apply the effects printed on them to eligible targets.</p>
+    </section>
+    <section>
+      <h3>Setup and turns</h3>
+      <p>Each Coach starts with {ACTIONS.starting} Actions. Privately deploy at least one Player before you commit setup. Formations appear together. The first Coach gains {ACTIONS.income} Action on their opening combat turn and the other gains {ACTIONS.secondTeamFirstTurn}. Later turns each grant {ACTIONS.income}. Unspent Actions carry over up to {ACTIONS.cap}.</p>
+      <p>On your turn, play affordable cards and activate ready Players in any order. Each Player can activate once per turn. Regular reinforcements wait until your next turn. A ready Player can move or hold, then attack or skip. Diagonal movement costs one tile. Range&nbsp;1 reaches all eight adjacent tiles. Intervening Players and solid obstacles block shots, including when the shot clips a corner of their tile.</p>
+      <p>Confirm each plan or cancel it before ending your turn.</p>
+    </section>
+    <section>
+      <h3>Core Set abilities</h3>
+      <ul>
+        <li><strong>Shield</strong> absorbs the next positive damage event, then breaks.</li>
+        <li><strong>Cover</strong> protects adjacent teammates from direct attacks. Players with Cover cannot receive it.</li>
+        <li><strong>Inspire</strong> gives adjacent teammates the printed bonus.</li>
+        <li><strong>Enrage</strong> gives the printed bonus while Defence is below its maximum.</li>
+        <li><strong>Rally</strong> takes effect on deployment. Choose an eligible teammate if the card calls for a target.</li>
+        <li><strong>Cryo Blast</strong> stops an enemy Player from moving or attacking through the end of their next full team turn. Passive abilities still work.</li>
+      </ul>
+    </section>
+    <section>
+      <h3>Controls and inspection</h3>
+      <p>{pixi ? "Hold a card or Player to inspect it. Drag a card up from your hand, or tap the card and then its target. Confirm the preview to make the play. Tap a ready Player, then a destination or a highlighted target to plan its activation. Tap your team nameplate to cycle ready Players. Accessible match controls are available by keyboard." :
+        "Select a card and an eligible target to preview a play. Select a ready Player, then a destination or Hold, followed by an attack or Skip attack. Confirm the preview or cancel it."}</p>
+    </section>
+    <section>
+      <h3>Draft and grow your collection</h3>
+      <p>Start with Team Draft and pick {CORE_DECK_SIZE} temporary cards. Win {DRAFT_SERIES_TARGET.victories} matches before {DRAFT_SERIES_TARGET.defeats} defeats to qualify and permanently earn those cards. Draws count toward neither threshold.</p>
+      <p>Register a qualified team to unlock Exhibition. Every {EXHIBITION_REWARD.victoriesPerPack} Exhibition wins earn a Core Pack. Open it from Card Packs and use owned copies to edit any professional roster. Adding a card to a team does not spend it.</p>
+    </section>
+  </div>;
+}

@@ -1671,6 +1671,10 @@ h3 {
   font-size: 0.9rem;
   line-height: 1.6;
 }
+.how-to section + section { margin-top: 1rem; }
+.how-to h3 { margin: 0 0 .35rem; }
+.how-to ul { padding-inline-start: 1.15rem; line-height: 1.5; }
+.how-to li + li { margin-top: .25rem; }
 @keyframes damage {
   from {
     opacity: 1;

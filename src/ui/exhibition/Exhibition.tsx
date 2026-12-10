@@ -7,7 +7,7 @@ import "../teams/franchise.css";
 import "./exhibition.css";
 import type { ExhibitionSession } from "./exhibitionSession";
 
-export function Exhibition({ session, match, notice, teams, rosterIssues, getPlayableTeam, onEnter, onMenu, onPacks, rewards = emptyExhibitionRewards, rewardEligible = false }: {
+export function Exhibition({ session, match, notice, teams, rosterIssues, getPlayableTeam, onEnter, onMenu, onPacks, preferredTeamId, rewards = emptyExhibitionRewards, rewardEligible = false }: {
   session: ExhibitionSession;
   match: ExhibitionMatch | null;
   notice: ReturnType<ExhibitionSession["getSnapshot"]>["notice"];
@@ -17,10 +17,11 @@ export function Exhibition({ session, match, notice, teams, rosterIssues, getPla
   onEnter: (match: ExhibitionMatch) => void;
   onMenu: () => void;
   onPacks?: () => void;
+  preferredTeamId?: string;
   rewards?: ExhibitionRewards;
   rewardEligible?: boolean;
 }) {
-  const [teamId, setTeamId] = useState(match?.teamId ?? teams.at(-1)?.id);
+  const [teamId, setTeamId] = useState(match?.teamId ?? preferredTeamId ?? teams.at(-1)?.id);
   const [difficulty, setDifficulty] = useState<ExhibitionDifficulty>(match?.difficulty ?? "Normal");
   const [confirming, setConfirming] = useState(false);
   const team = teams.find(({ id }) => id === (match?.teamId ?? teamId));
@@ -88,6 +89,7 @@ export function Exhibition({ session, match, notice, teams, rosterIssues, getPla
           <button type="button" onClick={() => setConfirming(true)}>Abandon Match</button>
           <button type="button" onClick={leave}>Main Menu</button>
         </> : <>
+          {!teams.length && <p>Register a professional team to start an Exhibition match.</p>}
           <label>Team<select value={team?.id ?? ""} onChange={(event) => { setTeamId(event.target.value); setChangedRoster(false); }}>
             {teams.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
           </select></label>

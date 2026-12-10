@@ -99,7 +99,9 @@ export function createExhibitionSession(access: () => Access, playtest = false,
   }
 
   function canDismissResult(match: ExhibitionMatch) {
-    return !snapshot.rewardEligible || !!rewards?.recorded(match.id);
+    if (!snapshot.rewardEligible || rewards?.recorded(match.id)) return true;
+    publish({ ...snapshot, notice: "unavailable" });
+    return false;
   }
 
   restore();
@@ -109,6 +111,7 @@ export function createExhibitionSession(access: () => Access, playtest = false,
       listeners.add(listener);
       return () => { listeners.delete(listener); };
     },
+    refresh: restore,
     open() {
       restore();
       processReward();
