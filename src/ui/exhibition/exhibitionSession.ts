@@ -6,15 +6,19 @@ import type { Battle } from "../../engine/types";
 import { progressionStorageKey } from "../progressionStorageKey";
 
 export const exhibitionStorageKey = "bloodzone.exhibition";
-const version = 1;
+export const exhibitionSaveVersion = 2;
 type Access = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 type Notice = "corrupt" | "incompatible" | "unavailable" | "changed";
-type Snapshot = Readonly<{ match: ExhibitionMatch | null; notice?: Notice }>;
-const empty: Snapshot = { match: null };
+type Snapshot = Readonly<{ match: ExhibitionMatch | null; rewardEligible: boolean; notice?: Notice }>;
+type RewardPort = {
+  record(matchId: string, outcome: Pick<Battle, "phase" | "winner">): boolean;
+  recorded(matchId: string): boolean;
+};
+const empty: Snapshot = { match: null, rewardEligible: false };
 
 export function createExhibitionSession(access: () => Access, playtest = false,
   random: Parameters<typeof createExhibitionMatch>[3] = { profile: Math.random, offers: Math.random, selections: Math.random },
-  makeId = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), (value) => value.toString(16).padStart(8, "0")).join("")) {
+  makeId = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), (value) => value.toString(16).padStart(8, "0")).join(""), rewards?: RewardPort) {
   const key = progressionStorageKey(exhibitionStorageKey, playtest);
   let snapshot = empty;
   let expected: string | null = null;
@@ -38,20 +42,28 @@ export function createExhibitionSession(access: () => Access, playtest = false,
     }
     try {
       const saved: unknown = JSON.parse(expected);
-      if (saved && typeof saved === "object" && "version" in saved && saved.version !== version) {
+      if (saved && typeof saved === "object" && "version" in saved && saved.version !== 1 && saved.version !== exhibitionSaveVersion) {
         publish({ ...empty, notice: "incompatible" });
         return;
       }
-      if (saved && typeof saved === "object" && "version" in saved && saved.version === version &&
+      if (saved && typeof saved === "object" && "version" in saved && (saved.version === 1 || saved.version === exhibitionSaveVersion) &&
           "match" in saved && isExhibitionMatch(saved.match)) {
-        publish({ match: { ...saved.match, roster: Object.freeze([...saved.match.roster]) } });
+        const victory = saved.match.battle.phase === "complete" && saved.match.battle.winner === "blue";
+        // Version 1 has no durable eligibility marker, even for a completed win.
+        if (saved.version === exhibitionSaveVersion &&
+            (!("rewardEligible" in saved) || saved.rewardEligible !== victory)) {
+          publish({ ...empty, notice: "corrupt" });
+          return;
+        }
+        publish({ match: { ...saved.match, roster: Object.freeze([...saved.match.roster]) },
+          rewardEligible: saved.version === exhibitionSaveVersion && victory });
         return;
       }
     } catch { /* Leave the underlying save intact for explicit recovery. */ }
     publish({ ...empty, notice: "corrupt" });
   }
 
-  function save(match: ExhibitionMatch | null) {
+  function save(match: ExhibitionMatch | null, rewardEligible = false) {
     try {
       const storage = access();
       if (storage.getItem(key) !== expected) {
@@ -59,16 +71,35 @@ export function createExhibitionSession(access: () => Access, playtest = false,
         publish({ ...snapshot, notice: "changed" });
         return false;
       }
-      const raw = match ? JSON.stringify({ version, match }) : null;
+      const raw = match ? JSON.stringify({ version: exhibitionSaveVersion, match, rewardEligible }) : null;
       if (raw === null) storage.removeItem(key);
       else storage.setItem(key, raw);
       expected = raw;
-      publish({ match });
+      publish({ match, rewardEligible });
       return true;
     } catch {
       publish({ ...snapshot, notice: "unavailable" });
       return false;
     }
+  }
+
+  function processReward() {
+    const { match, rewardEligible } = snapshot;
+    if (!match || !rewardEligible) return true;
+    try {
+      if (access().getItem(key) !== expected) {
+        publish({ ...snapshot, notice: "changed" });
+        return false;
+      }
+    } catch {
+      publish({ ...snapshot, notice: "unavailable" });
+      return false;
+    }
+    return rewards?.record(match.id, match.battle) ?? false;
+  }
+
+  function canDismissResult(match: ExhibitionMatch) {
+    return !snapshot.rewardEligible || !!rewards?.recorded(match.id);
   }
 
   restore();
@@ -78,7 +109,11 @@ export function createExhibitionSession(access: () => Access, playtest = false,
       listeners.add(listener);
       return () => { listeners.delete(listener); };
     },
-    open: () => restore(),
+    open() {
+      restore();
+      processReward();
+    },
+    processReward,
     start(team: ProfessionalTeam, difficulty: ExhibitionDifficulty) {
       if (snapshot.match || snapshot.notice === "corrupt" || snapshot.notice === "incompatible") return;
       const next = createExhibitionMatch(makeId(), team, difficulty, random);
@@ -86,7 +121,7 @@ export function createExhibitionSession(access: () => Access, playtest = false,
     },
     replay(id: string, team: ProfessionalTeam | undefined) {
       const { match } = snapshot;
-      if (match?.id !== id || match.battle.phase !== "complete" || !isExhibitionTeam(match, team)) return;
+      if (match?.id !== id || match.battle.phase !== "complete" || !isExhibitionTeam(match, team) || !canDismissResult(match)) return;
       const next = createExhibitionMatch(makeId(), team, match.difficulty, random);
       return next.id !== id && save(next) ? next : undefined;
     },
@@ -94,11 +129,14 @@ export function createExhibitionSession(access: () => Access, playtest = false,
       const { match } = snapshot;
       if (match?.id !== id || match.battle !== previous || previous.phase === "complete") return false;
       const fresh = createBattle(undefined, undefined, { core: { blue: match.roster, red: match.opponent.roster } });
-      return isBattleCheckpoint(fresh, battle) && save({ ...match, battle });
+      const eligible = battle.phase === "complete" && battle.winner === "blue";
+      if (!isBattleCheckpoint(fresh, battle) || !save({ ...match, battle }, eligible)) return false;
+      if (eligible) processReward();
+      return true;
     },
     close(id: string, completed: boolean) {
       const { match } = snapshot;
-      return match?.id === id && (match.battle.phase === "complete") === completed && save(null);
+      return match?.id === id && (match.battle.phase === "complete") === completed && (!completed || canDismissResult(match)) && save(null);
     },
     resetUnreadable() {
       return (snapshot.notice === "corrupt" || snapshot.notice === "incompatible") && save(null);

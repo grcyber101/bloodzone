@@ -4,7 +4,7 @@ Register a professional team to unlock Exhibition in the main menu. Select any r
 
 Easy samples drafting and tactical intelligence independently from 10–40, Normal from 30–70 and Hard from 60–100. Playing style still uses the shared random selection. Standard arena rules and resources apply.
 
-Entry is free and matches are unlimited. Results award no currency or rewards and carry no defeat penalty. Draft Series progress and professional ownership are independent.
+Entry is free and matches are unlimited. Victories build toward [Core Pack rewards](EXHIBITION_REWARDS.md). Defeat carries no progression penalty. Draft Series progress and professional ownership are independent.
 
 ## Resuming and finishing
 

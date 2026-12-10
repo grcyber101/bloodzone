@@ -35,7 +35,12 @@ function harness() {
   const collection = acquireCards(fixture.collection, [...replacements, ...packs.packs.receipt!.cards]);
   expect(storage.write({ ...initial, collection, packs: packs.packs }, null).kind).toBe("saved");
   const session = () => createDraftNightSession(rng, storage);
-  const exhibition = () => createExhibitionSession(access, false, { profile: rng, offers: rng, selections: rng }, () => `match-${++match}`);
+  const exhibition = () => {
+    const rewardCoach = session();
+    return createExhibitionSession(access, false, { profile: rng, offers: rng, selections: rng }, () => `match-${++match}`,
+      { record: rewardCoach.recordExhibitionReward, recorded: (id) => !!rewardCoach.durableExhibitionReward(id) });
+  }
+
   return { raw, session, exhibition, block: (value: boolean) => { blocked = value; } };
 }
 

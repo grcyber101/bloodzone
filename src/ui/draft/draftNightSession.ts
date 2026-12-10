@@ -2,6 +2,7 @@ import { acquireCards } from "../../engine/cardCollection";
 import { awardUnopenedPacks, drawPack, openOwnedPack, unopenedQuantity, type PackId, type PackReceipt, type PackState } from "../../engine/cardPacks";
 import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import { beginSeriesDraft, createSeriesBattle, disbandSeries, prepareSeriesMatch, recordSeriesResult, selectSeriesCard, type DraftSeries } from "../../engine/draftSeries";
+import { applyExhibitionOutcome, rewardForMatch } from "../../engine/exhibitionRewards";
 import { establishProfessionalTeam, isRegistrationDraft, unownedProfessionalRosters, updateProfessionalRoster, type ProfessionalTeam, type RegistrationDraft, type TeamIdentity } from "../../engine/professionalTeam";
 import { isCurrentFixture, isSeriesBattle, type SeriesFixture } from "../../engine/seriesBattle";
 import type { TeamDraftState } from "../../engine/teamDraft";
@@ -48,8 +49,8 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
     else publish({ ...emptySeriesSave, notice: loaded.kind });
   }
 
-  function save({ series, arena, resultId, teams, registration, collection, packs }: SeriesSave, requireDurability = false) {
-    const next = { series, arena, resultId, teams, registration, collection, packs };
+  function save({ series, arena, resultId, teams, registration, collection, packs, rewards }: SeriesSave, requireDurability = false) {
+    const next = { series, arena, resultId, teams, registration, collection, packs, rewards };
     const result = storage?.write(next, saved);
     if (result?.kind === "conflict") {
       restore(true);
@@ -89,7 +90,7 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
           (snapshot.series && snapshot.series.status !== "disbanded")) return;
       const series = beginSeriesDraft(snapshot.series, id(), now(), random);
       if (series && !snapshot.teams.some((team) => team.foundingSeriesId === series.id))
-        save({ ...emptySeriesSave, teams: snapshot.teams, collection: snapshot.collection, packs: snapshot.packs, series });
+        save({ ...emptySeriesSave, teams: snapshot.teams, collection: snapshot.collection, packs: snapshot.packs, rewards: snapshot.rewards, series });
     },
     pick(shown: TeamDraftState, cardId: DraftCardId) {
       const { series } = snapshot;
@@ -135,7 +136,23 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
     registerTeam(seriesId: string, identity: TeamIdentity) {
       if (!storage || snapshot.series?.id !== seriesId) return;
       const team = establishProfessionalTeam(snapshot.series, identity, snapshot.teams, id(), now());
-      if (team && save({ ...emptySeriesSave, teams: Object.freeze([...snapshot.teams, team]), collection: snapshot.collection, packs: snapshot.packs }, true)) return team;
+      if (team && save({ ...emptySeriesSave, teams: Object.freeze([...snapshot.teams, team]), collection: snapshot.collection, packs: snapshot.packs, rewards: snapshot.rewards }, true)) return team;
+    },
+    durableExhibitionReward(matchId: string) {
+      const current = storage?.read();
+      if (current?.kind === "ready") return rewardForMatch(current.save.rewards, matchId);
+    },
+    recordExhibitionReward(matchId: string, outcome: Pick<Battle, "phase" | "winner">) {
+      if (!storage) return false;
+      // Use the latest Coach record and leave a damaged arena untouched.
+      const current = storage.read();
+      if (current.kind !== "ready" || current.arenaIssue) return false;
+      if (current.raw !== saved) restore(true);
+      if (current.raw !== saved || snapshot.arenaIssue) return false;
+      const result = applyExhibitionOutcome(snapshot.rewards, snapshot.packs.unopened, matchId, outcome);
+      if (!result) return false;
+      if (result.rewards === snapshot.rewards) return true;
+      return save({ ...snapshot, rewards: result.rewards, packs: { ...snapshot.packs, unopened: result.unopened } }, true);
     },
     updateTeamRoster(shown: ProfessionalTeam, roster: readonly string[]) {
       if (!storage || snapshot.arenaIssue || !snapshot.teams.includes(shown)) return false;

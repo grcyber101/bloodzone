@@ -28,7 +28,7 @@ See [Live Arena](../design/LIVE_ARENA.md) for the arena assets, scoreboard timin
 
 ## Exhibition
 
-**Exhibition** unlocks after registering a professional team. The Coach selects a team and difficulty, then enters the shared arena against an AI-drafted opponent. Exhibition has its own persistent match slot and result acknowledgement. See [Exhibition](EXHIBITION.md).
+**Exhibition** unlocks after registering a professional team. The Coach selects a team and difficulty, then enters the shared arena against an AI-drafted opponent. Exhibition has its own persistent match slot and result acknowledgement. See [Exhibition](EXHIBITION.md) and [Exhibition Rewards](EXHIBITION_REWARDS.md).
 
 ## Card Collection
 

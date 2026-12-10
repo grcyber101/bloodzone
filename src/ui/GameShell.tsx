@@ -18,13 +18,16 @@ const TeamRegistration = lazy(() => import("./teams/TeamRegistration").then(({ T
 const TeamGallery = lazy(() => import("./teams/TeamGallery").then(({ TeamGallery }) => ({ default: TeamGallery })));
 const ProgressionLab = lazy(() => import("./playtest/ProgressionLab").then(({ ProgressionLab }) => ({ default: ProgressionLab })));
 
-function GameModes({ openFixtures }: { openFixtures?: () => void }) {
+function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?: () => void; blockRewardWrites?: boolean }) {
   const [screen, setScreen] = useState<"main-menu" | "team-draft" | "registration" | "teams" | "exhibition" | "collection" | "packs">("main-menu");
   const playtest = !!openFixtures;
   const [draft] = useState(() => createDraftNightSession(Math.random, createDraftSeriesStorage(() => globalThis.localStorage, playtest)));
-  const [exhibition] = useState(() => createExhibitionSession(() => globalThis.localStorage, playtest));
+  const [exhibition] = useState(() => createExhibitionSession(() => globalThis.localStorage, playtest, undefined, undefined, {
+    record: (id, outcome) => !(playtest && blockRewardWrites) && draft.recordExhibitionReward(id, outcome),
+    recorded: (id) => !!draft.durableExhibitionReward(id),
+  }));
   const exhibitionSave = useSyncExternalStore(exhibition.subscribe, exhibition.getSnapshot, exhibition.getSnapshot);
-  const { series, teams, registration, collection, notice, packs, arenaIssue, rosterIssues } = useSyncExternalStore(draft.subscribe, draft.getSnapshot, draft.getSnapshot);
+  const { series, teams, registration, collection, notice, packs, arenaIssue, rosterIssues, rewards } = useSyncExternalStore(draft.subscribe, draft.getSnapshot, draft.getSnapshot);
   const [registeredId, setRegisteredId] = useState<string>();
   const [returning, setReturning] = useState(false);
   const [fixture, setFixture] = useState<{ arena: ManagedArenaContext; preview: boolean }>();
@@ -65,6 +68,7 @@ function GameModes({ openFixtures }: { openFixtures?: () => void }) {
     onDevAward={playtest ? (id) => { draft.awardPacks(packs, id); } : undefined} />;
   if (screen === "collection") return <Collection collection={collection} notice={notice} onMenu={returnToMenu} />;
   if (screen === "exhibition") return <Exhibition session={exhibition} match={exhibitionSave.match} notice={exhibitionSave.notice} teams={teams}
+    rewards={rewards} rewardEligible={exhibitionSave.rewardEligible} onPacks={() => setScreen("packs")}
     rosterIssues={rosterIssues} getPlayableTeam={(id) => {
       draft.open();
       const current = draft.getSnapshot();
@@ -142,7 +146,7 @@ export function GameShell({ search }: { search: string }) {
   return (
     <Suspense fallback={<main className="game-loading" role="status">Loading…</main>}>
       {development === "1" ? <Arena /> : development === "progression"
-        ? <ProgressionLab renderGame={(openFixtures) => <GameModes openFixtures={openFixtures} />} /> : <GameModes />}
+        ? <ProgressionLab renderGame={(openFixtures, blockRewardWrites) => <GameModes openFixtures={openFixtures} blockRewardWrites={blockRewardWrites} />} /> : <GameModes />}
     </Suspense>
   );
 }

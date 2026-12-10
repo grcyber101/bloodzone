@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { exhibitionDifficulties, exhibitionResult, isExhibitionTeam, type ExhibitionDifficulty, type ExhibitionMatch } from "../../engine/exhibition";
+import { emptyExhibitionRewards, EXHIBITION_REWARD, rewardForMatch, type ExhibitionRewards } from "../../engine/exhibitionRewards";
 import type { ProfessionalTeam } from "../../engine/professionalTeam";
 import { FranchiseFrame, FranchisePlate } from "../teams/FranchiseIdentity";
 import "../teams/franchise.css";
 import "./exhibition.css";
 import type { ExhibitionSession } from "./exhibitionSession";
 
-export function Exhibition({ session, match, notice, teams, rosterIssues, getPlayableTeam, onEnter, onMenu }: {
+export function Exhibition({ session, match, notice, teams, rosterIssues, getPlayableTeam, onEnter, onMenu, onPacks, rewards = emptyExhibitionRewards, rewardEligible = false }: {
   session: ExhibitionSession;
   match: ExhibitionMatch | null;
   notice: ReturnType<ExhibitionSession["getSnapshot"]>["notice"];
@@ -15,6 +16,9 @@ export function Exhibition({ session, match, notice, teams, rosterIssues, getPla
   getPlayableTeam: (id: string) => ProfessionalTeam | undefined;
   onEnter: (match: ExhibitionMatch) => void;
   onMenu: () => void;
+  onPacks?: () => void;
+  rewards?: ExhibitionRewards;
+  rewardEligible?: boolean;
 }) {
   const [teamId, setTeamId] = useState(match?.teamId ?? teams.at(-1)?.id);
   const [difficulty, setDifficulty] = useState<ExhibitionDifficulty>(match?.difficulty ?? "Normal");
@@ -24,6 +28,10 @@ export function Exhibition({ session, match, notice, teams, rosterIssues, getPla
   const blockedRoster = !!team && rosterIssues?.includes(team.id);
   const ownsTeam = !!match && isExhibitionTeam(match, team);
   const winner = match?.battle.winner;
+  const reward = match && rewardForMatch(rewards, match.id);
+  const pendingReward = !!match && rewardEligible && !reward;
+  const remaining = Math.max(0, EXHIBITION_REWARD.victoriesPerPack - rewards.progress);
+  const [retryFailed, setRetryFailed] = useState(false);
   const unreadable = notice === "corrupt" || notice === "incompatible";
 
   function enter(next: ExhibitionMatch | undefined) {
@@ -41,7 +49,7 @@ export function Exhibition({ session, match, notice, teams, rosterIssues, getPla
     if (!match || !winner || session.close(match.id, true)) onMenu();
   }
 
-  return <FranchiseFrame title="Exhibition" onMenu={leave}>
+  return <FranchiseFrame title="Exhibition" onMenu={onMenu}>
     {notice && <p className="exhibition-notice" role="alert">{
       notice === "unavailable" ? "Exhibition could not access local storage. Try again when storage is available."
         : notice === "changed" ? "Another tab changed the Exhibition save. Reload it to continue."
@@ -54,12 +62,26 @@ export function Exhibition({ session, match, notice, teams, rosterIssues, getPla
     {team && <FranchisePlate identity={team} tagline={match ? `${match.difficulty} · Exhibition` : "Professional team"} />}
     {(blockedRoster || changedRoster) && <p role="status">Review this team’s active roster in Professional Teams before starting a new match.</p>}
     <div className="exhibition-options">
+      <p className="exhibition-notice">
+        Core Pack progress {rewards.progress}/{EXHIBITION_REWARD.victoriesPerPack} · {remaining} {remaining === 1 ? "victory" : "victories"} to go
+      </p>
       {unreadable ? <button type="button" onClick={() => setConfirming(true)}>Clear unreadable Exhibition save</button>
         : match && winner ? <>
           <h2>{exhibitionResult(winner)}</h2>
-          <button type="button" disabled={!ownsTeam || blockedRoster} onClick={() => play(match.teamId, match.id)}>Play Again</button>
-          <button type="button" onClick={() => session.close(match.id, true)}>Change Team</button>
-          <button type="button" onClick={leave}>Main Menu</button>
+          {reward ? <p className="exhibition-notice" role="status">
+            +1 reward progress{reward.packsEarned > 0 && <> · {reward.packsEarned} Core Pack{reward.packsEarned === 1 ? "" : "s"} earned</>}
+          </p> : !pendingReward && <p className="exhibition-notice">No reward progress earned.</p>}
+          {pendingReward && <>
+            <p className="exhibition-notice" role="alert">{retryFailed ? "Reward still pending. Check your Coach save and retry." :
+              "Victory saved. Reward progress is pending. Retry to add it to your Coach save."}</p>
+            <button type="button" onClick={() => setRetryFailed(!session.processReward())}>Retry Reward</button>
+          </>}
+          {!!reward?.packsEarned && onPacks && <button type="button" onClick={() => {
+            if (session.close(match.id, true)) onPacks();
+          }}>View Card Packs</button>}
+          <button type="button" disabled={pendingReward || !ownsTeam || blockedRoster} onClick={() => play(match.teamId, match.id)}>Play Again</button>
+          <button type="button" disabled={pendingReward} onClick={() => session.close(match.id, true)}>Change Team</button>
+          <button type="button" disabled={pendingReward} onClick={leave}>Main Menu</button>
         </> : match ? <>
           {!ownsTeam && <p role="status">The registered team for this match is unavailable.</p>}
           <button type="button" disabled={!ownsTeam || !!notice} onClick={() => enter(match)}>Resume Match</button>

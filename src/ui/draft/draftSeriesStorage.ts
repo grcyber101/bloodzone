@@ -1,11 +1,12 @@
 import { acquireCards, collectionTotals, emptyCollection, isCardCollection, type CardCollection } from "../../engine/cardCollection";
 import { emptyPacks, immutablePacks, isPackState, type PackState } from "../../engine/cardPacks";
 import { isDraftSeries, type DraftSeries } from "../../engine/draftSeries";
+import { emptyExhibitionRewards, immutableExhibitionRewards, isExhibitionRewards, type ExhibitionRewards } from "../../engine/exhibitionRewards";
 import { isRegistrationDraft, restoreProfessionalTeam, unownedProfessionalRosters, type ProfessionalTeam, type RegistrationDraft } from "../../engine/professionalTeam";
 import { isSeriesBattle, type SeriesArena } from "../../engine/seriesBattle";
 import { progressionStorageKey } from "../progressionStorageKey";
 
-const version = 6;
+const version = 7;
 type StorageAccess = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 export type SeriesSave = {
@@ -16,8 +17,9 @@ export type SeriesSave = {
   registration: RegistrationDraft | null;
   collection: CardCollection;
   packs: PackState;
+  rewards: ExhibitionRewards;
 };
-export const emptySeriesSave: SeriesSave = { series: null, arena: null, resultId: null, teams: [], registration: null, collection: emptyCollection, packs: emptyPacks };
+export const emptySeriesSave: SeriesSave = { series: null, arena: null, resultId: null, teams: [], registration: null, collection: emptyCollection, packs: emptyPacks, rewards: emptyExhibitionRewards };
 
 type StoredSeries =
   | { kind: "ready"; raw: string | null; save: SeriesSave; arenaIssue?: true; rosterIssues?: readonly string[] }
@@ -34,7 +36,7 @@ export function createDraftSeriesStorage(access: () => StorageAccess, playtest =
       try {
         const value: unknown = JSON.parse(raw);
         if (value && typeof value === "object" && "version" in value && Number.isInteger(value.version)) {
-          if (value.version !== 1 && value.version !== 2 && value.version !== 3 && value.version !== 4 && value.version !== 5 && value.version !== version) return { kind: "incompatible", raw };
+          if (value.version !== 1 && value.version !== 2 && value.version !== 3 && value.version !== 4 && value.version !== 5 && value.version !== 6 && value.version !== version) return { kind: "incompatible", raw };
           if ("series" in value && (isDraftSeries(value.series) || (value.version >= 3 && value.series === null))) {
             const { series } = value;
             if (series?.roster) Object.freeze(series.roster);
@@ -43,7 +45,7 @@ export function createDraftSeriesStorage(access: () => StorageAccess, playtest =
               if (!("teams" in value) || !Array.isArray(value.teams) ||
                   !("registration" in value) || (value.registration !== null && !isRegistrationDraft(value.registration, series)))
                 return { kind: "corrupt", raw };
-              const teams = value.teams.map((team) => restoreProfessionalTeam(team, value.version !== version));
+              const teams = value.teams.map((team) => restoreProfessionalTeam(team, Number(value.version) < 6));
               if (!teams.every((team) => team !== undefined) ||
                   new Set(teams.map((team) => team.id)).size !== teams.length ||
                   new Set(teams.map((team) => team.foundingSeriesId)).size !== teams.length ||
@@ -68,6 +70,10 @@ export function createDraftSeriesStorage(access: () => StorageAccess, playtest =
                 if (receipt.cards.some((id) => (save.collection[id] ?? 0) < received[id]!)) return { kind: "corrupt", raw };
               }
               save.packs = immutablePacks(value.packs);
+            }
+            if (value.version === version) {
+              if (!("rewards" in value) || !isExhibitionRewards(value.rewards)) return { kind: "corrupt", raw };
+              save.rewards = immutableExhibitionRewards(value.rewards);
             }
             const unowned = unownedProfessionalRosters(save.teams, save.collection);
             const rosterIssues = unowned.length ? unowned : undefined;
@@ -95,7 +101,7 @@ export function createDraftSeriesStorage(access: () => StorageAccess, playtest =
         const storage = access();
         if (storage.getItem(key) !== expected) return { kind: "conflict" } as const;
         const hasProgress = save.series || save.teams.length || collectionTotals(save.collection).total ||
-          Object.keys(save.packs.unopened).length || save.packs.receipt;
+          Object.keys(save.packs.unopened).length || save.packs.receipt || save.rewards.processed.length;
         const raw = hasProgress ? JSON.stringify({ version, ...save }) : null;
         if (raw === null) storage.removeItem(key);
         else storage.setItem(key, raw);

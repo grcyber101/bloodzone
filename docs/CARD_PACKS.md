@@ -2,7 +2,7 @@
 
 Open **Card Packs** from the main menu. The Core Pack draws five cards independently and uniformly from the active Core Set, with replacement. Duplicate copies, including Elites, add to the shared collection. Pack size and distribution are provisional.
 
-New Coaches and older saves start with no unopened packs. This phase provides no production pack source. In `?dev=progression`, choose Fresh Coach for empty inventory, One unopened Core Pack, Multiple unopened Core Packs, Professional teams with unopened Core Packs, or Unacknowledged Core Pack. **Add Test Pack** on the empty or inventory screen awards one pack within the isolated playtest save.
+New Coaches and older saves start with no unopened packs. [Exhibition victories](EXHIBITION_REWARDS.md) award Core Packs. In `?dev=progression`, choose Fresh Coach for empty inventory, One unopened Core Pack, Multiple unopened Core Packs, Professional teams with unopened Core Packs, or Unacknowledged Core Pack. **Add Test Pack** on the empty or inventory screen awards one pack within the isolated playtest save.
 
 ## Opening and recovery
 

@@ -19,9 +19,10 @@ function harness() {
   let id = 0;
   let roll = 0;
   const values = [0, .999, .72];
+  const processed = new Set<string>();
   const session = (playtest = false) => createExhibitionSession(access, playtest, {
     profile: () => values[roll++ % values.length], offers: () => .35, selections: () => .63,
-  }, () => `match-${++id}`);
+  }, () => `match-${++id}`, { record: (id) => { processed.add(id); return true; }, recorded: (id) => processed.has(id) });
   return { raw, access, session };
 }
 
@@ -123,6 +124,6 @@ describe("Exhibition", () => {
     const match = safe.start(teams[0], "Easy")!;
     blocked = true;
     expect(safe.checkpoint(match.id, match.battle, combat(match))).toBe(false);
-    expect(safe.getSnapshot()).toEqual({ match, notice: "unavailable" });
+    expect(safe.getSnapshot()).toEqual({ match, rewardEligible: false, notice: "unavailable" });
   });
 });

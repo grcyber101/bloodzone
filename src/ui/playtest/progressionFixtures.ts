@@ -2,6 +2,11 @@ import { acquireCards, emptyCollection } from "../../engine/cardCollection";
 import { awardUnopenedPacks, drawPack, emptyPacks, openOwnedPack } from "../../engine/cardPacks";
 import { beginSeriesDraft, DRAFT_SERIES_TARGET, prepareSeriesMatch, recordSeriesResult, selectSeriesCard } from "../../engine/draftSeries";
 import { establishProfessionalTeam, type ProfessionalTeam, type TeamIdentity } from "../../engine/professionalTeam";
+import { cardDefinition } from "../../engine/cardDefinitions";
+import { commitSetup, playCard } from "../../engine/cards";
+import { finishCombat } from "../../engine/effects";
+import { createExhibitionMatch } from "../../engine/exhibition";
+import { EXHIBITION_REWARD, applyExhibitionOutcome, emptyExhibitionRewards } from "../../engine/exhibitionRewards";
 import { CORE_DECK_SIZE } from "../../engine/coreSet";
 import { emptySeriesSave, type SeriesSave } from "../draft/draftSeriesStorage";
 
@@ -15,6 +20,7 @@ type Recipe = {
   unopenedPacks?: number;
   openedPack?: boolean;
   teamEditing?: boolean;
+  exhibitionRewards?: "zero" | "near" | "pending" | "processed";
 };
 
 export const progressionFixtures = {
@@ -31,6 +37,10 @@ export const progressionFixtures = {
   severalPacks: { label: "Multiple unopened Core Packs", unopenedPacks: 3 },
   teamsAndPacks: { label: "Professional teams + unopened Core Packs", teams: 2, unopenedPacks: 2 },
   pendingPackReceipt: { label: "Unacknowledged Core Pack", unopenedPacks: 2, openedPack: true },
+  rewardZero: { label: "Exhibition rewards · zero progress", teams: 1, exhibitionRewards: "zero" },
+  rewardNear: { label: "Exhibition rewards · one victory to go", teams: 1, exhibitionRewards: "near" },
+  rewardPending: { label: "Exhibition victory awaiting reward", teams: 1, exhibitionRewards: "pending" },
+  rewardProcessed: { label: "Exhibition victory with reward applied", teams: 1, exhibitionRewards: "processed" },
   teamEditing: { label: "Professional team editing", teams: 2, teamEditing: true },
   severalTeams: { label: "Multiple professional teams", teams: 2 },
   teamsAndSeries: { label: "Professional teams + active series · 0 wins, 2 losses", picks: CORE_DECK_SIZE, losses: 2, teams: 2 },
@@ -80,12 +90,42 @@ export function buildProgressionFixture(id: ProgressionFixture): SeriesSave {
   const unopened = recipe.unopenedPacks ? awardUnopenedPacks(emptyPacks.unopened, "core-pack", recipe.unopenedPacks)! : emptyPacks.unopened;
   const inventory = { ...emptyPacks, unopened };
   const receipt = recipe.openedPack ? drawPack("core-pack", fixtureRandom(890)) : null;
-  const packs = receipt ? openOwnedPack(inventory, receipt)! : inventory;
+  let packs = receipt ? openOwnedPack(inventory, receipt)! : inventory;
   if (receipt) earned.push(...receipt.cards);
+  let rewards = emptyExhibitionRewards;
+  if (recipe.exhibitionRewards && recipe.exhibitionRewards !== "zero") {
+    for (let i = 1; i < EXHIBITION_REWARD.victoriesPerPack; i++) {
+      const applied = applyExhibitionOutcome(rewards, packs.unopened, `playtest-earlier-victory-${i}`, { phase: "complete", winner: "blue" })!;
+      rewards = applied.rewards;
+      packs = { ...packs, unopened: applied.unopened };
+    }
+    if (recipe.exhibitionRewards === "processed") {
+      const applied = applyExhibitionOutcome(rewards, packs.unopened, rewardFixtureMatchId, { phase: "complete", winner: "blue" })!;
+      rewards = applied.rewards;
+      packs = { ...packs, unopened: applied.unopened };
+    }
+  }
   return {
-    ...emptySeriesSave, series, teams, packs, collection: acquireCards(emptyCollection, earned),
+    ...emptySeriesSave, series, teams, packs, rewards, collection: acquireCards(emptyCollection, earned),
     resultId: series?.status === "qualified" ? series.history.at(-1)!.id : null,
     registration: recipe.registration && series
       ? { seriesId: series.id, identity: { name: "Night", primary: "violet", secondary: "ivory", emblemId: "bolt" } } : null,
   };
+}
+
+export const rewardFixtureMatchId = "playtest-exhibition-reward";
+
+export function buildRewardExhibitionFixture(id: ProgressionFixture, save: SeriesSave) {
+  const recipe: Recipe = progressionFixtures[id];
+  if (!recipe.exhibitionRewards) return undefined;
+  if (recipe.exhibitionRewards === "zero" || recipe.exhibitionRewards === "near") return null;
+  const random = { profile: fixtureRandom(908), offers: fixtureRandom(909), selections: fixtureRandom(910) };
+  const match = createExhibitionMatch(rewardFixtureMatchId, save.teams[0], "Normal", random);
+  let battle = match.battle;
+  for (const player of ["blue", "red"] as const) {
+    const unit = battle.resources[player].hand.find((card) => cardDefinition(card).effect.type === "deploy")!;
+    battle = playCard(battle, { cardId: unit.id, target: { x: 0, y: player === "blue" ? battle.height - 1 : 0 } }).state;
+    battle = commitSetup(battle, () => "blue").state;
+  }
+  return { ...match, battle: finishCombat({ ...battle, units: battle.units.filter((unit) => unit.player === "blue") }) };
 }
