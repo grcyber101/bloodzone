@@ -1,3 +1,5 @@
+import { ownsLegalRoster, type CardCollection } from "./cardCollection";
+import { isCoreRoster } from "./coreSet";
 import { isDraftSeries, type DraftSeries } from "./draftSeries";
 
 export const TEAM_COLOURS = {
@@ -22,6 +24,7 @@ type QualifiedSeries = Extract<DraftSeries, { status: "qualified" }>;
 export type ProfessionalTeam = Readonly<TeamIdentity & {
   id: string;
   roster: QualifiedSeries["roster"];
+  foundingRoster: QualifiedSeries["roster"];
   foundingSeriesId: string;
   foundingRecord: Readonly<Pick<QualifiedSeries, "victories" | "defeats" | "draws">>;
   foundingHistory: QualifiedSeries["history"];
@@ -57,7 +60,8 @@ export function isRegistrationDraft(value: unknown, series: DraftSeries | null):
 // Clone and freeze the founding data so it is independent from the retired Draft Series.
 export function immutableProfessionalTeam(team: ProfessionalTeam): ProfessionalTeam {
   return Object.freeze({
-    ...team, roster: Object.freeze([...team.roster]), foundingRecord: Object.freeze({ ...team.foundingRecord }),
+    ...team, roster: Object.freeze([...team.roster]), foundingRoster: Object.freeze([...team.foundingRoster]),
+    foundingRecord: Object.freeze({ ...team.foundingRecord }),
     foundingHistory: Object.freeze(team.foundingHistory.map((match) => Object.freeze({
       ...match, opponent: Object.freeze({ roster: Object.freeze([...match.opponent.roster]), profile: Object.freeze({ ...match.opponent.profile }) }),
     }))),
@@ -74,18 +78,33 @@ export function establishProfessionalTeam(series: DraftSeries | null, identity: 
   const { victories, defeats, draws, roster, history } = series;
   return immutableProfessionalTeam({
     id, name, primary: identity.primary, secondary: identity.secondary, emblemId: identity.emblemId,
-    roster, foundingSeriesId: series.id, foundingRecord: { victories, defeats, draws },
+    roster, foundingRoster: roster, foundingSeriesId: series.id, foundingRecord: { victories, defeats, draws },
     foundingHistory: history, registeredAt: Math.max(now, series.updatedAt),
   });
 }
 
 export function isProfessionalTeam(value: unknown): value is ProfessionalTeam {
   if (!isRecord(value)) return false;
-  const { id, name, primary, secondary, emblemId, roster, foundingSeriesId, foundingRecord, foundingHistory, registeredAt } = value;
+  const { id, name, primary, secondary, emblemId, roster, foundingRoster, foundingSeriesId, foundingRecord, foundingHistory, registeredAt } = value;
   return isId(id) && isIdentityDraft({ name, primary, secondary, emblemId }) && typeof name === "string" && teamName(name) === name &&
-    primary !== secondary && isRecord(foundingRecord) &&
+    primary !== secondary && isCoreRoster(roster) && isRecord(foundingRecord) &&
     isDraftSeries({
-      ...foundingRecord, status: "qualified", id: foundingSeriesId, roster, draft: { picks: roster, offer: null },
+      ...foundingRecord, status: "qualified", id: foundingSeriesId, roster: foundingRoster, draft: { picks: foundingRoster, offer: null },
       history: foundingHistory, currentMatch: null, createdAt: 0, updatedAt: registeredAt,
     });
+}
+
+// Versions before roster editing stored the founding and active deck in one field.
+export function restoreProfessionalTeam(value: unknown, legacy: boolean): ProfessionalTeam | undefined {
+  const candidate = legacy && isRecord(value) ? { ...value, foundingRoster: value.roster } : value;
+  if (isProfessionalTeam(candidate)) return immutableProfessionalTeam(candidate);
+}
+
+export function updateProfessionalRoster(team: ProfessionalTeam, roster: readonly string[], collection: CardCollection) {
+  if (!ownsLegalRoster(collection, roster)) return;
+  return Object.freeze({ ...team, roster: Object.freeze([...roster]) });
+}
+
+export function unownedProfessionalRosters(teams: readonly ProfessionalTeam[], collection: CardCollection) {
+  return teams.filter(({ roster }) => !ownsLegalRoster(collection, roster)).map(({ id }) => id);
 }

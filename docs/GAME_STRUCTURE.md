@@ -14,7 +14,7 @@ Use `?dev=progression` to playtest the normal game with development-only progres
 - [Draft Night](../src/ui/draft/DraftNight.tsx) owns its temporary dialogue, gestures, animation and card rendering. The [draft session](../src/ui/draft/draftNightSession.ts) connects the authoritative Team Draft and Draft Series engines to local persistence. Presentation resources are released when the screen closes.
 - [The arena](../src/ui/App.tsx) owns combat interaction, AI, playback and audio. The shell mounts it with the saved fixture and opponent profile for a Draft Series match. The development entry mounts the same arena with Match Lab and test controls. The competitive context offers presentation, accessibility and audio settings and saves before playback.
 
-The production route reaches **Main Menu → Team Draft → Draft Night → Draft Series → Arena Match → Match Result → Draft Series**. Leaving the arena for the menu releases its resources and keeps its last committed checkpoint. The tenth victory opens **Qualification → Team Registration → Professional Teams**. The professional gallery shows the founding record and original cards with inspection. Registration and the gallery load separately from the arena. See [Draft Series](DRAFT_SERIES.md) for the lifecycle and storage contract.
+The production route reaches **Main Menu → Team Draft → Draft Night → Draft Series → Arena Match → Match Result → Draft Series**. Leaving the arena for the menu releases its resources and keeps its last committed checkpoint. The tenth victory opens **Qualification → Team Registration → Professional Teams**. The professional gallery shows the founding record and active cards with inspection and roster editing. Registration and the gallery load separately from the arena. See [Draft Series](DRAFT_SERIES.md) for the lifecycle and storage contract.
 
 The shell holds a fresh fixture at the Draft Series pre-match graphic until the Coach selects **Enter Arena**, then plays the short skippable Live Arena intro. Resumed fixtures mount the arena directly. The shell returns from completed arena playback to the persisted result receipt. Only the series screen acknowledges that receipt, and optional studio dialogue leaves it intact.
 
@@ -35,3 +35,5 @@ See [Live Arena](../design/LIVE_ARENA.md) for the arena assets, scoreboard timin
 Qualification adds the drafted roster to the Coach’s shared ownership in the same save as the tenth victory. See [Card Collection](CARD_COLLECTION.md) for the rules and migration.
 
 See [Card Packs](CARD_PACKS.md) for opening, recovery and isolated test fixtures.
+
+See [Professional Team Management](PROFESSIONAL_TEAMS.md) for roster editing, migration and Exhibition snapshot behaviour.

@@ -12,7 +12,7 @@ The receipt blocks ordinary opening until acknowledged. **Open Another Pack** ac
 
 ## Storage
 
-The Coach progression envelope is version 5. Its `packs` field stores unopened quantities and one nullable receipt. Versions 1–4 restore with empty inventory and no receipt, keeping their existing collection migration, qualification, registration, draft and arena data. The next successful progression write stores version 5. The Exhibition slot remains separate. Stored pack IDs, positive integer quantities and receipt counts and contents are validated. The receipt copies must appear in the collection.
+Coach progression stores packs from version 5 onward. Its `packs` field stores unopened quantities and one nullable receipt. Versions 1–4 restore with empty inventory and no receipt, keeping their existing collection migration, qualification, registration, draft and arena data. The next successful progression write stores the current envelope version. The Exhibition slot remains separate. Stored pack IDs, positive integer quantities and receipt counts and contents are validated. The receipt copies must appear in the collection.
 
 Pack mutations use the existing save conflict and recovery policies. Opening and developer awards wait if a Draft Series checkpoint needs recovery, so pack activity cannot replace an unreadable arena. Saves remain local to the browser.
 

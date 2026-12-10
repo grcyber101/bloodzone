@@ -14,6 +14,7 @@ type Recipe = {
   registration?: boolean;
   unopenedPacks?: number;
   openedPack?: boolean;
+  teamEditing?: boolean;
 };
 
 export const progressionFixtures = {
@@ -30,6 +31,7 @@ export const progressionFixtures = {
   severalPacks: { label: "Multiple unopened Core Packs", unopenedPacks: 3 },
   teamsAndPacks: { label: "Professional teams + unopened Core Packs", teams: 2, unopenedPacks: 2 },
   pendingPackReceipt: { label: "Unacknowledged Core Pack", unopenedPacks: 2, openedPack: true },
+  teamEditing: { label: "Professional team editing", teams: 2, teamEditing: true },
   severalTeams: { label: "Multiple professional teams", teams: 2 },
   teamsAndSeries: { label: "Professional teams + active series · 0 wins, 2 losses", picks: CORE_DECK_SIZE, losses: 2, teams: 2 },
 } satisfies Record<string, Recipe>;
@@ -71,7 +73,9 @@ export function buildProgressionFixture(id: ProgressionFixture): SeriesSave {
     teams.push(establishProfessionalTeam(founding, identities[index], teams, `playtest-team-${index + 1}`, founding.updatedAt + 1)!);
   }
   const series = recipe.picks ? fixtureSeries(`playtest-${id}`, 1987, recipe.picks, recipe.wins, recipe.losses) : null;
-  const earned = teams.flatMap(({ roster }) => roster);
+  const earned = teams.flatMap(({ foundingRoster }) => foundingRoster);
+  if (recipe.teamEditing) earned.push("core-001", "core-001", "core-002", "core-011", "core-011",
+    "core-012", "core-016", "core-017", "core-028", "core-021", "core-023", "core-024");
   if (series?.status === "qualified") earned.push(...series.roster);
   const unopened = recipe.unopenedPacks ? awardUnopenedPacks(emptyPacks.unopened, "core-pack", recipe.unopenedPacks)! : emptyPacks.unopened;
   const inventory = { ...emptyPacks, unopened };

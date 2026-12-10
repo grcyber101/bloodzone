@@ -134,3 +134,8 @@ export function validateCoreDeck(ids: readonly string[]): { valid: true; cards: 
   if (!hasPlayer) issues.push({ kind: "no-player" });
   return issues.length ? { valid: false, issues } : { valid: true, cards };
 }
+
+export function isCoreRoster(value: unknown): value is readonly CoreCard["id"][] {
+  return Array.isArray(value) && value.length === CORE_DECK_SIZE &&
+    Array.from(value).every((id) => typeof id === "string") && validateCoreDeck(value).valid;
+}

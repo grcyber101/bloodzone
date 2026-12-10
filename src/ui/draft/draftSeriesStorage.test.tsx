@@ -97,7 +97,7 @@ describe("Draft Series storage and navigation", () => {
       expect(restored.getSnapshot()).toEqual(session.getSnapshot());
       expect(nextRandom).not.toHaveBeenCalled();
     }
-    expect(JSON.parse(saved.raw()!).version).toBe(5);
+    expect(JSON.parse(saved.raw()!).version).toBe(6);
   });
 
   it("resumes the overview from the locked save, including a prepared opponent and recorded results", () => {
@@ -191,7 +191,7 @@ describe("Draft Series storage and navigation", () => {
     expect(corrupt.resetCorruptSave()).toBe(true);
     corrupt.start();
     expect(corrupt.getSnapshot().series?.status).toBe("drafting");
-    const future = '{"version":6,"series":{}}';
+    const future = '{"version":7,"series":{}}';
     saved.replace(future);
     const newer = saved.session();
     newer.start();
@@ -282,7 +282,7 @@ describe("Draft Series storage and navigation", () => {
       const shown = resumed.getDraft()!;
       resumed.pick(shown, shown.offer![0]);
     }
-    expect(JSON.parse(saved.raw()!).version).toBe(5);
+    expect(JSON.parse(saved.raw()!).version).toBe(6);
     const prepared = prepareSeriesMatch(resumed.getSnapshot().series!, "legacy-match", 43, random)!;
     saved.replace(JSON.stringify({ version: 1, series: prepared }));
     const neverRoll = vi.fn(zero);
@@ -407,7 +407,7 @@ describe("qualification collection awards", () => {
       expect(saved.session().getSnapshot()).toMatchObject({ teams, series: old.series, resultId: old.resultId, collection: expected });
     const session = saved.session();
     expect(session.acknowledgeResult(old.resultId)).toBe(true);
-    expect(JSON.parse(saved.raw()!)).toMatchObject({ version: 5, collection: expected });
+    expect(JSON.parse(saved.raw()!)).toMatchObject({ version: 6, collection: expected });
     expect(saved.session().getSnapshot().collection).toEqual(expected);
   });
 
@@ -472,7 +472,7 @@ describe("Professional franchise registration", () => {
     expect(session.saveRegistration(work)).toBe(true);
     const restored = saved.session();
     expect(restored.getSnapshot()).toMatchObject({ registration: work, resultId: old.resultId, arena: null });
-    expect(JSON.parse(saved.raw()!).version).toBe(5);
+    expect(JSON.parse(saved.raw()!).version).toBe(6);
     const registration = renderToStaticMarkup(<TeamRegistration seriesId={old.series.id} saved={work}
       onSave={restored.saveRegistration} onRegister={restored.registerTeam} onRegistered={() => {}} onBack={() => {}} onMenu={() => {}} />);
     expect(registration).toContain('value="Iron"');
@@ -510,7 +510,7 @@ describe("Professional franchise registration", () => {
     expect(establishProfessionalTeam(old.series, identity, [team], "another-team", 100)).toBeUndefined();
   });
 
-  it("retains multiple teams through a new Draft Series and exposes a read-only roster", () => {
+  it("retains multiple teams through a new Draft Series and exposes the active roster", () => {
     const saved = fixture();
     const first = v2Qualification("founding-one");
     saved.replace(JSON.stringify(first));
@@ -525,11 +525,12 @@ describe("Professional franchise registration", () => {
     const teams = saved.session().getSnapshot().teams;
     expect(teams).toEqual([teamA, teamB]);
     expect(collectionTotals(session.getSnapshot().collection).total).toBe(20);
-    const gallery = renderToStaticMarkup(<TeamGallery teams={teams} onMenu={() => {}} registeredId={teamB.id} />);
+    const gallery = renderToStaticMarkup(<TeamGallery teams={teams} collection={session.getSnapshot().collection} onSaveRoster={session.updateTeamRoster} onMenu={() => {}} registeredId={teamB.id} />);
     expect(gallery).toContain("Franchise established");
     expect(gallery).toContain("Iron &amp; Thunder");
     expect(gallery).toContain("Lacquer Vipers");
     expect(gallery.match(/Inspect roster card \d+,/g)).toHaveLength(10);
-    expect(gallery).not.toMatch(/<input|Edit team|Register Team|Play match/);
+    expect(gallery).toContain("Edit Team");
+    expect(gallery).not.toMatch(/<input|Register Team|Play match/);
   });
 });

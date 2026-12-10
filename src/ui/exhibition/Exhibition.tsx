@@ -6,11 +6,13 @@ import "../teams/franchise.css";
 import "./exhibition.css";
 import type { ExhibitionSession } from "./exhibitionSession";
 
-export function Exhibition({ session, match, notice, teams, onEnter, onMenu }: {
+export function Exhibition({ session, match, notice, teams, rosterIssues, getPlayableTeam, onEnter, onMenu }: {
   session: ExhibitionSession;
   match: ExhibitionMatch | null;
   notice: ReturnType<ExhibitionSession["getSnapshot"]>["notice"];
   teams: readonly ProfessionalTeam[];
+  rosterIssues?: readonly string[];
+  getPlayableTeam: (id: string) => ProfessionalTeam | undefined;
   onEnter: (match: ExhibitionMatch) => void;
   onMenu: () => void;
 }) {
@@ -18,12 +20,21 @@ export function Exhibition({ session, match, notice, teams, onEnter, onMenu }: {
   const [difficulty, setDifficulty] = useState<ExhibitionDifficulty>(match?.difficulty ?? "Normal");
   const [confirming, setConfirming] = useState(false);
   const team = teams.find(({ id }) => id === (match?.teamId ?? teamId));
-  const ownsRoster = !!match && isExhibitionTeam(match, team);
+  const [changedRoster, setChangedRoster] = useState(false);
+  const blockedRoster = !!team && rosterIssues?.includes(team.id);
+  const ownsTeam = !!match && isExhibitionTeam(match, team);
   const winner = match?.battle.winner;
   const unreadable = notice === "corrupt" || notice === "incompatible";
 
   function enter(next: ExhibitionMatch | undefined) {
     if (next) onEnter(next);
+  }
+
+  function play(teamId: string, replayId?: string) {
+    const latest = getPlayableTeam(teamId);
+    if (!latest) { setChangedRoster(true); return; }
+    setChangedRoster(false);
+    enter(replayId ? session.replay(replayId, latest) : session.start(latest, difficulty));
   }
 
   function leave() {
@@ -41,20 +52,21 @@ export function Exhibition({ session, match, notice, teams, onEnter, onMenu }: {
       setConfirming(false);
     }}>Reload save</button>}
     {team && <FranchisePlate identity={team} tagline={match ? `${match.difficulty} · Exhibition` : "Professional team"} />}
+    {(blockedRoster || changedRoster) && <p role="status">Review this team’s active roster in Professional Teams before starting a new match.</p>}
     <div className="exhibition-options">
       {unreadable ? <button type="button" onClick={() => setConfirming(true)}>Clear unreadable Exhibition save</button>
         : match && winner ? <>
           <h2>{exhibitionResult(winner)}</h2>
-          <button type="button" disabled={!ownsRoster} onClick={() => enter(session.replay(match.id, team))}>Play Again</button>
+          <button type="button" disabled={!ownsTeam || blockedRoster} onClick={() => play(match.teamId, match.id)}>Play Again</button>
           <button type="button" onClick={() => session.close(match.id, true)}>Change Team</button>
           <button type="button" onClick={leave}>Main Menu</button>
         </> : match ? <>
-          {!ownsRoster && <p role="status">The registered team for this match is unavailable.</p>}
-          <button type="button" disabled={!ownsRoster || !!notice} onClick={() => enter(match)}>Resume Match</button>
+          {!ownsTeam && <p role="status">The registered team for this match is unavailable.</p>}
+          <button type="button" disabled={!ownsTeam || !!notice} onClick={() => enter(match)}>Resume Match</button>
           <button type="button" onClick={() => setConfirming(true)}>Abandon Match</button>
           <button type="button" onClick={leave}>Main Menu</button>
         </> : <>
-          <label>Team<select value={team?.id ?? ""} onChange={(event) => setTeamId(event.target.value)}>
+          <label>Team<select value={team?.id ?? ""} onChange={(event) => { setTeamId(event.target.value); setChangedRoster(false); }}>
             {teams.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
           </select></label>
           <label>Difficulty<select value={difficulty} onChange={(event) => {
@@ -63,7 +75,7 @@ export function Exhibition({ session, match, notice, teams, onEnter, onMenu }: {
           }}>
             {exhibitionDifficulties.map((option) => <option key={option}>{option}</option>)}
           </select></label>
-          <button type="button" disabled={!team} onClick={() => team && enter(session.start(team, difficulty))}>Start Match</button>
+          <button type="button" disabled={!team || blockedRoster} onClick={() => team && play(team.id)}>Start Match</button>
         </>}
     </div>
     {confirming && <div className="exhibition-confirm" role="group" aria-label="Confirm Exhibition removal">

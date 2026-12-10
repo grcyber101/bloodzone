@@ -1,5 +1,6 @@
 import { aiIntelligenceBands, draftAICoach, type AICoachProfile } from "./aiCoach";
 import { createBattle } from "./battle";
+import { isCoreRoster } from "./coreSet";
 import type { ProfessionalTeam } from "./professionalTeam";
 import { isBattleCheckpoint } from "./seriesBattle";
 import { isTeamDraftState, type TeamDraftState } from "./teamDraft";
@@ -51,13 +52,13 @@ export function isExhibitionMatch(value: unknown): value is ExhibitionMatch {
   if (!isRecord(value) || typeof value.id !== "string" || !value.id.trim() ||
       typeof value.teamId !== "string" || !value.teamId.trim() || !isRecord(value.opponent)) return false;
   const difficulty = exhibitionDifficulties.find((option) => option === value.difficulty);
-  const roster = { picks: value.roster, offer: null };
+  const roster = value.roster;
   const opponent = { picks: value.opponent.roster, offer: null };
   return !!difficulty && isProfile(value.opponent.profile, difficulty) &&
-    isTeamDraftState(roster) && isTeamDraftState(opponent) &&
-    isBattleCheckpoint(freshBattle(roster.picks, opponent.picks), value.battle);
+    isCoreRoster(roster) && isTeamDraftState(opponent) &&
+    isBattleCheckpoint(freshBattle(roster, opponent.picks), value.battle);
 }
 
 export function isExhibitionTeam(match: ExhibitionMatch, team: ProfessionalTeam | undefined): team is ProfessionalTeam {
-  return !!team && match.teamId === team.id && match.roster.every((id, index) => id === team.roster[index]);
+  return !!team && match.teamId === team.id;
 }

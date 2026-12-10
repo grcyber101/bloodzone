@@ -24,7 +24,7 @@ function GameModes({ openFixtures }: { openFixtures?: () => void }) {
   const [draft] = useState(() => createDraftNightSession(Math.random, createDraftSeriesStorage(() => globalThis.localStorage, playtest)));
   const [exhibition] = useState(() => createExhibitionSession(() => globalThis.localStorage, playtest));
   const exhibitionSave = useSyncExternalStore(exhibition.subscribe, exhibition.getSnapshot, exhibition.getSnapshot);
-  const { series, teams, registration, collection, notice, packs, arenaIssue } = useSyncExternalStore(draft.subscribe, draft.getSnapshot, draft.getSnapshot);
+  const { series, teams, registration, collection, notice, packs, arenaIssue, rosterIssues } = useSyncExternalStore(draft.subscribe, draft.getSnapshot, draft.getSnapshot);
   const [registeredId, setRegisteredId] = useState<string>();
   const [returning, setReturning] = useState(false);
   const [fixture, setFixture] = useState<{ arena: ManagedArenaContext; preview: boolean }>();
@@ -65,8 +65,13 @@ function GameModes({ openFixtures }: { openFixtures?: () => void }) {
     onDevAward={playtest ? (id) => { draft.awardPacks(packs, id); } : undefined} />;
   if (screen === "collection") return <Collection collection={collection} notice={notice} onMenu={returnToMenu} />;
   if (screen === "exhibition") return <Exhibition session={exhibition} match={exhibitionSave.match} notice={exhibitionSave.notice} teams={teams}
-    onEnter={enterExhibition} onMenu={returnToMenu} />;
-  if (screen === "teams" && teams.length) return <TeamGallery registeredId={registeredId} teams={teams} onMenu={returnToMenu} />;
+    rosterIssues={rosterIssues} getPlayableTeam={(id) => {
+      draft.open();
+      const current = draft.getSnapshot();
+      return current.rosterIssues?.includes(id) ? undefined : current.teams.find((team) => team.id === id);
+    }} onEnter={enterExhibition} onMenu={returnToMenu} />;
+  if (screen === "teams" && teams.length) return <TeamGallery registeredId={registeredId} teams={teams} collection={collection}
+    rosterIssues={rosterIssues} arenaIssue={arenaIssue} onSaveRoster={draft.updateTeamRoster} onMenu={returnToMenu} />;
   if (screen === "registration" && series?.status === "qualified") {
     return <TeamRegistration key={series.id} seriesId={series.id} saved={registration} onSave={draft.saveRegistration}
       onRegister={draft.registerTeam} onRegistered={(team) => { setRegisteredId(team.id); setScreen("teams"); }}

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import type { CardCollection } from "../../engine/cardCollection";
+import { TeamEditor } from "./TeamEditor";
 import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import type { ProfessionalTeam } from "../../engine/professionalTeam";
 import { CardInspectionDialog } from "../draft/CardInspectionDialog";
@@ -6,13 +8,19 @@ import { draftCardType, useDraftCardArt } from "../draft/DraftCard";
 import { FranchiseFrame, FranchisePlate } from "./FranchiseIdentity";
 import "./franchise.css";
 
-export function TeamGallery({ teams, registeredId, onMenu }: {
-  teams: readonly ProfessionalTeam[]; registeredId?: string; onMenu: () => void;
+export function TeamGallery({ teams, registeredId, collection, rosterIssues, arenaIssue, onSaveRoster, onMenu }: {
+  teams: readonly ProfessionalTeam[]; registeredId?: string; collection: CardCollection;
+  rosterIssues?: readonly string[]; arenaIssue?: boolean;
+  onSaveRoster: (team: ProfessionalTeam, roster: readonly CoreCard["id"][]) => boolean; onMenu: () => void;
 }) {
   const [selectedId, setSelectedId] = useState(registeredId ?? teams.at(-1)?.id);
+  const [editing, setEditing] = useState(false);
   const [card, setCard] = useState<CoreCard>();
-  const art = useDraftCardArt(teams.length > 0);
+  const art = useDraftCardArt(!!card);
   const team = teams.find(({ id }) => id === selectedId) ?? teams.at(-1);
+
+  if (editing && team) return <TeamEditor key={team.id} team={team} collection={collection} arenaIssue={arenaIssue}
+    onSave={onSaveRoster} onCancel={() => setEditing(false)} onMenu={onMenu} />;
 
   return <FranchiseFrame title="Professional Teams" onMenu={onMenu}>
     {team && <>
@@ -33,7 +41,12 @@ export function TeamGallery({ teams, registeredId, onMenu }: {
         </dl>
       </section>
       <section className="franchise-founding" aria-labelledby="roster-title">
-        <h2 id="roster-title">Founding Roster</h2>
+        <h2 id="roster-title">Active Roster</h2>
+        {rosterIssues?.includes(team.id) && <p role="status">Edit this roster to replace cards you do not own.</p>}
+        <button type="button" className="franchise-primary" onClick={() => {
+          setSelectedId(team.id);
+          setEditing(true);
+        }}>Edit Team</button>
         <ol className="franchise-roster">
           {team.roster.map((id, index) => {
             const slot = coreCardDefinition(id)!;

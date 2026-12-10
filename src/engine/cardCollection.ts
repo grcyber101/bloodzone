@@ -35,7 +35,7 @@ export function acquireCards(collection: CardCollection, ids: readonly string[])
   return Object.freeze(next);
 }
 
-export function ownsLegalRoster(collection: CardCollection, ids: readonly string[]): boolean {
+export function ownsLegalRoster(collection: CardCollection, ids: readonly string[]): ids is readonly CoreCard["id"][] {
   const roster = validateCoreDeck(ids);
   if (!roster.valid) return false;
   const copies = acquireCards(emptyCollection, roster.cards.map(({ id }) => id));

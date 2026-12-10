@@ -44,7 +44,7 @@ export function createExhibitionSession(access: () => Access, playtest = false,
       }
       if (saved && typeof saved === "object" && "version" in saved && saved.version === version &&
           "match" in saved && isExhibitionMatch(saved.match)) {
-        publish({ match: saved.match });
+        publish({ match: { ...saved.match, roster: Object.freeze([...saved.match.roster]) } });
         return;
       }
     } catch { /* Leave the underlying save intact for explicit recovery. */ }

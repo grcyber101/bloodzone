@@ -1,0 +1,16 @@
+.roster-section { display: grid; gap: 8px; }
+.roster-section h2, .roster-section p, .roster-validation ul { margin: 0; }
+.roster-editor-list { display: grid; gap: 4px; padding: 0; margin: 0; list-style: none; }
+.roster-editor-list li {
+  display: grid;
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr) minmax(62px, auto);
+  gap: 5px;
+}
+.roster-editor-list button, .roster-actions button, .roster-confirm button, .roster-section select { min-height: 44px; }
+.roster-editor-list button:first-child { text-align: left; }
+.roster-editor-list small { display: block; font-size: .78rem; }
+.roster-actions, .roster-confirm { display: grid; gap: 6px; }
+.roster-confirm:not([open]) { display: none; }
+.roster-confirm { padding: 10px; border: 1px solid #ae6c8b; }
+.roster-section label { display: grid; gap: 4px; }

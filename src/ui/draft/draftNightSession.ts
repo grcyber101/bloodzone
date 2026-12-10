@@ -2,7 +2,7 @@ import { acquireCards } from "../../engine/cardCollection";
 import { awardUnopenedPacks, drawPack, openOwnedPack, unopenedQuantity, type PackId, type PackReceipt, type PackState } from "../../engine/cardPacks";
 import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import { beginSeriesDraft, createSeriesBattle, disbandSeries, prepareSeriesMatch, recordSeriesResult, selectSeriesCard, type DraftSeries } from "../../engine/draftSeries";
-import { establishProfessionalTeam, isRegistrationDraft, type RegistrationDraft, type TeamIdentity } from "../../engine/professionalTeam";
+import { establishProfessionalTeam, isRegistrationDraft, unownedProfessionalRosters, updateProfessionalRoster, type ProfessionalTeam, type RegistrationDraft, type TeamIdentity } from "../../engine/professionalTeam";
 import { isCurrentFixture, isSeriesBattle, type SeriesFixture } from "../../engine/seriesBattle";
 import type { TeamDraftState } from "../../engine/teamDraft";
 import type { Battle } from "../../engine/types";
@@ -15,7 +15,7 @@ export function draftedRoster(draft: TeamDraftState) {
 }
 
 type Notice = "unavailable" | "corrupt" | "incompatible" | "changed";
-type Snapshot = SeriesSave & { notice?: Notice; arenaIssue?: true };
+type Snapshot = SeriesSave & { notice?: Notice; arenaIssue?: true; rosterIssues?: readonly string[] };
 
 function seriesId() {
   return Array.from(crypto.getRandomValues(new Uint32Array(4)), (part) => part.toString(16).padStart(8, "0")).join("");
@@ -44,7 +44,7 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
     if (loaded.raw !== saved) pendingOpening = undefined;
     saved = loaded.raw;
     unsaved = false;
-    if (loaded.kind === "ready") publish({ ...loaded.save, arenaIssue: loaded.arenaIssue, notice: changed ? "changed" : undefined });
+    if (loaded.kind === "ready") publish({ ...loaded.save, arenaIssue: loaded.arenaIssue, rosterIssues: loaded.rosterIssues, notice: changed ? "changed" : undefined });
     else publish({ ...emptySeriesSave, notice: loaded.kind });
   }
 
@@ -61,7 +61,8 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
     }
     if (result?.kind === "saved") saved = result.raw;
     unsaved = result?.kind === "unavailable";
-    publish({ ...next, notice: unsaved ? "unavailable" : undefined });
+    const issues = unownedProfessionalRosters(next.teams, next.collection);
+    publish({ ...next, rosterIssues: issues.length ? issues : undefined, notice: unsaved ? "unavailable" : undefined });
     return true;
   }
 
@@ -135,6 +136,11 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       if (!storage || snapshot.series?.id !== seriesId) return;
       const team = establishProfessionalTeam(snapshot.series, identity, snapshot.teams, id(), now());
       if (team && save({ ...emptySeriesSave, teams: Object.freeze([...snapshot.teams, team]), collection: snapshot.collection, packs: snapshot.packs }, true)) return team;
+    },
+    updateTeamRoster(shown: ProfessionalTeam, roster: readonly string[]) {
+      if (!storage || snapshot.arenaIssue || !snapshot.teams.includes(shown)) return false;
+      const updated = updateProfessionalRoster(shown, roster, snapshot.collection);
+      return !!updated && save({ ...snapshot, teams: Object.freeze(snapshot.teams.map((team) => team === shown ? updated : team)) }, true);
     },
     awardPacks(shown: PackState, packId: PackId, quantity = 1) {
       if (!canWritePacks(shown)) return false;

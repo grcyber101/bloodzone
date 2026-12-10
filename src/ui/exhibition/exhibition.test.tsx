@@ -82,7 +82,7 @@ describe("Exhibition", () => {
     expect(restored.getSnapshot().match?.battle).toEqual(outcome);
     expect(restored.close(match.id, false)).toBe(false);
     expect(restored.start(teams[1], "Hard")).toBeUndefined();
-    const markup = renderToStaticMarkup(<Exhibition session={restored} match={restored.getSnapshot().match} teams={teams}
+    const markup = renderToStaticMarkup(<Exhibition session={restored} match={restored.getSnapshot().match} teams={teams} getPlayableTeam={(id) => teams.find((team) => team.id === id)}
       notice={undefined} onEnter={() => {}} onMenu={() => {}} />);
     expect(markup).toContain(`<h2>${exhibitionResult(winner)}</h2>`);
     expect(markup).toContain("Play Again");
