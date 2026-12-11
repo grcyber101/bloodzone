@@ -1,5 +1,7 @@
 # BLOODZONE Game Structure
 
+The [Stage 1 acceptance record](FRAMEWORK_ACCEPTANCE.md) documents the accepted end-to-end loop and the functional invariants for subsequent work.
+
 ## Entry points
 
 The default URL opens the main menu. **Team Draft** opens the full-screen Draft Night broadcast. **Card Collection** browses the Core Set and the Coach’s owned cards. **Card Packs** shows unopened packs and opening results. **Professional Teams** appears once the Coach has registered a qualified roster. **Pro Leagues** is visible and disabled. The opening menu has no automatic dialogue. The menu, Draft Night and team gallery can operate without an arena match.

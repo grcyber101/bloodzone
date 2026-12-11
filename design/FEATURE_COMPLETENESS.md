@@ -1,11 +1,15 @@
 # Feature completeness
 
-The Creative Renaissance is suspended. Development proceeds in this order.
+The Creative Renaissance is suspended. FC.1–FC.9 are complete. The [Stage 1 acceptance record](../docs/FRAMEWORK_ACCEPTANCE.md) documents the accepted baseline and its verification.
 
-1. Core framework and functional completeness.
-2. UI and aesthetics.
-3. Card design and gameplay balance.
-4. Additional game modes and expansion.
+| Stage | Status |
+| --- | --- |
+| 1. Core Framework | Complete |
+| 2. UI and Aesthetics | Next |
+| 3. Card Design and Balance | Future |
+| 4. Game Expansion | Future |
+
+Stage 2 begins under a separate brief.
 
 Team Draft and Exhibition are sufficient for the initial framework. Keep the existing presentation and assets. Build functional screens using existing components. Further artistic redesign and artwork require explicit direction.
 

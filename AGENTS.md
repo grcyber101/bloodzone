@@ -8,6 +8,7 @@
 - The `main` branch of `https://github.com/grcyber101/bloodzone` is the authoritative source. Work in this project only. Never modify the original Echoes of Albra project.
 - Inspect local Git status, remotes and branch divergence before starting. Preserve user changes. Safely reconcile incoming commits before publishing.
 - Implement only the requested scope. Preserve the existing simulation architecture, deterministic resolution and shared movement rules. Avoid speculative features and unnecessary refactors.
+- Preserve the [accepted Stage 1 framework](docs/FRAMEWORK_ACCEPTANCE.md) during UI and presentation work. Scope intentional gameplay changes separately.
 - Develop new UI and interactions in the PixiJS renderer only. Keep the HTML renderer as a maintenance-only fallback and touch it only to fix regressions from shared changes. Implement gameplay rules once in the shared engine.
 - Prioritise portrait mobile gameplay and touch controls. Keep the arena in view horizontally, preserve the fixed turn dock and maintain LAN access on `0.0.0.0:5173`.
 - Run relevant automated tests and the production build. Commit validated changes with a meaningful message and push to `main` unless explicitly instructed otherwise.
