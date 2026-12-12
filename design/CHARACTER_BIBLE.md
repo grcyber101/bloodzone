@@ -4,6 +4,8 @@
 
 This is the identity reference for every Player in the [Core Set](../src/engine/coreSet.ts). Game data owns the rules. The scenes below are art direction. A theatrical stunt never confers a new ability.
 
+Use the [CA.7 Creative Bible](CREATIVE_BIBLE_CA7.md) for the setting, illustration treatment and branding. Earlier scene briefs remain provisional and any conflicting creative direction is superseded.
+
 ## Editorial standard
 
 Imagine the crowd recognising an entrance before the lights come up. Give each Player a silhouette, a way of moving, a personal ritual and a reason for the cheap seats to love or hate them. Draw on the theatrical rivalries of golden-age wrestling, the instantly distinguishable cast of Street Fighter, painted arcade cabinets and the excess of eighties variety shows. Invent original people. Vary age, build, balance, costume, humour and attitude. A memorable Standard deserves the same care as the star of the poster.
@@ -12,7 +14,7 @@ Imagine the crowd recognising an entrance before the lights come up. Give each P
 
 ## VIPER · 011 · The Untouchable — approved
 
-[Approved painting](references/viper.png) · [Card art direction](CREATIVE_RENAISSANCE.md)
+[Approved painting](references/viper.png) · [CA.7 card art direction](CREATIVE_BIBLE_CA7.md#brand-and-shared-ui)
 
 An underground stunt performer who turned the arena into her personal stage. Arrogant, mischievous and flirtatious, she makes a slower opponent look ridiculous and finds the broadcast camera in the middle of the stunt.
 

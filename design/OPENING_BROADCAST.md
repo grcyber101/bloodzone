@@ -1,6 +1,6 @@
 # BLOODZONE opening broadcast
 
-The [creative brief](CREATIVE_RENAISSANCE.md) governs the menu, Draft Night studio and offer table. The series overview, gallery and match still use their established presentation. Play **Team Draft**, watch or skip the desk, tap an offer, then use **Menu** and return to check the same hand and offer. Use `?dev=progression` for isolated saves.
+This document describes the shipped menu, Draft Night studio and offer table developed under the [historical Creative Renaissance brief](CREATIVE_RENAISSANCE.md). The [CA.7 Creative Bible](CREATIVE_BIBLE_CA7.md) governs new treatments. Play **Team Draft**, watch or skip the desk, tap an offer, then use **Menu** and return to check the same hand and offer. Use `?dev=progression` for isolated saves.
 
 ## Runtime
 

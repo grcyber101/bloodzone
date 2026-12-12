@@ -1,0 +1,15 @@
+# Reference candidates — verify before promoting
+
+All eleven images are unverified candidates. They were identified visually from conversation assets, and exact generation IDs could not be matched to filenames. Only explicit verification by the project owner can promote a candidate. These files are design references outside the runtime asset tree. The [CA.7 Creative Bible](../../CREATIVE_BIBLE_CA7.md) and authoritative game rules take precedence over mockup text, stats, portraits, logos, layouts and mechanics. Results and qualification have written direction in the Bible. Rejected montage images are excluded.
+
+- `shared-ui.png` — candidate for shared ui
+- `main-menu.png` — candidate for main menu
+- `draft-night.png` — candidate for draft night
+- `live-arena.png` — candidate for live arena
+- `professional-teams.png` — candidate for professional teams
+- `exhibition.png` — candidate for exhibition
+- `collection.png` — candidate for collection
+- `card-packs.png` — candidate for card packs
+- `team-editor.png` — candidate for team editor
+- `draft-series.png` — candidate for draft series
+- `brand-direction.png` — candidate for brand direction

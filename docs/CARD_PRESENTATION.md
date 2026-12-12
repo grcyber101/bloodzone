@@ -12,7 +12,7 @@ Compact fighters use simplified, high-contrast Attack and Defence shields with l
 
 The chrome, nameplate, rules panel, square frame, card back and five crest backgrounds are separate SVG files in [public/assets/cards](../public/assets/cards). Keep each asset's viewBox and transparency when replacing it. The four attribute crests follow the same tall, pointed shield profile traced from the concept. Their bright rims and etched textures are part of the SVG, with a dark area below each symbol for the live number.
 
-Follow the [Character Bible](../design/CHARACTER_BIBLE.md) and [creative requirements](../design/CREATIVE_RENAISSANCE.md). Paint the action or effect first. Test the full 208×160 window and choose a square crop that preserves the defining gesture at tile size. Keep the subject clear of live crests. Existing square prototype images retain their original upward-biased crop.
+Follow the [Character Bible](../design/CHARACTER_BIBLE.md) and the [CA.7 Creative Bible](../design/CREATIVE_BIBLE_CA7.md#brand-and-shared-ui) for new creative work. The shipped card system uses a full 208×160 window and a square crop that preserves the defining gesture at tile size. Existing square prototype images retain their original upward-biased crop.
 
 VIPER uses the [approved painting](../design/references/viper.png) encoded at 1040×800 in `public/assets/branding/core-011.webp`. The shared Pixi loader displays the complete painting on full cards and uses the upper-left 72% of the image height as a square subtexture on the battlefield. Both share the same source. Draft Night overrides only the other four provisional Elites. The illustration depicts Shield in action. Current protection still comes from authoritative status data.
 

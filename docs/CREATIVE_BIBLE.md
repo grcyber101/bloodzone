@@ -1,5 +1,7 @@
 # BLOODZONE Creative Bible
 
+Historical specification. The [CA.7 Creative Bible](../design/CREATIVE_BIBLE_CA7.md) is authoritative for new creative work. The alternate-1987 setting, earlier palette and broadcast treatments below remain as historical context.
+
 **PRIME TIME. NO MERCY.**
 
 ## The world

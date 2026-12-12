@@ -1,15 +1,15 @@
 # Feature completeness
 
-The Creative Renaissance is suspended. FC.1–FC.9 are complete. The [Stage 1 acceptance record](../docs/FRAMEWORK_ACCEPTANCE.md) documents the accepted baseline and its verification.
+FC.1–FC.9 are complete. The [Stage 1 acceptance record](../docs/FRAMEWORK_ACCEPTANCE.md) documents the accepted baseline and its verification. The [CA.7 Creative Bible](CREATIVE_BIBLE_CA7.md) governs Stage 2 and supersedes conflicting Creative Renaissance guidance.
 
 | Stage | Status |
 | --- | --- |
 | 1. Core Framework | Complete |
-| 2. UI and Aesthetics | Next |
+| 2. UI and Aesthetics | CA.7A complete. CA.7B next |
 | 3. Card Design and Balance | Future |
 | 4. Game Expansion | Future |
 
-Stage 2 begins under a separate brief.
+See the [CA.7A–CA.7J implementation roadmap](CREATIVE_BIBLE_CA7.md#implementation-roadmap). Each implementation milestone begins under its own brief.
 
 Team Draft and Exhibition are sufficient for the initial framework. Keep the existing presentation and assets. Build functional screens using existing components. Further artistic redesign and artwork require explicit direction.
 

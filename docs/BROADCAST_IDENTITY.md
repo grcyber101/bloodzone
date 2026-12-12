@@ -1,5 +1,7 @@
 # BLOODZONE Broadcast Identity
 
+This document records the established presenters and shipped studio. For future treatments, the [CA.7 Creative Bible](../design/CREATIVE_BIBLE_CA7.md) supersedes the alternate-1987 setting and earlier studio and branding direction below.
+
 **The Coach never leaves the broadcast.** BLOODZONE is live television from an alternate 1987, where a futuristic professional arena sport sells danger, celebrity and spectacle. Modes, rules explanations, Team Draft, match commentary and qualification should feel like segments of the same show. Clear game information comes first. The presenters, studio and broadcast graphics give it a consistent voice.
 
 ## Presenters
