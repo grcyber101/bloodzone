@@ -5,7 +5,7 @@ FC.1–FC.9 are complete. The [Stage 1 acceptance record](../docs/FRAMEWORK_ACCE
 | Stage | Status |
 | --- | --- |
 | 1. Core Framework | Complete |
-| 2. UI and Aesthetics | CA.7B.5 complete. 7×7 approved as the standard arena. CA.7C remains pending |
+| 2. UI and Aesthetics | CA.7B.5 complete. 7×7 approved as the standard arena. CA.7C Main Menu awaiting playtesting |
 | 3. Card Design and Balance | Future |
 | 4. Game Expansion | Future |
 

@@ -26,7 +26,7 @@ The shell holds a fresh fixture at the Draft Series pre-match graphic until the 
 
 ## Opening broadcast
 
-[Channel](../src/ui/broadcast/Channel.tsx) shares the stadium, masthead, station bug, effects bus and diagonal cut between the menu and Draft Night. The React shell retains accessible mode buttons and navigation. PixiJS renders the menu lights and the existing card pipeline supplies Draft Night faces. Live Arena uses the same broadcast identity in the PixiJS match renderer. See [slice assets and motion](../design/OPENING_BROADCAST.md).
+[Channel](../src/ui/broadcast/Channel.tsx) shares the masthead, effects bus and diagonal cut between the menu and Draft Night. The React shell retains accessible mode buttons and navigation. The CA.7C [spaceport](../src/ui/broadcast/Spaceport.tsx) combines separate sky, architecture and character layers from `public/assets/ca7/menu/` with moving traffic, signage, machinery and PixiJS foreground effects. The four original menu guests are provisional illustrations with no card identities. The menu loads the next guest on demand, pauses when hidden and keeps a static composition under reduced motion. Draft Night uses the existing card pipeline and Live Arena uses the PixiJS match renderer.
 
 Road to Prime Time presents the existing Draft Series overview and result receipt in the Creative Renaissance broadcast style. See [Road to Prime Time](../design/ROAD_TO_PRIME_TIME.md) for its transition, artwork and presentation lifecycle.
 

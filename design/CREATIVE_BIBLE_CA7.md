@@ -42,7 +42,9 @@ Mechanical, electronic, organic, occult and comedic sonic families. Consistent c
 Electronic first: electro, EBM, industrial techno, acid, electro-funk, dark ambient and experimental electronica. Hardware-inspired analogue/FM synthesis, drum machines, distortion, modulation and unusual sampling. Rock/metal not a primary influence. Original signature motif across arrangements. Main menu signature; draft sleazy electro-funk; series anticipation; arena industrial rhythm; victory/defeat stings; qualification fanfare; collection relaxed groove; packs suspense. Optional adaptive stems, not a mandatory complex engine. Use original or appropriately licensed audio.
 
 ## Production and acceptance
-Retain PixiJS/React architecture, HTML fallback, engine and saves. Independent reusable assets, lazy loading, texture reuse, suspend hidden scenes, clean up resources, respect reduced motion and audio settings. Aim for responsive 60fps on target phones; measure rather than claim. Preserve existing functional tests and build; inspect actual mobile gameplay, not screenshots alone. Codex engineers approved assets; do not invent replacement creative direction. Key art requires separate approval. No broad refactors or unrelated features.
+Retain PixiJS/React architecture, HTML fallback, engine and saves. Use independent reusable assets, lazy loading and texture reuse. Suspend hidden scenes, clean up resources and respect reduced motion and audio settings. Aim for responsive 60fps on target phones and measure performance. Preserve existing functional tests and build. Inspect actual mobile gameplay alongside screenshots.
+
+Within each commissioned milestone, Codex may create, refine and integrate supporting artwork directly under the approved artistic direction. The owner reviews the result through inspection and playtesting in the running game. Individual supporting assets need no advance sign-off. Candidate references still require explicit verification. Keep provisional characters distinct from approved Player identities. Preserve the production standards above and review each milestone before extending the treatment.
 
 ## Implementation roadmap
 
@@ -51,7 +53,7 @@ Retain PixiJS/React architecture, HTML fallback, engine and saves. Independent r
 | CA.7A | Consolidate the creative specification and catalogue candidate references | Complete |
 | CA.7B | Shared UI, branding and card presentation | Implemented, awaiting playtest |
 | CA.7B.5 | Battlefield readability, responsive sizing and isolated Match Lab board experiments | Complete. Owner approved 7×7 as the standard |
-| CA.7C | Main Menu | Planned |
+| CA.7C | Main Menu | Implemented, awaiting owner playtesting |
 | CA.7D | Draft Night and Draft Series | Planned |
 | CA.7E | Live Arena and combat presentation | Planned |
 | CA.7F | Results and qualification | Planned |

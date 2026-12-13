@@ -15,7 +15,10 @@ describe("game entry", () => {
       expect(page).toContain(">How to Play</button>");
       expect(page).toContain(">Settings</button>");
       expect(page).toContain("ca7/logo.webp");
-      expect(page).toContain("branding/cast.webp");
+      for (const layer of ["sky", "stadium", "assassin"]) {
+        expect(page).toContain(`ca7/menu/${layer}.webp`);
+      }
+      expect(page).not.toContain("branding/cast.webp");
       expect(page).toContain('aria-label="BLOODZONE LIVE"');
       expect(page).not.toContain("design/references");
       expect(page).not.toContain("Match lab");

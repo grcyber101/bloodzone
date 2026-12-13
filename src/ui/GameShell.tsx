@@ -165,7 +165,7 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
         <button type="button" className="arcade collection-entry" onClick={() => { draft.open(); setScreen("collection"); }}>
           <span>Card Collection</span>
         </button>
-        <button type="button" className="arcade collection-entry" aria-describedby={context.packs ? "packs-context" : undefined} onClick={() => { draft.open(); setScreen("packs"); }}>
+        <button type="button" className="arcade packs-entry" aria-describedby={context.packs ? "packs-context" : undefined} onClick={() => { draft.open(); setScreen("packs"); }}>
           <span>Card Packs</span>
         </button>
         {context.packs && <small id="packs-context" className="menu-context">{context.packs}</small>}

@@ -2,8 +2,7 @@ import { brandLogo, brandLogoSize } from "../brand";
 import { useCallback, useEffect, useRef } from "react";
 import { audioPreference, MatchAudio, readAudioSettings } from "../pixi/matchAudio";
 import { progressionStorageKey } from "../progressionStorageKey";
-
-const assets = `${import.meta.env.BASE_URL}assets/branding/`;
+import { Spaceport } from "./Spaceport";
 
 // One effects-only bus for the broadcast scenes. Never start arena ambience.
 export function useChannelAudio(enabled: boolean, playtest: boolean) {
@@ -64,9 +63,10 @@ export function Stadium({ menu = false, road = false }: { menu?: boolean; road?:
     };
   }, [menu, road]);
   return <div ref={stage} className="stadium" aria-hidden="true">
-    <div className="rig"><i /><i /></div>
-    {menu && <img className="lineup" src={assets + "cast.webp"} alt="" fetchPriority="high" />}
-    <div className="flood" /><div className="flood right" />
+    {menu ? <Spaceport /> : <>
+      <div className="rig"><i /><i /></div>
+      <div className="flood" /><div className="flood right" />
+    </>}
   </div>;
 }
 
