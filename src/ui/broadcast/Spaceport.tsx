@@ -38,12 +38,14 @@ function Traffic() {
 
 export function Spaceport() {
   const [guest, setGuest] = useState(0);
+  const [previous, setPrevious] = useState<number>();
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let timer: number;
     let cancelled = false;
     const sync = () => {
       clearTimeout(timer);
+      if (motion.matches) setPrevious(undefined);
       if (document.hidden || motion.matches) return;
       const next = (guest + 1) % guests.length;
       timer = window.setTimeout(async () => {
@@ -51,7 +53,10 @@ export function Spaceport() {
         image.src = art + guests[next] + ".webp";
         try {
           await image.decode();
-          if (!cancelled && !document.hidden && !motion.matches) setGuest(next);
+          if (!cancelled && !document.hidden && !motion.matches) {
+            setPrevious(guest);
+            setGuest(next);
+          }
         } catch {
           if (!cancelled) sync();
         }
@@ -72,8 +77,13 @@ export function Spaceport() {
     <img className="orbit-sky" src={art + "sky.webp"} alt="" />
     <Traffic />
     <img className="orbit-city" src={art + "stadium.webp"} alt="" />
-    <div key={guest} className={"showcase " + guests[guest]}>
-      <img className="guest" src={art + guests[guest] + ".webp"} alt="" fetchPriority="high" />
+    <div className="showcase">
+      {[previous, guest].map(index => index !== undefined && (
+        <img key={index} className={"guest " + guests[index]} src={art + guests[index] + ".webp"}
+          alt="" fetchPriority="high" onAnimationEnd={event => {
+            if (event.animationName === "guest-out") setPrevious(undefined);
+          }} />
+      ))}
     </div>
   </>;
 }
