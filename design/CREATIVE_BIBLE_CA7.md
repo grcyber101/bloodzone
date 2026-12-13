@@ -38,7 +38,7 @@ The four primary destinations, in order, are **Draft New Team** (or **Continue D
 
 **Qualifying** covers both the ten-card draft and the matches that follow. Keep this heading across both locations. Distinguish picks from match progress beneath it. Ten wins before three defeats earn **Qualified!** and permanent ownership of the ten cards. Draws are neutral. Continue Draft resumes unfinished progress, including registration.
 
-A **roster** is one team's ten cards. The **collection** is the Coach's shared supply. In My Teams, select a team and choose **Play Match** or **Edit Team**. Keep internal names such as Exhibition, Qualifying draft and matches out of player-facing navigation and copy.
+A **roster** is one team's ten cards. The **collection** is the Coach's shared supply. In My Teams, select a team and choose **Play Match** or **Edit Team**. Draft Night, Draft Series and Exhibition remain internal names only. Keep the main menu free of visible status captions. Preserve accessible descriptions and surface recovery actions inside the relevant destination.
 
 ## Screen contracts
 - Main Menu: asymmetric underground composition, large rotating character showcase left, navigation right, existing destinations, settings/help. No invented currency, levels or schedules.
@@ -48,7 +48,7 @@ A **roster** is one team's ten cards. The **collection** is the Coach's shared s
 - Results: stay in live arena, animate final scoreboard, hand-inked Victory/Defeat (and existing Draw outcome), crowd, lighting, sound, relevant progression and continue. Brief/skippable. No character montage.
 - Qualification: animated trophy, Qualified!, pyrotechnics and musical sting, then existing team registration with live name/colour/emblem preview.
 - My Teams: team selector, identity banner, qualifying record, Play Match, active roster 2×5 shared cards, Edit Team and existing navigation.
-- Play Match: selected team identity, Core Pack progress, Easy/Normal/Hard, Enter Arena, industrial entrance. No character montage.
+- Play Match: selected team identity, suspended match recovery, Core Pack progress, Easy/Normal/Hard, Enter Arena, industrial entrance. No character montage.
 - My Collection: two-column scrollable card gallery, compact ownership badges, actual counts and filters, My Teams shortcut. No redundant panels or invented pagination.
 - Team Editor: identity banner, 2×5 roster, scrollable owned gallery, filters, available/used quantities, validation, persistent Cancel/Save. Preserve ownership and legality rules.
 - Card Packs: independent crimped foil pack, actual unopened count and five cards per pack, Open Pack/My Collection, dev-only Test Pack. Tactile tear, individual reveals, stronger Elite flourish, reveal all, inspectable cards. Preserve durable reward/opening logic.

@@ -19,7 +19,7 @@ Open `http://localhost:5173` on the development computer. For a phone on the sam
 
 ## Game modes
 
-The default entry opens the main menu. Choose **Team Draft** to build a ten-card roster on Draft Night or reopen your Draft Series. Progress is saved in this browser between visits. See [Draft Series](docs/DRAFT_SERIES.md) and [Game Structure](docs/GAME_STRUCTURE.md).
+The default entry opens the main menu. Choose **Draft New Team** to start Qualifying or **Continue Draft** to resume. After registration, open **My Teams**, select a team and choose **Play Match** or **Edit Team**. Browse owned cards in **My Collection** and open rewards in **Card Packs**. Progress is saved in this browser between visits. See [Draft Series](docs/DRAFT_SERIES.md) and [Game Structure](docs/GAME_STRUCTURE.md).
 
 ## Arena development
 

@@ -153,7 +153,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
     requestAnimationFrame(() => inspectedTrigger.current?.focus({ preventScroll: true }));
   }
 
-  const hand = <ol className="draft-hand" aria-label={road ? "Team roster" : "Drafted hand"}
+  const hand = <ol className="draft-hand" aria-label="Team roster"
     onPointerDown={pressHand} onPointerMove={skimHand} onPointerUp={releaseHand}
     onContextMenu={(event) => event.preventDefault()}
     onPointerCancel={(event) => releaseHand(event, true)}
@@ -262,7 +262,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
           </div>
           {!road && <>
             <div className="draft-dock">
-              <p>{overview ? "Team roster" : "Drafted hand"} <strong>{pickCount}/{CORE_DECK_SIZE}</strong></p>
+              <p>Team roster <strong>{pickCount}/{CORE_DECK_SIZE}</strong></p>
               {!segment && !transition && pickCount === 2 && !watched && <button type="button" onClick={() => {
                 setWatched(true);
                 setDesk("transition");

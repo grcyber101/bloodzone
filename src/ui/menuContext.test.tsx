@@ -36,7 +36,8 @@ describe("main menu context", () => {
 it("describes the Core Set and production progression in the shared rules guide", () => {
   const page = renderToStaticMarkup(<HowToPlay />);
   for (const label of ["Player Cards", "Arena Cards", "Special Cards", "Shield", "Cover", "Inspire", "Enrage", "Rally",
-    "Cryo Blast", "Win 10 matches before 3 defeats", "Every 3 wins with registered teams earn a Core Pack"]) {
+    "Cryo Blast", "Continue Draft", "My Teams", "Play Match", "resume a saved match", "My Collection",
+    "Edit Team", "Card Packs", "Win 10 matches before 3 defeats", "Every 3 wins with registered teams earn a Core Pack"]) {
     expect(page).toContain(label);
   }
 });

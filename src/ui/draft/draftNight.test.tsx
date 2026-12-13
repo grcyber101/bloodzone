@@ -26,6 +26,8 @@ describe("Draft Night integration", () => {
     expect(session.getDraft()).toBe(firstOffer);
     expect(random).toHaveBeenCalledTimes(4);
     const markup = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} />);
+    expect(markup).toContain("<span>Qualifying</span>");
+    expect(markup).toContain('aria-label="Team roster"');
     expect(markup).toContain("Elite round");
     expect(markup).toContain("ca7/logo.webp");
     expect(markup).toContain("draft-mast");
@@ -90,6 +92,8 @@ describe("Draft Night integration", () => {
     expect(roster.map(({ card }) => card.id)).toEqual(complete.picks);
     expect(roster[2].card).toBe(roster[9].card);
     const markup = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} onNextMatch={() => {}} />);
+    expect(markup).toContain("<span>Qualifying</span>");
+    expect(markup).toContain("Qualifying matches");
     expect(markup).toContain("Road to Prime Time");
     expect(markup).toContain("road-mast");
     expect(markup).toContain('aria-label="Qualifying"');

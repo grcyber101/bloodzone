@@ -10,23 +10,23 @@ The default URL opens the main menu with **Draft New Team** (or **Continue Draft
 
 Use `?dev=1` to boot directly into the arena prototype and its existing Game menu. Match Lab, test decks, hot-seat play and the Broadcast Studio preview are available there. Use `?dev=1&renderer=html` for the maintenance fallback. Existing local-only diagnostics retain their local build requirements.
 
-New matches use the standard 7×7 board. Draft Series and Exhibition resume existing 8×12 checkpoints at their original size. In the PixiJS Match Lab, select **Arena dimensions** and restart to experiment with 8×12, 7×10, 6×9 or 5×7. [Battlefield visual language](../design/BATTLEFIELD_VISUAL_LANGUAGE.md)
+New matches use the standard 7×7 board. Qualifying and Play Match resume existing 8×12 checkpoints at their original size. In the PixiJS Match Lab, select **Arena dimensions** and restart to experiment with 8×12, 7×10, 6×9 or 5×7. [Battlefield visual language](../design/BATTLEFIELD_VISUAL_LANGUAGE.md)
 
 Use `?dev=progression` to playtest the normal game with development-only progression fixtures. It uses an isolated save and preference namespace, with a **DEV PLAYTEST** indicator and a fixture tool on the playtest main menu. [Playtest guide](PLAYTEST.md)
 
 ## Ownership and lifecycle
 
-- [GameShell](../src/ui/GameShell.tsx) owns the entry point, active player-facing screen and one local Draft Series session. The menu and Draft Night mount independently. Returning to the menu or reloading preserves the saved draft, offer or series record.
-- [Draft Night](../src/ui/draft/DraftNight.tsx) owns its temporary dialogue, gestures, animation and card rendering. The [draft session](../src/ui/draft/draftNightSession.ts) connects the authoritative Team Draft and Draft Series engines to local persistence. Presentation resources are released when the screen closes.
-- [The arena](../src/ui/App.tsx) owns combat interaction, AI, playback and audio. The shell mounts it with the saved fixture and opponent profile for a Draft Series match. The development entry mounts the same arena with Match Lab and test controls. The competitive context offers presentation, accessibility and audio settings and saves before playback.
+- [GameShell](../src/ui/GameShell.tsx) owns the entry point, active player-facing screen and one local Draft Series session. The menu and Qualifying mount independently. Returning to the menu or reloading preserves the saved draft, offer or series record.
+- [Qualifying](../src/ui/draft/DraftNight.tsx) owns its temporary dialogue, gestures, animation and card rendering. The [draft session](../src/ui/draft/draftNightSession.ts) connects the authoritative Team Draft and Draft Series engines to local persistence. Presentation resources are released when the screen closes.
+- [The arena](../src/ui/App.tsx) owns combat interaction, AI, playback and audio. The shell mounts it with the saved fixture and opponent profile for a qualifying match. The development entry mounts the same arena with Match Lab and test controls. The competitive context offers presentation, accessibility and audio settings and saves before playback.
 
 **Qualifying** starts with ten picks and continues through the qualifying matches. Continue Draft resumes the saved stage, including pending results and registration. Leaving the arena releases its resources and keeps the last committed checkpoint. The tenth victory opens **Qualified! → Register Team → My Teams**. See [Qualifying lifecycle](DRAFT_SERIES.md).
 
-The shell holds a fresh fixture at the Draft Series pre-match graphic until the Coach selects **Enter Arena**, then plays the short skippable Live Arena intro. Resumed fixtures mount the arena directly. The shell returns from completed arena playback to the persisted result receipt. Only the series screen acknowledges that receipt, and optional studio dialogue leaves it intact.
+The shell holds a fresh fixture at the Qualifying pre-match graphic until the Coach selects **Enter Arena**, then plays the short skippable Live Arena intro. Resumed fixtures mount the arena directly. The shell returns from completed arena playback to the persisted result receipt. Only the series screen acknowledges that receipt, and optional studio dialogue leaves it intact.
 
 ## Opening broadcast
 
-[Channel](../src/ui/broadcast/Channel.tsx) shares the masthead, effects bus and diagonal cut between the menu and Draft Night. The React shell retains accessible mode buttons and navigation. The CA.7C [spaceport](../src/ui/broadcast/Spaceport.tsx) combines separate sky, architecture and character layers from `public/assets/ca7/menu/` with passing spacecraft, a brief scale and tilt as each character appears and PixiJS foreground effects. The four original menu guests are provisional illustrations with no card identities. The menu loads the next guest on demand, pauses when hidden and keeps a static composition under reduced motion. Live Arena uses the PixiJS match renderer.
+[Channel](../src/ui/broadcast/Channel.tsx) shares the masthead, effects bus and diagonal cut between the menu and Qualifying. The React shell retains accessible mode buttons and navigation. The CA.7C [spaceport](../src/ui/broadcast/Spaceport.tsx) combines separate sky, architecture and character layers from `public/assets/ca7/menu/` with passing spacecraft, a brief scale and tilt as each character appears and PixiJS foreground effects. The four original menu guests are provisional illustrations with no card identities. The menu loads the next guest on demand, pauses when hidden and keeps a static composition under reduced motion. Live Arena uses the PixiJS match renderer.
 
 CA.7D uses separate illustrations in `public/assets/ca7/draft/`. The draft stages four live offers in a backstage recruitment bay with moving lifts, rotating sponsor copy and individual Max and Nikki portraits. Road to Prime Time layers the arena entrance and crowd over the spaceport sky, with passing traffic and live record lights. Both locations use the same fanned hand, tap and keyboard inspection, hold and slide gestures, and shared card textures. The hand shows the saved picks during recruitment and the locked roster during qualifying matches. The CA.7D illustrations are provisional pending playtesting.
 
@@ -38,11 +38,11 @@ Select a registered team and choose **Play Match** or **Edit Team**. Play Match 
 
 ## My Collection
 
-Qualification adds the drafted roster to the Coach’s shared ownership in the same save as the tenth victory. See [Card Collection](CARD_COLLECTION.md) for the rules and migration.
+Qualification adds the drafted roster to the Coach’s shared ownership in the same save as the tenth victory. See [My Collection](CARD_COLLECTION.md) for the rules and migration.
 
 See [Card Packs](CARD_PACKS.md) for opening, recovery and isolated test fixtures.
 
-See [Professional Team Management](PROFESSIONAL_TEAMS.md) for roster editing, migration and Exhibition snapshot behaviour.
+See [Professional Team Management](PROFESSIONAL_TEAMS.md) for roster editing, migration and registered match snapshots.
 
 ## Navigation and support
 
@@ -50,4 +50,4 @@ The main menu keeps status hints in accessible button descriptions without visib
 
 How to Play and Settings are available from the main menu and in the arena. They share the same rules guide and presentation preferences. The main menu can refresh saved progress when another tab writes or the page becomes visible. Editor and match writes retain their existing stale-save checks.
 
-From an Exhibition reward receipt, go directly to Card Packs, then to Card Collection. If you have a registered team, Collection links to Professional Teams and the roster editor. See the [FC.7 functional audit](FUNCTIONAL_AUDIT.md) for verification and remaining storage limitations.
+From a match reward receipt, go directly to Card Packs, then to My Collection. If you have a registered team, My Collection links to My Teams and the roster editor. See the [FC.7 functional audit](FUNCTIONAL_AUDIT.md) for verification and remaining storage limitations.

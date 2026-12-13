@@ -36,8 +36,9 @@ export function HowToPlay({ pixi = true }: { pixi?: boolean }) {
     </section>
     <section>
       <h3>Qualifying and My Teams</h3>
-      <p>Choose Draft New Team to start Qualifying. Pick a temporary roster of {CORE_DECK_SIZE} cards. Continue Draft resumes your picks or matches. Win {DRAFT_SERIES_TARGET.victories} matches before {DRAFT_SERIES_TARGET.defeats} defeats to qualify and permanently earn those cards. Draws count toward neither threshold.</p>
-      <p>Register your team, then select it in My Teams. Choose Play Match and set the difficulty. Every {EXHIBITION_REWARD.victoriesPerPack} wins with registered teams earn a Core Pack. Open it in Card Packs. Browse your cards in My Collection and use Edit Team in My Teams to change a roster. Adding a card to a team does not spend it.</p>
+      <p>Choose Draft New Team to start Qualifying. Pick a temporary roster of {CORE_DECK_SIZE} cards. Continue Draft returns to your picks, qualifying matches or pending registration. Win {DRAFT_SERIES_TARGET.victories} matches before {DRAFT_SERIES_TARGET.defeats} defeats to qualify and permanently earn those cards. Draws count toward neither threshold.</p>
+      <p>Register your team, then select it in My Teams. Choose Play Match to set the difficulty or resume a saved match. Every {EXHIBITION_REWARD.victoriesPerPack} wins with registered teams earn a Core Pack. Open it in Card Packs.</p>
+      <p>Browse all your cards in My Collection. To change one roster, choose My Teams, select a team and choose Edit Team. Adding a card to a team does not spend it.</p>
     </section>
   </div>;
 }
