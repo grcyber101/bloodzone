@@ -72,7 +72,8 @@ export function Spaceport() {
     <img className="orbit-sky" src={art + "sky.webp"} alt="" />
     <Traffic />
     <img className="orbit-city" src={art + "stadium.webp"} alt="" />
-    <div className="orbit-sign"><i /><b>BUY LUCK</b><b>NO REFUNDS</b></div>
-    <img key={guest} className={"guest " + guests[guest]} src={art + guests[guest] + ".webp"} alt="" fetchPriority="high" />
+    <div key={guest} className={"showcase " + guests[guest]}>
+      <img className="guest" src={art + guests[guest] + ".webp"} alt="" fetchPriority="high" />
+    </div>
   </>;
 }
