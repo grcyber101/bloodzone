@@ -188,8 +188,7 @@
 .orbit-sky, .orbit-city { inset: 0; width: 100%; height: 100%; }
 .orbit-sky { animation: drift 23s ease-in-out infinite alternate; }
 @keyframes drift { to { transform: scale(1.12) translateX(-4%); } }
-.freighter { width: 31%; top: 21%; left: 43%; animation: transit 13s linear infinite; }
-.freighter svg { overflow: visible; }
+.freighter { width: 36%; top: 21%; left: 43%; animation: transit 13s linear infinite; }
 @keyframes transit {
   0% { transform: translate(0, 0) rotate(-7deg); }
   27%, 45% { transform: translate(200%, -60%) rotate(-12deg); }
@@ -311,7 +310,7 @@
 @media (max-height: 710px) {
   .main-menu-modes { margin-top: max(0px, 30cqh - 37cqw); gap: 5px; }
   .main-menu .orbit-sign { top: 22%; }
-  .freighter { top: 18%; }
+  .freighter { top: 20%; width: 32%; }
 }
 .game-loading { min-height: 100dvh; display: grid; place-items: center; }
 .channel-wipe {

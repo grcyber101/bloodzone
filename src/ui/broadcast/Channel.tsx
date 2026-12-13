@@ -70,10 +70,11 @@ export function Stadium({ menu = false, road = false }: { menu?: boolean; road?:
   </div>;
 }
 
-export function ChannelTitle({ draft = false, road = false }: { draft?: boolean; road?: boolean }) {
+export function ChannelTitle({ draft = false, road = false, menu = false }: { draft?: boolean; road?: boolean; menu?: boolean }) {
   return <div className="channel-title">
     <h1>
-      <img src={brandLogo} {...brandLogoSize} alt="BLOODZONE" fetchPriority="high" />
+      <img src={menu ? import.meta.env.BASE_URL + "assets/ca7/menu/masthead.webp" : brandLogo}
+        {...(menu ? { width: 1200, height: 400 } : brandLogoSize)} alt="BLOODZONE" fetchPriority="high" />
       <span>{road ? "Draft Series" : draft ? "Draft Night" : "Prime Time. No Mercy."}</span>
     </h1>
     <span className="channel-bug" role="img" aria-label="BLOODZONE LIVE"><b>LIVE</b></span>
