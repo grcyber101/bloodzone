@@ -2,7 +2,7 @@ import { brandLogo } from "../brand";
 import { Assets, Container, FillGradient, Graphics, Sprite, Texture } from "pixi.js";
 import { arenaAtmosphere } from "./arenaAtmosphere";
 import { label, plate } from "./art";
-import { dockRail, sceneWidth, type ArenaGeometry, type fitScene } from "./layout";
+import { dockRail, sceneWidth, visitorOffset, type ArenaGeometry, type fitScene } from "./layout";
 
 const splitY = dockRail.y + dockRail.height;
 
@@ -73,7 +73,7 @@ export function arenaEnvironment(arena: ArenaGeometry, crowd?: Texture) {
   sponsor.addChild(sponsorBoard("OVERVOLT", sceneWidth * .23, 0xfa5cca),
     sponsorBoard("CHROME COLA", sceneWidth * .77, 0x6fd7ff));
   const visitor = drawCardBay(new Graphics(), 226, 72, 0xa33de2);
-  visitor.position.set((sceneWidth - 226) / 2, 5);
+  visitor.position.set((sceneWidth - 226) / 2, 5 + visitorOffset(arena));
   visitor.alpha = .8;
   const home = drawCardBay(new Graphics(), 404, 148, 0x876cf0);
   const atmosphere = arenaAtmosphere(!!crowd, arena);

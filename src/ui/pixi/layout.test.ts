@@ -54,7 +54,7 @@ describe("Pixi match coordinates", () => {
     expect(arenaTile({ x: arena.x + arena.tile, y: arena.y }, 8, 12)).toEqual({ x: 1, y: 0 });
   });
 
-  it.each([[8, 12], [7, 10], [6, 9]])("fits and hit-tests the %i × %i board", (cols, rows) => {
+  it.each([[8, 12], [7, 10], [6, 9], [7, 7]])("fits and hit-tests the %i × %i board", (cols, rows) => {
     const grid = arenaGeometry(cols, rows);
     expect(grid.x * 2 + grid.width).toBeCloseTo(sceneWidth);
     expect(grid.y).toBeGreaterThanOrEqual(opponentPlate.y + opponentPlate.height);
@@ -65,6 +65,13 @@ describe("Pixi match coordinates", () => {
     }
     expect(arenaTile({ x: grid.x + grid.width, y: grid.y }, cols, rows)).toBeUndefined();
     expect(arenaTile({ x: grid.x, y: ownPlate.y }, cols, rows)).toBeUndefined();
+  });
+
+  it("uses the horizontal budget for the square 7 × 7 board", () => {
+    const grid = arenaGeometry(7, 7);
+    expect(grid.width).toBeCloseTo(sceneWidth - 20);
+    expect(grid.height).toBeCloseTo(grid.width);
+    expect(grid.tile).toBeGreaterThan(arena.tile);
   });
 
   it("exposes a separate grab point for every card in every hand size", () => {

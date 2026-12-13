@@ -4,7 +4,7 @@ import { cardAllowedInPhase, cardDefinition } from "../../engine/cardDefinitions
 import { otherTeam, teamName } from "../../engine/config";
 import type { CardDefinitionId, Position, ResolutionEvent, Unit } from "../../engine/types";
 import { arenaArt, broadcastPlate, color, displayFont, label, obstacleArt, plate, resultPlate, teamColor, teamStrip, turnSwitch } from "./art";
-import { arenaHandOffset, attackBadgePosition, boardTileCentre, cardContains, cardPreviewPlacement, cardPreviewSize, contains, cycleArea, dockHitArea, fighterCardPlacement, fitScene, handPlacement, liftedCardY, opponentCardPlacement, opponentPlate, ownPlate, promptRow, sceneWidth, turnArea, type ArenaGeometry, type Bounds } from "./layout";
+import { arenaHandOffset, attackBadgePosition, boardTileCentre, cardContains, cardPreviewPlacement, cardPreviewSize, contains, cycleArea, dockHitArea, fighterCardPlacement, fitScene, handPlacement, liftedCardY, opponentCardPlacement, opponentPlate, ownPlate, promptRow, sceneWidth, turnArea, visitorOffset, type ArenaGeometry, type Bounds } from "./layout";
 import type { CardPeek, FighterPeek, SceneControl, SceneMatch } from "./model";
 import type { FighterReadout } from "./fighterReadout";
 import { compactCard, drawStatusSymbol, fullCard, handCard, loadCardTextures, opponentBack, updateCompactNumber } from "./cardArt";
@@ -193,7 +193,9 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     status.position.set(x + width / 2, midY);
     return { bounds, count, resource, team, status, total: -1, pulse: 0 };
   }
-  const topTeam = teamDisplay(opponentPlate);
+  const visitorShift = visitorOffset(arena);
+  const visitorPlate = { ...opponentPlate, y: opponentPlate.y + visitorShift };
+  const topTeam = teamDisplay(visitorPlate);
   const bottomTeam = teamDisplay(ownPlate);
   broadcast.addChild(backing, nameplates);
   for (const team of [topTeam, bottomTeam]) broadcast.addChild(team.team, team.status, team.count, team.resource);
@@ -472,7 +474,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     for (let index = 0; index < match.opposingCount; index++) {
       const { x, y, rotation } = opponentCardPlacement(index, match.opposingCount);
       const back = opponentBack(textures, teamColor[enemy]);
-      back.position.set(x, y);
+      back.position.set(x, y + visitorShift);
       back.rotation = rotation;
       backing.addChild(back);
     }
@@ -838,11 +840,11 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
         const x = motion.matches ? 52 : 52 - Math.max(0, roundFlash - 0.78) * 86;
         if (turnGraphicTint !== tint) {
           turnGraphicTint = tint;
-          broadcastPlate(turnGraphic.clear(), { x: 0, y: opponentPlate.y - 38, width: 316, height: 33 }, 0x150e1b, tint);
-          turnGraphic.rect(17, opponentPlate.y - 30, 3, 17).fill(tint);
+          broadcastPlate(turnGraphic.clear(), { x: 0, y: visitorPlate.y - 38, width: 316, height: 33 }, 0x150e1b, tint);
+          turnGraphic.rect(17, visitorPlate.y - 30, 3, 17).fill(tint);
         }
         turnGraphic.x = x;
-        turnText.position.set(x + 158, opponentPlate.y - 22);
+        turnText.position.set(x + 158, visitorPlate.y - 22);
         const ownership = latest.manual ? `${teamName(latest.activeTeam).toUpperCase()} TURN`
           : latest.activeTeam === latest.viewer ? "YOUR TURN" : "OPPONENT TURN";
         turnText.text = `R${latest.turn}   ${ownership}`;

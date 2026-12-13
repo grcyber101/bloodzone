@@ -16,6 +16,7 @@ export function arenaGeometry(cols: number, rows: number) {
 }
 export type ArenaGeometry = ReturnType<typeof arenaGeometry>;
 export const arena = arenaGeometry(RULES.width, RULES.height);
+export const visitorOffset = (grid: ArenaGeometry) => grid.y - arena.y;
 export const dockRail = { ...ownPlate, y: ownPlate.y + ownPlate.height - 2, height: 37 };
 export const promptRow = { x: dockRail.x + 8, y: dockRail.y + 5, height: 29 };
 const turnWidth = 112;

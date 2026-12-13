@@ -1,6 +1,6 @@
 import { Container, Graphics, Sprite, Texture } from "pixi.js";
 import { cameraDelay, cameraDuration, cameraMinGap, pulseEnvelope, type AtmosphereEffect } from "./atmosphereTiming";
-import { dockRail, sceneWidth, type ArenaGeometry, type fitScene } from "./layout";
+import { dockRail, sceneWidth, visitorOffset, type ArenaGeometry, type fitScene } from "./layout";
 
 const cameraPositions = [
   [0.085, 0.051], [0.2, 0.069], [0.34, 0.044],
@@ -129,7 +129,7 @@ export function arenaAtmosphere(hasSurroundings: boolean, arena: ArenaGeometry) 
       const [x, y] = cameraPositions[cameraIndex];
       const logicalX = x * sceneWidth;
       const side = x < 0.5 ? logicalX / Math.max(16, arena.x) - 1 : 1 - (sceneWidth - logicalX) / Math.max(16, arena.x);
-      camera.position.set(logicalX + overhang * side, top + (split - top) * y);
+      camera.position.set(logicalX + overhang * side, top + (split - top) * y + visitorOffset(arena));
     };
     placeCamera();
   }
