@@ -4,7 +4,7 @@ import { TeamEditor } from "./TeamEditor";
 import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import type { ProfessionalTeam } from "../../engine/professionalTeam";
 import { CardInspectionDialog } from "../draft/CardInspectionDialog";
-import { draftCardType, useDraftCardArt } from "../draft/DraftCard";
+import { DraftCardFace, draftCardType, useDraftCardArt } from "../draft/DraftCard";
 import { FranchiseFrame, FranchisePlate } from "./FranchiseIdentity";
 import "./franchise.css";
 
@@ -17,7 +17,7 @@ export function TeamGallery({ teams, registeredId, collection, rosterIssues, are
   const [selectedId, setSelectedId] = useState(registeredId ?? teams.at(-1)?.id);
   const [editing, setEditing] = useState(false);
   const [card, setCard] = useState<CoreCard>();
-  const art = useDraftCardArt(!!card);
+  const art = useDraftCardArt(true);
   const team = teams.find(({ id }) => id === selectedId) ?? teams.at(-1);
 
   if (editing && team) return <TeamEditor key={team.id} team={team} collection={collection} arenaIssue={arenaIssue}
@@ -54,6 +54,7 @@ export function TeamGallery({ teams, registeredId, collection, rosterIssues, are
             const slot = coreCardDefinition(id)!;
             return <li key={index}>
               <button type="button" onClick={() => setCard(slot)} aria-label={`Inspect roster card ${index + 1}, ${slot.name}`}>
+                <DraftCardFace card={slot} art={art} />
                 <strong>{slot.name}</strong><small>{draftCardType(slot)}</small>
               </button>
             </li>;

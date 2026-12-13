@@ -1,0 +1,100 @@
+:root {
+  --ca-ink: #141210;
+  --ca-bone: #f2e7ce;
+  --ca-red: #e52425;
+  --ca-yellow: #ffc900;
+  --ca-cyan: #00d5dc;
+  --ca-magenta: #e72c91;
+  --ca-panel: #262020;
+  --ca-edge: #967f67;
+  --ca-display: BloodzoneDisplay, Impact, "Arial Narrow", sans-serif;
+  --ca-hatch: repeating-linear-gradient(135deg, #100c0b24 0 1px, transparent 1px 5px);
+}
+
+:is(.channel, .franchise-screen, .draft-screen, .app.pixi-app) {
+  --display-font: var(--ca-display);
+  color: var(--ca-bone);
+  font-variant-numeric: tabular-nums;
+}
+
+.main-menu-modes .arcade {
+  --metal: var(--ca-bone);
+  --chrome-rim: linear-gradient(165deg, var(--ca-bone), #ac8875 39%, #6d5150 70%, var(--ca-bone));
+  --face: var(--ca-hatch), linear-gradient(#413333, #1d1918 48%, var(--ca-ink));
+  color: var(--ca-bone);
+  text-shadow: 1px 2px var(--ca-ink);
+  filter: drop-shadow(0 4px 0 var(--ca-ink));
+}
+.main-menu-modes .arcade::before {
+  box-shadow: inset 0 0 0 2px var(--ca-ink), inset 0 -3px #120b09a0;
+}
+.main-menu-modes .primary {
+  --metal: var(--ca-yellow);
+  --face: var(--ca-hatch), linear-gradient(#ffe73a, var(--ca-yellow) 55%, #c77715);
+  color: var(--ca-ink);
+  text-shadow: none;
+}
+.main-menu-modes .leagues { filter: saturate(.25) brightness(.85); }
+
+:is(.franchise-screen, .draft-screen, .app.pixi-app .game-dialog, .main-menu-support)
+  :is(button, select):not(:is(.arcade, .draft-offer, [data-hand-index], [aria-pressed], .draft-reveal)) {
+  --ca-button-top: #3a3030;
+  --ca-button-face: #211a19;
+  --ca-button-edge: var(--ca-edge);
+  color: var(--ca-bone);
+  border: 1px solid var(--ca-button-edge);
+  border-radius: 2px;
+  background: var(--ca-hatch), linear-gradient(var(--ca-button-top), var(--ca-button-face));
+  box-shadow: inset 0 0 0 2px var(--ca-ink), 0 2px var(--ca-ink);
+}
+:is(.franchise-screen, .draft-screen, .app.pixi-app .game-dialog)
+  :is(.franchise-primary, .series-primary, .restart):not([disabled]) {
+  --ca-button-top: #ffe562;
+  --ca-button-face: #e6a311;
+  --ca-button-edge: var(--ca-yellow);
+  color: var(--ca-ink);
+  text-shadow: none;
+}
+:is(.franchise-screen, .draft-screen, .app.pixi-app .game-dialog) button[data-tone="danger"] {
+  --ca-button-top: #a92723;
+  --ca-button-face: #67201e;
+  --ca-button-edge: #ff8a71;
+}
+:is(.franchise-screen, .draft-screen, .app.pixi-app .game-dialog) :is(button, select):disabled { opacity: .63; }
+:is(.channel, .franchise-screen, .draft-screen, .app.pixi-app) :is(button, select, input):focus-visible {
+  outline: 2px solid var(--ca-yellow);
+  outline-offset: 2px;
+}
+:is(.channel, .franchise-screen, .draft-screen, .app.pixi-app) button {
+  -webkit-tap-highlight-color: transparent;
+}
+:is(.franchise-screen, .app.pixi-app .game-dialog) select { min-height: 44px; }
+:is(.franchise-screen .draft-header, .app.pixi-app .game-dialog .dialog-heading) {
+  background: var(--ca-hatch), linear-gradient(160deg, var(--ca-panel), var(--ca-ink) 72%);
+  border-bottom: 1px solid var(--ca-edge);
+}
+.franchise-screen :is(.franchise-plate, .franchise-founding, .roster-validation) {
+  background: var(--ca-hatch), linear-gradient(150deg, #322729, #171413 75%);
+}
+.franchise-screen .franchise-plate { border-color: var(--ca-edge); border-bottom-color: var(--primary); }
+.franchise-screen .draft-header h1,
+.franchise-screen .franchise-founding h2,
+.franchise-screen .roster-section h2 {
+  font-family: var(--ca-display);
+  font-style: italic;
+  color: var(--ca-bone);
+  text-transform: uppercase;
+}
+
+.franchise-screen .franchise-roster button { grid-template-columns: 36px minmax(0, 1fr); }
+.franchise-screen .franchise-roster .draft-card-face { grid-row: span 2; }
+.franchise-screen .roster-editor-list button:first-child {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: .55rem;
+  align-items: center;
+}
+.franchise-screen :is(.franchise-roster, .roster-editor-list) .draft-card-face { width: 36px; height: auto; }
+.franchise-screen :is(.franchise-roster, .roster-editor-list) .draft-card-text { min-height: 44px; padding: 0; }
+.franchise-screen :is(.franchise-roster, .roster-editor-list) .draft-card-text > * { display: none; }
+.franchise-screen :is(.franchise-roster, .roster-editor-list) .draft-card-face img { display: block; width: 100%; height: auto; }

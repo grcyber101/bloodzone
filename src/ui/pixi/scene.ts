@@ -527,8 +527,8 @@ export async function createMatchScene(host: HTMLElement, development: boolean) 
     inspection = undefined;
     if (!position) return;
     if (card) inspection = fullCard(textures, handPresentation(card, match.viewer),
-      !allowed ? "COMBAT ONLY" : !affordable ? "NOT ENOUGH ACTIONS" : undefined, true).node;
-    else if (fighter) inspection = fullCard(textures, fighter, undefined, true).node;
+      !allowed ? "COMBAT ONLY" : !affordable ? "NOT ENOUGH ACTIONS" : undefined).node;
+    else if (fighter) inspection = fullCard(textures, fighter).node;
     else return;
     inspection.zIndex = 40;
     inspectionScale = position.scale;
@@ -654,14 +654,14 @@ export async function createMatchScene(host: HTMLElement, development: boolean) 
         turnSwitch(graphics, area, !!action.disabled, !!action.emphasis);
       } else {
         const primary = action.label !== "Cancel";
-        const accent = primary ? 0xe76b87 : 0xa599ae;
-        broadcastPlate(graphics, area, !action.disabled && primary ? 0x38202f : 0x201c27,
+        const accent = primary ? 0xffc900 : 0x967f67;
+        broadcastPlate(graphics, area, !action.disabled && primary ? 0x3c2a12 : 0x211a19,
           accent, action.disabled ? 0.45 : 0.85);
       }
       text.text = action.label.toUpperCase();
       text.style.fontSize = turn && action.label.length > 9 ? 11 : 13;
       text.style.letterSpacing = turn ? 0.55 : 0.35;
-      text.style.fill = action.disabled ? color.muted : turn ? 0x210b27 : color.white;
+      text.style.fill = action.disabled ? color.muted : turn ? 0x141210 : 0xf2e7ce;
       text.position.set(x + width / 2 - (turn ? 9 : 0), y + height / 2);
     });
   }

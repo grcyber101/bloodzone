@@ -5,7 +5,7 @@ FC.1–FC.9 are complete. The [Stage 1 acceptance record](../docs/FRAMEWORK_ACCE
 | Stage | Status |
 | --- | --- |
 | 1. Core Framework | Complete |
-| 2. UI and Aesthetics | CA.7A complete. CA.7B next |
+| 2. UI and Aesthetics | CA.7B implemented, awaiting playtest |
 | 3. Card Design and Balance | Future |
 | 4. Game Expansion | Future |
 

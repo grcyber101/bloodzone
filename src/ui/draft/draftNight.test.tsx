@@ -27,7 +27,7 @@ describe("Draft Night integration", () => {
     expect(random).toHaveBeenCalledTimes(4);
     const markup = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} />);
     expect(markup).toContain("Elite round");
-    expect(markup).toContain("branding/bloodzone-logo.png");
+    expect(markup).toContain("ca7/logo.webp");
     expect(markup).toContain("draft-mast");
     expect(markup).toContain("Pick 1 of 10");
     expect(markup.match(/class="draft-offer"/g)).toHaveLength(4);

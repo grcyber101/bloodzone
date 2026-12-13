@@ -14,7 +14,7 @@ describe("game entry", () => {
       expect(page).toContain('disabled="" aria-describedby="exhibition-unlock"><span>Exhibition</span>');
       expect(page).toContain(">How to Play</button>");
       expect(page).toContain(">Settings</button>");
-      expect(page).toContain("branding/bloodzone-logo.png");
+      expect(page).toContain("ca7/logo.webp");
       expect(page).toContain("branding/cast.webp");
       expect(page).toContain('aria-label="BLOODZONE LIVE"');
       expect(page).not.toContain("design/references");
@@ -26,7 +26,7 @@ describe("game entry", () => {
 
   it.each([true, false])("uses the master wordmark on both sides of the cut (%s)", (opening) => {
     expect(renderToStaticMarkup(<ChannelWipe opening={opening} onDone={() => {}} />))
-      .toContain("branding/bloodzone-logo.png");
+      .toContain("ca7/logo.webp");
   });
 
   it("reserves the arena entry for the explicit developer link", () => {

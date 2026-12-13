@@ -4,7 +4,7 @@ CA.7A • 12 December 2026 • Creative specification
 ## Authority and scope
 This specification supersedes conflicting earlier creative guidance, not accepted gameplay, persistence, progression or architecture. BLOODZONE is a tactical collectible card game presented as a sport, not a sports management game played with cards. Mobile portrait first. No new modes, economies or balance changes in Stage 2. Coaches control Players; card types are Player, Arena and Special; rarities Standard and Elite.
 
-Use this Bible as the authority for new creative work. The [Stage 1 acceptance record](../docs/FRAMEWORK_ACCEPTANCE.md) governs functional invariants. The [earlier Creative Bible](../docs/CREATIVE_BIBLE.md) and the [Creative Renaissance](CREATIVE_RENAISSANCE.md) remain historical records. Existing artwork and screen documentation describe the shipped presentation. The interstellar setting, inked comic treatment and jagged wordmark govern future approved work. The current chrome logo and other production assets stay in use until their respective implementation phases.
+Use this Bible as the authority for new creative work. The [Stage 1 acceptance record](../docs/FRAMEWORK_ACCEPTANCE.md) governs functional invariants. The [earlier Creative Bible](../docs/CREATIVE_BIBLE.md) and the [Creative Renaissance](CREATIVE_RENAISSANCE.md) remain historical records. The interstellar setting, inked comic treatment and [CA.7 master wordmark](../public/assets/ca7/logo.webp) govern future approved work. Existing individual artwork and scene compositions remain in use until their respective implementation phases.
 
 The [CA.7 reference library](references/ca7/README.md) contains candidates only. The project owner must explicitly verify each candidate before it is treated as an approved reference. This specification and the authoritative game rules govern any discrepancies in mockup composition, branding, wording, controls or statistics. Previous individual approvals remain documented separately, including [VIPER's identity](CHARACTER_BIBLE.md#viper--011--the-untouchable--approved). Their use in new treatments follows this Bible and the scoped phase brief.
 
@@ -49,7 +49,7 @@ Retain PixiJS/React architecture, HTML fallback, engine and saves. Independent r
 | Milestone | Scope | Status |
 | --- | --- | --- |
 | CA.7A | Consolidate the creative specification and catalogue candidate references | Complete |
-| CA.7B | Shared UI, branding and card presentation | Planned |
+| CA.7B | Shared UI, branding and card presentation | Implemented, awaiting playtest |
 | CA.7C | Main Menu | Planned |
 | CA.7D | Draft Night and Draft Series | Planned |
 | CA.7E | Live Arena and combat presentation | Planned |

@@ -53,12 +53,12 @@ export function teamStrip(g: Graphics, { x, y, width, height }: Bounds, tint: nu
 }
 
 export function turnSwitch(g: Graphics, { x, y, width, height }: Bounds, disabled: boolean, emphasized: boolean) {
-  const accent = disabled ? 0x726276 : emphasized ? 0xfff2ad : 0xffda63;
-  broadcastPlate(g, { x, y, width, height }, disabled ? 0x1d1923 : emphasized ? 0xffe43c : 0xf5bf38, accent, disabled ? 0.58 : 1);
+  const accent = disabled ? 0x967f67 : emphasized ? 0xf2e7ce : 0xffdc6e;
+  broadcastPlate(g, { x, y, width, height }, disabled ? 0x211a19 : emphasized ? 0xffdd2c : 0xffc900, accent, disabled ? 0.58 : 1);
   g.poly([x + width - 19, y + 3, x + width - 3, y + 3, x + width - 3, y + height - 7,
     x + width - 7, y + height - 3, x + width - 23, y + height - 3]).fill({ color: accent, alpha: disabled ? 0.07 : 0.20 });
   g.moveTo(x + width - 14, y + height / 2 - 3.4).lineTo(x + width - 10, y + height / 2)
-    .lineTo(x + width - 14, y + height / 2 + 3.4).stroke({ color: disabled ? accent : 0x281427, width: 1.7 });
+    .lineTo(x + width - 14, y + height / 2 + 3.4).stroke({ color: disabled ? accent : 0x141210, width: 1.7 });
 }
 
 export function resultPlate(g: Graphics) {

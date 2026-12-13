@@ -1,3 +1,4 @@
+import { brandLogo, brandLogoSize } from "../brand";
 import { useCallback, useEffect, useRef } from "react";
 import { audioPreference, MatchAudio, readAudioSettings } from "../pixi/matchAudio";
 import { progressionStorageKey } from "../progressionStorageKey";
@@ -72,7 +73,7 @@ export function Stadium({ menu = false, road = false }: { menu?: boolean; road?:
 export function ChannelTitle({ draft = false, road = false }: { draft?: boolean; road?: boolean }) {
   return <div className="channel-title">
     <h1>
-      <img src={assets + "bloodzone-logo.png"} width="1672" height="941" alt="BLOODZONE" fetchPriority="high" />
+      <img src={brandLogo} {...brandLogoSize} alt="BLOODZONE" fetchPriority="high" />
       <span>{road ? "Draft Series" : draft ? "Draft Night" : "Prime Time. No Mercy."}</span>
     </h1>
     <span className="channel-bug" role="img" aria-label="BLOODZONE LIVE"><b>LIVE</b></span>
@@ -94,6 +95,6 @@ export function ChannelWipe({ opening, onDone }: { opening: boolean; onDone: () 
   }, [finish]);
   return <div aria-hidden="true" className={`channel-wipe ${opening ? "uncover" : "cover"}`}
     onAnimationEnd={(event) => { if (event.target === event.currentTarget) finish(); }}>
-    <img src={assets + "bloodzone-logo.png"} width="1672" height="941" alt="" />
+    <img src={brandLogo} {...brandLogoSize} alt="" />
   </div>;
 }

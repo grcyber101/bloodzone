@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+<defs><pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".75" fill="#f2e7ce" opacity=".23"/><circle cx="3.5" cy="3.5" r=".5" fill="#f2e7ce" opacity=".16"/></pattern><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V8" stroke="#0a090a" stroke-width="2" opacity=".55"/></pattern></defs><path d="M13 3H83L93 13V83L83 93H13L3 83V13Z M9 17L17 9H79L87 17V79L79 87H17L9 79Z" fill="#141210" fill-rule="evenodd" stroke="#141210" stroke-width="2"/>
+<path d="M13 3H83L93 13V83L83 93H13L3 83V13Z" fill="none" stroke="#f2e7ce" stroke-width="1.8"/>
+<path d="M5 25L22 5H35L7 37ZM90 71L71 91H61L90 59Z" fill="#e52425"/><path d="M5 25L22 5H35L7 37ZM90 71L71 91H61L90 59Z" fill="url(#hatch)"/>
+</svg>

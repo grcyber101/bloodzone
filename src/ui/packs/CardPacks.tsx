@@ -23,7 +23,7 @@ export function CardPacks({ packs, notice, arenaIssue, session, onCollection, on
   onDevAward?: (id: PackId) => void;
 }) {
   const [inspected, setInspected] = useState<CoreCard>();
-  const art = useDraftCardArt(!!packs.receipt, true);
+  const art = useDraftCardArt(!!packs.receipt);
   const { receipt, unopened } = packs;
   const needsRecovery = notice === "corrupt" || notice === "incompatible" || arenaIssue;
   const hasPacks = CARD_PACKS.some(({ id }) => unopenedQuantity(unopened, id) > 0);

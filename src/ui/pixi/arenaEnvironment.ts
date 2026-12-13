@@ -1,3 +1,4 @@
+import { brandLogo } from "../brand";
 import { Assets, Container, FillGradient, Graphics, Sprite, Texture } from "pixi.js";
 import { arenaAtmosphere } from "./arenaAtmosphere";
 import { label, plate } from "./art";
@@ -11,7 +12,7 @@ export function loadLiveStands() {
 }
 
 export function loadFloorMark() {
-  return Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/branding/bloodzone-logo.png`).catch(() => undefined);
+  return Assets.load<Texture>(brandLogo).catch(() => undefined);
 }
 
 export function loadArenaFloor() {

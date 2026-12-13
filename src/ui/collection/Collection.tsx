@@ -17,7 +17,7 @@ export function Collection({ collection, notice, onMenu, onTeams }: {
   const [type, setType] = useState("all");
   const [ownership, setOwnership] = useState("all");
   const [inspected, setInspected] = useState<CoreCard>();
-  const art = useDraftCardArt(true, true);
+  const art = useDraftCardArt(true);
   const { total, unique } = collectionTotals(collection);
   const cards = CORE_SET.filter((card) => {
     const owned = ownedQuantity(collection, card.id) > 0;

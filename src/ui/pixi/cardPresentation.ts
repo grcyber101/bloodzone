@@ -8,7 +8,7 @@ import type { Mechanic } from "./mechanicIcons";
 export const statOrder = ["attack", "movement", "range", "defence"] as const;
 export type Crest = "cost" | typeof statOrder[number];
 export const cardSize = { width: 240, height: 342 };
-export const portraitBounds = { x: 16, y: 16, width: 208, height: 160 };
+export const portraitBounds = { x: 16, y: 32, width: 208, height: 160 };
 
 export type CardPresentation = {
   id: CardDefinitionId;
@@ -22,6 +22,12 @@ export type CardPresentation = {
   attributes?: Attributes;
   adjustments?: Partial<Attributes>;
 };
+
+export function cardTreatment(card: Pick<CardPresentation, "category" | "playerClass">) {
+  if (card.category === "Arena") return "arena";
+  if (card.category === "Special") return "special";
+  return card.playerClass === "Elite" ? "elite" : "standard";
+}
 
 function playerClass(id: CardDefinitionId) {
   const card = coreCardDefinition(id);

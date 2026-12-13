@@ -5,10 +5,10 @@ import { cardSize, draftCardPresentation, statOrder } from "../pixi/cardPresenta
 
 type DraftCardArt = Awaited<ReturnType<typeof createDraftCardArt>>;
 
-// Keep only successful Draft Night renders across visits. The catalogue bounds the cache.
-const channelFaces = new Map<CoreCard["id"], string>();
+// Reuse successful printed faces across screens. The Core Set bounds the cache.
+const cardFaces = new Map<CoreCard["id"], string>();
 
-export function useDraftCardArt(enabled: boolean, channel = false) {
+export function useDraftCardArt(enabled: boolean) {
   const [art, setArt] = useState<DraftCardArt>();
   useEffect(() => {
     setArt(undefined);
@@ -17,7 +17,7 @@ export function useDraftCardArt(enabled: boolean, channel = false) {
     let renderer: DraftCardArt | undefined;
     void import("../pixi/draftCardArt").then(async ({ createDraftCardArt }) => {
       if (disposed) return;
-      const created = await createDraftCardArt(channel);
+      const created = await createDraftCardArt();
       if (disposed) created.destroy();
       else {
         renderer = created;
@@ -28,8 +28,8 @@ export function useDraftCardArt(enabled: boolean, channel = false) {
       disposed = true;
       renderer?.destroy();
     };
-  }, [enabled, channel]);
-  return { renderer: art?.channel === channel ? art : undefined, channel };
+  }, [enabled]);
+  return art;
 }
 
 export function draftCardType(card: CoreCard) {
@@ -37,22 +37,20 @@ export function draftCardType(card: CoreCard) {
 }
 
 export function DraftCardFace({ card, art }: { card: CoreCard; art?: ReturnType<typeof useDraftCardArt> }) {
-  const renderer = art?.renderer;
-  const channel = art?.channel;
-  const cached = channel && channelFaces.get(card.id);
-  const [image, setImage] = useState<{ id: CoreCard["id"]; url: string; channel?: boolean }>();
+  const cached = cardFaces.get(card.id);
+  const [image, setImage] = useState<{ id: CoreCard["id"]; url: string }>();
   useEffect(() => {
-    if (!renderer || cached) return;
+    if (!art || cached) return;
     let current = true;
-    void renderer.image(card).then((url) => {
+    void art.image(card).then((url) => {
       if (!current) return;
-      if (channel) channelFaces.set(card.id, url);
-      setImage({ id: card.id, url, channel });
+      cardFaces.set(card.id, url);
+      setImage({ id: card.id, url });
     })
       .catch(() => { /* The printed values remain visible below. */ });
     return () => { current = false; };
-  }, [card, renderer, cached, channel]);
-  const url = cached || (image?.id === card.id && image.channel === channel ? image.url : undefined);
+  }, [card, art, cached]);
+  const url = cached || (image?.id === card.id ? image.url : undefined);
   const printed = draftCardPresentation(card);
 
   return (

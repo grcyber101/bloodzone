@@ -4,7 +4,7 @@ import { advanceActivation } from "../../engine/activationPlan";
 import { createBattle } from "../../engine/battle";
 import { planCard } from "../../engine/cards";
 import type { Battle, Player, Unit } from "../../engine/types";
-import { battlefieldEffects, cardSize, deployedPresentation, handPresentation, statOrder } from "./cardPresentation";
+import { battlefieldEffects, cardSize, cardTreatment, deployedPresentation, handPresentation, statOrder } from "./cardPresentation";
 import { fighterReadout } from "./fighterReadout";
 import { cardFace, cardHandScale, cardPreviewSize } from "./layout";
 import { playbackFrame } from "./matchFeedback";
@@ -139,4 +139,15 @@ describe("fighter readouts", () => {
     expect(inspected).toMatchObject({ id: inHand.id, cost: inHand.cost, team: inHand.team, attributes: { attack: 7, defence: 7 } });
     expect(handPresentation({ id: "other", definitionId: "cryo-blast" }, "blue").attributes).toBeUndefined();
   });
+});
+it.each([
+  ["core-001", "standard", true],
+  ["core-011", "elite", true],
+  ["core-028", "arena", false],
+  ["core-025", "special", false],
+] as const)("assigns %s its printed treatment and appropriate crests", (id, treatment, hasAttributes) => {
+  const presented = handPresentation({ id: "card", definitionId: id }, "blue");
+  expect(cardTreatment(presented)).toBe(treatment);
+  expect(Boolean(presented.attributes)).toBe(hasAttributes);
+  expect(cardTreatment(handPresentation({ id: "card", definitionId: id }, "red"))).toBe(treatment);
 });

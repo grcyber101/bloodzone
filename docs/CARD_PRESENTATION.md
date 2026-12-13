@@ -4,19 +4,19 @@
 
 Cards in hand use printed attributes. Deployed inspections use the effective attributes and effects from the current or projected board. The arena follows each playback event and continues to animate remaining Defence. The visual inspection supplement appears only for battlefield context. It shows relevant availability, maximum Defence after damage, active effects and their sources, and modifier arithmetic. The accessible inspection keeps the full card text available to screen readers, with a separate close button and a scrollable context area when needed.
 
-Draft Night renders offers and enlarged hand previews with the same PixiJS full-card template and printed card presentation. Draft Player Cards show their Elite or Standard classification. The enlarged face floats above the hand, with card details available to screen readers. A single on-demand renderer caches card images while the screen is open.
+Draft Night renders offers and enlarged hand previews with the same PixiJS full-card template and printed card presentation used by Collection, Professional Teams, the team editor and pack receipts. Player Cards show their Elite or Standard classification. Card details remain available to screen readers. Each screen releases its on-demand renderer on exit. Successful printed faces are cached by card definition for the session.
 
 Compact fighters use simplified, high-contrast Attack and Defence shields with live numerals. Status and availability marks sit inside the tile footprint, and the damage forecast looks for open space beside its target before using an edge of the board.
 
 ## Replacing graphical assets
 
-The chrome, nameplate, rules panel, square frame, card back and five crest backgrounds are separate SVG files in [public/assets/cards](../public/assets/cards). Keep each asset's viewBox and transparency when replacing it. The four attribute crests follow the same tall, pointed shield profile traced from the concept. Their bright rims and etched textures are part of the SVG, with a dark area below each symbol for the live number.
+The current [CA.7 assets](../public/assets/ca7) include four 240×342 card overlays, a compact frame, five crest SVGs and the master wordmark and card back in WebP. Standard uses red, Elite gold with a star, Arena cyan and Special magenta. The overlays use cut corners, ink hatching and halftone. Keep the 208×160 opening at (16, 32) transparent and preserve the crest number wells. Names, cost, category, abilities and statistics remain live. Arena and Special cards use their rules area without Player attribute crests.
 
 Follow the [Character Bible](../design/CHARACTER_BIBLE.md) and the [CA.7 Creative Bible](../design/CREATIVE_BIBLE_CA7.md#brand-and-shared-ui) for new creative work. The shipped card system uses a full 208×160 window and a square crop that preserves the defining gesture at tile size. Existing square prototype images retain their original upward-biased crop.
 
-VIPER uses the [approved painting](../design/references/viper.png) encoded at 1040×800 in `public/assets/branding/core-011.webp`. The shared Pixi loader displays the complete painting on full cards and uses the upper-left 72% of the image height as a square subtexture on the battlefield. Both share the same source. Draft Night overrides only the other four provisional Elites. The illustration depicts Shield in action. Current protection still comes from authoritative status data.
+VIPER uses the [approved painting](../design/references/viper.png) encoded at 1040×800 in `public/assets/branding/core-011.webp`. The shared Pixi loader displays the complete painting on full cards and uses the upper-left 72% of the image height as a square subtexture on the battlefield. Each of the other four Elite Players uses its existing illustration in all contexts. The illustration depicts Shield in action. Current protection still comes from authoritative status data.
 
-## Gunner reference
+## Historical Gunner reference
 
 The reference guides the scratched chrome surround, red hazard bands, overlapping cyan cost crest, portrait framing, illustrated ability rows and Attack–Movement–Range–Defence order. Crossed blades, double chevrons, a crosshair and a shield identify the four attributes. Accessible inspection still names the attributes. The implementation uses a slightly narrower card to fit the existing fan. Neon highlights stay within the card. The concept's values are illustrative. Gunner displays the values for the current deck and board, including the printed 4 Attack. The four portraits are placeholders. Arena and Special cards use equipment emblems and category accents.
 

@@ -29,7 +29,7 @@
   pointer-events: none;
 }
 .road-mast .channel-title { width: 73%; }
-.road-mast .channel-title img { width: 83%; left: -1%; top: -10cqw; }
+.road-mast .channel-title img { width: 83%; left: -1%; top: -1cqw; }
 .road-mast .channel-title h1 span { font-size: 13cqw; left: 3%; top: 20cqw; }
 .road-mast.draft-mast button { top: 46px; }
 .road-channel .draft-night.draft-series,

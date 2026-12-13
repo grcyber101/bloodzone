@@ -3,7 +3,7 @@ import { ownedQuantity, ownsLegalRoster, type CardCollection } from "../../engin
 import { CORE_DECK_SIZE, CORE_SET, coreCardDefinition, validateCoreDeck, type CoreCard } from "../../engine/coreSet";
 import type { ProfessionalTeam } from "../../engine/professionalTeam";
 import { CardInspectionDialog } from "../draft/CardInspectionDialog";
-import { draftCardType, useDraftCardArt } from "../draft/DraftCard";
+import { DraftCardFace, draftCardType, useDraftCardArt } from "../draft/DraftCard";
 import { FranchiseFrame, FranchisePlate } from "./FranchiseIdentity";
 import "./teamEditor.css";
 
@@ -24,7 +24,7 @@ export function TeamEditor({ team, collection, arenaIssue, onSave, onCancel, onM
   const confirmation = useRef<HTMLDialogElement>(null);
   const [exit, setExit] = useState<"gallery" | "menu">();
   const [failed, setFailed] = useState(false);
-  const art = useDraftCardArt(!!card, true);
+  const art = useDraftCardArt(true);
   const dirty = roster.length !== original.roster.length || roster.some((id, index) => id !== original.roster[index]);
   const stale = team !== original;
   const validation = validateCoreDeck(roster);
@@ -60,7 +60,9 @@ export function TeamEditor({ team, collection, arenaIssue, onSave, onCancel, onM
         {roster.map((id, index) => {
           const slot = coreCardDefinition(id)!;
           return <li key={`${id}-${index}`}>
-            <button type="button" aria-label={`Inspect roster card ${index + 1}, ${slot.name}`} onClick={() => setCard(slot)}>{slot.name}</button>
+            <button type="button" aria-label={`Inspect roster card ${index + 1}, ${slot.name}`} onClick={() => setCard(slot)}>
+              <DraftCardFace card={slot} art={art} /><span>{slot.name}</span>
+            </button>
             <button type="button" aria-label={`Remove ${slot.name} from slot ${index + 1}`} onClick={() => {
               setRoster((current) => current.filter((_, slotIndex) => slotIndex !== index));
               setFailed(false);
@@ -96,7 +98,8 @@ export function TeamEditor({ team, collection, arenaIssue, onSave, onCancel, onM
           const limit = slot.category === "Player" && slot.classification === "Elite" ? Math.min(owned, 1) : owned;
           return <li key={slot.id}>
             <button type="button" aria-label={`Inspect owned ${slot.name}`} onClick={() => setCard(slot)}>
-              {slot.name}<small>{draftCardType(slot)} · {owned} owned · {used} used</small>
+              <DraftCardFace card={slot} art={art} />
+              <span>{slot.name}<small>{draftCardType(slot)} · {owned} owned · {used} used</small></span>
             </button>
             <button type="button" disabled={roster.length >= CORE_DECK_SIZE || used >= limit} aria-label={`Add ${slot.name}`}
               onClick={() => {
@@ -112,7 +115,7 @@ export function TeamEditor({ team, collection, arenaIssue, onSave, onCancel, onM
       onClose={() => setExit(undefined)}>
       <p>Discard your unsaved roster changes?</p>
       <button type="button" autoFocus onClick={() => confirmation.current?.close()}>Keep Editing</button>
-      <button type="button" onClick={exit === "menu" ? onMenu : onCancel}>Discard Changes</button>
+      <button type="button" data-tone="danger" onClick={exit === "menu" ? onMenu : onCancel}>Discard Changes</button>
     </dialog>}
     {card && <CardInspectionDialog card={card} art={art} onClose={() => setCard(undefined)} />}
   </FranchiseFrame>;

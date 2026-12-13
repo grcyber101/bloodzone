@@ -1,3 +1,4 @@
+import { brandLogo } from "../brand";
 import "./liveArenaHud.css";
 import type { Battle, MatchWinner, Player } from "../../engine/types";
 
@@ -79,7 +80,7 @@ export function MatchScoreboard({ cyan, magenta, phase, winner, openingHandover,
     <h1 className="match-scoreboard" aria-label={`Fighters on the board. Cyan ${cyan}, Magenta ${magenta}.`}>
       <ScoreTeam team="blue" count={cyan} warnLastFighter={warnLastFighter} winner={winner} knockout={knockoutTeams?.includes("blue")} />
       <span className="score-divider" aria-hidden="true">
-        <img src={`${import.meta.env.BASE_URL}assets/branding/bloodzone-logo.png`} alt="" />
+        <img src={brandLogo} alt="" />
       </span>
       <ScoreTeam team="red" count={magenta} warnLastFighter={warnLastFighter} winner={winner} knockout={knockoutTeams?.includes("red")} />
     </h1>

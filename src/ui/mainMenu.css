@@ -106,7 +106,7 @@
 .channel-title h1 { margin: 0; height: 37cqw; position: relative; }
 .channel-title img {
   position: absolute;
-  top: -11cqw;
+  top: 0;
   width: 84%;
   height: auto;
   left: 1%;

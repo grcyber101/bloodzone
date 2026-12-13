@@ -53,7 +53,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
   const blocked = notice === "corrupt" || notice === "incompatible";
   const channel = !overview && !blocked;
   const road = !!overview && overview.status !== "qualified" && !blocked;
-  const art = useDraftCardArt(!!draft || channel, channel || road);
+  const art = useDraftCardArt(!!draft || channel);
   const finishDesk = useCallback(() => {
     session.start();
     setDesk(null);

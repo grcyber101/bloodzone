@@ -1,15 +1,16 @@
 import { Assets, Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js";
 import type { CardDefinitionId, CardInstance, Player, PrototypeUnitKind, Unit } from "../../engine/types";
 import { color, insignia, label, plate, teamColor } from "./art";
-import { cardSize, handPresentation, portraitBounds, statOrder, type CardPresentation, type Crest } from "./cardPresentation";
+import { cardSize, cardTreatment, handPresentation, portraitBounds, statOrder, type CardPresentation, type Crest } from "./cardPresentation";
 import type { FighterReadout } from "./fighterReadout";
 import { cardFace, cardHandScale } from "./layout";
 import { mechanicIcons } from "./mechanicIcons";
 
-const panels = ["fighter-frame", "nameplate", "ability-panel", "compact-frame", "card-back",
+const panels = ["frame-standard", "frame-elite", "frame-arena", "frame-special", "compact-frame", "card-back",
   "crest-cost", "crest-attack", "crest-movement", "crest-range", "crest-defence"] as const;
 type Panel = typeof panels[number];
 const assetUrl = (name: string) => `${import.meta.env.BASE_URL}assets/cards/${name}`;
+const treatmentUrl = (name: Panel) => `${import.meta.env.BASE_URL}assets/ca7/${name}.${name === "card-back" ? "webp" : "svg"}`;
 let assetCache: Promise<CardTextures> | undefined;
 
 interface CardTextures {
@@ -21,7 +22,7 @@ const broadcastPlayers = ["core-011", "core-012", "core-013", "core-014", "core-
 
 async function loadPortrait(kind: PrototypeUnitKind | typeof broadcastPlayers[number]) {
   if (kind.startsWith("core-")) {
-    const full = await Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/branding/core-011.webp`);
+    const full = await Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/branding/${kind}.webp`);
     // The approved 13:10 painting already fits the full window. Keep her grin,
     // streaks and the arc of Shield together above the two battlefield crests.
     const side = Math.min(full.width, full.height) * (kind === "core-011" ? .72 : 1);
@@ -39,11 +40,12 @@ async function loadPortrait(kind: PrototypeUnitKind | typeof broadcastPlayers[nu
 export function loadCardTextures() {
   return assetCache ??= (async () => {
     const kinds = ["runner", "brawler", "gunner", "enforcer", ...broadcastPlayers] as const;
-    const [chrome, portraits] = await Promise.all([
-      Promise.all(panels.map(async (name) => [name, await Assets.load<Texture>(assetUrl(name + ".svg"))] as const)),
+    const [surfaces, portraits] = await Promise.all([
+      Promise.all(panels.map(async (name) => [name, await Assets.load<Texture>(treatmentUrl(name))] as const)),
       Promise.all(kinds.map(loadPortrait)),
+      document.fonts?.load('italic 900 25px "BloodzoneDisplay"').catch(() => undefined),
     ]);
-    return { panels: Object.fromEntries(chrome) as CardTextures["panels"],
+    return { panels: Object.fromEntries(surfaces) as CardTextures["panels"],
       portraits: Object.fromEntries(portraits) };
   })().catch((error: unknown) => {
     assetCache = undefined;
@@ -57,7 +59,7 @@ function sprite(texture: Texture, x: number, y: number, width: number, height: n
   return node;
 }
 
-const fighterRulesTop = 195;
+const rulesTop = 220;
 const fighterCrestTop = 266;
 const fighterCrestHeight = 68;
 
@@ -65,13 +67,13 @@ function crest(textures: CardTextures, kind: Crest, value: number, x: number, y:
   const node = new Container({ x, y });
   const backing = sprite(textures.panels[`crest-${kind}`], 0, 0, width, height);
   const cost = kind === "cost";
-  const numeralColor = cost ? 0xb7faff : 0xfff5e9;
+  const numeralColor = 0xf2e7ce;
   const number = label(String(value), 33, numeralColor, "900");
-  number.style.fontFamily = !cost ? "Arial Black, Impact, system-ui, sans-serif" : "Impact, Arial Narrow, system-ui, sans-serif";
+  number.style.fontFamily = "BloodzoneDisplay, Impact, Arial Narrow, sans-serif";
   if (!cost) number.style.fontStyle = "italic";
   number.style.stroke = { color: 0x0a0710, width: 1.5 };
   number.anchor.set(0.5);
-  number.position.set(width * 0.5, height * (cost ? 0.44 : 0.58));
+  number.position.set(width * 0.5, height * (cost ? 0.43 : 0.62));
   if (!cost) number.scale.x = Math.min(1, width * 0.69 / number.width);
   node.addChild(backing, number);
   if (cost) {
@@ -107,24 +109,25 @@ const escapeTags = (text: string) => text.replaceAll("<", "‹").replaceAll(">",
 
 function abilityArtwork(card: CardPresentation) {
   const { abilities } = card;
-  const top = card.attributes ? fighterRulesTop : 203;
+  const top = rulesTop;
   const body = new Container();
   if (!abilities.length) {
-    const rules = label(card.description, card.attributes ? 14 : 17, 0xece0e9, "600");
+    const rules = label(card.description, card.attributes ? 13 : 16, 0xf2e7ce, "600");
     rules.style.wordWrap = true;
     rules.style.wordWrapWidth = 194;
     rules.style.lineHeight = card.attributes ? 17 : 21;
-    rules.position.set(23, top + 9);
+    rules.position.set(22, top + 5);
+    if (card.attributes) rules.scale.set(Math.min(1, (fighterCrestTop - top - 7) / rules.height));
     body.addChild(rules);
     return body;
   }
-  const roomy = abilities.length <= 2;
-  const iconSize = roomy ? 25 : 12;
+  const roomy = abilities.length === 1;
+  const iconSize = roomy ? 24 : 13;
   const x = roomy ? 59 : 40;
   const graphics = new Graphics();
   body.addChild(graphics);
   const rows = abilities.map(({ kind, name, detail, suppressed }) => {
-    const tint = suppressed ? 0xa992ae : kind === "inspire" ? 0x9cff95 : kind === "aftershock" ? 0xffab68 : 0xff8eb4;
+    const tint = suppressed ? 0xa992ae : kind === "inspire" ? 0x9cff95 : kind === "aftershock" ? 0xffab68 : 0xffd766;
     const text = roomy
       ? `<ability>${escapeTags(name.toUpperCase())}</ability>${detail ? "\n" + escapeTags(detail) : ""}`
       : `<ability>${escapeTags(name)}</ability>${detail ? "  " + escapeTags(detail) : ""}`;
@@ -150,12 +153,11 @@ function abilityArtwork(card: CardPresentation) {
   return body;
 }
 
-export function fullCard(textures: CardTextures, card: CardPresentation, hint?: string, channel = false) {
+export function fullCard(textures: CardTextures, card: CardPresentation, hint?: string) {
   const { width, height } = cardSize;
   const node = new Container();
-  const rulesTop = card.attributes ? fighterRulesTop : 203;
-  const categoryTint = card.playerClass === "Elite" ? 0xffd78b
-    : card.category === "Arena" ? 0xffcb87 : card.category === "Special" ? 0xe3a8fc : teamColor[card.team];
+  const treatment = cardTreatment(card);
+  const categoryTint = { standard: 0xff6157, elite: 0xffd459, arena: 0x42e5e8, special: 0xff79c4 }[treatment];
   const shadow = plate(new Graphics(), 3, 5, width - 2, height - 1, 17).fill({ color: 0, alpha: 0.8 });
   node.addChild(shadow);
   const art = fighterArtwork(textures, card.id);
@@ -163,13 +165,14 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
   if (art) {
     node.addChild(sprite(art.full, x, y, artWidth, artHeight));
   } else {
-    const metal = new Graphics().rect(x, y, artWidth, artHeight).fill(0x211b27);
+    const metal = new Graphics().rect(x, y, artWidth, artHeight).fill(0x232022);
     for (let i = -120; i < artWidth; i += 12) metal.moveTo(x + i, y + artHeight).lineTo(x + i + 120, y)
-      .stroke({ color: categoryTint, width: 2, alpha: 0.12 });
-    metal.circle(120, 98, 49).fill(0x130d19).stroke({ color: categoryTint, width: 3 });
-    metal.circle(120, 98, 56).stroke({ color: categoryTint, width: 1, alpha: 0.52 });
+      .stroke({ color: categoryTint, width: 2, alpha: 0.22 });
+    metal.star(120, 109, 13, 77, 47, .2).fill({ color: categoryTint, alpha: .2 }).stroke({ color: categoryTint, width: 1.4, alpha: .62 });
+    metal.circle(120, 109, 45).fill(0x141210).stroke({ color: 0xf2e7ce, width: 2 });
+    metal.circle(120, 109, 50).stroke({ color: categoryTint, width: 1.4, alpha: 0.75 });
     const mark = insignia(new Graphics(), (card.playerClass && draftInsignia[card.id]) || card.id, categoryTint);
-    mark.position.set(120, 98);
+    mark.position.set(120, 109);
     mark.scale.set(2.6);
     const picture = new Container();
     picture.addChild(metal, mark);
@@ -177,51 +180,32 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
     node.addChild(picture, mask);
     picture.mask = mask;
   }
-  node.addChild(sprite(textures.panels["fighter-frame"], 0, 0, width, height),
-    sprite(textures.panels.nameplate, 8, rulesTop - 34, 224, 34),
-    sprite(textures.panels["ability-panel"], 15, rulesTop, 210, card.attributes ? fighterCrestTop - rulesTop + 3 : 111));
-  const rails = new Graphics().moveTo(18, 5).lineTo(222, 5).lineTo(233, 16)
-    .moveTo(7, 74).lineTo(7, 159).moveTo(233, 156).lineTo(233, 106)
-    .moveTo(22, 337).lineTo(218, 337).stroke({ color: categoryTint, width: 1.8, alpha: 0.86 });
-  node.addChild(rails);
-  if (channel) {
-    node.addChild(plate(new Graphics(), 4, 4, 232, 334, 16).stroke({ color: 0xff0baf, width: 5 })
-      .stroke({ color: 0xffd9fb, width: 1.5 }));
-    const ribbon = new Graphics().poly([9,192,26,161,231,159,215,190]).fill(0xff1298)
-      .stroke({ color: 0xffc9fc, width: 2 });
-    ribbon.y = rulesTop - fighterRulesTop;
-    ribbon.moveTo(21,187).lineTo(215,185).stroke({ color: 0xb4006c, width: 3 });
-    node.addChild(ribbon);
-  }
-  const title = label(card.name.toUpperCase(), 26, channel ? 0x110522 : 0xf0e7ee, "900");
-  title.style.fontFamily = "Impact, Arial Narrow, system-ui, sans-serif";
+  node.addChild(sprite(textures.panels[`frame-${treatment}`], 0, 0, width, height));
+  const title = label(card.name.toUpperCase(), 25, 0x141210, "900");
+  title.style.fontFamily = "BloodzoneDisplay, Impact, sans-serif";
   title.style.fontStyle = "italic";
-  title.style.letterSpacing = 1.4;
-  if (channel) {
-    title.style.fontFamily = "BloodzoneDisplay, Impact, sans-serif";
-    title.style.stroke = { color: 0xffa1e9, width: 1.2 };
-    title.scale.x = Math.min(1, 178 / title.width);
-  }
-  title.anchor.set(0.5);
-  title.position.set(width / 2, rulesTop - 18);
-  const code = label(shortNames[card.id] ?? card.name.slice(0, 4).toUpperCase(), 22, channel ? 0x110522 : 0xf0e7ee, "900");
-  code.anchor.set(0, 0.5);
-  code.position.set(17, rulesTop - 18);
+  title.style.letterSpacing = .65;
+  title.scale.x = Math.min(1, 177 / title.width);
+  title.anchor.set(.5);
+  title.position.set(width / 2, 205);
+  const code = label(shortNames[card.id] ?? card.name.slice(0, 4).toUpperCase(), 21, 0x141210, "900");
+  code.anchor.set(0, .5);
+  code.position.set(25, 205);
   code.visible = false;
-  node.addChild(title, code, crest(textures, "cost", card.cost, 1, 1, 62, 62).node);
-  if (channel && card.playerClass === "Elite") {
-    const star = new Graphics().star(210, 28, 5, 19, 9).fill(0xffe600).stroke({ color: 0x240025, width: 2 });
-    node.addChild(star);
-  } else {
-    const type = label((card.playerClass ? `${card.playerClass} Player` : card.category).toUpperCase(), 10, categoryTint, "900");
-    type.style.letterSpacing = 1.9;
-    type.anchor.set(1, 0);
-    type.position.set(216, 24);
-    const typeBacking = plate(new Graphics(), 216 - type.width - 7, 21, type.width + 13, 17, 4)
-      .fill({ color: 0x100b16, alpha: 0.9 }).stroke({ color: categoryTint, width: 0.9, alpha: 0.72 });
-    node.addChild(typeBacking, type);
-  }
-  node.addChild(abilityArtwork(card));
+  node.addChild(title, code, crest(textures, "cost", card.cost, 4, 4, 48, 59).node);
+
+  const type = label((card.playerClass ? `${card.playerClass} Player` : card.category).toUpperCase(), 12, 0xf2e7ce, "900");
+  type.style.fontFamily = "BloodzoneDisplay, Impact, sans-serif";
+  type.style.fontStyle = "italic";
+  type.style.letterSpacing = 1.1;
+  type.anchor.set(1, .5);
+  type.position.set(215, 21);
+  const typeBacking = new Graphics();
+  const edge = 215 - type.width - (treatment === "elite" ? 25 : 11);
+  typeBacking.poly([edge + 7, 11, 225, 11, 219, 30, edge, 30]).fill(0x141210)
+    .stroke({ color: categoryTint, width: 1.5 });
+  if (treatment === "elite") typeBacking.star(edge + 13, 21, 5, 6, 2.8).fill(categoryTint);
+  node.addChild(typeBacking, type, abilityArtwork(card));
   if (card.attributes) statOrder.forEach((stat, i) => {
     const badge = crest(textures, stat, card.attributes![stat], 7 + i * 57, fighterCrestTop, 55, fighterCrestHeight);
     const change = card.adjustments?.[stat];
@@ -244,7 +228,7 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
 }
 
 export function handCard(textures: CardTextures, instance: CardInstance, team: Player) {
-  const art = fullCard(textures, handPresentation(instance, team), undefined, true);
+  const art = fullCard(textures, handPresentation(instance, team));
   const node = new Container();
   art.node.position.set(cardFace.x, cardFace.y);
   art.node.scale.set(cardHandScale);
@@ -254,7 +238,7 @@ export function handCard(textures: CardTextures, instance: CardInstance, team: P
 
 export function opponentBack(textures: CardTextures, tint: number) {
   const node = new Container();
-  const back = sprite(textures.panels["card-back"], -25, -34, 50, 69);
+  const back = sprite(textures.panels["card-back"], -25, -35.625, 50, 71.25);
   const trim = plate(new Graphics(), -24, -33, 48, 67, 7).stroke({ color: tint, alpha: 0.7, width: 1.2 });
   node.addChild(back, trim);
   return node;
@@ -270,24 +254,24 @@ export function compactCard(textures: CardTextures, unit: Unit, readout?: Fighte
   const frame = sprite(textures.panels["compact-frame"], -22, -22, 44, 44);
   const outline = plate(new Graphics(), -20.5, -21, 41, 42, 5)
     .stroke({ color: teamColor[unit.player], width: 1.7 });
-  const defence = compactCrest(12, unit.defence, 0x9ccdfa, 0x385f8a, 0x101d30);
-  const attack = compactCrest(-12, readout?.attack ?? unit.attack, 0xff9398, 0x9a3947, 0x2a101b);
+  const defence = compactCrest(12, unit.defence, 0x93caff, 0x2f5582, 0x111a26);
+  const attack = compactCrest(-12, readout?.attack ?? unit.attack, 0xff6559, 0xa82728, 0x261413);
   node.addChild(ring, portrait, frame, outline, status, attack.node, defence.node, trim);
   return { node, ring, status, trim, attack: attack.number, defence: defence.number };
 }
 
 function compactCrest(x: number, value: number, edge: number, rim: number, well: number) {
   const node = new Container({ x, y: 12 });
-  const chrome = new Graphics().poly([0, -10.5, 10, -6.6, 8.2, 5, 0, 11, -8.2, 5, -10, -6.6])
+  const ink = new Graphics().poly([0, -10.5, 10, -6.6, 8.2, 5, 0, 11, -8.2, 5, -10, -6.6])
     .fill(rim).stroke({ color: 0x0a0810, width: 1.3 });
-  chrome.poly([0, -9.3, 8.7, -5.9, 7, 4.6, 0, 9.7, -7, 4.6, -8.7, -5.9])
+  ink.poly([0, -9.3, 8.7, -5.9, 7, 4.6, 0, 9.7, -7, 4.6, -8.7, -5.9])
     .fill(well).stroke({ color: edge, width: 1.1 });
   const number = label("", 18, 0xfff6e9, "900");
   number.anchor.set(0.5);
   number.y = -0.8;
-  number.style.fontFamily = "Impact, Arial Narrow, sans-serif";
+  number.style.fontFamily = "BloodzoneDisplay, Impact, Arial Narrow, sans-serif";
   updateCompactNumber(number, value);
-  node.addChild(chrome, number);
+  node.addChild(ink, number);
   return { node, number };
 }
 

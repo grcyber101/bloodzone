@@ -1,3 +1,4 @@
+import { brandLogo, brandLogoSize } from "./brand";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { playAIMatchTurn, playAISetup } from "../engine/ai";
 import type { AICoachProfile } from "../engine/aiCoach";
@@ -905,9 +906,9 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
               <div className="menu-brand">
                 <img
                   className="menu-logo"
-                  src={`${import.meta.env.BASE_URL}assets/bloodzone-logo.png`}
-                  width={1280}
-                  height={427}
+                  src={pixi ? brandLogo : `${import.meta.env.BASE_URL}assets/bloodzone-logo.png`}
+                  width={pixi ? brandLogoSize.width : 1280}
+                  height={pixi ? brandLogoSize.height : 427}
                   alt="BLOODZONE. PRIME TIME. NO MERCY."
                 />
               </div>
