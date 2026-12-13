@@ -7,7 +7,7 @@ import "../teams/franchise.css";
 import "./exhibition.css";
 import type { ExhibitionSession } from "./exhibitionSession";
 
-export function Exhibition({ session, match, notice, teams, rosterIssues, getPlayableTeam, onEnter, onMenu, onPacks, preferredTeamId, rewards = emptyExhibitionRewards, rewardEligible = false }: {
+export function Exhibition({ session, match, notice, teams, rosterIssues, getPlayableTeam, onEnter, onMenu, onTeams, onPacks, preferredTeamId, rewards = emptyExhibitionRewards, rewardEligible = false }: {
   session: ExhibitionSession;
   match: ExhibitionMatch | null;
   notice: ReturnType<ExhibitionSession["getSnapshot"]>["notice"];
@@ -16,12 +16,13 @@ export function Exhibition({ session, match, notice, teams, rosterIssues, getPla
   getPlayableTeam: (id: string) => ProfessionalTeam | undefined;
   onEnter: (match: ExhibitionMatch) => void;
   onMenu: () => void;
+  onTeams?: () => void;
   onPacks?: () => void;
   preferredTeamId?: string;
   rewards?: ExhibitionRewards;
   rewardEligible?: boolean;
 }) {
-  const [teamId, setTeamId] = useState(match?.teamId ?? preferredTeamId ?? teams.at(-1)?.id);
+  const teamId = preferredTeamId ?? teams.at(-1)?.id;
   const [difficulty, setDifficulty] = useState<ExhibitionDifficulty>(match?.difficulty ?? "Normal");
   const [confirming, setConfirming] = useState(false);
   const team = teams.find(({ id }) => id === (match?.teamId ?? teamId));
@@ -50,23 +51,25 @@ export function Exhibition({ session, match, notice, teams, rosterIssues, getPla
     if (!match || !winner || session.close(match.id, true)) onMenu();
   }
 
-  return <FranchiseFrame title="Exhibition" onMenu={onMenu}>
+  return <FranchiseFrame title="Play Match" onMenu={onMenu}>
     {notice && <p className="exhibition-notice" role="alert">{
-      notice === "unavailable" ? "Exhibition could not access local storage. Try again when storage is available."
-        : notice === "changed" ? "Another tab changed the Exhibition save. Reload it to continue."
-        : "This Exhibition save could not be restored."
+      notice === "unavailable" ? "Could not access local storage. Try again when storage is available."
+        : notice === "changed" ? "Another tab changed the match save. Reload it to continue."
+        : "This match save could not be restored."
     }</p>}
     {(notice === "changed" || notice === "unavailable") && <button type="button" onClick={() => {
       session.open();
       setConfirming(false);
     }}>Reload save</button>}
-    {team && <FranchisePlate identity={team} tagline={match ? `${match.difficulty} · Exhibition` : "Professional team"} />}
-    {(blockedRoster || changedRoster) && <p role="status">Review this team’s active roster in Professional Teams before starting a new match.</p>}
+    {match && preferredTeamId && match.teamId !== preferredTeamId &&
+      <p role="status">Finish the previous match or resolve its result before playing with another team.</p>}
+    {team && <FranchisePlate identity={team} tagline={match ? `${match.difficulty} · Match` : "Professional team"} />}
+    {(blockedRoster || changedRoster) && <p role="status">Review this team’s active roster in My Teams before starting a new match.</p>}
     <div className="exhibition-options">
       <p className="exhibition-notice">
         Core Pack progress {rewards.progress}/{EXHIBITION_REWARD.victoriesPerPack} · {remaining} {remaining === 1 ? "victory" : "victories"} to go
       </p>
-      {unreadable ? <button type="button" onClick={() => setConfirming(true)}>Clear unreadable Exhibition save</button>
+      {unreadable ? <button type="button" onClick={() => setConfirming(true)}>Clear unreadable match save</button>
         : match && winner ? <>
           <h2>{exhibitionResult(winner)}</h2>
           {reward ? <p className="exhibition-notice" role="status">
@@ -81,7 +84,9 @@ export function Exhibition({ session, match, notice, teams, rosterIssues, getPla
             if (session.close(match.id, true)) onPacks();
           }}>View Card Packs</button>}
           <button type="button" disabled={pendingReward || !ownsTeam || blockedRoster} onClick={() => play(match.teamId, match.id)}>Play Again</button>
-          <button type="button" disabled={pendingReward} onClick={() => session.close(match.id, true)}>Change Team</button>
+          {onTeams && <button type="button" disabled={pendingReward} onClick={() => {
+            if (session.close(match.id, true)) onTeams();
+          }}>My Teams</button>}
           <button type="button" disabled={pendingReward} onClick={leave}>Main Menu</button>
         </> : match ? <>
           {!ownsTeam && <p role="status">The registered team for this match is unavailable.</p>}
@@ -89,10 +94,7 @@ export function Exhibition({ session, match, notice, teams, rosterIssues, getPla
           <button type="button" onClick={() => setConfirming(true)}>Abandon Match</button>
           <button type="button" onClick={leave}>Main Menu</button>
         </> : <>
-          {!teams.length && <p>Register a professional team to start an Exhibition match.</p>}
-          <label>Team<select value={team?.id ?? ""} onChange={(event) => { setTeamId(event.target.value); setChangedRoster(false); }}>
-            {teams.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-          </select></label>
+          {!team && <p>Register a team to play a match.</p>}
           <label>Difficulty<select value={difficulty} onChange={(event) => {
             const selected = exhibitionDifficulties.find((option) => option === event.target.value);
             if (selected) setDifficulty(selected);
@@ -102,8 +104,9 @@ export function Exhibition({ session, match, notice, teams, rosterIssues, getPla
           <button type="button" disabled={!team || blockedRoster} onClick={() => team && play(team.id)}>Start Match</button>
         </>}
     </div>
-    {confirming && <div className="exhibition-confirm" role="group" aria-label="Confirm Exhibition removal">
-      <p>{unreadable ? "Clear this Exhibition save?" : "Abandon this match? Its progress will be lost."}</p>
+    {onTeams && !winner && !confirming && <button type="button" onClick={onTeams}>My Teams</button>}
+    {confirming && <div className="exhibition-confirm" role="group" aria-label="Confirm match removal">
+      <p>{unreadable ? "Clear this match save?" : "Abandon this match? Its progress will be lost."}</p>
       <button type="button" autoFocus onClick={() => setConfirming(false)}>Cancel</button>
       <button type="button" onClick={() => {
         const closed = unreadable ? session.resetUnreadable() : match && session.close(match.id, false);

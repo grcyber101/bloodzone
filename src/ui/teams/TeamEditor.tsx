@@ -51,8 +51,8 @@ export function TeamEditor({ team, collection, arenaIssue, onSave, onCancel, onM
 
   return <FranchiseFrame title="Edit Team" onMenu={() => leave("menu")}>
     <FranchisePlate identity={team} tagline="Professional team" />
-    {stale && <p role="alert">The saved team changed. Return to Professional Teams and reopen the editor.</p>}
-    {arenaIssue && <p role="alert">Resolve the saved arena in Team Draft before editing this roster.</p>}
+    {stale && <p role="alert">The saved team changed. Return to My Teams and reopen the editor.</p>}
+    {arenaIssue && <p role="alert">Resolve the saved arena in Qualifying before editing this roster.</p>}
     {failed && !stale && !arenaIssue && <p role="alert">The roster could not be saved. Your previous roster is intact. Try again.</p>}
     <section className="roster-section" aria-labelledby="edit-roster-heading">
       <h2 id="edit-roster-heading">Roster <span aria-live="polite">{roster.length}/{CORE_DECK_SIZE}</span></h2>
@@ -71,7 +71,7 @@ export function TeamEditor({ team, collection, arenaIssue, onSave, onCancel, onM
         })}
       </ol>
       <div aria-live="polite" className="roster-validation">
-        {legal ? <p>Roster meets deck and ownership rules.</p> :
+        {legal ? <p>Roster meets all card and ownership rules.</p> :
           <ul>
             {!validation.valid && validation.issues.some(({ kind }) => kind === "wrong-size") && <li>Include exactly ten cards.</li>}
             {!validation.valid && validation.issues.some(({ kind }) => kind === "no-player") && <li>Include at least one Player Card.</li>}

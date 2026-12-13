@@ -2,13 +2,13 @@
 
 Open **Card Packs** from the main menu. The Core Pack draws five cards independently and uniformly from the active Core Set, with replacement. Duplicate copies, including Elites, add to the shared collection. Pack size and distribution are provisional.
 
-New Coaches and older saves start with no unopened packs. [Exhibition victories](EXHIBITION_REWARDS.md) award Core Packs. In `?dev=progression`, choose Fresh Coach for empty inventory, One unopened Core Pack, Multiple unopened Core Packs, Professional teams with unopened Core Packs, or Unacknowledged Core Pack. **Add Test Pack** on the empty or inventory screen awards one pack within the isolated playtest save.
+New Coaches and older saves start with no unopened packs. [Wins with registered teams](EXHIBITION_REWARDS.md) award Core Packs. In `?dev=progression`, choose Fresh Coach for empty inventory, One unopened Core Pack, Multiple unopened Core Packs, Professional teams with unopened Core Packs, or Unacknowledged Core Pack. **Add Test Pack** on the empty or inventory screen awards one pack within the isolated playtest save.
 
 ## Opening and recovery
 
 Opening checks the displayed inventory against the current Coach session. The save adapter also checks the stored record before writing. One write consumes a pack, adds all five cards through `acquireCards`, and stores the exact receipt. A failed write leaves ownership and inventory intact and displays no cards. The running session retains the attempted draw for retry. A reload before a successful write restores the last durable inventory. A reload after a successful write restores the exact receipt.
 
-The receipt blocks ordinary opening until acknowledged. **Open Another Pack** acknowledges the receipt and writes the next opening together. **View Card Collection** and **Main Menu** acknowledge the receipt and navigate. The header **Menu** keeps the receipt available. Acknowledgement changes only the receipt. The inspected card uses the shared card viewer.
+The receipt blocks ordinary opening until acknowledged. **Open Another Pack** acknowledges the receipt and writes the next opening together. **My Collection** and **Main Menu** acknowledge the receipt and navigate. The header **Menu** keeps the receipt available. Acknowledgement changes only the receipt. The inspected card uses the shared card viewer.
 
 ## Storage
 

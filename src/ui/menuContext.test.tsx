@@ -10,8 +10,12 @@ const noExhibition = { match: null, rewardEligible: false };
 describe("main menu context", () => {
   it("guides a new Coach and identifies draft, qualification and pack receipts", () => {
     expect(homeContext(emptySeriesSave, noExhibition)).toMatchObject({
-      draft: "Start here · Draft ten cards", exhibitionAvailable: false,
+      draftLabel: "Draft New Team", draft: "Start here · Draft ten cards", exhibitionAvailable: false,
     });
+    for (const fixture of ["partial", "midway", "qualified", "registration"] as const) {
+      expect(homeContext(buildProgressionFixture(fixture), noExhibition).draftLabel).toBe("Continue Draft");
+    }
+    expect(homeContext(buildProgressionFixture("severalTeams"), noExhibition).draftLabel).toBe("Draft New Team");
     expect(homeContext(buildProgressionFixture("partial"), noExhibition).draft).toMatch(/\d+\/10 drafted/);
     expect(homeContext(buildProgressionFixture("qualified"), noExhibition).draft).toBe("Register your team");
     expect(homeContext(buildProgressionFixture("pendingPackReceipt"), noExhibition).packs).toBe("Opening result ready");
@@ -32,7 +36,7 @@ describe("main menu context", () => {
 it("describes the Core Set and production progression in the shared rules guide", () => {
   const page = renderToStaticMarkup(<HowToPlay />);
   for (const label of ["Player Cards", "Arena Cards", "Special Cards", "Shield", "Cover", "Inspire", "Enrage", "Rally",
-    "Cryo Blast", "Win 10 matches before 3 defeats", "Every 3 Exhibition wins earn a Core Pack"]) {
+    "Cryo Blast", "Win 10 matches before 3 defeats", "Every 3 wins with registered teams earn a Core Pack"]) {
     expect(page).toContain(label);
   }
 });

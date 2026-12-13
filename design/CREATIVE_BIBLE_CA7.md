@@ -32,21 +32,29 @@ Use the jagged red-to-yellow BLOODZONE lettering alone, with a rough ivory outli
 
 One shared card system across hand, inspection, gallery, editor and arena. Full character poses, action shots and scenes are preferred; closeups only when meaningful. Each card a window into the universe. Same illustration across contexts, intentional compact crop, generous art area, printed Attack/Movement/Range/Defence and accurate live values. Standard and Elite receive equal artistic care. Existing art and mockup statistics are provisional. Hold to inspect, slide to browse, release to dismiss where applicable; preserve existing gesture semantics and accessibility. Individual card redesign and balance belong to Stage 3.
 
+## Approved navigation and terminology
+
+The four primary destinations, in order, are **Draft New Team** (or **Continue Draft**), **My Teams**, **My Collection** and **Card Packs**. Keep How to Play and Settings accessible. My Teams unlocks on registration. Preserve access to pending results and save recovery.
+
+**Qualifying** covers both the ten-card draft and the matches that follow. Keep this heading across both locations. Distinguish picks from match progress beneath it. Ten wins before three defeats earn **Qualified!** and permanent ownership of the ten cards. Draws are neutral. Continue Draft resumes unfinished progress, including registration.
+
+A **roster** is one team's ten cards. The **collection** is the Coach's shared supply. In My Teams, select a team and choose **Play Match** or **Edit Team**. Keep internal names such as Exhibition, Qualifying draft and matches out of player-facing navigation and copy.
+
 ## Screen contracts
 - Main Menu: asymmetric underground composition, large rotating character showcase left, navigation right, existing destinations, settings/help. No invented currency, levels or schedules.
-- Draft Night: industrial backstage, four offers in 2×2, ten-pick progress, shared fanned inspectable hand, direct selection, selected card animates into hand; occasional Max/Nikki. No redundant Draft button.
-- Draft Series: arena exterior, Road to Prime Time, ten victory and three defeat indicators, shared inspectable fanned hand, Next Match and secondary Disband. Preserve existing qualification logic.
+- Qualifying (draft): industrial backstage, four offers in 2×2, ten-pick progress, shared fanned inspectable hand, direct selection, selected card animates into hand; occasional Max/Nikki. No redundant Draft button.
+- Qualifying (matches): arena exterior, Road to Prime Time, ten victory and three defeat indicators, shared inspectable fanned hand, Next Match and secondary Disband. Preserve existing qualification logic.
 - Live Arena: approved 7×7 tactical grid with square, full-width tiles where height permits, overhead compact cards, restrained industrial grandstands, clear tiles, live active-player scoreboard, existing gestures and contextual Confirm/End Turn. No oversized logo or miniatures. Stats and status readable at a glance. Existing 8×12 match checkpoints retain their saved geometry.
 - Results: stay in live arena, animate final scoreboard, hand-inked Victory/Defeat (and existing Draw outcome), crowd, lighting, sound, relevant progression and continue. Brief/skippable. No character montage.
-- Qualification: animated trophy, YOU’VE GONE PRO!, pyrotechnics and musical sting, then existing team registration with live name/colour/emblem preview.
-- Professional Teams: identity banner, founding record, Play Exhibition, active roster 2×5 shared cards, Edit Team and existing navigation.
-- Exhibition: team identity, Core Pack progress, team selector, Easy/Normal/Hard, Enter Arena, industrial entrance. No character montage.
-- Collection: two-column scrollable card gallery, compact ownership badges, actual counts and filters, Professional Teams shortcut. No redundant panels or invented pagination.
+- Qualification: animated trophy, Qualified!, pyrotechnics and musical sting, then existing team registration with live name/colour/emblem preview.
+- My Teams: team selector, identity banner, qualifying record, Play Match, active roster 2×5 shared cards, Edit Team and existing navigation.
+- Play Match: selected team identity, Core Pack progress, Easy/Normal/Hard, Enter Arena, industrial entrance. No character montage.
+- My Collection: two-column scrollable card gallery, compact ownership badges, actual counts and filters, My Teams shortcut. No redundant panels or invented pagination.
 - Team Editor: identity banner, 2×5 roster, scrollable owned gallery, filters, available/used quantities, validation, persistent Cancel/Save. Preserve ownership and legality rules.
-- Card Packs: independent crimped foil pack, actual unopened count and five cards per pack, Open Pack/View Collection, dev-only Test Pack. Tactile tear, individual reveals, stronger Elite flourish, reveal all, inspectable cards. Preserve durable reward/opening logic.
+- Card Packs: independent crimped foil pack, actual unopened count and five cards per pack, Open Pack/My Collection, dev-only Test Pack. Tactile tear, individual reveals, stronger Elite flourish, reveal all, inspectable cards. Preserve durable reward/opening logic.
 
 ## Motion and environment
-Independent layers: distant environment, architecture, moving objects, foreground atmosphere, interactive interface. Passing spacecraft, machinery, reactive crowds, advertisements, alien humour and occasional irregular events. No full-screen AI mockups as runtime graphics; no particles over static artwork as the sole animation strategy. Main menu character and environment move independently. Draft backstage machinery; series arriving crowds; arena reactive spectators; exhibition mechanical doors; collection/editor restrained. Quiet moments give spectacle impact.
+Independent layers: distant environment, architecture, moving objects, foreground atmosphere, interactive interface. Passing spacecraft, machinery, reactive crowds, advertisements, alien humour and occasional irregular events. No full-screen AI mockups as runtime graphics; no particles over static artwork as the sole animation strategy. Main menu character and environment move independently. Draft backstage machinery; series arriving crowds; arena reactive spectators; match entrance mechanical doors; collection/editor restrained. Quiet moments give spectacle impact.
 
 Comic action: anticipation, attack, impact, resolution; recoil, projectile, ink burst, readable damage and state changes. Tactile cards, mechanical buttons, panel wipes, ink strokes and halftone transitions. Starting timing targets (ms): press 80–120, inspect 120–180, movement/tile 80–100, attack 350–550, ability 400–800, KO 500–700, transition 250–400; result 1–2s, qualification 3–5s skippable. Tune on mobile; no gameplay delay or state changes caused by effects. Preserve fast playback and reduced motion.
 
@@ -68,10 +76,10 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7B | Shared UI, branding and card presentation | Implemented, awaiting playtest |
 | CA.7B.5 | Battlefield readability, responsive sizing and isolated Match Lab board experiments | Complete. Owner approved 7×7 as the standard |
 | CA.7C | Main Menu | Formally accepted by the project owner |
-| CA.7D | Draft Night and Draft Series | Implemented, awaiting owner playtesting |
+| CA.7D | Qualifying draft and matches | Implemented, awaiting owner playtesting |
 | CA.7E | Live Arena and combat presentation | Planned |
 | CA.7F | Results and qualification | Planned |
-| CA.7G | Professional Teams, Exhibition, Collection and Team Editor | Planned |
+| CA.7G | My Teams, Play Match, My Collection and Team Editor | Planned |
 | CA.7H | Card Packs and opening | Planned |
 | CA.7I | Audio and music | Planned |
 | CA.7J | Cohesion, performance and regression checks | Planned |

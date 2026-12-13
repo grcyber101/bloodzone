@@ -1,6 +1,6 @@
 # BLOODZONE Draft Series
 
-Team Draft is free PvE with unlimited attempts and one active series per local Coach. The tenth pick starts the series and locks the ten cards in order. Teams remain unnamed through the series. Ten victories earn professional registration. Three defeats disband the team. Draws are recorded without affecting either threshold. Voluntary disbandment records no defeat and awards nothing.
+**Qualifying** includes the initial draft and subsequent matches. Choose **Draft New Team** to begin or **Continue Draft** to resume. It is free PvE with unlimited attempts and one active series per local Coach. The tenth pick starts the series and locks the ten cards in order. Teams remain unnamed through the series. Ten victories earn professional registration. Three defeats disband the team. Draws are recorded without affecting either threshold. Voluntary disbandment records no defeat and awards nothing.
 
 ## Lifecycle
 
@@ -20,7 +20,7 @@ Corrupt series records require explicit replacement. An incompatible version is 
 
 The arena checkpoints resolved human commands, whole AI turns and the opening reveal before playback starts. It keeps gestures, animation frames and unconfirmed tactical plans in memory. The engine selects the first Coach at reveal, and the checkpoint preserves that choice. Reloading during playback opens the committed board. An AI turn runs again only if the restored checkpoint still requires one. Each write checks the series and match IDs and the expected prior board. New matches use 7×7. Existing 8×12 checkpoints keep their original geometry until the match ends.
 
-Completion atomically records the outcome, clears the arena checkpoint and saves the result's history ID. **Series Result** leaves the live arena for the same receipt view that a reload opens. That view highlights the latest victory or defeat lamp and keeps the receipt until **Continue to Draft Series** or successful professional registration. Draws have their own tally. Qualification offers a special, skippable studio segment and **Register Team**. The elimination result precedes the option to start a new draft. Studio segments and entrance animations are temporary presentation state.
+Completion atomically records the outcome, clears the arena checkpoint and saves the result's history ID. **Qualifying Result** leaves the live arena for the same receipt view that a reload opens. That view highlights the latest victory or defeat lamp and keeps the receipt until **Continue** or successful professional registration. Draws have their own tally. **Qualified!** offers a special, skippable studio segment and **Register Team**. The elimination result precedes the option to start a new draft. Studio segments and entrance animations are temporary presentation state.
 
 ## Professional teams
 

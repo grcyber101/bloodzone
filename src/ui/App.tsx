@@ -68,7 +68,7 @@ export type ManagedArenaContext = {
   checkpoint: (previous: Battle, next: Battle) => boolean;
   onExit: () => void;
   onResult: () => void;
-  resultLabel: "Series Result" | "Match Result";
+  resultLabel: "Qualifying Result" | "Match Result";
 };
 
 export default function App({ managed }: { managed?: ManagedArenaContext }) {

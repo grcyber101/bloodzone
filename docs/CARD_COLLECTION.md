@@ -1,6 +1,6 @@
 # Card Collection
 
-Card Collection is available from the main menu. The browser shows the active Core Set, owned quantities, and total and unique counts. Card type and ownership filters can be combined. The full-card inspection is shared with the professional team gallery.
+**My Collection** is available from the main menu. The browser shows the active Core Set, owned quantities, and total and unique counts. Card type and ownership filters can be combined. The full-card inspection is shared with the professional team gallery.
 
 A new Coach owns zero cards. Draft picks are temporary until the tenth Draft Series victory. That victory commits the qualification, result receipt and all ten card copies in the same save. Losses and voluntary disbandment award nothing. Registration and acknowledging a result preserve the existing balance.
 

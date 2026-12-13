@@ -262,7 +262,7 @@
 }
 .main-menu-modes .primary {
   min-height: max(50px,8.3cqh); margin-left: -7%; color: #0c060f;
-  font-size: min(8cqw,4.3cqh);
+  font-size: min(6.2cqw,3.5cqh);
 }
 .primary::after { background: radial-gradient(#b63e002e .7px, transparent 1px) 0 0 / 3px 3px, linear-gradient(155deg,#ffed40,#ffbb00); box-shadow: inset 0 0 0 2px #fff545; }
 .primary span { text-shadow: none; }
@@ -270,7 +270,6 @@
 .collection-entry span::before { clip-path: polygon(0 16%,16% 11%,16% 88%,76% 88%,76% 100%,0 100%,0 16%,24% 16%,24% 0,100% 0,100% 80%,24% 80%,24% 16%); }
 .packs-entry span::before { clip-path: polygon(0 0,100% 0,100% 10%,0 10%,0 17%,100% 17%,100% 83%,0 83%,0 90%,100% 90%,100% 100%,0 100%); }
 .collection-entry span { font-size: .89em; }
-.franchises span { font-size: .76em; }
 .franchises span::before { clip-path: polygon(0 10%,50% 0,100% 10%,90% 68%,50% 100%,10% 68%); }
 .arcade:disabled { --paint: #745881; color: #d4c7dc; opacity: 1; }
 .arcade:disabled span::before { background: currentColor; clip-path: polygon(0 40%,14% 40%,14% 15%,30% 0,70% 0,86% 15%,86% 40%,68% 40%,68% 22%,57% 15%,43% 15%,32% 22%,32% 40%,100% 40%,100% 100%,0 100%); }

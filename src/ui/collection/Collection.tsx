@@ -25,12 +25,12 @@ export function Collection({ collection, notice, onMenu, onTeams }: {
       (ownership === "all" || (ownership === "owned" ? owned : !owned));
   });
 
-  return <FranchiseFrame title="Card Collection" onMenu={onMenu}>
+  return <FranchiseFrame title="My Collection" onMenu={onMenu}>
     <p className="collection-count"><strong>{total}</strong> cards owned · <strong>{unique}/{CORE_SET.length}</strong> unique</p>
     {notice === "unavailable" || notice === "corrupt" || notice === "incompatible" ?
-      <p role="status">The saved collection could not be fully loaded. Check your save in Team Draft.</p>
-      : total === 0 && <p>Your collection is empty. Qualify a professional team in Team Draft to earn its ten cards.</p>}
-    {onTeams && <button type="button" onClick={onTeams}>Professional Teams</button>}
+      <p role="status">The saved collection could not be fully loaded. Check your save in Qualifying.</p>
+      : total === 0 && <p>Your collection is empty. Finish Qualifying with ten wins to own all ten cards in your roster.</p>}
+    {onTeams && <button type="button" onClick={onTeams}>My Teams</button>}
     <div className="collection-filters">
       <label>Card type<select value={type} onChange={(event) => setType(event.target.value)}>
         <option value="all">All types</option><option>Player</option><option>Arena</option><option>Special</option>

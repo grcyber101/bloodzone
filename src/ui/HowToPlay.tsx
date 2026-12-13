@@ -35,9 +35,9 @@ export function HowToPlay({ pixi = true }: { pixi?: boolean }) {
         "Select a card and an eligible target to preview a play. Select a ready Player, then a destination or Hold, followed by an attack or Skip attack. Confirm the preview or cancel it."}</p>
     </section>
     <section>
-      <h3>Draft and grow your collection</h3>
-      <p>Start with Team Draft and pick {CORE_DECK_SIZE} temporary cards. Win {DRAFT_SERIES_TARGET.victories} matches before {DRAFT_SERIES_TARGET.defeats} defeats to qualify and permanently earn those cards. Draws count toward neither threshold.</p>
-      <p>Register a qualified team to unlock Exhibition. Every {EXHIBITION_REWARD.victoriesPerPack} Exhibition wins earn a Core Pack. Open it from Card Packs and use owned copies to edit any professional roster. Adding a card to a team does not spend it.</p>
+      <h3>Qualifying and My Teams</h3>
+      <p>Choose Draft New Team to start Qualifying. Pick a temporary roster of {CORE_DECK_SIZE} cards. Continue Draft resumes your picks or matches. Win {DRAFT_SERIES_TARGET.victories} matches before {DRAFT_SERIES_TARGET.defeats} defeats to qualify and permanently earn those cards. Draws count toward neither threshold.</p>
+      <p>Register your team, then select it in My Teams. Choose Play Match and set the difficulty. Every {EXHIBITION_REWARD.victoriesPerPack} wins with registered teams earn a Core Pack. Open it in Card Packs. Browse your cards in My Collection and use Edit Team in My Teams to change a roster. Adding a card to a team does not spend it.</p>
     </section>
   </div>;
 }

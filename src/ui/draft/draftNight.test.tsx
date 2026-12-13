@@ -92,8 +92,8 @@ describe("Draft Night integration", () => {
     const markup = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} onNextMatch={() => {}} />);
     expect(markup).toContain("Road to Prime Time");
     expect(markup).toContain("road-mast");
-    expect(markup).toContain('aria-label="Draft Series"');
-    expect(markup).toContain('class="draft-hand" aria-label="Series roster"');
+    expect(markup).toContain('aria-label="Qualifying"');
+    expect(markup).toContain('class="draft-hand" aria-label="Team roster"');
     expect(markup.match(/data-hand-index=/g)).toHaveLength(10);
     expect(markup).not.toContain("bay-lift");
     expect(markup).toContain('>Next Match</button>');

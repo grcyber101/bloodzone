@@ -78,7 +78,7 @@ export function ChannelTitle({ draft = false, road = false }: { draft?: boolean;
   return <div className="channel-title">
     <h1>
       <img src={brandLogo} {...brandLogoSize} alt="BLOODZONE" fetchPriority="high" />
-      <span>{road ? "Draft Series" : draft ? "Draft Night" : "Prime Time. No Mercy."}</span>
+      <span>{road || draft ? "Qualifying" : "Prime Time. No Mercy."}</span>
     </h1>
     <span className="channel-bug" role="img" aria-label="BLOODZONE LIVE"><b>LIVE</b></span>
   </div>;

@@ -11,17 +11,18 @@ export function homeContext(coach: ReturnType<DraftNightSession["getSnapshot"]>,
     : coach.resultId ? "Result ready"
     : series?.currentMatch ? "Match ready to resume"
     : series?.status === "drafting" ? `${series.draft.picks.length}/${CORE_DECK_SIZE} drafted`
-    : series?.status === "active" ? "Series in progress"
+    : series?.status === "active" ? `Qualifying · ${series.victories}W · ${series.defeats}L`
     : teams.length === 0 ? "Start here · Draft ten cards" : undefined;
   const match = exhibition.match;
   const exhibitionAvailable = teams.length > 0 || !!match || exhibition.notice === "corrupt" || exhibition.notice === "incompatible";
   const exhibitionStatus = exhibition.notice && exhibitionAvailable ? "Save needs attention"
-    : !exhibitionAvailable ? "Register a professional team to unlock"
+    : !exhibitionAvailable ? "Qualify and register a team"
     : !match ? undefined
     : exhibition.rewardEligible && !rewardForMatch(rewards, match.id) ? "Reward pending"
     : match.battle.winner ? "Result ready" : "Match ready to resume";
   const count = CARD_PACKS.reduce((sum, { id }) => sum + unopenedQuantity(packs.unopened, id), 0);
   const packStatus = packs.receipt ? "Opening result ready" : count > 0 ? `${count} unopened` : undefined;
-  return { draft, exhibitionAvailable, exhibition: exhibitionStatus, packs: packStatus,
+  const continuing = !!coach.resultId || (series && series.status !== "disbanded");
+  return { draftLabel: continuing ? "Continue Draft" : "Draft New Team", draft, exhibitionAvailable, exhibition: exhibitionStatus, packs: packStatus,
     teams: teams.length ? `${teams.length} registered` : undefined };
 }

@@ -50,7 +50,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
   const preview = inspected === null ? undefined : cardPreviewPlacement(handPlacement(inspected, pickCount));
   const offer = draft?.offer;
   const overview = !transition && draft && series && series.status !== "drafting" ? series : undefined;
-  const title = overview ? "Draft Series" : "Draft Night";
+  const title = overview?.status === "qualified" ? "Qualified!" : "Qualifying";
   const blocked = notice === "corrupt" || notice === "incompatible";
   const channel = !overview && !blocked;
   const road = !!overview && overview.status !== "qualified" && !blocked;
@@ -153,7 +153,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
     requestAnimationFrame(() => inspectedTrigger.current?.focus({ preventScroll: true }));
   }
 
-  const hand = <ol className="draft-hand" aria-label={road ? "Series roster" : "Drafted hand"}
+  const hand = <ol className="draft-hand" aria-label={road ? "Team roster" : "Drafted hand"}
     onPointerDown={pressHand} onPointerMove={skimHand} onPointerUp={releaseHand}
     onContextMenu={(event) => event.preventDefault()}
     onPointerCancel={(event) => releaseHand(event, true)}
@@ -178,8 +178,8 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
     })}
   </ol>;
 
-  const roadRoster = road && <section className="road-roster" aria-label="Series roster">
-    <h3>Series roster</h3>
+  const roadRoster = road && <section className="road-roster" aria-label="Team roster">
+    <h3>Team roster</h3>
     {hand}
   </section>;
 
@@ -203,13 +203,13 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
           <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
         </header>}
         {notice === "unavailable" && <p className="draft-save-notice" role="status">Saving is unavailable. Keep this tab open to retain your latest progress.</p>}
-        {notice === "changed" && <p className="draft-save-notice" role="status">The saved series changed in another tab. The current save has been loaded.</p>}
+        {notice === "changed" && <p className="draft-save-notice" role="status">Your Qualifying progress changed in another tab. The current save has been loaded.</p>}
       </div>
       {blocked ? (
         <div className="draft-board">
-          <section className="draft-series-overview" aria-label="Draft Series save">
+          <section className="draft-series-overview" aria-label="Qualifying save">
             <p role="status">{notice === "incompatible" ? "This save requires a compatible version of BLOODZONE." :
-              "The Draft Series save could not be read."}</p>
+              "The Qualifying save could not be read."}</p>
             {notice === "corrupt" && (confirmReset ? (
               <div className="draft-series-confirm" role="group" aria-label="Confirm save replacement">
                 <button type="button" autoFocus onClick={() => setConfirmReset(false)}>Keep save</button>
@@ -222,11 +222,11 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
           </section>
         </div>
       ) : !draft ? (
-        <section onClickCapture={() => onCue?.("card")} className="broadcast-studio draft-desk" aria-label="Draft Night studio">
+        <section onClickCapture={() => onCue?.("card")} className="broadcast-studio draft-desk" aria-label="Qualifying studio">
           <DraftDesk segment="intro" onComplete={finishDesk} />
         </section>
       ) : (
-        <section className={overview ? "draft-night draft-series" : "draft-night"} aria-label={overview ? "Series overview" : "Team Draft"}>
+        <section className={overview ? "draft-night draft-series" : "draft-night"} aria-label={overview ? "Qualifying matches" : "Draft your roster"}>
           {!overview && <header className="draft-readout">
             <p className="draft-stage">{pickCount < 2 ? "Elite round" : "Open round"}</p>
             <h2 ref={heading} tabIndex={-1}>{offer ? `Pick ${pickCount + 1} of ${CORE_DECK_SIZE}` : "Draft complete"}</h2>
@@ -241,7 +241,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
                   if (session.disband(overview)) onExit();
                 }} />
             ) : transition ? null : segment ? (
-              <section className="broadcast-studio draft-desk" aria-label="Draft Night studio">
+              <section className="broadcast-studio draft-desk" aria-label="Qualifying studio">
                 <DraftDesk segment={segment} onComplete={finishDesk} />
               </section>
             ) : offer ? (
@@ -262,7 +262,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
           </div>
           {!road && <>
             <div className="draft-dock">
-              <p>{overview ? "Series roster" : "Drafted hand"} <strong>{pickCount}/{CORE_DECK_SIZE}</strong></p>
+              <p>{overview ? "Team roster" : "Drafted hand"} <strong>{pickCount}/{CORE_DECK_SIZE}</strong></p>
               {!segment && !transition && pickCount === 2 && !watched && <button type="button" onClick={() => {
                 setWatched(true);
                 setDesk("transition");

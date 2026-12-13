@@ -33,7 +33,7 @@ export function CardPacks({ packs, notice, arenaIssue, session, onCollection, on
   }
 
   return <FranchiseFrame title="Card Packs" onMenu={onMenu}>
-    {needsRecovery && <p role="status">Check the save in Team Draft before changing your pack inventory.</p>}
+    {needsRecovery && <p role="status">Check the save in Qualifying before changing your pack inventory.</p>}
     {notice === "changed" && <p role="status">The saved progression changed in another tab. The current inventory is shown.</p>}
     {notice === "unavailable" && <p role="alert">Progress could not be saved. Retry when storage is available.</p>}
     {receipt ? <>
@@ -56,7 +56,7 @@ export function CardPacks({ packs, notice, arenaIssue, session, onCollection, on
             {id === receipt.packId ? "Open Another Pack" : `Open ${name}`}
           </button>
         ))}
-        <button type="button" disabled={!!needsRecovery} onClick={() => leave(onCollection)}>View Card Collection</button>
+        <button type="button" disabled={!!needsRecovery} onClick={() => leave(onCollection)}>My Collection</button>
         <button type="button" disabled={!!needsRecovery} onClick={() => leave(onMenu)}>Main Menu</button>
       </div>
     </> : <>
@@ -72,7 +72,7 @@ export function CardPacks({ packs, notice, arenaIssue, session, onCollection, on
           </li>;
         })}
       </ul>
-      <div className="packs-actions"><button type="button" onClick={onCollection}>View Card Collection</button></div>
+      <div className="packs-actions"><button type="button" onClick={onCollection}>My Collection</button></div>
     </>}
     {inspected && <CardInspectionDialog card={inspected} art={art} onClose={() => setInspected(undefined)} />}
   </FranchiseFrame>;

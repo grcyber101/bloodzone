@@ -54,6 +54,23 @@ describe("Exhibition", () => {
     },
   );
 
+  it("uses the My Teams selection unless a suspended match already owns the slot", () => {
+    const session = harness().session();
+    const render = () => renderToStaticMarkup(<Exhibition session={session} match={session.getSnapshot().match}
+      teams={teams} preferredTeamId={teams[0].id} notice={undefined} getPlayableTeam={() => teams[0]}
+      onEnter={() => {}} onMenu={() => {}} onTeams={() => {}} />);
+    const setup = render();
+    expect(setup).toContain(teams[0].name);
+    expect(setup).toContain("Play Match");
+    expect(setup).toContain("Difficulty");
+    expect(setup).not.toContain("Exhibition");
+    session.start(teams[1], "Hard");
+    const suspended = render();
+    expect(suspended).toContain(teams[1].name);
+    expect(suspended).toContain("Resume Match");
+    expect(suspended).not.toContain("Start Match");
+  });
+
   it("restores private setup and locks a match until explicitly abandoned", () => {
     const { session, raw } = harness();
     const play = session();
@@ -104,10 +121,10 @@ describe("Exhibition", () => {
     expect(restored.close(match.id, false)).toBe(false);
     expect(restored.start(teams[1], "Hard")).toBeUndefined();
     const markup = renderToStaticMarkup(<Exhibition session={restored} match={restored.getSnapshot().match} teams={teams} getPlayableTeam={(id) => teams.find((team) => team.id === id)}
-      notice={undefined} onEnter={() => {}} onMenu={() => {}} />);
+      notice={undefined} onTeams={() => {}} onEnter={() => {}} onMenu={() => {}} />);
     expect(markup).toContain(`<h2>${exhibitionResult(winner)}</h2>`);
     expect(markup).toContain("Play Again");
-    expect(markup).toContain("Change Team");
+    expect(markup).toContain("My Teams");
     expect(restored.replay(match.id, teams[1])).toBeUndefined();
     const rematch = restored.replay(match.id, teams[0])!;
     expect(rematch.id).not.toBe(match.id);

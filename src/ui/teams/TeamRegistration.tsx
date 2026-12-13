@@ -75,10 +75,10 @@ export function TeamRegistration({ seriesId, saved, onSave, onRegister, onRegist
       {error && <div className="franchise-error" role="alert">
         <p>{error === "draft" ? "Couldn’t save the latest changes. Keep this screen open to retry." :
           "Couldn’t register the team. Try confirming again."}</p>
-        {error === "draft" && <button type="button" onClick={() => edit(identity)}>Retry draft save</button>}
+        {error === "draft" && <button type="button" onClick={() => edit(identity)}>Retry registration save</button>}
       </div>}
       <button type="submit" className="franchise-primary" disabled={!name || !distinct}>Confirm Registration</button>
-      <button type="button" className="franchise-link" onClick={onBack}>Back to qualification</button>
+      <button type="button" className="franchise-link" onClick={onBack}>Back to Qualifying</button>
     </form>
   </FranchiseFrame>;
 }

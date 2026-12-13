@@ -49,7 +49,7 @@ export function ProgressionLab({ renderGame }: { renderGame: (openFixtures: () =
       } catch {
         setStored(storage.read());
         setConfirming(undefined);
-        setError("The development Exhibition fixture could not be saved. Retry the fixture.");
+        setError("The development match fixture could not be saved. Retry the fixture.");
         return;
       }
     }
@@ -62,7 +62,7 @@ export function ProgressionLab({ renderGame }: { renderGame: (openFixtures: () =
     <div className="progression-dev-label">DEV PLAYTEST</div>
     {choosing ? <main className="progression-lab" aria-labelledby="progression-title">
       <header><span>Developer tools</span><h1 id="progression-title">Progression Fixtures</h1></header>
-      <p>Load a starting point for the real game. This save is isolated from regular play. Exhibition reward fixtures also replace the development Exhibition slot.</p>
+      <p>Load a starting point for the real game. This save is isolated from regular play. Match reward fixtures also replace the development match slot.</p>
       <label>Starting point
         <select value={selected} disabled={!!confirming} onChange={(event) => setSelected(event.target.value as ProgressionFixture)}>
           {fixtureOptions.map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}

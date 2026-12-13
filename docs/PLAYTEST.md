@@ -20,15 +20,15 @@ On first entry, choose a starting point, select **Load fixture**, and confirm. L
 | Qualified, registration in progress | Restore name, colours, emblem and final victory receipt |
 | One professional team | Main-menu access, founding record and roster inspection |
 | Multiple professional teams | Team switching and separate founding records |
-| Professional teams and an active series, 0 wins and 2 losses | Existing teams survive elimination and a new draft |
+| My Teams + Qualifying, 0 wins and 2 losses | Existing teams survive elimination and a new draft |
 
 ## Manual checklist
 
-1. Load **Partial draft**. Review the hand, draft one card, and reload. Open **Team Draft** and check that both the roster and current offer persisted.
+1. Load **Partial draft**. Review the hand, draft one card, and reload. Open **Continue Draft** and check that both the roster and current offer persisted.
 2. Load **Active series, 0 wins and 0 losses**. Open **Next Match**, enter the arena, and deploy a Player. Reload before committing setup. Resume and check the deployment. Commit setup, play a turn, leave for the main menu, and resume again. The first Coach and committed board should stay the same.
 3. Use **9 wins and 2 losses** to play a deciding match. Reload from the result and verify one result was recorded. Check the corresponding terminal screen. Use **Qualified, awaiting registration** to check the qualification branch directly.
 4. Load **Qualified, registration in progress**. Change the name and colours, return to the menu, then reload and resume registration. Confirm once and inspect the new team's founding cards and record. Reload and verify only one team was added.
-5. Load **Professional teams and an active series**. Let Cyan lose, acknowledge elimination, and start a new draft. Return to **Professional Teams**, switch teams, and verify both founding records and rosters.
+5. Load **My Teams + Qualifying**. Let Cyan lose, acknowledge elimination, and start a new draft. Return to **My Teams**, switch teams, and verify both founding records and rosters.
 6. Cancel a fixture replacement, then reset the development save explicitly. Reload the [regular game](https://grcyber101.github.io/bloodzone/) in the same browser to verify its save is independent. Check that **Pro Leagues** stays disabled and `?dev=1` still opens the arena.
 
 ## Known limits

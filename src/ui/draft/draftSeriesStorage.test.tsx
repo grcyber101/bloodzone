@@ -112,14 +112,14 @@ describe("Draft Series storage and navigation", () => {
     expect(resumed.openMatch(random)).toBeUndefined();
     first.open();
     const markup = renderToStaticMarkup(<DraftNight session={first} onExit={() => {}} />);
-    expect(markup).toContain('aria-label="Draft Series"');
+    expect(markup).toContain('aria-label="Qualifying"');
     expect(markup).toContain("<dt>Draws</dt><dd>1</dd>");
     expect(markup).toContain('aria-label="Main menu"');
-    expect(markup).toContain("Continue to Draft Series");
+    expect(markup).toContain("Continue");
     expect(markup).not.toContain('data-latest="true"');
     expect(markup.match(/Inspect drafted pick \d+,/g)).toHaveLength(10);
     expect(resumed.acknowledgeResult(matchId)).toBe(true);
-    expect(renderToStaticMarkup(<DraftNight session={resumed} onExit={() => {}} />)).not.toContain("Continue to Draft Series");
+    expect(renderToStaticMarkup(<DraftNight session={resumed} onExit={() => {}} />)).not.toContain("Continue");
     expect(resumed.getSnapshot().series?.draws).toBe(1);
     const next = saved.session().openMatch(random)!;
     expect(next.arena.matchId).not.toBe(matchId);
@@ -173,13 +173,13 @@ describe("Draft Series storage and navigation", () => {
       const result = finish(session, "red");
       expect(readScript()).toBe(script);
       expect(render().match(/data-latest="true"/g)).toHaveLength(1);
-      expect(render()).toContain('>Continue to Draft Series</button>');
-      expect(render()).not.toContain('>New Draft</button>');
+      expect(render()).toContain('>Continue</button>');
+      expect(render()).not.toContain('>Draft New Team</button>');
       if (index === 1) expect(render()).toContain("One loss left");
       expect(session.acknowledgeResult(result)).toBe(true);
     }
     expect(render()).toContain('data-tone="eliminated"');
-    expect(render()).toContain('>New Draft</button>');
+    expect(render()).toContain('>Draft New Team</button>');
   });
 
   it("blocks silent replacement of corrupt and newer saves", () => {
@@ -367,7 +367,7 @@ describe("Draft Series storage and navigation", () => {
     expect(JSON.parse(saved.raw()!).arena.matchId).toBe("different");
     const view = renderToStaticMarkup(<DraftNight session={restored} onExit={() => {}} onNextMatch={() => {}} />);
     expect(view).toContain("The saved match cannot be restored.");
-    expect(view).toContain("Disbanding ends this series and keeps your teams and collection.");
+    expect(view).toContain("Disbanding ends Qualifying and keeps your teams and collection.");
   });
 
   it("keeps the previous checkpoint when an arena write fails and commits a result on retry", () => {
@@ -510,9 +510,10 @@ describe("Professional franchise registration", () => {
     expect(registration).toContain('value="Iron"');
     expect(registration).toContain('aria-pressed="true" aria-label="Twin Hammers"');
     const overview = renderToStaticMarkup(<DraftNight session={restored} onExit={() => {}} onRegister={() => {}} />);
+    expect(overview).toContain("Qualified!");
     expect(overview).toContain("Resume Registration");
     expect(overview).toContain("Qualification broadcast");
-    expect(overview).toContain("Continue to Draft Series");
+    expect(overview).toContain("Continue");
   });
 
   it("commits the exact immutable founding data and retires the series in one write, with retry and stale protection", () => {
