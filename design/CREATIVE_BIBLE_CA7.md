@@ -13,6 +13,20 @@ A distant retro-futuristic interstellar civilisation, not alternate 1987. A mora
 
 Underground science-fiction comics infused with eighties exploitation glamour are the medium, not a filter. Heavy expressive black inks, crosshatching, halftone, distressed print, dramatic perspective, exaggerated silhouettes and saturated contrasting colours with selective neon. Vary composition and palette. Avoid generic photorealistic cyberpunk, anime as the rendering style, repetitive magenta lighting and identical poses or expressions.
 
+## Decadence, glamour and sex appeal
+
+BLOODZONE inhabits a decadent interstellar civilisation obsessed with physical beauty, celebrity, violence, pleasure and commercial spectacle.
+
+Sex appeal is a deliberate component of its artistic identity, expressed through glamorous adult characters, extravagant physiques, provocative fashion, flirtatious personalities, sporting showmanship, seductive electronic music and satirical corporate advertising.
+
+Both masculine and feminine glamour are celebrated. Characters retain distinctive personalities, agency and formidable identities beyond their physical appearance.
+
+The aesthetic should be mature, rebellious, playful and unapologetic. Avoid sanitised corporate science fiction.
+
+Express sexuality through fashion, attitude, charisma, atmosphere and innuendo rather than explicit sexual activity or nudity. Express brutality through exaggerated comic-book action rather than realistic gore.
+
+Preserve the possibility of mainstream digital distribution while maintaining a strong adult-oriented artistic identity.
+
 ## Brand and shared UI
 Use the jagged red-to-yellow BLOODZONE lettering alone, with a rough ivory outline, screen-printed shading and heavy black inks. Omit the former target sight from all wordmarks. Bone-white and ink-black form the foundation, with selective magenta, cyan, acid yellow and purple. Official brand, underground culture and sporting spectacle are complementary expressions. No BTV/BZTV or old chrome logo. Illustrations chaotic; interface disciplined. Tactile controls, consistent hierarchy, legibility and restrained distress. Use live text and controls, not baked interface images.
 
