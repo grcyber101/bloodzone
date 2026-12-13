@@ -2,7 +2,7 @@ import { brandLogo, brandLogoSize } from "../brand";
 import { useCallback, useEffect, useRef } from "react";
 import { audioPreference, MatchAudio, readAudioSettings } from "../pixi/matchAudio";
 import { progressionStorageKey } from "../progressionStorageKey";
-import { Spaceport } from "./Spaceport";
+import { Spaceport, Traffic } from "./Spaceport";
 
 // One effects-only bus for the broadcast scenes. Never start arena ambience.
 export function useChannelAudio(enabled: boolean, playtest: boolean) {
@@ -31,7 +31,7 @@ export function useChannelAudio(enabled: boolean, playtest: boolean) {
   }, [playtest]);
 }
 
-export function Stadium({ menu = false, road = false }: { menu?: boolean; road?: boolean }) {
+export function Stadium({ menu = false, road = false, backstage = false }: { menu?: boolean; road?: boolean; backstage?: boolean }) {
   const stage = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const host = stage.current!;
@@ -63,7 +63,11 @@ export function Stadium({ menu = false, road = false }: { menu?: boolean; road?:
     };
   }, [menu, road]);
   return <div ref={stage} className="stadium" aria-hidden="true">
-    {menu ? <Spaceport /> : <>
+    {menu ? <Spaceport /> : backstage ? <>
+      <div className="bay-lift"><i /><i /></div>
+      <div className="bay-marquee"><span>Rent a halo • Sin on credit</span><span>New face • Same debt</span></div>
+    </> : <>
+      {road && <Traffic />}
       <div className="rig"><i /><i /></div>
       <div className="flood" /><div className="flood right" />
     </>}

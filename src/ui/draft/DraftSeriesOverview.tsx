@@ -21,12 +21,12 @@ function RecordLights({ label, count, limit, latest, kind }: {
   </div>;
 }
 
-function SeriesDesk({ script, onClose }: { script: DialogueSequence; onClose: () => void }) {
+function SeriesDesk({ script, onClose, portraits }: { portraits: boolean; script: DialogueSequence; onClose: () => void }) {
   const dialogue = useBroadcastDialogue();
   const { start } = dialogue;
   useEffect(() => { start(script, onClose); }, [script, start, onClose]);
   return <section className="broadcast-studio draft-desk" aria-label="Draft Series studio">
-    <BroadcastDialogue {...dialogue} />
+    <BroadcastDialogue {...dialogue} portraits={portraits} />
   </section>;
 }
 
@@ -53,7 +53,7 @@ export function DraftSeriesOverview({ series, onDisband, onNextMatch, onEnterAre
     if (!desk) heading.current?.focus({ preventScroll: true });
   }, [desk, result, title]);
 
-  if (desk && commentary) return <SeriesDesk script={commentary} onClose={closeDesk} />;
+  if (desk && commentary) return <SeriesDesk portraits={!!roster} script={commentary} onClose={closeDesk} />;
 
   return (
     <section className="draft-series-overview series-broadcast" aria-label="Series record"

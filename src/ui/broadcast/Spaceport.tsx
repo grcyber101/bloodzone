@@ -8,7 +8,7 @@ const fleet = [
   { name: "racer", seconds: 3 },
 ];
 
-function Traffic() {
+export function Traffic() {
   // Start in frame, then schedule one new pass at each exit.
   const [flight, setFlight] = useState({ index: 0, leftward: false, climb: 3, speed: 1, delay: -2.9 });
   const ship = fleet[flight.index];

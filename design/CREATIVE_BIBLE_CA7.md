@@ -67,8 +67,8 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7A | Consolidate the creative specification and catalogue candidate references | Complete |
 | CA.7B | Shared UI, branding and card presentation | Implemented, awaiting playtest |
 | CA.7B.5 | Battlefield readability, responsive sizing and isolated Match Lab board experiments | Complete. Owner approved 7×7 as the standard |
-| CA.7C | Main Menu | Implemented, awaiting owner playtesting |
-| CA.7D | Draft Night and Draft Series | Planned |
+| CA.7C | Main Menu | Formally accepted by the project owner |
+| CA.7D | Draft Night and Draft Series | Implemented, awaiting owner playtesting |
 | CA.7E | Live Arena and combat presentation | Planned |
 | CA.7F | Results and qualification | Planned |
 | CA.7G | Professional Teams, Exhibition, Collection and Team Editor | Planned |

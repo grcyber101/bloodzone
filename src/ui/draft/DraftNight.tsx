@@ -20,7 +20,7 @@ function DraftDesk({ segment, onComplete }: { segment: Segment; onComplete: () =
   const dialogue = useBroadcastDialogue();
   const { start } = dialogue;
   useEffect(() => { start(draftNightScript[segment], onComplete); }, [start, segment, onComplete]);
-  return <BroadcastDialogue {...dialogue} studio={`${import.meta.env.BASE_URL}assets/branding/desk.webp`} />;
+  return <BroadcastDialogue {...dialogue} portraits />;
 }
 
 export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, onRegister }: {
@@ -40,6 +40,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
   const lastPointerPick = useRef(-Infinity);
   const heading = useRef<HTMLHeadingElement>(null);
   const offers = useRef<HTMLDivElement>(null);
+  const previewPressed = useRef(false);
   const inspectedTrigger = useRef<HTMLButtonElement>(null);
   const incomingCard = useRef<HTMLLIElement>(null);
   const segment = !draft ? "intro" : desk;
@@ -105,9 +106,10 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
 
   function pressHand(event: PointerEvent<HTMLElement>) {
     if (event.button !== 0 || !event.isPrimary || gesture.current || !(event.target instanceof Element)) return;
-    const button = event.target.closest<HTMLElement>("[data-hand-index]");
+    const button = event.target.closest<HTMLButtonElement>("[data-hand-index]");
     if (!button) return;
     const index = Number(button.dataset.handIndex);
+    if (road) inspectedTrigger.current = button;
     const next: HandGesture = {
       pointerId: event.pointerId, x: event.clientX, index, inspecting: false,
       timer: window.setTimeout(() => {
@@ -139,28 +141,46 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
     gesture.current = null;
     setHeld(false);
     if (active.inspecting || cancelled) setInspected(null);
-    else setInspected((previous) => previous === active.index ? null : active.index);
+    else {
+      if (road) onCue?.("card");
+      setInspected(previous => previous === active.index ? null : active.index);
+    }
   }
 
   function closeInspection() {
+    previewPressed.current = false;
     setInspected(null);
     requestAnimationFrame(() => inspectedTrigger.current?.focus({ preventScroll: true }));
   }
 
-  const roadRoster = road && <section className="road-roster" aria-label="Series roster">
-    <h3>Series roster</h3>
-    <ol>
-      {roster.map(({ card, position }, index) => <li key={position}>
-        <button type="button" aria-label={`Inspect drafted pick ${position}, ${card.name}, ${draftCardType(card)}`}
-          aria-pressed={inspected === index} onClick={(event) => {
-            inspectedTrigger.current = event.currentTarget;
-            setInspected(index);
-            onCue?.("card");
+  const hand = <ol className="draft-hand" aria-label={road ? "Series roster" : "Drafted hand"}
+    onPointerDown={pressHand} onPointerMove={skimHand} onPointerUp={releaseHand}
+    onContextMenu={(event) => event.preventDefault()}
+    onPointerCancel={(event) => releaseHand(event, true)}
+    onLostPointerCapture={(event) => releaseHand(event, true)}>
+    {roster.map(({ card, position }, index) => {
+      const resting = handPlacement(index, pickCount);
+      const incoming = !!transition && position === pickCount;
+      return <li key={position} ref={incoming ? incomingCard : undefined}
+        className={incoming ? "draft-hand-incoming" : index === inspected ? "draft-hand-active" : undefined}
+        style={{ left: `${resting.x / sceneWidth * 100}%`,
+          top: `calc(4px + ${(resting.y - handPlacement(0, 1).y) / sceneWidth * 100}cqw)`,
+          "--hand-angle": `${resting.rotation}rad` } as CSSProperties}>
+        <button type="button" data-hand-index={index} aria-pressed={index === inspected}
+          aria-label={`Inspect drafted pick ${position}, ${card.name}, ${draftCardType(card)}`}
+          onClick={(event) => {
+            if (road) inspectedTrigger.current = event.currentTarget;
+            if (event.detail === 0) setInspected((previous) => previous === index ? null : index);
           }}>
           <DraftCardFace card={card} art={art} />
         </button>
-      </li>)}
-    </ol>
+      </li>;
+    })}
+  </ol>;
+
+  const roadRoster = road && <section className="road-roster" aria-label="Series roster">
+    <h3>Series roster</h3>
+    {hand}
   </section>;
 
   return (
@@ -171,11 +191,10 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
         if (road) closeInspection();
         else setInspected(null);
       }}>
-      {(channel || road) && <Stadium road={road} />}
+      {(channel || road) && <Stadium backstage={channel} road={road} />}
       {road && seriesWipe && <ChannelWipe opening onDone={() => setSeriesWipe(false)} />}
       <div inert={road && !!chosen}>
         {channel || road ? <header className={road ? "draft-mast road-mast" : "draft-mast"}>
-          {road && <img className="road-host" src={`${import.meta.env.BASE_URL}assets/branding/road-nikki.webp`} alt="" />}
           <ChannelTitle draft={!road} road={road} />
           <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
         </header> : <header className="draft-header">
@@ -213,7 +232,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
             <h2 ref={heading} tabIndex={-1}>{offer ? `Pick ${pickCount + 1} of ${CORE_DECK_SIZE}` : "Draft complete"}</h2>
             <progress aria-label="Cards drafted" value={pickCount} max={CORE_DECK_SIZE} />
           </header>}
-          <div className="draft-board" aria-busy={!!transition} inert={road && (!!chosen || seriesWipe)}>
+          <div className="draft-board" aria-busy={!!transition} inert={road && ((!!chosen && !held) || seriesWipe)}>
             {overview ? (
               <DraftSeriesOverview key={overview.id} series={overview} onNextMatch={onNextMatch} onEnterArena={onEnterArena} arenaIssue={arenaIssue}
                 onRegister={onRegister} registrationStarted={!!registration} roster={roadRoster || undefined}
@@ -250,29 +269,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
               }}>Draft desk</button>}
             </div>
             <div className="draft-hand-zone">
-              <ol className="draft-hand" aria-label="Drafted hand"
-                onPointerDown={pressHand} onPointerMove={skimHand} onPointerUp={releaseHand}
-                onContextMenu={(event) => event.preventDefault()}
-                onPointerCancel={(event) => releaseHand(event, true)}
-                onLostPointerCapture={(event) => releaseHand(event, true)}>
-                {roster.map(({ card, position }, index) => {
-                  const resting = handPlacement(index, pickCount);
-                  const incoming = !!transition && position === pickCount;
-                  return <li key={position} ref={incoming ? incomingCard : undefined}
-                    className={incoming ? "draft-hand-incoming" : index === inspected ? "draft-hand-active" : undefined}
-                    style={{ left: `${resting.x / sceneWidth * 100}%`,
-                      top: `calc(4px + ${(resting.y - handPlacement(0, 1).y) / sceneWidth * 100}cqw)`,
-                      "--hand-angle": `${resting.rotation}rad` } as CSSProperties}>
-                    <button type="button" data-hand-index={index} aria-pressed={index === inspected}
-                      aria-label={`Inspect drafted pick ${position}, ${card.name}, ${draftCardType(card)}`}
-                      onClick={(event) => {
-                        if (event.detail === 0) setInspected((previous) => previous === index ? null : index);
-                      }}>
-                      <DraftCardFace card={card} art={art} />
-                    </button>
-                  </li>;
-                })}
-              </ol>
+              {hand}
               {chosen && preview && <div className={held ? "draft-peek draft-peek-held" : "draft-peek"}
                 style={{ left: `${preview.x / sceneWidth * 100}%`,
                   "--preview-width": `${preview.scale * cardPreviewSize.width / sceneWidth * 100}cqw` } as CSSProperties}>
@@ -285,8 +282,12 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
               </div>}
             </div>
           </>}
-          {road && chosen && <button className="road-inspect" type="button" autoFocus
-            onClick={closeInspection}
+          {road && held && chosen && <div className="road-inspect held"><span><DraftCardFace card={chosen.card} art={art} /></span></div>}
+          {road && !held && chosen && <button className="road-inspect" type="button" autoFocus
+            // A touch click can be retargeted to this overlay after the fan's pointerup.
+            onPointerDown={() => { previewPressed.current = true; }}
+            onPointerCancel={() => { previewPressed.current = false; }}
+            onClick={event => { if (!event.detail || previewPressed.current) closeInspection(); }}
             aria-label={`Close ${chosen.card.name} preview`} aria-describedby="draft-card-readout">
             <span><DraftCardFace card={chosen.card} art={art} /></span>
             <DraftCardReadout card={chosen.card} />

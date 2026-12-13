@@ -3,38 +3,24 @@
   grid-template-rows: auto minmax(0, 1fr);
 }
 .road-channel .stadium {
-  background: radial-gradient(ellipse at 50% 30%, #281787, #120b42 40%, #100623 70%);
+  background: linear-gradient(#08021a22, #1007225c 38%, #090518 67%),
+    url("/assets/ca7/menu/sky.webp") center top / 100% auto no-repeat, #100727;
 }
-.road-channel .stadium::before {
-  content: "";
-  position: absolute;
-  inset: auto 0 16px;
-  aspect-ratio: 1.9;
-  background: url("/assets/branding/road-arena.webp") center / cover no-repeat;
-  mask-image: linear-gradient(transparent, black 24% 86%, transparent);
+.road-channel .spacecraft { top: 21% !important; width: 25%; }
+.road-channel .rig i { top: 45%; height: 54%; transform: rotate(-140deg); }
+.road-channel .flood { top: 39%; }
+.road-mast.draft-mast { height: min(31cqw,14cqh); }
+.road-mast .channel-title { width: min(57%,26cqh); }
+.road-mast .channel-title h1 span { font-size: 18cqw; left: 7%; color: #ffdc22; text-shadow: 2px 3px #a22c05, 4px 5px #080408; }
+.road-mast.draft-mast button { top: 6px; bottom: auto; }
+.road-mast::before {
+  content: "● LIVE"; color: #ff4d68; background: #0d0614; padding: .22em .5em;
+  font: 400 4.8cqw/1 Shout,sans-serif; position: absolute; top: 10px; left: 3%;
+  transform: skew(-9deg); border: 1px solid;
 }
-.road-channel .rig i { top: 88%; height: 65%; transform-origin: top left; transform: rotate(-137deg); }
-.road-channel .flood { top: 43%; }
-.road-mast.draft-mast { height: clamp(88px, 15.5cqh, 141px); margin-top: 0; }
-.road-mast.draft-mast::before { display: none; }
-.road-host {
-  position: absolute;
-  left: -2%;
-  top: 0;
-  width: 45%;
-  max-height: 145%;
-  object-fit: contain;
-  object-position: left top;
-  mask-image: linear-gradient(black 68%, transparent);
-  pointer-events: none;
-}
-.road-mast .channel-title { width: 73%; }
-.road-mast .channel-title img { width: 83%; left: -1%; top: -1cqw; }
-.road-mast .channel-title h1 span { font-size: 13cqw; left: 3%; top: 20cqw; }
-.road-mast.draft-mast button { top: 46px; }
 .road-channel .draft-night.draft-series,
 .road-channel .draft-board { display: block; min-height: 0; height: 100%; }
-.road-channel .draft-board { overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
+.road-channel .draft-board { margin: 0; overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
 .road-channel .series-broadcast.draft-series-overview {
   min-height: 100%;
   width: 100%;
@@ -48,27 +34,30 @@
   overflow: visible;
 }
 .road-channel .series-broadcast-mast {
-  justify-self: center;
-  min-width: 55%;
-  padding: 0 8px 4px;
-  transform: skew(-12deg);
-  background: linear-gradient(90deg, transparent, #0e093c 22% 78%, transparent);
-  border-image: linear-gradient(90deg, transparent, var(--ice), var(--pink), transparent) 1;
+  justify-self: center; padding: 4px 5cqw; transform: rotate(-3deg) skew(-9deg);
+  background: var(--ca-hatch), #140619; border: 2px solid #ff3166;
+  box-shadow: 3px 4px #09030b;
 }
-.road-channel .series-broadcast-mast h2 { font: var(--call); font-size: clamp(20px, 6.7cqw, 40px); }
-.road-channel .series-broadcast-mast p { font: var(--call); font-size: 12px; letter-spacing: .09em; }
+.road-channel .series-broadcast-mast h2 { font: 400 clamp(25px,8cqw,42px)/1 Shout,sans-serif; }
+.road-channel .series-broadcast-mast p { font: var(--call); font-size: 12px; letter-spacing: .08em; color: #ffda35; }
 .road-channel .draft-series-score {
-  grid-template-columns: minmax(0, 1fr) 32% minmax(0, 1fr);
-  align-items: end;
-  gap: 4px;
-  padding-top: 4px;
+  position: relative; isolation: isolate; grid-template-columns: minmax(0,1fr) 31% minmax(0,1fr);
+  align-items: end; gap: 4px; padding-top: clamp(58px,14cqh,165px);
 }
-.road-channel .draft-series-score::before { content: "";
-  grid-column: 2;
-  grid-row: 1;
-  min-height: clamp(69px, 16cqh, 142px);
-  margin-inline: -15%;
-  background: url("/assets/branding/road-cup.webp") center bottom / contain no-repeat;
+.road-channel .draft-series-score::before, .road-channel .draft-series-score::after {
+  content: ""; position: absolute; z-index: -1; inset: -6% -5% -14%;
+  background: url("/assets/ca7/draft/palace.webp") center / 100% 100% no-repeat;
+  mask-image: linear-gradient(black 73%,transparent);
+}
+.road-channel .draft-series-score::after {
+  top: auto; height: 31%;
+  background-image: url("/assets/ca7/draft/fans.webp");
+  animation: terraces 4.3s ease-in-out infinite;
+}
+@keyframes terraces {
+  0%, 40%, 72%, 100% { transform: translateY(0); }
+  50%, 64% { transform: translateY(-6%); }
+  58% { transform: translateY(-2%); }
 }
 .road-channel .series-record-track {
   --lamp: #95ff66;
@@ -97,7 +86,9 @@
 }
 .road-channel .series-lights i[data-lit="true"] { background: var(--lamp); }
 .road-channel .series-draws { grid-column: 1 / -1; }
-.road-channel .series-stakes { color: #fff5c0; text-shadow: 0 1px 4px #100623; }
+.road-channel .series-stakes { position: relative; justify-self: center; padding: 4px 12px;
+  background: #100716; color: #ffe142; font: 400 clamp(17px,5cqw,25px)/1 Shout,sans-serif;
+  transform: skew(-8deg); border-block: 1px solid #ffb522; }
 .road-last { color: #e1c4fa; }
 .road-last strong { text-transform: uppercase; color: #fff; }
 .road-last[data-result="victory"] strong { color: #bcff85; }
@@ -120,28 +111,22 @@
   background: linear-gradient(90deg, var(--pink), var(--ice));
   box-shadow: 0 0 6px var(--pink);
 }
-.road-roster ol {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
+.road-roster { container-type: inline-size; }
+.road-roster .draft-hand { height: calc(6px + 37cqw); }
 .road-channel .road-roster button {
   display: block;
   width: 100%;
   padding: 0;
   border: 0;
   background: transparent;
-  touch-action: manipulation;
+  touch-action: none;
 }
 .road-roster .draft-card-face { height: auto; width: 100%; }
 .road-roster .draft-card-face img { display: block; width: 100%; height: auto; }
 .road-roster button:is(:hover, :focus-visible) { filter: brightness(1.16) drop-shadow(0 0 4px var(--ice)); }
 .road-channel .draft-series-buttons {
   align-self: end;
-  padding-top: clamp(38px, 11cqh, 105px);
+  padding-top: 5px;
   gap: 0 10px;
   background: linear-gradient(transparent 56%, #0c031be8 100%);
 }
@@ -151,10 +136,9 @@
   min-height: clamp(46px, 7cqh, 64px);
   background: var(--scan), linear-gradient(#fff9a8, #ffe315 36%, #ffb700 82%, #ffa711);
   border: 2px solid #fff8cc;
-  box-shadow: inset 0 0 0 2px #7f3350, 0 0 0 3px #c92792, 0 0 16px #ff0eaa;
+  box-shadow: inset 0 0 0 2px #7f3350, 0 0 0 3px #c92792, 3px 6px #080311;
   color: #1b0922;
-  font: var(--call);
-  font-size: clamp(17px, 6.2cqw, 32px);
+  font: 400 clamp(21px,7cqw,35px)/1 Shout,sans-serif;
   transform: skew(-10deg);
   transition: transform var(--hit), filter var(--hit);
 }
@@ -163,7 +147,7 @@
 .road-channel .series-primary:enabled:is(:hover,:focus-visible) { filter: brightness(1.13); }
 .road-channel .series-secondary { color: white; text-shadow: 0 1px 4px #000; padding-inline: 12px; background: #100825b0; }
 .road-channel [role="group"] { align-self: end; padding: 5px; background: #14091ce8; }
-.road-inspect {
+.draft-screen.channel.road-channel .draft-night .road-inspect {
   position: absolute;
   z-index: 6;
   inset: 0;
@@ -171,28 +155,21 @@
   place-items: center;
   width: 100%;
   background: #080515dd;
+  box-shadow: none;
   padding: 0;
   border: 0;
 }
+.road-inspect.held { pointer-events: none; }
 .road-inspect > span { width: min(72cqw, 52cqh); filter: drop-shadow(0 0 14px #db21a1a0); }
 .road-inspect img { display: block; width: 100%; height: auto; }
 .road-channel .draft-board:has(.draft-desk) { display: grid; place-items: center; }
-@media (max-height: 720px) {
-  .road-channel .draft-series-buttons { padding-top: 30px; }
-  .road-channel .road-roster ol { max-width: min(100%, 49dvh); margin-inline: auto; }
-}
-
-
 .road-channel .series-broadcast[data-tone="victory"] .series-broadcast-mast { --ice: #acff70; }
 .road-channel .series-broadcast:is([data-tone="defeat"],[data-tone="eliminated"]) .series-broadcast-mast { --ice: #ff4d91; }
 .road-channel .series-broadcast:is([data-tone="victory"],[data-tone="defeat"],[data-tone="draw"]) .series-broadcast-mast h2 { color: var(--signal); }
 .road-channel .road-last + .road-roster { margin-block-start: 3px; }
 @media (max-height: 760px) {
-  .road-mast.draft-mast { height: max(87px, 13cqh); }
   .road-channel .series-broadcast.draft-series-overview { gap: 4px; }
-  .road-channel .draft-series-buttons { padding-top: 24px; }
-  .road-channel .draft-series-score::before { min-height: 10.8cqh; }
-  .road-channel .road-roster ol { max-width: min(100%, 42dvh); margin-inline: auto; }
+  .road-channel .draft-series-score { padding-top: 9cqh; }
 }
 @media (prefers-reduced-motion: reduce) {
   .road-channel .channel-wipe.uncover { animation: clear-stage 1ms both !important; }

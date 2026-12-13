@@ -29,6 +29,7 @@ describe("Draft Night integration", () => {
     expect(markup).toContain("Elite round");
     expect(markup).toContain("ca7/logo.webp");
     expect(markup).toContain("draft-mast");
+    expect(markup).toContain("bay-lift");
     expect(markup).toContain("Pick 1 of 10");
     expect(markup.match(/class="draft-offer"/g)).toHaveLength(4);
     expect(markup).not.toContain("<dialog");
@@ -92,7 +93,9 @@ describe("Draft Night integration", () => {
     expect(markup).toContain("Road to Prime Time");
     expect(markup).toContain("road-mast");
     expect(markup).toContain('aria-label="Draft Series"');
-    expect(markup).toContain("Series roster");
+    expect(markup).toContain('class="draft-hand" aria-label="Series roster"');
+    expect(markup.match(/data-hand-index=/g)).toHaveLength(10);
+    expect(markup).not.toContain("bay-lift");
     expect(markup).toContain('>Next Match</button>');
     expect(markup.match(/data-lit="false"/g)).toHaveLength(13);
     expect(markup.match(/Inspect drafted pick \d+,/g)).toHaveLength(10);
