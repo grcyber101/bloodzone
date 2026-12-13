@@ -1,10 +1,8 @@
 import { brandLogo } from "../brand";
 import { Assets, Container, FillGradient, Graphics, Sprite, Texture } from "pixi.js";
 import { arenaAtmosphere } from "./arenaAtmosphere";
-import { label, plate } from "./art";
-import { dockRail, sceneWidth, visitorOffset, type ArenaGeometry, type fitScene } from "./layout";
+import { sceneWidth, type MatchLayout } from "./layout";
 
-const splitY = dockRail.y + dockRail.height;
 
 
 export function loadLiveStands() {
@@ -45,20 +43,9 @@ function drawCardBay(g: Graphics, width: number, depth: number, trim: number) {
   return g;
 }
 
-function sponsorBoard(name: string, x: number, tint: number) {
-  const sign = new Container({ x });
-  const letters = label(name, 12, 0xfff4fb, "900");
-  letters.style.fontFamily = "BloodzoneDisplay, Impact, sans-serif";
-  letters.style.fontStyle = "italic";
-  letters.anchor.set(.5);
-  const screen = plate(new Graphics(), -55, -9, 110, 18, 4)
-    .fill(0x1b123a).stroke({ color: tint, width: 1.3 })
-    .moveTo(-47, 5.5).lineTo(47, 5.5).stroke({ color: tint, width: 1, alpha: .55 });
-  sign.addChild(screen, letters);
-  return sign;
-}
-
-export function arenaEnvironment(arena: ArenaGeometry, crowd?: Texture) {
+export function arenaEnvironment(layout: MatchLayout, crowd?: Texture) {
+  const { arena, dockRail } = layout;
+  const splitY = dockRail.y + dockRail.height;
   const layer = new Container({ eventMode: "none" });
   const grade = new FillGradient({
     type: "linear", textureSpace: "local", start: { x: 0, y: 0 }, end: { x: 0, y: 1 },
@@ -69,19 +56,17 @@ export function arenaEnvironment(arena: ArenaGeometry, crowd?: Texture) {
   bay.once("destroyed", () => grade.destroy());
   const stands = crowd ? new Sprite({ texture: crowd }) : undefined;
   const lowerStands = crowd ? new Sprite({ texture: crowd, alpha: .63, anchor: { x: 1, y: 0 } }) : undefined;
-  const sponsor = new Container();
-  sponsor.addChild(sponsorBoard("OVERVOLT", sceneWidth * .23, 0xfa5cca),
-    sponsorBoard("CHROME COLA", sceneWidth * .77, 0x6fd7ff));
   const visitor = drawCardBay(new Graphics(), 226, 72, 0xa33de2);
-  visitor.position.set((sceneWidth - 226) / 2, 5 + visitorOffset(arena));
+  visitor.position.set((sceneWidth - 226) / 2, layout.opponentPlate.y - 47 * layout.opponentScale);
+  visitor.scale.set(layout.opponentScale);
   visitor.alpha = .8;
   const home = drawCardBay(new Graphics(), 404, 148, 0x876cf0);
-  const atmosphere = arenaAtmosphere(!!crowd, arena);
+  const atmosphere = arenaAtmosphere(!!crowd, layout);
   layer.addChild(bay);
   if (stands && lowerStands) layer.addChild(stands, lowerStands);
-  layer.addChild(sponsor, visitor, home, atmosphere.layer);
+  layer.addChild(visitor, home, atmosphere.layer);
 
-  function resize(height: number, fit: ReturnType<typeof fitScene>) {
+  function resize(height: number, fit: MatchLayout) {
     const overhang = Math.min(fit.x / fit.scale, 26);
     const top = -fit.y / fit.scale;
     const bottom = (height - fit.y) / fit.scale;
@@ -95,9 +80,8 @@ export function arenaEnvironment(arena: ArenaGeometry, crowd?: Texture) {
       lowerStands.setSize(width, depth);
       lowerStands.scale.x = -Math.abs(lowerStands.scale.x);
     }
-    home.position.set((sceneWidth - 404) / 2, splitY + fit.handGap + 4);
-    sponsor.visible = fit.handGap >= 22;
-    sponsor.y = splitY + Math.min(19, fit.handGap / 2);
+    home.position.set((sceneWidth - 404) / 2, splitY + 4);
+    home.scale.y = layout.handScale;
     atmosphere.resize(height, fit);
   }
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Pointer
 import { abilityDescription } from "../../engine/abilities";
 import { cardAllowedInPhase, cardDefinition } from "../../engine/cardDefinitions";
 import type { Position } from "../../engine/types";
-import { arenaGeometry, arenaTile, boardTileCentre, cardGestureDirection, fighterPreviewPlacement, isTap, sameCanvasBounds, scenePoint, sceneWidth, skimCardIndex, tapWithinSlop, type CanvasBounds } from "./layout";
+import { arenaTile, boardTileCentre, cardGestureDirection, fighterPreviewPlacement, fitScene, isTap, sameCanvasBounds, scenePoint, sceneWidth, skimCardIndex, tapWithinSlop, type CanvasBounds } from "./layout";
 import { FighterInspection } from "./FighterInspection";
 import { CombatPreview } from "./CombatPreview";
 import type { CardPeek, FighterPeek, SceneMatch } from "./model";
@@ -76,7 +76,7 @@ export function PixiMatch({ match, development }: { match: SceneMatch; developme
       abortPress();
       setRenderer("failed");
     };
-    void import("./scene").then(({ createMatchScene }) => createMatchScene(element, development, arenaGeometry(recent.current.width, recent.current.height))).then((stage) => {
+    void import("./scene").then(({ createMatchScene }) => createMatchScene(element, development, recent.current.width, recent.current.height)).then((stage) => {
       if (disposed) {
         stage.destroy();
         return;
@@ -101,7 +101,7 @@ export function PixiMatch({ match, development }: { match: SceneMatch; developme
   }, [abortPress, development]);
 
   function point(event: PointerEvent, bounds: CanvasBounds) {
-    return scenePoint({ x: event.clientX, y: event.clientY }, bounds);
+    return scenePoint({ x: event.clientX, y: event.clientY }, bounds, scene.current!.layout);
   }
 
   function pressFitsCanvas(gesture: Press, canvas: HTMLCanvasElement) {
@@ -121,7 +121,7 @@ export function PixiMatch({ match, development }: { match: SceneMatch; developme
     const origin = point(event, bounds);
     const control = stage.controlAt(origin)?.label;
     const card = control || match.cardsLocked ? undefined : stage.cardAt(origin);
-    const tile = !control && !card && arenaTile(origin, match.width, match.height);
+    const tile = !control && !card && arenaTile(origin, stage.layout.arena, match.width, match.height);
     const fighter = tile ? match.tiles[tile.y * match.width + tile.x].unit : undefined;
     const gesture: Press = { id: event.pointerId, origin, bounds, card, control, scrollY: event.clientY, mode: "pending" };
     press.current = gesture;
@@ -157,7 +157,7 @@ export function PixiMatch({ match, development }: { match: SceneMatch; developme
       if (direction === "pending") return;
       window.clearTimeout(gesture.timer);
       if (direction === "skim") {
-        const instance = match.hand[skimCardIndex(cursor.x, match.hand.length)];
+        const instance = match.hand[skimCardIndex(cursor.x, match.hand.length, stage.layout.handScale)];
         if (!instance) return;
         gesture.card = instance.id;
         gesture.mode = "skim";
@@ -177,7 +177,7 @@ export function PixiMatch({ match, development }: { match: SceneMatch; developme
       gesture.mode = "drag";
       setPeek(null);
     }
-    match.onDrag(gesture.card, cursor, arenaTile(cursor, match.width, match.height));
+    match.onDrag(gesture.card, cursor, arenaTile(cursor, stage.layout.arena, match.width, match.height));
   }
 
   function pointerEnd(event: PointerEvent, cancelled: boolean) {
@@ -196,7 +196,7 @@ export function PixiMatch({ match, development }: { match: SceneMatch; developme
       setFighterPeek(null);
     }
     const cursor = point(event, gesture.bounds);
-    const target = arenaTile(cursor, match.width, match.height);
+    const target = arenaTile(cursor, stage.layout.arena, match.width, match.height);
     if (gesture.mode === "drag" && gesture.card) {
       match.onDrop(gesture.card, match.cardsLocked ? undefined : target);
       return;
@@ -213,7 +213,7 @@ export function PixiMatch({ match, development }: { match: SceneMatch; developme
       return;
     }
     const tile = target && match.tiles[target.y * match.width + target.x];
-    const start = arenaTile(gesture.origin, match.width, match.height);
+    const start = arenaTile(gesture.origin, stage.layout.arena, match.width, match.height);
     if (tile && (start?.x !== tile.p.x || start?.y !== tile.p.y)) return;
     if (tile && !tile.disabled) match.onTile(tile);
     else if (tile && match.onInvalidTerrainAnchor) match.onInvalidTerrainAnchor(tile.p);
@@ -230,9 +230,9 @@ export function PixiMatch({ match, development }: { match: SceneMatch; developme
     ? match.tiles.find(({ unit }) => unit?.id === inspected.unitId) : undefined;
   const projected = fighterTile?.unit && match.inspectProjection(fighterTile.unit);
   const differs = !!projected && JSON.stringify(projected) !== JSON.stringify(fighterTile?.readout);
-  const inspectionStyle = inspected && host.current && fighterPreviewPlacement(inspected.origin, {
-    width: host.current.clientWidth, height: host.current.clientHeight,
-  });
+  const viewport = host.current && { width: host.current.clientWidth, height: host.current.clientHeight };
+  const inspectionStyle = inspected && viewport && fighterPreviewPlacement(inspected.origin, viewport,
+    fitScene(viewport.width, viewport.height, match.width, match.height));
 
   return (
     <section ref={host} className="pixi-host" aria-label="PixiJS match" data-renderer={renderer} data-board-size={`${match.width}x${match.height}`}
@@ -280,7 +280,7 @@ export function PixiMatch({ match, development }: { match: SceneMatch; developme
           {!match.resolving && !match.interactionBlocked && !match.handover && match.tiles.map((tile) => tile.unit && (
             <button type="button" key={tile.unit.id} onClick={(event) => {
               inspectionTrigger.current = event.currentTarget;
-              setAccessiblePeek({ unitId: tile.unit!.id, origin: boardTileCentre(tile.p, arenaGeometry(match.width, match.height)) });
+              setAccessiblePeek({ unitId: tile.unit!.id, origin: boardTileCentre(tile.p, scene.current!.layout.arena) });
             }}>Inspect {tile.label}</button>
           ))}
           {match.cycleFighter && <button type="button" onClick={match.cycleFighter.run}>{match.cycleFighter.label}</button>}

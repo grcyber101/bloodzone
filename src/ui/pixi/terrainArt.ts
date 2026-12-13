@@ -2,7 +2,7 @@ import type { Graphics } from "pixi.js";
 import { inBounds } from "../../engine/terrain";
 import type { Position } from "../../engine/types";
 import { obstacleArt, plate } from "./art";
-import { arenaGeometry, boardTileCentre } from "./layout";
+import { boardTileCentre, type ArenaGeometry } from "./layout";
 import type { SceneMatch, TerrainStyle } from "./model";
 
 const tints: Record<TerrainStyle, number> = {
@@ -64,18 +64,17 @@ export function terrainTileArt(g: Graphics, x: number, y: number, kind: TerrainS
 type Footprint = NonNullable<SceneMatch["terrainPreview"]>;
 type BoardSize = Pick<SceneMatch, "width" | "height">;
 
-export function footprintLayout({ anchor, tiles }: Footprint, board: BoardSize) {
+export function footprintLayout({ anchor, tiles }: Footprint, board: BoardSize, grid: ArenaGeometry) {
   const visible = tiles.filter((tile) => inBounds(board, tile));
   const overflow: Position[] = tiles.filter((tile) => !inBounds(board, tile));
-  return { visible, overflow, origin: boardTileCentre(anchor, arenaGeometry(board.width, board.height)) };
+  return { visible, overflow, origin: boardTileCentre(anchor, grid) };
 }
 
-export function terrainFootprintArt(g: Graphics, preview: Footprint, board: BoardSize) {
-  const { visible, overflow, origin } = footprintLayout(preview, board);
+export function terrainFootprintArt(g: Graphics, preview: Footprint, board: BoardSize, grid: ArenaGeometry) {
+  const { visible, overflow, origin } = footprintLayout(preview, board, grid);
   if (!visible.length) return;
   const tint = preview.valid ? 0x82ff8b : 0xff5c70;
   const dark = 0x140d18;
-  const grid = arenaGeometry(board.width, board.height);
   const radius = grid.tile / 2;
   const centres = visible.map((tile) => boardTileCentre(tile, grid));
   const right = Math.max(...centres.map((p) => p.x)) + radius - 2;

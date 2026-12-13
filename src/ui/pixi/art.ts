@@ -1,6 +1,6 @@
 import { Container, FillGradient, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import type { Player } from "../../engine/types";
-import { dockRail, type ArenaGeometry, type Bounds } from "./layout";
+import { type ArenaGeometry, type Bounds } from "./layout";
 
 export const color = { black: 0x100e13, red: 0xed263d, steel: 0x36343b, white: 0xe4dfd9, muted: 0xaaa3a6, ready: 0xffdf79 };
 export const teamColor: Record<Player, number> = { blue: 0x37e4ed, red: 0xff42b5 };
@@ -116,19 +116,16 @@ export function iceMark(g: Graphics, x: number, y: number, r: number, tint: numb
     .stroke({ color: tint, width });
 }
 
-export function arenaArt(width: number, height: number, arena: ArenaGeometry, floor?: Texture, floorMark?: Texture) {
+export function arenaArt(width: number, height: number, arena: ArenaGeometry, dockRail: Bounds, floor?: Texture, floorMark?: Texture) {
   const layer = new Container({ eventMode: "none" });
   const g = new Graphics();
   layer.addChild(g);
   const w = width * arena.tile;
   const h = height * arena.tile;
   const bottom = dockRail.y + dockRail.height;
-  g.rect(arena.x - 4, arena.y - 2, w + 8, h + 4).fill(0x171317)
-    .stroke({ color: 0x936a72, width: 1.1 });
   broadcastPlate(g, dockRail, 0x160c2a, 0xf634a5, 0.94);
   hazard(g, dockRail.x + 229, bottom - 4.3, 105, 2.7, color.red, 0.85);
   hazard(g, dockRail.x + 13, bottom - 4.3, 86, 2.7, color.red, 0.70);
-  g.rect(arena.x - 3, arena.y - 2, w + 6, h + 4).fill(0x120d18).stroke({ color: 0x82717f, width: 0.85 });
   g.rect(arena.x, arena.y, w, h).fill(0x2e2950);
   if (floor) {
     const surface = new Sprite({ texture: floor, tint: 0xded4ff, alpha: 0.59 });
