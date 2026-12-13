@@ -46,7 +46,7 @@ See [Professional Team Management](PROFESSIONAL_TEAMS.md) for roster editing, mi
 
 ## Navigation and support
 
-The main menu flags a suspended match, result or pending reward under My Teams. The gallery initially selects the suspended team. Play Match prioritises the saved match and preserves its original roster even if the Coach selects a different team. If the team list cannot load, My Teams still routes to match recovery. Starting a new match requires a registered team.
+The main menu keeps status hints in accessible button descriptions without visible captions. My Teams leads to suspended matches, results and pending rewards. The gallery initially selects the suspended team. Play Match prioritises the saved match and preserves its original roster even if the Coach selects a different team. If the team list cannot load, My Teams still routes to match recovery. Starting a new match requires a registered team.
 
 How to Play and Settings are available from the main menu and in the arena. They share the same rules guide and presentation preferences. The main menu can refresh saved progress when another tab writes or the page becomes visible. Editor and match writes retain their existing stale-save checks.
 

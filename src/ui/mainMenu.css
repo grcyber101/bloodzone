@@ -275,11 +275,6 @@
 .arcade:disabled span::before { background: currentColor; clip-path: polygon(0 40%,14% 40%,14% 15%,30% 0,70% 0,86% 15%,86% 40%,68% 40%,68% 22%,57% 15%,43% 15%,32% 22%,32% 40%,100% 40%,100% 100%,0 100%); }
 .arcade:enabled:is(:hover,:focus-visible) { filter: brightness(1.2) drop-shadow(0 0 4px #fff); }
 .arcade:enabled:active { transform: translateY(3px) skew(-12deg) rotate(-4deg) scale(.95); }
-.menu-context {
-  justify-self: center; text-align: center; background: #080410f5;
-  margin: -4px 0 0; padding: 2px 6px; transform: rotate(-4deg);
-  font: bold clamp(11px,3cqw,15px)/1.12 Arial,sans-serif; color: white;
-}
 .main-menu-support {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
   margin: 1cqh 0 0 -90%;

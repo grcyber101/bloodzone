@@ -171,17 +171,17 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
             startTransition(() => setScreen("team-draft"));
           } else setWipe("cover");
         }}><span>{context.draftLabel}</span></button>
-        {context.draft && <small id="draft-context" className="menu-context">{context.draft}</small>}
+        {context.draft && <small id="draft-context" hidden>{context.draft}</small>}
         <button type="button" className="arcade franchises" disabled={!context.exhibitionAvailable}
           aria-describedby="teams-context" onClick={showTeams}><span>My Teams</span></button>
-        <small id="teams-context" className="menu-context">{context.exhibition ?? context.teams}</small>
+        <small id="teams-context" hidden>{context.exhibition ?? context.teams}</small>
         <button type="button" className="arcade collection-entry" onClick={() => { draft.open(); setScreen("collection"); }}>
           <span>My Collection</span>
         </button>
         <button type="button" className="arcade packs-entry" aria-describedby={context.packs ? "packs-context" : undefined} onClick={() => { draft.open(); setScreen("packs"); }}>
           <span>Card Packs</span>
         </button>
-        {context.packs && <small id="packs-context" className="menu-context">{context.packs}</small>}
+        {context.packs && <small id="packs-context" hidden>{context.packs}</small>}
         <div className="main-menu-support">
           <button type="button" onClick={() => setScreen("help")}>How to Play</button>
           <button type="button" onClick={() => setScreen("settings")}>Settings</button>
