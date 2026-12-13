@@ -6,6 +6,7 @@ export const arenaPresets = {
   "7x10": { width: 7, height: 10 },
   "6x9": { width: 6, height: 9 },
   "7x7": { width: 7, height: 7 },
+  "5x7": { width: 5, height: 7 },
 } as const;
 export type ArenaPreset = keyof typeof arenaPresets;
 export const defaultArenaPreset: ArenaPreset = "8x12";

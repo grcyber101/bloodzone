@@ -4,9 +4,11 @@ The PixiJS battlefield uses a thinner perimeter and a larger square-tile envelop
 
 ## Match Lab arena experiments
 
-Open the PixiJS game with `?dev=1`, then **Game menu → Match lab → Arena dimensions**. Select **8×12**, **7×10**, **6×9** or **7×7** and restart. Restarting resets the Lab match. The selection stays in that Lab session. All alternatives to 8×12 are experimental pending owner playtesting.
+Open the PixiJS game with `?dev=1`, then **Game menu → Match lab → Arena dimensions**. Select **8×12**, **7×10**, **6×9**, **7×7** or **5×7** and restart. Restarting resets the Lab match. The selection stays in that Lab session. All alternatives to 8×12 are experimental pending owner playtesting.
 
 The 7×7 board is limited by available width. Its tiles are about 26% larger per side than 8×12 and about 5% smaller than 6×9 at the same viewport. The opponent's hand and team strip follow the grid's top edge, while the action dock stays anchored.
+
+The 5×7 readability preset uses the full height of the 8×12 board and about 97% of the width of 7×7. Its tiles are about 36% larger per side than 7×7 in the same viewport. Player artwork, numerals and status treatments scale with the tiles.
 
 The smaller presets use connected, rotationally symmetric obstacle pairs. The 8×12 preset keeps its existing obstacle layout. The audit checked board bounds, home rows, terrain footprints, connectivity, pathfinding, line of sight, targeting, AI and PixiJS geometry. The engine already uses match dimensions for its rules. Draft Series, Exhibition, save validators and simulation defaults still use the original 8×12 factory. Lab matches never write progression checkpoints. Card statistics and rules are unchanged.
 
