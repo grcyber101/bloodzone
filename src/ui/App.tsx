@@ -4,7 +4,7 @@ import { playAIMatchTurn, playAISetup } from "../engine/ai";
 import type { AICoachProfile } from "../engine/aiCoach";
 import { advanceActivation, type EditableDraft } from "../engine/activationPlan";
 import { fighterTraits } from "../engine/auras";
-import { createBattle } from "../engine/battle";
+import { createLabBattle, defaultArenaPreset, isArenaPreset, arenaPresets, type ArenaPreset } from "../engine/arenaPresets";
 import { cardAllowedInPhase, cardDefinition } from "../engine/cardDefinitions";
 import { canCommitSetup, cardTargets, isHomeRow, openingView, planCard } from "../engine/cards";
 import { attackTargets, attackVision } from "../engine/combat";
@@ -72,9 +72,11 @@ export type ManagedArenaContext = {
 };
 
 export default function App({ managed }: { managed?: ManagedArenaContext }) {
-  const [battle, setBattle] = useState(() => managed?.initial ?? createBattle(undefined, undefined, matchDeck(initialDeck)));
+  const [battle, setBattle] = useState(() => managed?.initial ?? createLabBattle(defaultArenaPreset, matchDeck(initialDeck)));
   const authoritative = useRef(battle);
   const [deck, setDeck] = useState<MatchDeck>(initialDeck);
+  const [arenaPreset, setArenaPreset] = useState<ArenaPreset>(defaultArenaPreset);
+  const [activeArena, setActiveArena] = useState<ArenaPreset>(defaultArenaPreset);
   const [activeDeck, setActiveDeck] = useState<MatchDeck>(initialDeck);
   const coreTestActive = !managed && isCoreTestDeck(activeDeck);
   const [cardDraft, setCardDraft] = useState<{ cardId: string; target?: Position; rallyTargetId?: string } | null>(null);
@@ -408,7 +410,7 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
     setPlayback(null);
   }
 
-  function restart(nextDeck: MatchDeck) {
+  function restart(nextDeck: MatchDeck, nextArena = activeArena) {
     if (managed) return;
     audio.manager.current?.clearEffects();
     setCardDraft(null);
@@ -418,7 +420,8 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
     setInspectedUnitId(undefined);
     setPlayback(null);
     setResolutionError(undefined);
-    setBattle(createBattle(battle.width, battle.height, matchDeck(nextDeck)));
+    setBattle(createLabBattle(nextArena, matchDeck(nextDeck)));
+    setActiveArena(nextArena);
     setActiveDeck(nextDeck);
     setCoreTestFallback(false);
     setLog([]);
@@ -638,7 +641,7 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
           </button>
         </div>
       </header>
-      {pixi ? <PixiMatch development={!managed} match={{
+      {pixi ? <PixiMatch key={`${shown.width}×${shown.height}`} development={!managed} match={{
         tiles, width: shown.width, height: shown.height, phase: shown.phase, viewer, activeTeam: shown.activeTeam,
         ownActions: ownResources.actions, opposingActions: opponentResources.actions,
         opposingCount: opponentResources.hand.length, hand: handover ? [] : ownResources.hand,
@@ -952,6 +955,14 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
                 Manual control of both teams
               </label>}
               <MatchPreferenceControls preferences={preferences} audio={pixi ? audio : undefined} />
+              {!managed && pixi && <label>Arena dimensions
+                <select value={arenaPreset} onChange={(event) => {
+                  if (isArenaPreset(event.target.value)) setArenaPreset(event.target.value);
+                }}>
+                  {Object.entries(arenaPresets).map(([id, { width, height }]) =>
+                    <option key={id} value={id}>{width} × {height}{id === defaultArenaPreset ? " (default)" : " (experimental)"}</option>)}
+                </select>
+              </label>}
               {!managed && <label>Match deck
                 <select value={deck} onChange={(event) => {
                   const selection = event.target.value;
@@ -965,7 +976,7 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
               </label>}
               {!managed && isCoreTestDeck(deck) && <p>Pass the device between Coaches during setup and between turns.</p>}
               {!managed && <><button className="restart" onClick={() => {
-                restart(deck);
+                restart(deck, pixi ? arenaPreset : activeArena);
                 dialogRef.current?.close();
               }}>{deck === "arena-test" ? (activeDeck === deck ? "Restart Arena Test" : "Start Arena Test Deck")
                 : deck === "special-test" ? (activeDeck === deck ? "Restart Special Test" : "Start Special Test Deck")

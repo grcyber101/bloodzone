@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arena, arenaFrame, arenaTile, attackBadgePosition, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
+import { arena, arenaGeometry, arenaHandOffset, arenaTile, boardTileCentre, attackBadgePosition, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
   dockHitArea, dockRail, fighterCardPlacement, fighterPreviewPlacement, isTap, liftedCardY, opponentPlate, ownPlate, promptRow, sameCanvasBounds, scenePoint, sceneWidth, skimCardIndex, tileCentre, turnArea } from "./layout";
 
 describe("Pixi match coordinates", () => {
@@ -54,16 +54,17 @@ describe("Pixi match coordinates", () => {
     expect(arenaTile({ x: arena.x + arena.tile, y: arena.y }, 8, 12)).toEqual({ x: 1, y: 0 });
   });
 
-  it("preserves tile geometry and seats the taller rails outside the battlefield", () => {
-    expect(arenaFrame).toEqual({ x: 34, y: 94, width: 352 });
-    expect(dockRail.y).toBe(618);
-    expect(ownPlate.height).toBe(opponentPlate.height);
-    expect(promptRow.height).toBe(29);
-    expect(arena.tile).toBeGreaterThan(40);
-    expect(arenaTile({ x: 49, y: 108 }, 8, 12)).toEqual({ x: 0, y: 0 });
-    expect(arenaTile({ x: 371, y: 588 }, 8, 12)).toEqual({ x: 7, y: 11 });
-    expect(arenaTile({ x: 45, y: 108 }, 8, 12)).toBeUndefined();
-    expect(arena.y).toBeGreaterThanOrEqual(opponentPlate.y + opponentPlate.height);
+  it.each([[8, 12], [7, 10], [6, 9]])("fits and hit-tests the %i × %i board", (cols, rows) => {
+    const grid = arenaGeometry(cols, rows);
+    expect(grid.x * 2 + grid.width).toBeCloseTo(sceneWidth);
+    expect(grid.y).toBeGreaterThanOrEqual(opponentPlate.y + opponentPlate.height);
+    expect(grid.y + grid.height).toBeCloseTo(ownPlate.y);
+    expect(grid.tile).toBeGreaterThan(41);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      expect(arenaTile(boardTileCentre({ x, y }, grid), cols, rows)).toEqual({ x, y });
+    }
+    expect(arenaTile({ x: grid.x + grid.width, y: grid.y }, cols, rows)).toBeUndefined();
+    expect(arenaTile({ x: grid.x, y: ownPlate.y }, cols, rows)).toBeUndefined();
   });
 
   it("exposes a separate grab point for every card in every hand size", () => {
@@ -133,7 +134,7 @@ describe("Pixi match coordinates", () => {
   it.each([[320, 534], [360, 766], [393, 839], [412, 881]])("fits the wide hand within the %i × %i arena host", (width, height) => {
     const fit = fitScene(width, height);
     for (const index of [0, 9]) {
-      const card = handPlacement(index, 10, fit.handGap);
+      const card = handPlacement(index, 10, fit.handGap + arenaHandOffset);
       for (const x of [cardFace.x, cardFace.x + cardFace.width]) {
         for (const y of [cardFace.y, cardFace.y + cardFace.height]) {
           const px = fit.x + fit.scale * (card.x + card.scale * (x * Math.cos(card.rotation) - y * Math.sin(card.rotation)));
@@ -157,7 +158,7 @@ describe("Pixi match coordinates", () => {
     expect(turnHit.y + turnHit.height).toBeGreaterThanOrEqual(turnArea.y + turnArea.height);
     expect(turnHit.height * fit.scale).toBeCloseTo(44);
     for (let index = 0; index < 10; index++) {
-      const card = handPlacement(index, 10, fit.handGap);
+      const card = handPlacement(index, 10, fit.handGap + arenaHandOffset);
       expect(card.y - 12).toBeGreaterThan(promptRow.y + promptRow.height);
       expect(card.y - 12).toBeGreaterThan(turnHit.y + turnHit.height);
     }
@@ -167,7 +168,7 @@ describe("Pixi match coordinates", () => {
     const fit = fitScene(320, 534);
     for (let count = 1; count <= 10; count++) {
       for (let i = 0; i < count; i++) {
-        const card = handPlacement(i, count, fit.handGap);
+        const card = handPlacement(i, count, fit.handGap + arenaHandOffset);
         for (const x of [cardFace.x, cardFace.x + cardFace.width]) {
           const cornerY = liftedCardY(card, 17) + card.scale *
             (x * Math.sin(card.rotation) + cardFace.y * Math.cos(card.rotation));

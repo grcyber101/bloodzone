@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js";
 import { color, displayFont, label } from "./art";
 import type { CombatCue, CombatEffect } from "./combatCues";
-import { arena, sceneWidth, tileCentre } from "./layout";
+import { boardTileCentre, sceneWidth, type ArenaGeometry } from "./layout";
 
 const looks: Record<CombatEffect, [number, string]> = {
   move: [0x8ad9ed, ""], retreat: [0x8cfadb, "RETREAT"], ranged: [0xffbe77, ""], melee: [0xffa49c, ""],
@@ -26,10 +26,10 @@ function sparks(g: Graphics, x: number, y: number, radius: number, tint: number,
   g.stroke({ color: tint, width: 1.35, alpha });
 }
 
-function drawCue(g: Graphics, cue: CombatCue, phase: number, reduced: boolean) {
+function drawCue(g: Graphics, cue: CombatCue, phase: number, reduced: boolean, arena: ArenaGeometry) {
   const [tint] = looks[cue.kind];
-  const p = tileCentre(cue.at);
-  const a = cue.from ? tileCentre(cue.from) : p;
+  const p = boardTileCentre(cue.at, arena);
+  const a = cue.from ? boardTileCentre(cue.from, arena) : p;
   const { x, y } = p;
   const motion = reduced ? 0.32 : phase;
   const fade = 1 - phase * 0.85;
@@ -94,7 +94,7 @@ function drawCue(g: Graphics, cue: CombatCue, phase: number, reduced: boolean) {
       g.circle(x, y, 8 + motion * 49).stroke({ color: tint, width: 3, alpha: fade });
       if (!reduced) sparks(g, x, y, 12 + motion * 34, tint, fade * .75);
       for (const tile of cue.points ?? []) {
-        const target = tileCentre(tile);
+        const target = boardTileCentre(tile, arena);
         g.roundRect(target.x - 17, target.y - 17, 34, 34, 4).stroke({ color: tint, width: 1, alpha: fade * .73 });
       }
       break;
@@ -145,8 +145,8 @@ function drawCue(g: Graphics, cue: CombatCue, phase: number, reduced: boolean) {
       break;
     case "victory":
     case "draw":
-      for (const rail of [arena.x - 7, arena.x + 8 * arena.tile + 7]) {
-        g.moveTo(rail, arena.y + 18).lineTo(rail, arena.y + 12 * arena.tile - 18)
+      for (const rail of [arena.x - 4, arena.x + arena.width + 4]) {
+        g.moveTo(rail, arena.y + 18).lineTo(rail, arena.y + arena.height - 18)
           .stroke({ color: tint, width: reduced ? 1.5 : 3, alpha: fade * .8 });
         if (!reduced) sparks(g, rail, y, 11 + motion * 10, tint, fade);
       }
@@ -159,7 +159,7 @@ function drawCue(g: Graphics, cue: CombatCue, phase: number, reduced: boolean) {
 
 export const movementProgress = (p: number) => p * p * (3 - 2 * p);
 
-export function combatEffects() {
+export function combatEffects(arena: ArenaGeometry) {
   const layer = new Container({ eventMode: "none" });
   const graphics = new Graphics();
   const labels = Array.from({ length: 5 }, () => {
@@ -184,13 +184,13 @@ export function combatEffects() {
     for (const cue of cues) {
       const p = cue.delayed ? (phase - .43) / .57 : phase;
       if (p < 0) continue;
-      drawCue(graphics, cue, p, reduced);
+      drawCue(graphics, cue, p, reduced, arena);
       const [tint, title] = looks[cue.kind];
       const damage = cue.kind === "damage" && cue.value;
       const text = labels[used];
       if ((!title && !damage) || !text || (cue.quiet && !damage)) continue;
       if (!cue.delayed && phase > .48 && hasFollowup) continue;
-      const pos = tileCentre(cue.at);
+      const pos = boardTileCentre(cue.at, arena);
       // Secondary callouts sit below the tile when another cue owns its upper edge.
       const stacked = labels.some((other) => other.visible && Math.abs(other.x - pos.x) < 45 && Math.abs(other.y - pos.y) < 31);
       text.text = damage ? `−${cue.value}` : title;

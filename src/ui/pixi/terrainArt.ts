@@ -2,7 +2,7 @@ import type { Graphics } from "pixi.js";
 import { inBounds } from "../../engine/terrain";
 import type { Position } from "../../engine/types";
 import { obstacleArt, plate } from "./art";
-import { arena, tileCentre } from "./layout";
+import { arenaGeometry, boardTileCentre } from "./layout";
 import type { SceneMatch, TerrainStyle } from "./model";
 
 const tints: Record<TerrainStyle, number> = {
@@ -12,14 +12,14 @@ const tints: Record<TerrainStyle, number> = {
   "movement-start-bonus": 0x8af35a,
 };
 
-export function terrainTileArt(g: Graphics, x: number, y: number, kind: TerrainStyle) {
+export function terrainTileArt(g: Graphics, x: number, y: number, kind: TerrainStyle, tileSize: number) {
   const tint = tints[kind];
   if (kind === "solid") {
     obstacleArt(g, x, y);
     g.moveTo(x - 10, y + 9).lineTo(x + 10, y + 9).stroke({ color: tint, width: 1, alpha: .84 });
     return;
   }
-  const rim = arena.tile / 2 - 1.2;
+  const rim = tileSize / 2 - 1.2;
   plate(g, x - rim, y - rim, rim * 2, rim * 2, 4)
     .fill({ color: tint, alpha: .14 }).stroke({ color: 0x100e13, width: 2.2 });
   plate(g, x - rim, y - rim, rim * 2, rim * 2, 4)
@@ -67,7 +67,7 @@ type BoardSize = Pick<SceneMatch, "width" | "height">;
 export function footprintLayout({ anchor, tiles }: Footprint, board: BoardSize) {
   const visible = tiles.filter((tile) => inBounds(board, tile));
   const overflow: Position[] = tiles.filter((tile) => !inBounds(board, tile));
-  return { visible, overflow, origin: tileCentre(anchor) };
+  return { visible, overflow, origin: boardTileCentre(anchor, arenaGeometry(board.width, board.height)) };
 }
 
 export function terrainFootprintArt(g: Graphics, preview: Footprint, board: BoardSize) {
@@ -75,17 +75,18 @@ export function terrainFootprintArt(g: Graphics, preview: Footprint, board: Boar
   if (!visible.length) return;
   const tint = preview.valid ? 0x82ff8b : 0xff5c70;
   const dark = 0x140d18;
-  const radius = arena.tile / 2;
-  const centres = visible.map(tileCentre);
+  const grid = arenaGeometry(board.width, board.height);
+  const radius = grid.tile / 2;
+  const centres = visible.map((tile) => boardTileCentre(tile, grid));
   const right = Math.max(...centres.map((p) => p.x)) + radius - 2;
   const bottom = Math.max(...centres.map((p) => p.y)) + radius - 2;
   const left = origin.x - radius + 2;
   const top = origin.y - radius + 2;
   g.rect(left, top, right - left, bottom - top).fill({ color: tint, alpha: .17 });
   for (const { x, y } of centres) {
-    g.rect(x - radius + 2, y - radius + 2, arena.tile - 4, arena.tile - 4)
+    g.rect(x - radius + 2, y - radius + 2, grid.tile - 4, grid.tile - 4)
       .stroke({ color: dark, width: 2.5 });
-    g.rect(x - radius + 2, y - radius + 2, arena.tile - 4, arena.tile - 4)
+    g.rect(x - radius + 2, y - radius + 2, grid.tile - 4, grid.tile - 4)
       .stroke({ color: tint, width: 1, alpha: .9 });
     const anchor = x === origin.x && y === origin.y;
     if (anchor) g.poly([x, y - 10, x + 10, y, x, y + 10, x - 10, y])

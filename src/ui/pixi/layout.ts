@@ -1,13 +1,21 @@
 import type { Position } from "../../engine/types";
+import { RULES } from "../../engine/config";
 import { cardSize } from "./cardPresentation";
 
 export const sceneWidth = 420;
-export const sceneHeight = 812;
-const tileSize = 41;
-export const arenaFrame = { x: 34, y: 94, width: 352 };
-export const opponentPlate = { x: 35, y: 66, width: 350, height: 30 };
-export const ownPlate = { ...opponentPlate, y: 590 };
-export const arena = { x: (sceneWidth - 8 * tileSize) / 2, y: ownPlate.y - 12 * tileSize, tile: tileSize };
+export const sceneHeight = 848;
+export const arenaHandOffset = sceneHeight - 812;
+export const opponentPlate = { x: 22, y: 52, width: 376, height: 30 };
+export const ownPlate = { ...opponentPlate, y: 625 };
+export function arenaGeometry(cols: number, rows: number) {
+  const top = opponentPlate.y + opponentPlate.height;
+  const tile = Math.min((sceneWidth - 20) / cols, (ownPlate.y - top) / rows);
+  const width = cols * tile;
+  const height = rows * tile;
+  return { x: (sceneWidth - width) / 2, y: ownPlate.y - height, tile, width, height };
+}
+export type ArenaGeometry = ReturnType<typeof arenaGeometry>;
+export const arena = arenaGeometry(RULES.width, RULES.height);
 export const dockRail = { ...ownPlate, y: ownPlate.y + ownPlate.height - 2, height: 37 };
 export const promptRow = { x: dockRail.x + 8, y: dockRail.y + 5, height: 29 };
 const turnWidth = 112;
@@ -68,28 +76,39 @@ export function scenePoint(pointer: Position, bounds: CanvasBounds): Position {
 }
 
 export function arenaTile(point: Position, cols: number, rows: number): Position | undefined {
-  const x = Math.floor((point.x - arena.x) / arena.tile);
-  const y = Math.floor((point.y - arena.y) / arena.tile);
+  const grid = arenaGeometry(cols, rows);
+  if (point.x < grid.x || point.x >= grid.x + grid.width ||
+      point.y < grid.y || point.y >= grid.y + grid.height) return;
+  const x = Math.floor((point.x - grid.x) / grid.tile);
+  const y = Math.floor((point.y - grid.y) / grid.tile);
   if (x >= 0 && x < cols && y >= 0 && y < rows) return { x, y };
 }
 
 export function tileCentre(tile: Position): Position {
-  return { x: arena.x + (tile.x + 0.5) * arena.tile, y: arena.y + (tile.y + 0.5) * arena.tile };
+  return boardTileCentre(tile, arena);
 }
 
-export function attackBadgePosition(target: Position, width: number, occupied: readonly Position[]): Position {
+export function boardTileCentre(tile: Position, grid: ArenaGeometry) {
+  return { x: grid.x + (tile.x + 0.5) * grid.tile, y: grid.y + (tile.y + 0.5) * grid.tile };
+}
+
+export function attackBadgePosition(target: Position, width: number, occupied: readonly Position[], grid = arena): Position {
   const half = width / 2;
-  const top = arena.y + 11;
-  const bottom = ownPlate.y - 11;
+  const top = grid.y + 11;
+  const bottom = grid.y + grid.height - 11;
   const clampX = (x: number) => Math.max(half + 6, Math.min(sceneWidth - half - 6, x));
   const x = clampX(target.x);
+  const vertical = Math.max(34, grid.tile * .72);
+  const side = half + Math.max(22, grid.tile * .48);
   const candidates = [
-    { x, y: target.y - 34 },
-    { x: clampX(target.x + half + 22), y: target.y },
-    { x: clampX(target.x - half - 22), y: target.y },
-    { x, y: target.y + 34 },
+    { x, y: target.y - vertical },
+    { x: clampX(target.x + side), y: target.y },
+    { x: clampX(target.x - side), y: target.y },
+    { x, y: target.y + vertical },
   ];
-  const clear = (p: Position) => occupied.every((unit) => Math.abs(unit.x - p.x) >= half + 19 || Math.abs(unit.y - p.y) >= 29);
+  const clear = (p: Position) => occupied.every((unit) =>
+    Math.abs(unit.x - p.x) >= half + Math.max(19, grid.tile * .44) ||
+    Math.abs(unit.y - p.y) >= Math.max(29, grid.tile * .65));
   const farEdge = target.y < (top + bottom) / 2 ? bottom : top;
   const edgePositions = [x, clampX(0), clampX(sceneWidth)].map((edgeX) => ({ x: edgeX, y: farEdge }));
   return candidates.find((p) => p.y >= top && p.y <= bottom && clear(p))
@@ -122,7 +141,7 @@ export function handPlacement(index: number, count: number, handGap = 0) {
   const edge = spread / 150;
   return {
     x: sceneWidth / 2 + spread,
-    y: sceneHeight - 88 + edge * edge * 18 + handGap,
+    y: sceneHeight - arenaHandOffset - 88 + edge * edge * 18 + handGap,
     rotation: edge * 0.32,
     scale: 1.04,
   };

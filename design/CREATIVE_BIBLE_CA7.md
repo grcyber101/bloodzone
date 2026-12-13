@@ -50,6 +50,7 @@ Retain PixiJS/React architecture, HTML fallback, engine and saves. Independent r
 | --- | --- | --- |
 | CA.7A | Consolidate the creative specification and catalogue candidate references | Complete |
 | CA.7B | Shared UI, branding and card presentation | Implemented, awaiting playtest |
+| CA.7B.5 | Battlefield readability and isolated Match Lab board experiments | Implemented, awaiting playtest |
 | CA.7C | Main Menu | Planned |
 | CA.7D | Draft Night and Draft Series | Planned |
 | CA.7E | Live Arena and combat presentation | Planned |

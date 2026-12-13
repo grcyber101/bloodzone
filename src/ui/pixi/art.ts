@@ -1,6 +1,6 @@
 import { Container, FillGradient, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import type { Player } from "../../engine/types";
-import { arena, arenaFrame, dockRail, type Bounds } from "./layout";
+import { dockRail, type ArenaGeometry, type Bounds } from "./layout";
 
 export const color = { black: 0x100e13, red: 0xed263d, steel: 0x36343b, white: 0xe4dfd9, muted: 0xaaa3a6, ready: 0xffdf79 };
 export const teamColor: Record<Player, number> = { blue: 0x37e4ed, red: 0xff42b5 };
@@ -116,40 +116,15 @@ export function iceMark(g: Graphics, x: number, y: number, r: number, tint: numb
     .stroke({ color: tint, width });
 }
 
-export function arenaArt(width: number, height: number, floor?: Texture, floorMark?: Texture) {
+export function arenaArt(width: number, height: number, arena: ArenaGeometry, floor?: Texture, floorMark?: Texture) {
   const layer = new Container({ eventMode: "none" });
   const g = new Graphics();
   layer.addChild(g);
   const w = width * arena.tile;
   const h = height * arena.tile;
   const bottom = dockRail.y + dockRail.height;
-  const { x: left, y: top } = arenaFrame;
-  const frameWidth = arenaFrame.width + (width - 8) * arena.tile;
-  const right = left + frameWidth;
-  const steel = new FillGradient({
-    type: "linear", textureSpace: "local", start: { x: 0, y: 0 }, end: { x: 1, y: 0.72 },
-    colorStops: [{ offset: 0, color: 0x99909e }, { offset: 0.18, color: 0x3a3342 },
-      { offset: 0.41, color: 0x655767 }, { offset: 0.58, color: 0x292331 },
-      { offset: 0.81, color: 0x352b3b }, { offset: 1, color: 0x786374 }],
-  });
-  const frameHeight = bottom - top;
-  plate(g, left - 1, top + 3, frameWidth + 3, frameHeight + 2, 9).fill({ color: 0, alpha: 0.72 });
-  plate(g, left, top, frameWidth, frameHeight, 9).fill(steel).stroke({ color: 0xb96fea, width: 1.3 });
-  g.moveTo(left + 1.5, bottom - 5).lineTo(left + 1.5, top + 10).lineTo(left + 9, top + 1.5).lineTo(right - 2, top + 1.5)
-    .stroke({ color: 0xf5dce5, alpha: 0.54, width: 1 });
-  g.moveTo(right - 1.5, top + 4).lineTo(right - 1.5, bottom - 9).lineTo(right - 9, bottom - 2)
-    .stroke({ color: 0xf43363, alpha: 0.64, width: 1 });
-  for (const x of [left + 4, right - 8]) {
-    plate(g, x, arena.y + 12, 4, h - 24, 2).fill(0x170e1a).stroke({ color: 0xcf98ac, width: 0.55, alpha: 0.52 });
-    const y = arena.y + h - 37;
-    for (let p = arena.y + 37; p < y; p += 72) {
-      g.rect(x + 1, p, 2, 26).fill(0x9e2750);
-      g.rect(x + 1.5, p + 1, 0.9, 24).fill({ color: 0xff91ad, alpha: 0.76 });
-      g.circle(x + 2, p + 33, 1.35).fill(0xc2a4b1).stroke({ color: 0x241c25, width: 0.7 });
-    }
-  }
-  hazard(g, left + 11, arena.y - 5, frameWidth - 22, 4, 0xffd852, .68);
-  hazard(g, left + 11, arena.y + h + 1, frameWidth - 22, 4, 0xffd852, .68);
+  g.rect(arena.x - 4, arena.y - 2, w + 8, h + 4).fill(0x171317)
+    .stroke({ color: 0x936a72, width: 1.1 });
   broadcastPlate(g, dockRail, 0x160c2a, 0xf634a5, 0.94);
   hazard(g, dockRail.x + 229, bottom - 4.3, 105, 2.7, color.red, 0.85);
   hazard(g, dockRail.x + 13, bottom - 4.3, 86, 2.7, color.red, 0.70);
@@ -197,7 +172,6 @@ export function arenaArt(width: number, height: number, floor?: Texture, floorMa
   }
   seams.rect(arena.x, arena.y, w, h).stroke({ color: 0x716372, width: 0.75 });
   seams.once("destroyed", () => railLight.destroy());
-  g.once("destroyed", () => steel.destroy());
   layer.addChild(reflections, seams);
   return { layer, reflections };
 }

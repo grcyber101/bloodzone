@@ -6,7 +6,7 @@ import type { FighterReadout } from "./fighterReadout";
 import { cardFace, cardHandScale } from "./layout";
 import { mechanicIcons } from "./mechanicIcons";
 
-const panels = ["frame-standard", "frame-elite", "frame-arena", "frame-special", "compact-frame", "card-back",
+const panels = ["frame-standard", "frame-elite", "frame-arena", "frame-special", "card-back",
   "crest-cost", "crest-attack", "crest-movement", "crest-range", "crest-defence"] as const;
 type Panel = typeof panels[number];
 const assetUrl = (name: string) => `${import.meta.env.BASE_URL}assets/cards/${name}`;
@@ -250,23 +250,24 @@ export function compactCard(textures: CardTextures, unit: Unit, readout?: Fighte
   const trim = new Graphics();
   const status = new Graphics();
   const art = fighterArtwork(textures, unit.kind);
-  const portrait = art ? sprite(art.compact, -19, -19, 38, 38) : insignia(new Graphics(), unit.kind, teamColor[unit.player]);
-  const frame = sprite(textures.panels["compact-frame"], -22, -22, 44, 44);
-  const outline = plate(new Graphics(), -20.5, -21, 41, 42, 5)
-    .stroke({ color: teamColor[unit.player], width: 1.7 });
-  const defence = compactCrest(12, unit.defence, 0x93caff, 0x2f5582, 0x111a26);
-  const attack = compactCrest(-12, readout?.attack ?? unit.attack, 0xff6559, 0xa82728, 0x261413);
-  node.addChild(ring, portrait, frame, outline, status, attack.node, defence.node, trim);
-  return { node, ring, status, trim, attack: attack.number, defence: defence.number };
+  const portrait = art ? sprite(art.compact, -21, -21, 42, 42) : insignia(new Graphics(), unit.kind, teamColor[unit.player]);
+  const ink = new Graphics().rect(-22, -22, 44, 44).fill(0x141210);
+  const team = teamColor[unit.player];
+  const edge = new Graphics().rect(-21, -21, 42, 42).stroke({ color: team, width: 1.5 })
+    .rect(-21, -21, 42, 3).fill(team);
+  // Single cyan bar and split magenta bar retain a positional distinction at thumbnail scale.
+  if (unit.player === "red") edge.rect(-2, -21, 4, 3).fill(0x141210);
+  const defence = compactCrest(11, unit.defence, 0x93caff, 0x111a26);
+  const attack = compactCrest(-11, readout?.attack ?? unit.attack, 0xff6559, 0x261413);
+  node.addChild(ring, ink, portrait, edge, status, attack.node, defence.node, trim);
+  return { node, portrait, ring, status, trim, attack: attack.number, defence: defence.number };
 }
 
-function compactCrest(x: number, value: number, edge: number, rim: number, well: number) {
-  const node = new Container({ x, y: 12 });
-  const ink = new Graphics().poly([0, -10.5, 10, -6.6, 8.2, 5, 0, 11, -8.2, 5, -10, -6.6])
-    .fill(rim).stroke({ color: 0x0a0810, width: 1.3 });
-  ink.poly([0, -9.3, 8.7, -5.9, 7, 4.6, 0, 9.7, -7, 4.6, -8.7, -5.9])
-    .fill(well).stroke({ color: edge, width: 1.1 });
-  const number = label("", 18, 0xfff6e9, "900");
+function compactCrest(x: number, value: number, edge: number, well: number) {
+  const node = new Container({ x, y: 13 });
+  const ink = new Graphics().poly([-10, -9, 8, -9, 10, -6, 10, 6, 7, 9, -10, 9])
+    .fill(well).stroke({ color: edge, width: 1.35 });
+  const number = label("", 20, 0xfff6e9, "900");
   number.anchor.set(0.5);
   number.y = -0.8;
   number.style.fontFamily = "BloodzoneDisplay, Impact, Arial Narrow, sans-serif";
@@ -280,7 +281,7 @@ export function updateCompactNumber(text: ReturnType<typeof label>, value: numbe
   if (text.text === digits) return;
   text.text = digits;
   text.scale.x = 1;
-  text.scale.x = Math.min(1, 15.5 / text.width);
+  text.scale.x = Math.min(1, 18 / text.width);
 }
 
 export function drawStatusSymbol(g: Graphics, mechanic: keyof typeof mechanicIcons, x: number, y: number, tint: number) {

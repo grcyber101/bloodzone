@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Pointer
 import { abilityDescription } from "../../engine/abilities";
 import { cardAllowedInPhase, cardDefinition } from "../../engine/cardDefinitions";
 import type { Position } from "../../engine/types";
-import { arenaTile, cardGestureDirection, fighterPreviewPlacement, isTap, sameCanvasBounds, scenePoint, sceneWidth, skimCardIndex, tapWithinSlop, tileCentre, type CanvasBounds } from "./layout";
+import { arenaGeometry, arenaTile, boardTileCentre, cardGestureDirection, fighterPreviewPlacement, isTap, sameCanvasBounds, scenePoint, sceneWidth, skimCardIndex, tapWithinSlop, type CanvasBounds } from "./layout";
 import { FighterInspection } from "./FighterInspection";
 import { CombatPreview } from "./CombatPreview";
 import type { CardPeek, FighterPeek, SceneMatch } from "./model";
@@ -76,7 +76,7 @@ export function PixiMatch({ match, development }: { match: SceneMatch; developme
       abortPress();
       setRenderer("failed");
     };
-    void import("./scene").then(({ createMatchScene }) => createMatchScene(element, development)).then((stage) => {
+    void import("./scene").then(({ createMatchScene }) => createMatchScene(element, development, arenaGeometry(recent.current.width, recent.current.height))).then((stage) => {
       if (disposed) {
         stage.destroy();
         return;
@@ -235,7 +235,7 @@ export function PixiMatch({ match, development }: { match: SceneMatch; developme
   });
 
   return (
-    <section ref={host} className="pixi-host" aria-label="PixiJS match" data-renderer={renderer}
+    <section ref={host} className="pixi-host" aria-label="PixiJS match" data-renderer={renderer} data-board-size={`${match.width}x${match.height}`}
       onPointerDown={pointerDown} onPointerMove={pointerMove}
       onPointerUp={(event) => pointerEnd(event, false)}
       onPointerCancel={(event) => pointerEnd(event, true)}
@@ -280,7 +280,7 @@ export function PixiMatch({ match, development }: { match: SceneMatch; developme
           {!match.resolving && !match.interactionBlocked && !match.handover && match.tiles.map((tile) => tile.unit && (
             <button type="button" key={tile.unit.id} onClick={(event) => {
               inspectionTrigger.current = event.currentTarget;
-              setAccessiblePeek({ unitId: tile.unit!.id, origin: tileCentre(tile.p) });
+              setAccessiblePeek({ unitId: tile.unit!.id, origin: boardTileCentre(tile.p, arenaGeometry(match.width, match.height)) });
             }}>Inspect {tile.label}</button>
           ))}
           {match.cycleFighter && <button type="button" onClick={match.cycleFighter.run}>{match.cycleFighter.label}</button>}

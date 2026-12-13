@@ -2,7 +2,7 @@ import { brandLogo } from "../brand";
 import { Assets, Container, FillGradient, Graphics, Sprite, Texture } from "pixi.js";
 import { arenaAtmosphere } from "./arenaAtmosphere";
 import { label, plate } from "./art";
-import { arena, dockRail, sceneWidth, type fitScene } from "./layout";
+import { dockRail, sceneWidth, type ArenaGeometry, type fitScene } from "./layout";
 
 const splitY = dockRail.y + dockRail.height;
 
@@ -58,7 +58,7 @@ function sponsorBoard(name: string, x: number, tint: number) {
   return sign;
 }
 
-export function arenaEnvironment(crowd?: Texture) {
+export function arenaEnvironment(arena: ArenaGeometry, crowd?: Texture) {
   const layer = new Container({ eventMode: "none" });
   const grade = new FillGradient({
     type: "linear", textureSpace: "local", start: { x: 0, y: 0 }, end: { x: 0, y: 1 },
@@ -69,28 +69,6 @@ export function arenaEnvironment(crowd?: Texture) {
   bay.once("destroyed", () => grade.destroy());
   const stands = crowd ? new Sprite({ texture: crowd }) : undefined;
   const lowerStands = crowd ? new Sprite({ texture: crowd, alpha: .63, anchor: { x: 1, y: 0 } }) : undefined;
-  const railMetal = new FillGradient({
-    type: "linear", textureSpace: "local", start: { x: 0, y: 0 }, end: { x: 1, y: 0 },
-    colorStops: [{ offset: 0, color: 0x625b84 }, { offset: .1, color: 0x211831 },
-      { offset: .38, color: 0x30254b }, { offset: .7, color: 0x160f31 },
-      { offset: .85, color: 0x47446a }, { offset: 1, color: 0x211233 }],
-  });
-  const structure = new Graphics();
-  structure.once("destroyed", () => railMetal.destroy());
-  for (const [x, tint] of [[4, 0xfa5cca], [sceneWidth - 30, 0x6fd7ff]]) {
-    const depth = splitY - arena.y;
-    plate(structure, x + 2, arena.y - 11, 24, depth + 14, 5)
-      .fill(railMetal).stroke({ color: 0xa593cf, width: .8 });
-    structure.rect(x + 3, arena.y - 3, 6, depth - 3).fill(0x261d3b);
-    structure.rect(x + 19, arena.y - 3, 3, depth - 3).fill(0x4f4069);
-    for (let y = arena.y + 14; y < splitY - 28; y += 63) {
-      plate(structure, x + 4, y, 19, 9, 2).fill(0x302e4b).stroke({ color: 0x9b8ccd, width: .7 });
-      structure.rect(x + 7, y + 2, 13, 2).fill({ color: tint, alpha: .84 });
-      structure.circle(x + 13.5, y + 18, 2).fill(0x756d96);
-      structure.moveTo(x + 6, y + 31).lineTo(x + 19, y + 44)
-        .stroke({ color: 0x57476f, width: 1.5 });
-    }
-  }
   const sponsor = new Container();
   sponsor.addChild(sponsorBoard("OVERVOLT", sceneWidth * .23, 0xfa5cca),
     sponsorBoard("CHROME COLA", sceneWidth * .77, 0x6fd7ff));
@@ -98,10 +76,10 @@ export function arenaEnvironment(crowd?: Texture) {
   visitor.position.set((sceneWidth - 226) / 2, 5);
   visitor.alpha = .8;
   const home = drawCardBay(new Graphics(), 404, 148, 0x876cf0);
-  const atmosphere = arenaAtmosphere(!!crowd);
+  const atmosphere = arenaAtmosphere(!!crowd, arena);
   layer.addChild(bay);
   if (stands && lowerStands) layer.addChild(stands, lowerStands);
-  layer.addChild(structure, sponsor, visitor, home, atmosphere.layer);
+  layer.addChild(sponsor, visitor, home, atmosphere.layer);
 
   function resize(height: number, fit: ReturnType<typeof fitScene>) {
     const overhang = Math.min(fit.x / fit.scale, 26);

@@ -1,6 +1,6 @@
 import { Container, Graphics, Sprite, Texture } from "pixi.js";
 import { cameraDelay, cameraDuration, cameraMinGap, pulseEnvelope, type AtmosphereEffect } from "./atmosphereTiming";
-import { arena, arenaFrame, dockRail, sceneWidth, type fitScene } from "./layout";
+import { dockRail, sceneWidth, type ArenaGeometry, type fitScene } from "./layout";
 
 const cameraPositions = [
   [0.085, 0.051], [0.2, 0.069], [0.34, 0.044],
@@ -8,7 +8,6 @@ const cameraPositions = [
 ];
 const cyan = 0x37e4ed;
 const magenta = 0xff42b5;
-const right = arenaFrame.x + arenaFrame.width;
 
 function glowTexture() {
   const canvas = document.createElement("canvas");
@@ -34,7 +33,7 @@ function drawLight(housing: Graphics, core: Graphics, x: number, y: number, w: n
     .fill({ color: 0xfff2f8, alpha: 0.68 });
 }
 
-export function arenaAtmosphere(hasSurroundings: boolean) {
+export function arenaAtmosphere(hasSurroundings: boolean, arena: ArenaGeometry) {
   const layer = new Container({ eventMode: "none" });
   const perimeter = new Container({ eventMode: "none" });
   const texture = glowTexture();
@@ -52,17 +51,20 @@ export function arenaAtmosphere(hasSurroundings: boolean) {
   const sideCores = new Graphics();
   const reflections = new Container();
   const industrial = new Graphics();
-  const south = arena.y + 12 * arena.tile;
+  const south = arena.y + arena.height;
   for (const [y, tint] of [[arena.y + 3, magenta], [south - 4, cyan]]) {
-    for (const offset of [12, 116, 220]) drawLight(housing, endCores, arena.x + offset, y, 96, 1.5, tint);
-    const light = glow(tint, 328, 36);
-    light.position.set(arena.x + 4 * arena.tile, y);
+    for (let i = 0; i < 3; i++) {
+      const segment = arena.width / 3;
+      drawLight(housing, endCores, arena.x + i * segment + 5, y, segment - 10, 1, tint);
+    }
+    const light = glow(tint, arena.width, 28);
+    light.position.set(arena.x + arena.width / 2, y);
     reflections.addChild(light);
   }
   const sweeps = [glow(magenta, 24, 104), glow(cyan, 24, 104)];
-  for (const [i, x] of [arenaFrame.x + 5, right - 6].entries()) {
-    for (let row = 1; row <= 9; row += 2) {
-      const y = arena.y + arena.tile * row;
+  for (const [i, x] of [arena.x - 3, arena.x + arena.width + 2].entries()) {
+    for (let i = 1; i <= 4; i++) {
+      const y = arena.y + arena.height * i / 5;
       drawLight(housing, sideCores, x, y, 1.45, 27, i === 0 ? 0xf285ae : 0x8fcbe6);
       for (let dot = 0; dot < 3; dot++) {
         housing.rect(x - 0.5, y + 32 + dot * 3.7, 2.6, 1.8).fill(0x381c21);
@@ -126,7 +128,7 @@ export function arenaAtmosphere(hasSurroundings: boolean) {
       if (cameraIndex < 0) return;
       const [x, y] = cameraPositions[cameraIndex];
       const logicalX = x * sceneWidth;
-      const side = x < 0.5 ? logicalX / arenaFrame.x - 1 : 1 - (sceneWidth - logicalX) / arenaFrame.x;
+      const side = x < 0.5 ? logicalX / Math.max(16, arena.x) - 1 : 1 - (sceneWidth - logicalX) / Math.max(16, arena.x);
       camera.position.set(logicalX + overhang * side, top + (split - top) * y);
     };
     placeCamera();
@@ -168,7 +170,7 @@ export function arenaAtmosphere(hasSurroundings: boolean) {
     industrial.alpha = Math.min(1, 0.36 + railWave * 0.35 + fixture * 0.42 + combat * 0.18);
     for (let i = 0; i < sweeps.length; i++) {
       const sweep = sweeps[i];
-      sweep.y = arena.y + 74 + (0.5 + 0.5 * Math.sin(time / (1380 + i * 410) + i * 2.1)) * 344;
+      sweep.y = arena.y + 74 + (0.5 + 0.5 * Math.sin(time / (1380 + i * 410) + i * 2.1)) * (arena.height - 145);
       sweep.alpha = active ? Math.min(1, 0.22 + railWave * 0.29 + combat * 0.17 + response * 0.19 + fixture * 0.23) : 0;
     }
     for (let i = 0; i < monitors.length; i++) {
