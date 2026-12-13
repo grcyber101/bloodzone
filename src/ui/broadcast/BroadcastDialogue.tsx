@@ -33,7 +33,8 @@ export function BroadcastDialogue({ state, advance, skip, portraits }: ReturnTyp
               if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
             }}
             onClick={(event) => { if (event.detail <= 1) advance(); }}>
-            {portraits ? <img src={`${import.meta.env.BASE_URL}assets/ca7/draft/${frame.line.speaker}.webp`} alt={speaker.name} /> : <StudioMaster />}
+            {portraits ? <img src={`${import.meta.env.BASE_URL}assets/ca7/draft/${frame.line.speaker}.webp`}
+              width={520} height={frame.line.speaker === "max" ? 614 : 621} alt={speaker.name} /> : <StudioMaster />}
             <span className="dialogue-bubble" aria-hidden="true">
               <strong>{speaker.name}</strong>
               <span className="dialogue-line">
