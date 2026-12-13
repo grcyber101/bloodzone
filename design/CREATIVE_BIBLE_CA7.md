@@ -38,6 +38,10 @@ The four primary destinations, in order, are **Draft New Team** (or **Continue D
 
 **Qualifying** covers both the ten-card draft and the matches that follow. Keep this heading across both locations. Distinguish picks from match progress beneath it. Ten wins before three defeats earn **Qualified!** and permanent ownership of the ten cards. Draws are neutral. Continue Draft resumes unfinished progress, including registration.
 
+**Foundations First** applies to new Qualifying campaigns and their AI opponents. Offer four distinct Standard Players on each of the first three picks, then four distinct non-Elites in the [approved mixed proportions](../docs/CORE_SET.md#team-draft-engine). Preserve the ten picks and direct selection. No Elite opening round or desk break. Legacy campaigns retain their original format and rewards.
+
+Each new qualification earns one Elite signing alongside the ten cards. After registration show **YOUR FIRST PROFESSIONAL SIGNING** with four inspectable Elite Players. The Coach confirms one for My Collection or returns later through My Teams. Only Edit Team changes the roster. Use shared cards and the existing inspection view.
+
 A **roster** is one team's ten cards. The **collection** is the Coach's shared supply. In My Teams, select a team and choose **Play Match** or **Edit Team**. Draft Night, Draft Series and Exhibition remain internal names only. Keep the main menu free of visible status captions. Preserve accessible descriptions and surface recovery actions inside the relevant destination.
 
 ## Screen contracts

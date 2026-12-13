@@ -125,7 +125,7 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
       const current = draft.getSnapshot();
       return current.rosterIssues?.includes(id) ? undefined : current.teams.find((team) => team.id === id);
     }} onTeams={teams.length ? () => setScreen("teams") : undefined} onEnter={enterExhibition} onMenu={returnToMenu} />;
-  if (screen === "teams" && teams.length) return <TeamGallery preferredTeamId={preferredTeam} registeredId={registeredId} teams={teams} collection={collection}
+  if (screen === "teams" && teams.length) return <TeamGallery signings={coachSave.signings} onSign={draft.claimSigning} preferredTeamId={preferredTeam} registeredId={registeredId} teams={teams} collection={collection}
     rosterIssues={rosterIssues} arenaIssue={arenaIssue} onSaveRoster={draft.updateTeamRoster} onMenu={returnToMenu} onExhibition={showExhibition} />;
   if (screen === "registration" && series?.status === "qualified") {
     return <TeamRegistration key={series.id} seriesId={series.id} saved={registration} onSave={draft.saveRegistration}

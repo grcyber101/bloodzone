@@ -69,7 +69,7 @@ export function DraftSeriesOverview({ series, onDisband, onNextMatch, onEnterAre
         <RecordLights label="Defeats" count={series.defeats} limit={DRAFT_SERIES_TARGET.defeats} latest={result === "defeat"} kind="loss" />
         {series.draws > 0 && <div className="series-draws"><dt>Draws</dt><dd>{series.draws}</dd></div>}
       </dl>
-      <p className="series-stakes">{qualified ? "Roster added to My Collection" : eliminated ? "Team disbanded" :
+      <p className="series-stakes">{qualified ? (series.draft.rules === "foundations" ? "Roster collected · Register to sign an Elite" : "Roster added to My Collection") : eliminated ? "Team disbanded" :
         `${needed === 1 ? "1 win" : `${needed} wins`} to qualify${series.defeats === DRAFT_SERIES_TARGET.defeats - 1 ? " · One loss left" : ""}`}</p>
       {roster && latest && !result && <p className="road-last" data-result={latest.result}>Last match <strong>{latest.result}</strong></p>}
       {roster}

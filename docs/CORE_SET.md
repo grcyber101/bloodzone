@@ -26,11 +26,21 @@ A **Player** is an individual combatant in the arena. A **Coach** controls a tea
 
 ### Team Draft engine
 
-The [Team Draft engine](../src/engine/teamDraft.ts) builds a Core Set deck in ten final picks. Picks one and two offer four Elites each, excluding the previously picked Elite from the second offer. Each later offer contains two distinct Standard Players, one Arena Card and one Special Card. Those cards return to their pools for the next offer and may be picked repeatedly.
+The [Team Draft engine](../src/engine/teamDraft.ts) builds a Core Set deck in ten final picks. Under **Foundations First**, each of picks 1–3 offers four distinct Standard Players. Each of picks 4–10 independently draws one composition before sampling the active pools without replacement.
+
+| Weight | Standard Players | Arena | Special |
+| --- | ---: | ---: | ---: |
+| 50% | 2 | 1 | 1 |
+| 15% | 3 | 1 | 0 |
+| 15% | 3 | 0 | 1 |
+| 10% | 1 | 1 | 2 |
+| 10% | 1 | 2 | 1 |
+
+All four choices are distinct. Cards return to their pools between picks, so repeated selections are legal. There are no Elites, rerolls or roster-dependent weights. AI opponents in Qualifying use the campaign's format. Legacy drafts offer four Elites on picks 1 and 2, excluding the first selection from pick 2, then two Standards, one Arena and one Special.
 
 `createTeamDraft(random)` starts a draft and `selectDraftCard(state, cardId, random)` advances it. The caller supplies random numbers in `[0, 1)`. State holds the ordered picks and the current offer, which is `null` after the tenth pick. `isTeamDraftState` validates a JSON-restored state without drawing cards. The completed picks pass Core Set validation before the final selection is accepted.
 
-Choose **Team Draft** from the main menu to enter Draft Night. Tap one of the four offers to draft it immediately. Hold or skim across cards in the bottom hand to preview them, or tap a drafted card to keep its preview open. Picks and the current offer are saved locally across reloads. The completed hand becomes the locked [Draft Series](DRAFT_SERIES.md) roster and remains inspectable.
+Choose **Draft New Team** or **Continue Draft** to enter Qualifying. Tap one of the four offers to draft it immediately. Hold or skim across cards in the bottom hand to preview them, or tap a drafted card to keep its preview open. Picks and the current offer are saved locally across reloads. The completed hand becomes the locked [Draft Series](DRAFT_SERIES.md) roster and remains inspectable.
 
 After each pick, the other three offers burn away and the chosen card flies into the hand. Reduced-motion mode adds the card immediately.
 

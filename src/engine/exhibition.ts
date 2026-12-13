@@ -23,7 +23,7 @@ const bandIndex = (difficulty: ExhibitionDifficulty) => exhibitionDifficulties.i
 export function createExhibitionMatch(id: string, team: ProfessionalTeam, difficulty: ExhibitionDifficulty,
   random: Parameters<typeof draftAICoach>[1]): ExhibitionMatch {
   // Exhibition selects the same band directly, without consulting a Coach's Draft Series record.
-  const opponent = draftAICoach(aiIntelligenceBands[bandIndex(difficulty)].through, random);
+  const opponent = draftAICoach(aiIntelligenceBands[bandIndex(difficulty)].through, random, "legacy");
   const roster = Object.freeze([...team.roster]);
   return { id, teamId: team.id, roster, difficulty, opponent, battle: freshBattle(roster, opponent.roster) };
 }

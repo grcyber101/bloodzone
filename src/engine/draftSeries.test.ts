@@ -13,7 +13,7 @@ function lockRoster() {
   let series = beginSeriesDraft(null, "series-1", 10, zero)!;
   for (let pick = 0; pick < 10; pick++) {
     expect(series.status).toBe("drafting");
-    series = selectSeriesCard(series, series.draft.offer![0], 11 + pick, zero)!;
+    series = selectSeriesCard(series, series.draft.offer![pick % 2], 11 + pick, zero)!;
   }
   return series;
 }

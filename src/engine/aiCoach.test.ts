@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { chooseAIDraftCard, createAICoachProfile, draftAICoach, type AICoachProfile } from "./aiCoach";
+import { draftRoster, chooseAIDraftCard, createAICoachProfile, draftAICoach, type AICoachProfile } from "./aiCoach";
 import { CORE_DECK_SIZE, coreCardDefinition, validateCoreDeck } from "./coreSet";
 import { createTeamDraft, selectDraftCard, type TeamDraftState } from "./teamDraft";
 
@@ -72,29 +72,42 @@ describe("AI Coach drafting", () => {
       expect(run()).toEqual(result);
       expect(result.roster).toHaveLength(CORE_DECK_SIZE);
       expect(validateCoreDeck(result.roster).valid).toBe(true);
-      expect(result.roster.slice(0, 2).map(coreCardDefinition)).toMatchObject([
-        { category: "Player", classification: "Elite" }, { category: "Player", classification: "Elite" },
+      expect(result.roster.slice(0, 3).map(coreCardDefinition)).toMatchObject([
+        ...Array(3).fill({ category: "Player", classification: "Standard" }),
       ]);
-      expect(new Set(result.roster.slice(0, 2)).size).toBe(2);
+      expect(result.roster.map(coreCardDefinition)).not.toContainEqual(expect.objectContaining({ classification: "Elite" }));
     }
   });
 
-  it("leaves offers independent of AI choices apart from Elite exclusion", () => {
+  it("uses the same Foundations First offers for AI and human Coaches", () => {
+    const offers = seededRandom(13);
+    let human = createTeamDraft(offers);
+    const roster = draftRoster(coach(80), { offers: seededRandom(13), selections: seededRandom(7) },
+      (offer, choice) => {
+        expect(offer).toEqual(human.offer);
+        const result = selectDraftCard(human, choice, offers);
+        if (!result.accepted) throw new Error(result.reason);
+        human = result.state;
+      });
+    expect(roster).toEqual(human.picks);
+  });
+
+  it("leaves offers independent of AI choices across all ten picks", () => {
     const expert = runDraft(coach(100, "Tactical"), 45);
     const alternative = expert.offers[0].findIndex((id) => id !== expert.roster[0]);
     const novice = runDraft(coach(0), 45, () => (alternative + 0.5) / expert.offers[0].length);
     expect(novice.offers[0]).toEqual(expert.offers[0]);
     expect(novice.roster[0]).not.toBe(expert.roster[0]);
-    expect(novice.offers[1]).not.toContain(novice.roster[0]);
-    expect(expert.offers[1]).not.toContain(expert.roster[0]);
+    expect(novice.offers).toEqual(expert.offers);
+    expect(novice.roster).not.toEqual(expert.roster);
     expect(novice.offers.slice(2)).toEqual(expert.offers.slice(2));
     const random = seededRandom(45);
     let state = createTeamDraft(random);
     for (const [index, card] of expert.roster.entries()) {
       expect(expert.offers[index]).toEqual(state.offer);
       expect(new Set(state.offer).size).toBe(4);
-      if (index >= 2) {
-        expect(state.offer!.map((id) => coreCardDefinition(id)?.category)).toEqual(["Player", "Player", "Arena", "Special"]);
+      if (index < 3) {
+        expect(state.offer!.map((id) => coreCardDefinition(id)?.category)).toEqual(Array(4).fill("Player"));
       }
       const result = selectDraftCard(state, card, random);
       if (!result.accepted) throw new Error(result.reason);
@@ -105,7 +118,7 @@ describe("AI Coach drafting", () => {
 
   it("allows duplicate non-Elite selections and protects Player coverage on considered picks", () => {
     const repeated = draftAICoach(0, { profile: () => 0, offers: () => 0, selections: () => 0.85 });
-    expect(repeated.roster.slice(2)).toEqual(Array(8).fill("core-021"));
+    expect(repeated.roster.slice(3)).toEqual(Array(7).fill("core-021"));
 
     const state: TeamDraftState = {
       picks: ["core-014", "core-015", "core-002", "core-016", "core-016", "core-016", "core-021", "core-021", "core-021"],

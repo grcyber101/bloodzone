@@ -5,9 +5,9 @@ import { beginSeriesDraft, createSeriesBattle, disbandSeries, prepareSeriesMatch
 import { applyExhibitionOutcome, rewardForMatch } from "../../engine/exhibitionRewards";
 import { establishProfessionalTeam, isRegistrationDraft, unownedProfessionalRosters, updateProfessionalRoster, type ProfessionalTeam, type RegistrationDraft, type TeamIdentity } from "../../engine/professionalTeam";
 import { isCurrentFixture, isSeriesBattle, type SeriesFixture } from "../../engine/seriesBattle";
-import type { TeamDraftState } from "../../engine/teamDraft";
+import { eliteOffer, type TeamDraftState } from "../../engine/teamDraft";
 import type { Battle } from "../../engine/types";
-import { emptySeriesSave, type DraftSeriesStorage, type SeriesSave } from "./draftSeriesStorage";
+import { emptySeriesSave, type DraftSeriesStorage, type SeriesSave, type Signing } from "./draftSeriesStorage";
 
 export type DraftCardId = CoreCard["id"];
 
@@ -49,8 +49,8 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
     else publish({ ...emptySeriesSave, notice: loaded.kind });
   }
 
-  function save({ series, arena, resultId, teams, registration, collection, packs, rewards }: SeriesSave, requireDurability = false) {
-    const next = { series, arena, resultId, teams, registration, collection, packs, rewards };
+  function save({ series, arena, resultId, teams, registration, collection, packs, rewards, signings }: SeriesSave, requireDurability = false) {
+    const next = { series, arena, resultId, teams, registration, collection, packs, rewards, signings };
     const result = storage?.write(next, saved);
     if (result?.kind === "conflict") {
       restore(true);
@@ -90,7 +90,7 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
           (snapshot.series && snapshot.series.status !== "disbanded")) return;
       const series = beginSeriesDraft(snapshot.series, id(), now(), random);
       if (series && !snapshot.teams.some((team) => team.foundingSeriesId === series.id))
-        save({ ...emptySeriesSave, teams: snapshot.teams, collection: snapshot.collection, packs: snapshot.packs, rewards: snapshot.rewards, series });
+        save({ ...emptySeriesSave, signings: snapshot.signings, teams: snapshot.teams, collection: snapshot.collection, packs: snapshot.packs, rewards: snapshot.rewards, series });
     },
     pick(shown: TeamDraftState, cardId: DraftCardId) {
       const { series } = snapshot;
@@ -136,7 +136,17 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
     registerTeam(seriesId: string, identity: TeamIdentity) {
       if (!storage || snapshot.series?.id !== seriesId) return;
       const team = establishProfessionalTeam(snapshot.series, identity, snapshot.teams, id(), now());
-      if (team && save({ ...emptySeriesSave, teams: Object.freeze([...snapshot.teams, team]), collection: snapshot.collection, packs: snapshot.packs, rewards: snapshot.rewards }, true)) return team;
+      if (!team) return;
+      // A qualified Foundations draft is the durable entitlement until this write.
+      const signings = snapshot.series.draft.rules === "foundations"
+        ? Object.freeze([...snapshot.signings, Object.freeze({ teamId: team.id, offer: eliteOffer(random) })])
+        : snapshot.signings;
+      if (save({ ...emptySeriesSave, signings, teams: Object.freeze([...snapshot.teams, team]), collection: snapshot.collection, packs: snapshot.packs, rewards: snapshot.rewards }, true)) return team;
+    },
+    claimSigning(shown: Signing, choice: DraftCardId) {
+      if (!storage || snapshot.arenaIssue || !snapshot.signings.includes(shown) || !shown.offer.includes(choice)) return false;
+      const collection = acquireCards(snapshot.collection, [choice]);
+      return save({ ...snapshot, collection, signings: snapshot.signings.filter(entry => entry !== shown) }, true);
     },
     durableExhibitionReward(matchId: string) {
       const current = storage?.read();

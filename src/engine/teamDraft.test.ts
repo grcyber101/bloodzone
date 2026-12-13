@@ -16,14 +16,30 @@ function pick(state: TeamDraftState, index: number, random: () => number) {
 }
 
 describe("Team Draft", () => {
-  it("generates new random Elite offers and excludes only the first selected Elite", () => {
+  it("partitions all 100 percentile boundaries into the five approved compositions", () => {
+    const zero = () => 0;
+    const third = pick(pick(createTeamDraft(zero), 0, zero), 0, zero);
+    const counts: Record<string, number> = {};
+    for (let percentile = 0; percentile < 100; percentile++) {
+      const rng = vi.fn(zero).mockReturnValueOnce(percentile / 100);
+      const offer = pick(third, 0, rng).offer!;
+      expect(new Set(offer).size).toBe(4);
+      const key = offer.map(id => coreCardDefinition(id)!.category[0]).join("");
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    expect(counts).toEqual({ PPAS: 50, PPPA: 15, PPPS: 15, PASS: 10, PAAS: 10 });
+    expect(isTeamDraftState({ ...third, offer: ["core-001","core-002","core-003","core-011"] })).toBe(false);
+    expect(isTeamDraftState({ ...third, picks: [...third.picks, "core-001"] })).toBe(false);
+  });
+
+  it("preserves legacy Elite offers and excludes only the first selected Elite", () => {
     const low = () => 0;
     const high = () => 0.99;
-    const initial = createTeamDraft(low);
+    const initial = createTeamDraft(low, "legacy");
     expect(initial.offer).toEqual(["core-011", "core-012", "core-013", "core-014"]);
-    expect(createTeamDraft(high).offer).toEqual(["core-015", "core-014", "core-013", "core-012"]);
+    expect(createTeamDraft(high, "legacy").offer).toEqual(["core-015", "core-014", "core-013", "core-012"]);
     expect(pick(initial, 1, high)).toEqual({
-      picks: ["core-012"], offer: ["core-015", "core-014", "core-013", "core-011"],
+      rules: "legacy", picks: ["core-012"], offer: ["core-015", "core-014", "core-013", "core-011"],
     });
     expect(initial.picks).toEqual([]);
   });
@@ -32,8 +48,9 @@ describe("Team Draft", () => {
     const random = () => 0;
     const initial = createTeamDraft(random);
     const second = pick(initial, 0, random);
-    const mixed = pick(second, 0, random);
-    expect(pick(second, 1, random).offer).toEqual(mixed.offer);
+    const third = pick(second, 0, random);
+    const mixed = pick(third, 0, random);
+    expect(pick(third, 1, random).offer).toEqual(mixed.offer);
     for (const index of [0, 2, 3]) {
       const next = pick(mixed, index, random);
       expect(next.offer).toEqual(mixed.offer);
@@ -44,7 +61,7 @@ describe("Team Draft", () => {
   it("rejects unknown, reserved and unoffered IDs without using randomness or changing the state", () => {
     const state = createTeamDraft(() => 0);
     const unused = vi.fn(() => 0.5);
-    for (const id of ["", "core-015", "core-001", "core-018", "runner"]) {
+    for (const id of ["", "core-015", "core-006", "core-018", "runner"]) {
       const result = selectDraftCard(state, id, unused);
       expect(result).toEqual({ accepted: false, reason: "not-offered", state });
       expect(result.state).toBe(state);
@@ -69,8 +86,8 @@ describe("Team Draft", () => {
       { ...saved, offer: null },
       { ...saved, offer: [saved.offer![0], ...saved.offer!.slice(0, 3)] },
       { ...saved, offer: [...saved.offer!.slice(0, 2), "core-018", saved.offer![3]] },
-      { ...saved, picks: [saved.picks[0], saved.picks[0]] },
-      { ...second, offer: [second.picks[0], ...second.offer!.slice(0, 3)] },
+      { ...saved, picks: [saved.picks[0], "core-011"] },
+      { ...second, offer: ["core-021", ...second.offer!.slice(0, 3)] },
       { ...saved, picks: [...saved.picks, "runner"] },
     ];
     for (const value of invalid) expect(isTeamDraftState(value)).toBe(false);
@@ -96,8 +113,9 @@ describe("Team Draft", () => {
           const card = coreCardDefinition(id);
           return card?.category === "Player" ? card.classification : card?.category;
         });
-        expect(categories).toEqual(index < 2 ? ["Elite", "Elite", "Elite", "Elite"] : ["Standard", "Standard", "Arena", "Special"]);
-        if (index === 1) expect(offer).not.toContain(picks[0]);
+        expect(categories).not.toContain("Elite");
+        if (index < 3) expect(categories).toEqual(Array(4).fill("Standard"));
+        expect(isTeamDraftState(state)).toBe(true);
         state = pick(state, (index + seed) % 4, index === CORE_DECK_SIZE - 1 ? unused : random);
       }
       expect(state.picks).toHaveLength(10);

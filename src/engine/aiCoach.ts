@@ -1,5 +1,5 @@
 import { CORE_DECK_SIZE, coreCardDefinition, type CoreCard, type CorePlayerCard } from "./coreSet";
-import { createTeamDraft, selectDraftCard, type TeamDraftState } from "./teamDraft";
+import { createTeamDraft, selectDraftCard, type DraftRules, type TeamDraftState } from "./teamDraft";
 
 const playingStyles = ["Aggressive", "Defensive", "Tactical", "Balanced"] as const;
 export type AIPlayingStyle = typeof playingStyles[number];
@@ -181,8 +181,9 @@ export function draftRoster(
   profile: AICoachProfile,
   random: Pick<AICoachRandomness, "offers" | "selections">,
   observePick?: (offer: readonly DraftCardId[], choice: DraftCardId) => void,
+  rules: DraftRules = "foundations",
 ): readonly DraftCardId[] {
-  let state = createTeamDraft(random.offers);
+  let state = createTeamDraft(random.offers, rules);
   while (state.offer) {
     const choice = chooseAIDraftCard(state, profile, random.selections);
     const selection = selectDraftCard(state, choice, random.offers);
@@ -193,10 +194,10 @@ export function draftRoster(
   return state.picks;
 }
 
-export function draftAICoach(victories: number, random: AICoachRandomness): {
+export function draftAICoach(victories: number, random: AICoachRandomness, rules: DraftRules = "foundations"): {
   profile: AICoachProfile;
   roster: readonly DraftCardId[];
 } {
   const profile = createAICoachProfile(victories, random.profile);
-  return { profile, roster: draftRoster(profile, random) };
+  return { profile, roster: draftRoster(profile, random, undefined, rules) };
 }

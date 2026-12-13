@@ -4,7 +4,8 @@ import { acquireCards, collectionTotals, emptyCollection } from "../../engine/ca
 import { buildProgressionFixture } from "../playtest/progressionFixtures";
 import { playAIMatchTurn, playAISetup } from "../../engine/ai";
 import { createBattle } from "../../engine/battle";
-import { prepareSeriesMatch, recordSeriesResult } from "../../engine/draftSeries";
+import { beginSeriesDraft, selectSeriesCard, prepareSeriesMatch, recordSeriesResult, type DraftSeries } from "../../engine/draftSeries";
+import { isEliteOffer } from "../../engine/teamDraft";
 import { finishCombat } from "../../engine/effects";
 import { establishProfessionalTeam, isProfessionalTeam, type TeamIdentity } from "../../engine/professionalTeam";
 import { resolveAction } from "../../engine/resolve";
@@ -71,10 +72,15 @@ function finish(session: Session, winner: MatchWinner) {
   return arena.matchId;
 }
 
+function legacyDraft(seriesId: string) {
+  const series = beginSeriesDraft(null, seriesId, 5, zero, "legacy")!;
+  const { picks, offer } = series.draft;
+  return { ...series, draft: { picks, offer } };
+}
+
 function v2Qualification(seriesId: string) {
-  const session = createDraftNightSession(zero, undefined, () => 5, () => seriesId);
-  draftRoster(session);
-  let series = session.getSnapshot().series!;
+  let series: DraftSeries = legacyDraft(seriesId);
+  for (let i = 0; i < 10; i++) series = selectSeriesCard(series, series.draft.offer![0], 5, zero)!;
   for (const [index, winner] of (["red", "draw", ...Array<MatchWinner>(10).fill("blue")] as const).entries()) {
     const matchId = `${seriesId}-fixture-${index}`;
     series = recordSeriesResult(prepareSeriesMatch(series, matchId, 6 + index * 2, random)!, matchId,
@@ -98,7 +104,7 @@ describe("Draft Series storage and navigation", () => {
       expect(restored.getSnapshot()).toEqual(session.getSnapshot());
       expect(nextRandom).not.toHaveBeenCalled();
     }
-    expect(JSON.parse(saved.raw()!).version).toBe(7);
+    expect(JSON.parse(saved.raw()!).version).toBe(8);
   });
 
   it("resumes the overview from the locked save, including a prepared opponent and recorded results", () => {
@@ -192,7 +198,7 @@ describe("Draft Series storage and navigation", () => {
     expect(corrupt.resetCorruptSave()).toBe(true);
     corrupt.start();
     expect(corrupt.getSnapshot().series?.status).toBe("drafting");
-    const future = '{"version":8,"series":{}}';
+    const future = '{"version":9,"series":{}}';
     saved.replace(future);
     const newer = saved.session();
     newer.start();
@@ -273,9 +279,7 @@ describe("Draft Series storage and navigation", () => {
 
   it("migrates a version 1 draft and prepared fixture without changing offers or rolling a new opponent", () => {
     const saved = fixture();
-    const first = saved.session();
-    first.start();
-    const draft = first.getSnapshot().series!;
+    const draft = legacyDraft("legacy");
     saved.replace(JSON.stringify({ version: 1, series: draft }));
     const resumed = saved.session();
     expect(resumed.getSnapshot().series).toEqual(draft);
@@ -283,7 +287,7 @@ describe("Draft Series storage and navigation", () => {
       const shown = resumed.getDraft()!;
       resumed.pick(shown, shown.offer![0]);
     }
-    expect(JSON.parse(saved.raw()!).version).toBe(7);
+    expect(JSON.parse(saved.raw()!).version).toBe(8);
     const prepared = prepareSeriesMatch(resumed.getSnapshot().series!, "legacy-match", 43, random)!;
     saved.replace(JSON.stringify({ version: 1, series: prepared }));
     const neverRoll = vi.fn(zero);
@@ -388,6 +392,97 @@ describe("Draft Series storage and navigation", () => {
 });
 
 describe("qualification collection awards", () => {
+  it("commits registration with four stable offers and durably claims only once", () => {
+    const saved = fixture();
+    const initial = buildProgressionFixture("qualified");
+    saved.adapter.write(initial, null);
+    const session = saved.session();
+    saved.fail(true);
+    expect(session.registerTeam(initial.series!.id, identity)).toBeUndefined();
+    expect(saved.session().getSnapshot()).toMatchObject(initial);
+    saved.fail(false);
+    const registered = session.registerTeam(initial.series!.id, identity)!;
+    const [signing] = session.getSnapshot().signings;
+    expect(isEliteOffer(signing.offer)).toBe(true);
+    expect(signing.teamId).toBe(registered.id);
+    const neverRoll = vi.fn(zero);
+    const restored = saved.session(neverRoll);
+    const [pending] = restored.getSnapshot().signings;
+    expect(pending).toEqual(signing);
+    expect(neverRoll).not.toHaveBeenCalled();
+    const [chosen, other] = pending.offer;
+    expect(restored.claimSigning(pending, "core-001")).toBe(false);
+    saved.fail(true);
+    expect(restored.claimSigning(pending, chosen)).toBe(false);
+    expect(saved.session().getSnapshot()).toMatchObject({ collection: initial.collection, signings: [pending] });
+    saved.fail(false);
+    expect(restored.claimSigning(pending, chosen)).toBe(true);
+    expect(restored.claimSigning(pending, other)).toBe(false);
+    expect(session.claimSigning(signing, other)).toBe(false);
+    expect(session.getSnapshot().notice).toBe("changed");
+    const after = saved.session();
+    expect(after.getSnapshot()).toMatchObject({ teams: [registered], signings: [],
+      collection: acquireCards(initial.collection, [chosen]) });
+    const [team] = after.getSnapshot().teams;
+    expect(after.updateTeamRoster(team, [chosen, ...team.roster.slice(1)])).toBe(true);
+    const [edited] = saved.session().getSnapshot().teams;
+    expect(edited.roster[0]).toBe(chosen);
+    expect(edited.foundingRoster).toEqual(initial.series!.roster);
+  });
+
+  it("rejects invalid, repeated or orphaned signing offers without replacing the save", () => {
+    const saved = fixture();
+    const current = buildProgressionFixture("pendingSigning");
+    const [entry] = current.signings;
+    for (const signings of [[entry, entry], [{ ...entry, teamId: "unknown" }],
+      [{ ...entry, offer: Array(4).fill("core-011") }], [{ ...entry, offer: ["core-001", ...entry.offer.slice(1)] }]]) {
+      const raw = JSON.stringify({ version: 8, ...current, signings });
+      saved.replace(raw);
+      expect(saved.session().getSnapshot().notice).toBe("corrupt");
+      expect(saved.raw()).toBe(raw);
+    }
+  });
+
+  it("retains independent entitlements across campaigns and permits duplicate Elite ownership", () => {
+    const saved = fixture();
+    const session = saved.session();
+    for (const name of ["First", "Second"]) {
+      draftRoster(session);
+      for (let i = 0; i < 10; i++) session.acknowledgeResult(finish(session, "blue"));
+      expect(session.registerTeam(session.getSnapshot().series!.id, { ...identity, name })).toBeDefined();
+    }
+    const coach = saved.session();
+    const { signings } = coach.getSnapshot();
+    expect(signings).toHaveLength(2);
+    expect(signings[0].teamId).not.toBe(signings[1].teamId);
+    for (const reward of signings) expect(coach.claimSigning(reward, "core-011")).toBe(true);
+    expect(saved.session().getSnapshot().collection["core-011"]).toBe(2);
+  });
+
+  it("continues a version 7 draft with legacy opponents and no extra signing", () => {
+    const saved = fixture();
+    const old = buildProgressionFixture("legacyDraft");
+    saved.replace(JSON.stringify({ ...old, version: 7 }));
+    const session = saved.session();
+    expect(session.getDraft()).toEqual(old.series!.draft);
+    expect(isEliteOffer(session.getDraft()!.offer)).toBe(true);
+    while (session.getDraft()!.offer) {
+      const draft = session.getDraft()!;
+      session.pick(draft, draft.offer![0]);
+    }
+    for (let i = 0; i < 10; i++) session.acknowledgeResult(finish(session, "blue"));
+    const qualified = saved.session().getSnapshot().series!;
+    const elites = qualified.history[0].opponent.roster.slice(0, 2);
+    expect(new Set(elites).size).toBe(2);
+    expect(elites.every(id => /^core-01[1-5]$/.test(id))).toBe(true);
+    expect(session.registerTeam(qualified.id, identity)).toBeDefined();
+    const next = saved.session();
+    expect(next.getSnapshot().signings).toEqual([]);
+    expect(collectionTotals(next.getSnapshot().collection).total).toBe(10);
+    next.start();
+    expect(next.getDraft()?.rules).toBe("foundations");
+  });
+
   it("leaves picks, abandoned rosters and defeated rosters temporary", () => {
     const saved = fixture();
     const session = saved.session();
@@ -395,10 +490,11 @@ describe("qualification collection awards", () => {
     draftRoster(session);
     expect(session.getSnapshot().collection).toEqual({});
     expect(session.disband(session.getSnapshot().series!)).toBe(true);
+    expect(session.getSnapshot().signings).toEqual([]);
     expect(saved.session().getSnapshot().collection).toEqual({});
     draftRoster(session);
     for (let loss = 0; loss < 3; loss++) session.acknowledgeResult(finish(session, "red"));
-    expect(saved.session().getSnapshot()).toMatchObject({ series: { reason: "defeats" }, collection: {} });
+    expect(saved.session().getSnapshot()).toMatchObject({ series: { reason: "defeats" }, collection: {}, signings: [] });
   });
 
   it("writes the tenth win and exact ownership together, and never awards on retries or registration", () => {
@@ -422,6 +518,7 @@ describe("qualification collection awards", () => {
     expect(restored.getSnapshot()).toMatchObject({ collection: earned, series: { status: "qualified" } });
     expect(restored.acknowledgeResult(arena.matchId)).toBe(true);
     expect(restored.registerTeam(qualified.id, identity)).toBeDefined();
+    expect(saved.session().getSnapshot().signings).toHaveLength(1);
     draftRoster(restored);
     expect(restored.disband(restored.getSnapshot().series!)).toBe(true);
     expect(saved.session().getSnapshot().collection).toEqual(earned);
@@ -439,7 +536,7 @@ describe("qualification collection awards", () => {
       expect(saved.session().getSnapshot()).toMatchObject({ teams, series: old.series, resultId: old.resultId, collection: expected });
     const session = saved.session();
     expect(session.acknowledgeResult(old.resultId)).toBe(true);
-    expect(JSON.parse(saved.raw()!)).toMatchObject({ version: 7, collection: expected });
+    expect(JSON.parse(saved.raw()!)).toMatchObject({ version: 8, collection: expected });
     expect(saved.session().getSnapshot().collection).toEqual(expected);
   });
 
@@ -504,7 +601,7 @@ describe("Professional franchise registration", () => {
     expect(session.saveRegistration(work)).toBe(true);
     const restored = saved.session();
     expect(restored.getSnapshot()).toMatchObject({ registration: work, resultId: old.resultId, arena: null });
-    expect(JSON.parse(saved.raw()!).version).toBe(7);
+    expect(JSON.parse(saved.raw()!).version).toBe(8);
     const registration = renderToStaticMarkup(<TeamRegistration seriesId={old.series.id} saved={work}
       onSave={restored.saveRegistration} onRegister={restored.registerTeam} onRegistered={() => {}} onBack={() => {}} onMenu={() => {}} />);
     expect(registration).toContain('value="Iron"');
@@ -555,6 +652,7 @@ describe("Professional franchise registration", () => {
     expect(teamA.id).not.toBe(teamB.id);
     draftRoster(session);
     expect(session.disband(session.getSnapshot().series!)).toBe(true);
+    expect(session.getSnapshot().signings).toEqual([]);
     const teams = saved.session().getSnapshot().teams;
     expect(teams).toEqual([teamA, teamB]);
     expect(collectionTotals(session.getSnapshot().collection).total).toBe(20);

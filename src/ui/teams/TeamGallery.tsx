@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { CardCollection } from "../../engine/cardCollection";
+import type { Signing } from "../draft/draftSeriesStorage";
 import { TeamEditor } from "./TeamEditor";
 import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import type { ProfessionalTeam } from "../../engine/professionalTeam";
@@ -8,22 +9,57 @@ import { DraftCardFace, draftCardType, useDraftCardArt } from "../draft/DraftCar
 import { FranchiseFrame, FranchisePlate } from "./FranchiseIdentity";
 import "./franchise.css";
 
-export function TeamGallery({ teams, preferredTeamId, registeredId, collection, rosterIssues, arenaIssue, onSaveRoster, onMenu, onExhibition }: {
+export function TeamGallery({ teams, signings = [], onSign, preferredTeamId, registeredId, collection, rosterIssues, arenaIssue, onSaveRoster, onMenu, onExhibition }: {
   teams: readonly ProfessionalTeam[]; preferredTeamId?: string; registeredId?: string; collection: CardCollection;
   rosterIssues?: readonly string[]; arenaIssue?: boolean;
+  signings?: readonly Signing[];
+  onSign?: (shown: Signing, cardId: CoreCard["id"]) => boolean;
   onExhibition?: (teamId: string) => void;
   onSaveRoster: (team: ProfessionalTeam, roster: readonly CoreCard["id"][]) => boolean; onMenu: () => void;
 }) {
   const [selectedId, setSelectedId] = useState(preferredTeamId ?? registeredId ?? teams.at(-1)?.id);
+  const [signingId, setSigningId] = useState(registeredId);
+  const [message, setMessage] = useState("");
+  const signing = signings.find(entry => entry.teamId === signingId);
   const [editing, setEditing] = useState(false);
   const [card, setCard] = useState<CoreCard>();
   const art = useDraftCardArt(true);
   const team = teams.find(({ id }) => id === selectedId) ?? teams.at(-1);
 
+  if (signing && onSign) return <FranchiseFrame title="YOUR FIRST PROFESSIONAL SIGNING" onMenu={onMenu}>
+    <p>Inspect an Elite, then sign one for My Collection. Use Edit Team to add them to your roster.</p>
+    {message && <p role="alert">{message}</p>}
+    <ul className="signing-offers">
+      {signing.offer.map(id => {
+        const offer = coreCardDefinition(id)!;
+        return <li key={id}><button type="button" aria-label={`Inspect ${offer.name}`} onClick={() => setCard(offer)}>
+          <DraftCardFace card={offer} art={art} />
+        </button></li>;
+      })}
+    </ul>
+    <button type="button" className="franchise-link" onClick={() => setSigningId(undefined)}>Claim later in My Teams</button>
+    {card && <CardInspectionDialog card={card} art={art} onClose={() => setCard(undefined)}>
+      <button className="franchise-primary" type="button" disabled={arenaIssue} onClick={() => {
+        const saved = onSign(signing, card.id);
+        setCard(undefined);
+        if (saved) {
+          setSigningId(undefined);
+          setMessage(`${card.name} added to My Collection. Use Edit Team to change your roster.`);
+        } else setMessage("Could not confirm this signing. Check your saved progress in My Teams and retry if still available.");
+      }}>Sign {card.name}</button>
+    </CardInspectionDialog>}
+    {arenaIssue && <p role="alert">Resolve the saved Qualifying match before signing.</p>}
+  </FranchiseFrame>;
+
   if (editing && team) return <TeamEditor key={team.id} team={team} collection={collection} arenaIssue={arenaIssue}
     onSave={onSaveRoster} onCancel={() => setEditing(false)} onMenu={onMenu} />;
 
   return <FranchiseFrame title="My Teams" onMenu={onMenu}>
+    {message && <p role="status">{message}</p>}
+    {onSign && signings.map(entry => <button key={entry.teamId} type="button" className="franchise-primary signing-claim"
+      onClick={() => { setSelectedId(entry.teamId); setMessage(""); setSigningId(entry.teamId); }}>
+      Claim Elite · {teams.find(item => item.id === entry.teamId)?.name}
+    </button>)}
     {team && <>
       {teams.length > 1 && <label className="franchise-name">
         Team

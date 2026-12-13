@@ -8,9 +8,12 @@ import { finishCombat } from "../../engine/effects";
 import { createExhibitionMatch } from "../../engine/exhibition";
 import { EXHIBITION_REWARD, applyExhibitionOutcome, emptyExhibitionRewards } from "../../engine/exhibitionRewards";
 import { CORE_DECK_SIZE } from "../../engine/coreSet";
+import { eliteOffer } from "../../engine/teamDraft";
 import { emptySeriesSave, type SeriesSave } from "../draft/draftSeriesStorage";
 
 type Recipe = {
+  legacy?: boolean;
+  signing?: boolean;
   label: string;
   picks?: number;
   wins?: number;
@@ -25,6 +28,9 @@ type Recipe = {
 
 export const progressionFixtures = {
   fresh: { label: "Fresh Coach" },
+  legacyDraft: { label: "Legacy draft · one pick", picks: 1, legacy: true },
+  legacyQualified: { label: "Legacy qualification · original rewards", picks: 10, wins: 10, legacy: true },
+  pendingSigning: { label: "Unclaimed Elite signing", teams: 1, signing: true },
   partial: { label: "Partial draft · 4 of 10 picks", picks: 4 },
   opening: { label: "Qualifying · 0 wins, 0 losses", picks: CORE_DECK_SIZE },
   lastChance: { label: "Qualifying · 0 wins, 2 losses", picks: CORE_DECK_SIZE, losses: 2 },
@@ -57,11 +63,15 @@ function fixtureRandom(seed: number) {
   return () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
 }
 
-function fixtureSeries(id: string, seed: number, picks: number, wins = 0, losses = 0) {
+function fixtureSeries(id: string, seed: number, picks: number, wins = 0, losses = 0, legacy = false) {
   const offers = fixtureRandom(seed);
   const profile = fixtureRandom(seed + 1);
   const selections = fixtureRandom(seed + 2);
-  let series = beginSeriesDraft(null, id, epoch, offers)!;
+  let series = beginSeriesDraft(null, id, epoch, offers, legacy ? "legacy" : "foundations")!;
+  if (legacy) {
+    const { picks, offer } = series.draft;
+    series = { ...series, draft: { picks, offer } };
+  }
   for (let pick = 0; pick < picks; pick++) {
     const offer = series.draft.offer!;
     series = selectSeriesCard(series, offer[Math.floor(selections() * offer.length)], epoch + pick + 1, offers)!;
@@ -79,10 +89,10 @@ export function buildProgressionFixture(id: ProgressionFixture): SeriesSave {
   const recipe: Recipe = progressionFixtures[id];
   const teams: ProfessionalTeam[] = [];
   for (let index = 0; index < (recipe.teams ?? 0); index++) {
-    const founding = fixtureSeries(`playtest-founding-${index + 1}`, 420 + index, CORE_DECK_SIZE, DRAFT_SERIES_TARGET.victories, index);
+    const founding = fixtureSeries(`playtest-founding-${index + 1}`, 420 + index, CORE_DECK_SIZE, DRAFT_SERIES_TARGET.victories, index, !recipe.signing);
     teams.push(establishProfessionalTeam(founding, identities[index], teams, `playtest-team-${index + 1}`, founding.updatedAt + 1)!);
   }
-  const series = recipe.picks ? fixtureSeries(`playtest-${id}`, 1987, recipe.picks, recipe.wins, recipe.losses) : null;
+  const series = recipe.picks ? fixtureSeries(`playtest-${id}`, 1987, recipe.picks, recipe.wins, recipe.losses, recipe.legacy) : null;
   const earned = teams.flatMap(({ foundingRoster }) => foundingRoster);
   if (recipe.teamEditing) earned.push("core-001", "core-001", "core-002", "core-011", "core-011",
     "core-012", "core-016", "core-017", "core-028", "core-021", "core-023", "core-024");
@@ -106,7 +116,9 @@ export function buildProgressionFixture(id: ProgressionFixture): SeriesSave {
     }
   }
   return {
-    ...emptySeriesSave, series, teams, packs, rewards, collection: acquireCards(emptyCollection, earned),
+    ...emptySeriesSave, series, teams, packs, rewards,
+    signings: recipe.signing ? [{ teamId: teams[0].id, offer: eliteOffer(fixtureRandom(777)) }] : [],
+    collection: acquireCards(emptyCollection, earned),
     resultId: series?.status === "qualified" ? series.history.at(-1)!.id : null,
     registration: recipe.registration && series
       ? { seriesId: series.id, identity: { name: "Night", primary: "violet", secondary: "ivory", emblemId: "bolt" } } : null,

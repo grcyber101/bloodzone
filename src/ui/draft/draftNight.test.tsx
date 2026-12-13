@@ -28,7 +28,7 @@ describe("Draft Night integration", () => {
     const markup = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} />);
     expect(markup).toContain("<span>Qualifying</span>");
     expect(markup).toContain('aria-label="Team roster"');
-    expect(markup).toContain("Elite round");
+    expect(markup).toContain("Players");
     expect(markup).toContain("ca7/logo.webp");
     expect(markup).toContain("draft-mast");
     expect(markup).toContain("bay-lift");
@@ -51,7 +51,7 @@ describe("Draft Night integration", () => {
     expect(random).toHaveBeenCalledTimes(4);
     const committed = session.pick(first, other)!;
     expect(committed.picks).toEqual([other]);
-    expect(committed.offer).not.toContain(other);
+    expect(committed.offer).toContain(other);
     expect(session.pick(first, other)).toBeUndefined();
     expect(session.pick(first, card)).toBeUndefined();
     expect(session.getDraft()).toBe(committed);
@@ -103,7 +103,7 @@ describe("Draft Night integration", () => {
     expect(markup).toContain('>Next Match</button>');
     expect(markup.match(/data-lit="false"/g)).toHaveLength(13);
     expect(markup.match(/Inspect drafted pick \d+,/g)).toHaveLength(10);
-    expect(markup.match(/Inspect drafted pick \d+, [^"]+, Elite Player/g)).toHaveLength(2);
+    expect(markup).not.toContain("Elite Player");
     expect(markup).not.toContain("Confirm pick");
   });
 

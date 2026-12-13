@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
 import { CORE_DECK_SIZE, coreCardDefinition } from "../../engine/coreSet";
-import type { TeamDraftState } from "../../engine/teamDraft";
+import { FOUNDATION_PICKS, type TeamDraftState } from "../../engine/teamDraft";
 import { ChannelTitle, ChannelWipe, Stadium } from "../broadcast/Channel";
 import "./draftChannel.css";
 import "./roadToPrimeTime.css";
@@ -13,13 +13,12 @@ import { DraftSeriesOverview } from "./DraftSeriesOverview";
 import { draftedRoster, type DraftCardId, type DraftNightSession } from "./draftNightSession";
 import { draftNightScript } from "./draftNightScript";
 
-type Segment = keyof typeof draftNightScript;
 type HandGesture = { pointerId: number; x: number; index: number; inspecting: boolean; timer: number };
 
-function DraftDesk({ segment, onComplete }: { segment: Segment; onComplete: () => void }) {
+function DraftDesk({ onComplete }: { onComplete: () => void }) {
   const dialogue = useBroadcastDialogue();
   const { start } = dialogue;
-  useEffect(() => { start(draftNightScript[segment], onComplete); }, [start, segment, onComplete]);
+  useEffect(() => { start(draftNightScript.intro, onComplete); }, [start, onComplete]);
   return <BroadcastDialogue {...dialogue} portraits />;
 }
 
@@ -29,9 +28,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
 }) {
   const { series, notice, arenaIssue, resultId, registration } = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
   const draft = series?.status === "disbanded" && series.reason === "voluntary" ? null : series?.draft ?? null;
-  const [desk, setDesk] = useState<"transition" | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
-  const [watched, setWatched] = useState(false);
   const [inspected, setInspected] = useState<number | null>(null);
   const [held, setHeld] = useState(false);
   const [transition, setTransition] = useState<DraftPickTransition | null>(null);
@@ -43,7 +40,6 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
   const previewPressed = useRef(false);
   const inspectedTrigger = useRef<HTMLButtonElement>(null);
   const incomingCard = useRef<HTMLLIElement>(null);
-  const segment = !draft ? "intro" : desk;
   const pickCount = draft?.picks.length ?? 0;
   const roster = draft ? draftedRoster(draft) : [];
   const chosen = inspected === null ? undefined : roster[inspected];
@@ -57,7 +53,6 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
   const art = useDraftCardArt(!!draft || channel);
   const finishDesk = useCallback(() => {
     session.start();
-    setDesk(null);
   }, [session]);
   const finishPick = useCallback(() => {
     setTransition(null);
@@ -87,8 +82,8 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
     };
   }, []);
   useEffect(() => {
-    if (!segment) heading.current?.focus({ preventScroll: true });
-  }, [segment, pickCount, title]);
+    if (draft) heading.current?.focus({ preventScroll: true });
+  }, [draft, pickCount, title]);
 
   function pick(shown: TeamDraftState, id: DraftCardId, detail: number) {
     const now = performance.now();
@@ -223,12 +218,12 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
         </div>
       ) : !draft ? (
         <section onClickCapture={() => onCue?.("card")} className="broadcast-studio draft-desk" aria-label="Qualifying studio">
-          <DraftDesk segment="intro" onComplete={finishDesk} />
+          <DraftDesk onComplete={finishDesk} />
         </section>
       ) : (
         <section className={overview ? "draft-night draft-series" : "draft-night"} aria-label={overview ? "Qualifying matches" : "Draft your roster"}>
           {!overview && <header className="draft-readout">
-            <p className="draft-stage">{pickCount < 2 ? "Elite round" : "Open round"}</p>
+            <p className="draft-stage">{draft.rules !== "foundations" ? "Draft" : pickCount < FOUNDATION_PICKS ? "Players" : "Mixed picks"}</p>
             <h2 ref={heading} tabIndex={-1}>{offer ? `Pick ${pickCount + 1} of ${CORE_DECK_SIZE}` : "Draft complete"}</h2>
             <progress aria-label="Cards drafted" value={pickCount} max={CORE_DECK_SIZE} />
           </header>}
@@ -240,11 +235,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
                 onDisband={() => {
                   if (session.disband(overview)) onExit();
                 }} />
-            ) : transition ? null : segment ? (
-              <section className="broadcast-studio draft-desk" aria-label="Qualifying studio">
-                <DraftDesk segment={segment} onComplete={finishDesk} />
-              </section>
-            ) : offer ? (
+            ) : transition ? null : offer ? (
               <div className="draft-offers" aria-label="Offered cards" ref={offers} key={pickCount}>
                 {offer.map((id) => {
                   const card = coreCardDefinition(id)!;
@@ -263,10 +254,6 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
           {!road && <>
             <div className="draft-dock">
               <p>Team roster <strong>{pickCount}/{CORE_DECK_SIZE}</strong></p>
-              {!segment && !transition && pickCount === 2 && !watched && <button type="button" onClick={() => {
-                setWatched(true);
-                setDesk("transition");
-              }}>Draft desk</button>}
             </div>
             <div className="draft-hand-zone">
               {hand}

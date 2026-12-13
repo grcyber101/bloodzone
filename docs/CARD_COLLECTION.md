@@ -6,6 +6,8 @@ A new Coach owns zero cards. Draft picks are temporary until the tenth Draft Ser
 
 ## Ownership rules
 
+Each Foundations First qualification also earns one [Elite signing](DRAFT_SERIES.md#foundations-first-and-first-professional-signing). The selected card enters My Collection on confirmation, including another copy if already owned. Add it to a roster through Edit Team.
+
 Ownership is shared across every professional team. A team uses copies without consuming or reserving them. Each roster must independently pass the existing Core Set deck validator and have enough copies. The collection retains duplicate Elites. The deck validator still limits each unique Elite to one copy in a roster.
 
 The engine's `acquireCards` adds one or more active Core Set IDs to a copy of the collection. Counts remain positive safe integers. The same module provides quantity and total queries and the `ownsLegalRoster` check used by [team editing](PROFESSIONAL_TEAMS.md).

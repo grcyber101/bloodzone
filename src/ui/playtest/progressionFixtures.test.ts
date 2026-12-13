@@ -36,6 +36,9 @@ function stores() {
 describe("Progression fixtures", () => {
   it.each([
     ["fresh", null, 0, 0, 0, 0],
+    ["legacyDraft", "drafting", 1, 0, 0, 0],
+    ["legacyQualified", "qualified", 10, 10, 0, 0],
+    ["pendingSigning", null, 0, 0, 0, 1],
     ["partial", "drafting", 4, 0, 0, 0],
     ["opening", "active", 10, 0, 0, 0],
     ["lastChance", "active", 10, 0, 2, 0],

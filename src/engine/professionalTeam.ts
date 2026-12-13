@@ -1,5 +1,6 @@
 import { ownsLegalRoster, type CardCollection } from "./cardCollection";
 import { isCoreRoster } from "./coreSet";
+import { foundingRules } from "./teamDraft";
 import { isDraftSeries, type DraftSeries } from "./draftSeries";
 
 export const TEAM_COLOURS = {
@@ -87,9 +88,9 @@ export function isProfessionalTeam(value: unknown): value is ProfessionalTeam {
   if (!isRecord(value)) return false;
   const { id, name, primary, secondary, emblemId, roster, foundingRoster, foundingSeriesId, foundingRecord, foundingHistory, registeredAt } = value;
   return isId(id) && isIdentityDraft({ name, primary, secondary, emblemId }) && typeof name === "string" && teamName(name) === name &&
-    primary !== secondary && isCoreRoster(roster) && isRecord(foundingRecord) &&
+    primary !== secondary && isCoreRoster(roster) && Array.isArray(foundingRoster) && isRecord(foundingRecord) &&
     isDraftSeries({
-      ...foundingRecord, status: "qualified", id: foundingSeriesId, roster: foundingRoster, draft: { picks: foundingRoster, offer: null },
+      ...foundingRecord, status: "qualified", id: foundingSeriesId, roster: foundingRoster, draft: { rules: foundingRules(foundingRoster), picks: foundingRoster, offer: null },
       history: foundingHistory, currentMatch: null, createdAt: 0, updatedAt: registeredAt,
     });
 }

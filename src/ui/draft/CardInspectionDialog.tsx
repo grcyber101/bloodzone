@@ -2,10 +2,11 @@ import { useEffect, useRef, type ComponentProps } from "react";
 import type { CoreCard } from "../../engine/coreSet";
 import { DraftCardFace, DraftCardReadout } from "./DraftCard";
 
-export function CardInspectionDialog({ card, art, onClose }: {
+export function CardInspectionDialog({ card, art, onClose, children }: {
   card: CoreCard;
   art: ComponentProps<typeof DraftCardFace>["art"];
   onClose: () => void;
+  children?: React.ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -15,5 +16,6 @@ export function CardInspectionDialog({ card, art, onClose }: {
     <form method="dialog"><button type="submit" autoFocus>Close card</button></form>
     <DraftCardFace card={card} art={art} />
     <DraftCardReadout card={card} />
+    {children}
   </dialog>;
 }

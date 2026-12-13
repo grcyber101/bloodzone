@@ -16,7 +16,7 @@ A separate roll assigns Aggressive, Defensive, Tactical or Balanced with equal p
 
 Call `draftAICoach(victories, { profile, offers, selections })` from [the AI Coach module](../src/engine/aiCoach.ts). Each callback supplies numbers in `[0, 1)`. Use separate seeded streams when reproducing a run. The returned profile and ordered ten-card roster are independent of the UI and match state.
 
-The shared Team Draft engine generates every offer and accepts every pick, including final Core Set deck validation. Profile rolls and selection rolls are separate from offer rolls. The first Elite choice affects which card is excluded from the second offer as it does in a human draft.
+The shared Team Draft engine generates every offer and accepts every pick, including final Core Set deck validation. Profile rolls and selection rolls are separate from offer rolls. New Qualifying opponents use [Foundations First](CORE_SET.md#team-draft-engine) exactly as human Coaches do. Older campaigns and registered-team matches retain the previous two-Elite format.
 
 Each pick uses the valuation with probability equal to drafting intelligence divided by 100. Otherwise it selects uniformly from the four cards. On considered picks, ties retain offer order.
 

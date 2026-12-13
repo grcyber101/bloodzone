@@ -3,11 +3,7 @@ import type { DialogueSequence } from "../broadcast/dialogue";
 export const draftNightScript = {
   intro: [
     { speaker: "max", text: "Welcome to Qualifying, Coach! Ten picks to build your temporary roster." },
-    { speaker: "nikki", text: "Your first two picks are Elite Players. After that, each offer has two Standard Players, one Arena Card and one Special Card. Tap a card to draft it." },
-    { speaker: "max", text: "Win ten before three defeats and the cards are yours, Coach. Register your franchise and hit Play Match in My Teams." },
-  ],
-  transition: [
-    { speaker: "max", text: "Two Elites on the roster! The sponsors are already finding their good angles." },
-    { speaker: "nikki", text: "Eight picks to go. The spotlight's yours, Coach." },
+    { speaker: "nikki", text: "Pick three Standard Players first. Then it's a mix of Players, Arena and Special Cards. Tap one of the four offers to keep it." },
+    { speaker: "max", text: "Ten wins before three defeats and the roster's yours! Register your team and sign one of four Elite Players for your collection." },
   ],
 } as const satisfies Record<string, DialogueSequence>;
