@@ -106,7 +106,7 @@ describe("Progression fixtures", () => {
     const { arena, profile } = start.openMatch(random)!;
     const initial = arena.battle;
     const placed = resolveAction(initial, {
-      type: "play-card", cardId: initial.resources.blue.hand[0].id, target: { x: 3, y: 11 },
+      type: "play-card", cardId: initial.resources.blue.hand[0].id, target: { x: 3, y: initial.height - 1 },
     }).state;
     expect(start.commitBattle(arena, initial, placed)).toBe(true);
 

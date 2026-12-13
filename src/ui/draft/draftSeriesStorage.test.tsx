@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { acquireCards, collectionTotals, emptyCollection } from "../../engine/cardCollection";
 import { buildProgressionFixture } from "../playtest/progressionFixtures";
 import { playAIMatchTurn, playAISetup } from "../../engine/ai";
+import { createBattle } from "../../engine/battle";
 import { prepareSeriesMatch, recordSeriesResult } from "../../engine/draftSeries";
 import { finishCombat } from "../../engine/effects";
 import { establishProfessionalTeam, isProfessionalTeam, type TeamIdentity } from "../../engine/professionalTeam";
@@ -53,7 +54,7 @@ function planOpening(session: Session, first: Player = "blue") {
   const { arena, profile } = session.openMatch(random)!;
   const initial = arena.battle;
   const placed = resolveAction(initial, { type: "play-card", cardId: initial.resources.blue.hand[0].id,
-    target: { x: 3, y: 11 } }).state;
+    target: { x: 3, y: initial.height - 1 } }).state;
   expect(session.commitBattle(arena, initial, placed)).toBe(true);
   const locked = resolveAction(placed, { type: "commit-setup" }).state;
   expect(session.commitBattle(arena, placed, locked)).toBe(true);
@@ -298,7 +299,7 @@ describe("Draft Series storage and navigation", () => {
     draftRoster(original);
     const { arena, profile } = original.openMatch(random)!;
     const planned = resolveAction(arena.battle, { type: "play-card", cardId: arena.battle.resources.blue.hand[0].id,
-      target: { x: 3, y: 11 } }).state;
+      target: { x: 3, y: arena.battle.height - 1 } }).state;
     expect(original.commitBattle(arena, arena.battle, planned)).toBe(true);
     const latest = original.getSnapshot();
     saved.replace(JSON.stringify({ version: 2, series: latest.series, arena: latest.arena, resultId: latest.resultId }));
@@ -319,7 +320,37 @@ describe("Draft Series storage and navigation", () => {
     expect(combatSession.commitBattle({ ...combat, matchId: "wrong" }, combat.battle, turn)).toBe(false);
     expect(combatSession.commitBattle(combat, combat.battle, turn)).toBe(true);
     expect(combatSession.commitBattle(combat, combat.battle, turn)).toBe(false);
-    expect(saved.session().openMatch(random)!.arena.battle).toEqual(JSON.parse(JSON.stringify(turn)));
+    const restored = saved.session();
+    if (turn.phase === "complete") {
+      expect(restored.getSnapshot().resultId).toBe(combat.matchId);
+      expect(restored.getSnapshot().series?.history.at(-1)?.result)
+        .toBe(turn.winner === "blue" ? "victory" : turn.winner === "red" ? "defeat" : "draw");
+    } else {
+      expect(restored.openMatch(random)!.arena.battle).toEqual(JSON.parse(JSON.stringify(turn)));
+    }
+  });
+
+  it("resumes an 8×12 match without changing its geometry and uses 7×7 for the next fixture", () => {
+    const saved = fixture();
+    const original = saved.session();
+    draftRoster(original);
+    const { arena } = original.openMatch(random)!;
+    expect(arena.battle).toMatchObject({ width: 7, height: 7 });
+    const legacy = createBattle(8, 12, { core: {
+      blue: arena.battle.resources.blue.hand.map(({ definitionId }) => definitionId),
+      red: arena.battle.resources.red.hand.map(({ definitionId }) => definitionId),
+    } });
+    const data = JSON.parse(saved.raw()!);
+    data.arena.battle = legacy;
+    saved.replace(JSON.stringify(data));
+    const resumed = saved.session();
+    const checkpoint = resumed.openMatch(random)!.arena;
+    expect(checkpoint.battle).toEqual(legacy);
+    expect(resumed.commitBattle(checkpoint, checkpoint.battle, arena.battle)).toBe(false);
+    const id = finish(resumed, "blue");
+    expect(id).toBe(arena.matchId);
+    expect(resumed.acknowledgeResult(id)).toBe(true);
+    expect(resumed.openMatch(random)!.arena.battle).toMatchObject({ width: 7, height: 7 });
   });
 
   it("keeps a damaged arena snapshot explicit and never replaces it with a fresh battle", () => {

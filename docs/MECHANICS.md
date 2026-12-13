@@ -13,6 +13,12 @@ This library records approved game design. Phase 1 establishes engine foundation
 - Mechanics are reusable across cards and future card sets.
 - Tactical previews, AI, committed gameplay and visual playback use the same authoritative rules.
 
+## Standard arena
+
+New matches use a square 7×7 battlefield, columns A–G and rows 1–7. The neutral permanent obstacles occupy B3 and F5. Players deploy on their own home row: row 7 for Cyan and row 1 for Magenta. During opening setup an Arena Card’s entire footprint must fit within its Coach’s three home rows (5–7 for Cyan, 1–3 for Magenta). The usual placement and connectivity rules still apply.
+
+Existing 8×12 checkpoints resume on their saved board, using its original coordinates and obstacles. Other board sizes are selectable for experiments in Match Lab.
+
 ## Rally
 
 Triggers when a fighter is played from hand, during opening setup or normal combat deployment.

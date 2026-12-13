@@ -116,7 +116,7 @@ export function simulateMatch(plan: MatchPlan, clock = () => performance.now(), 
   if (!Number.isSafeInteger(maxTurns) || maxTurns < 0) throw new RangeError("Invalid match turn limit.");
   const entrants = { blue: coaches[blue], red: coaches[otherSlot(blue)] };
   const ai = { blue: controllers[blue] ?? currentAI, red: controllers[otherSlot(blue)] ?? currentAI };
-  const start = createBattle(8, 12, { core: { blue: entrants.blue.roster, red: entrants.red.roster } }, plan.openingActionBonus);
+  const start = createBattle(undefined, undefined, { core: { blue: entrants.blue.roster, red: entrants.red.roster } }, plan.openingActionBonus);
   const decisions: Timing[] = [];
   let state = start;
   const step = (stage: Timing["stage"]) => {

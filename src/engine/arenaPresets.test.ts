@@ -10,9 +10,10 @@ import { arenaConnected } from "./terrain";
 const presets = Object.keys(arenaPresets) as ArenaPreset[];
 const chooseFirst = () => "blue" as const;
 
-it("keeps the original production board and obstacle layout", () => {
-  expect(createLabBattle("8x12", "prototype")).toEqual(createBattle());
-  expect(createBattle().obstacles).toEqual([{ x: 2, y: 5 }, { x: 5, y: 6 }]);
+it("uses the approved 7×7 arena for new matches and preserves the legacy obstacle layout", () => {
+  expect(createLabBattle("7x7", "prototype")).toEqual(createBattle());
+  expect(createBattle()).toMatchObject({ width: 7, height: 7, obstacles: [{ x: 1, y: 2 }, { x: 5, y: 4 }] });
+  expect(createBattle(8, 12).obstacles).toEqual([{ x: 2, y: 5 }, { x: 5, y: 6 }]);
 });
 
 it.each(presets)("uses legal home rows and symmetric connected obstacles on %s", (preset) => {

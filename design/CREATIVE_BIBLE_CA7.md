@@ -22,7 +22,7 @@ One shared card system across hand, inspection, gallery, editor and arena. Full 
 - Main Menu: asymmetric underground composition, large rotating character showcase left, navigation right, existing destinations, settings/help. No invented currency, levels or schedules.
 - Draft Night: industrial backstage, four offers in 2×2, ten-pick progress, shared fanned inspectable hand, direct selection, selected card animates into hand; occasional Max/Nikki. No redundant Draft button.
 - Draft Series: arena exterior, Road to Prime Time, ten victory and three defeat indicators, shared inspectable fanned hand, Next Match and secondary Disband. Preserve existing qualification logic.
-- Live Arena: exact 8×12 tactical grid, overhead compact cards, restrained industrial grandstands, clear tiles, live active-player scoreboard, existing gestures and contextual Confirm/End Turn. No oversized logo or miniatures. Stats and status readable at a glance.
+- Live Arena: approved 7×7 tactical grid with square, full-width tiles where height permits, overhead compact cards, restrained industrial grandstands, clear tiles, live active-player scoreboard, existing gestures and contextual Confirm/End Turn. No oversized logo or miniatures. Stats and status readable at a glance. Existing 8×12 match checkpoints retain their saved geometry.
 - Results: stay in live arena, animate final scoreboard, hand-inked Victory/Defeat (and existing Draw outcome), crowd, lighting, sound, relevant progression and continue. Brief/skippable. No character montage.
 - Qualification: animated trophy, YOU’VE GONE PRO!, pyrotechnics and musical sting, then existing team registration with live name/colour/emblem preview.
 - Professional Teams: identity banner, founding record, Play Exhibition, active roster 2×5 shared cards, Edit Team and existing navigation.
@@ -50,7 +50,7 @@ Retain PixiJS/React architecture, HTML fallback, engine and saves. Independent r
 | --- | --- | --- |
 | CA.7A | Consolidate the creative specification and catalogue candidate references | Complete |
 | CA.7B | Shared UI, branding and card presentation | Implemented, awaiting playtest |
-| CA.7B.5 | Battlefield readability and isolated Match Lab board experiments | Implemented, awaiting playtest |
+| CA.7B.5 | Battlefield readability, responsive sizing and isolated Match Lab board experiments | Complete. Owner approved 7×7 as the standard |
 | CA.7C | Main Menu | Planned |
 | CA.7D | Draft Night and Draft Series | Planned |
 | CA.7E | Live Arena and combat presentation | Planned |

@@ -25,7 +25,7 @@ function withAbility(definition: AbilityDefinition) {
 }
 
 function field(units: Unit[], cards: CardDefinitionId[] = [], actions = 3): Battle {
-  const battle = createBattle();
+  const battle = createBattle(8, 12);
   return { ...battle, phase: "combat", units, obstacles: [], teamTurns: { blue: 1, red: 1 },
     resources: { ...battle.resources, blue: { actions, hand: cards.map((definitionId, index) => ({ id: `card-${index}`, definitionId })) } } };
 }

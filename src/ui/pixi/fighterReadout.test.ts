@@ -22,7 +22,7 @@ const fighter = (id: string, player: Player, x: number, y: number, ...abilities:
   abilities: abilities.map((definition) => ({ definition, origin: "innate" })),
 });
 const arena = (...units: Unit[]): Battle => ({
-  ...createBattle(), phase: "combat", activeTeam: "blue", teamTurns: { blue: 1, red: 0 }, units, obstacles: [],
+  ...createBattle(8, 12), phase: "combat", activeTeam: "blue", teamTurns: { blue: 1, red: 0 }, units, obstacles: [],
 });
 
 describe("fighter readouts", () => {

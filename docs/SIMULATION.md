@@ -1,5 +1,7 @@
 # BLOODZONE headless simulation
 
+New simulations use the current standard 7×7 arena. The committed Stage 1 balance and turn-order reports record the former 8×12 arena.
+
 Run from the repository root with Node.js 24 and the project's existing dependencies. The headless runner loads TypeScript through Vite without starting the game UI or an HTTP listener.
 
 ```powershell

@@ -1,7 +1,6 @@
 import { createExhibitionMatch, isExhibitionMatch, isExhibitionTeam, type ExhibitionDifficulty, type ExhibitionMatch } from "../../engine/exhibition";
 import type { ProfessionalTeam } from "../../engine/professionalTeam";
-import { isBattleCheckpoint } from "../../engine/seriesBattle";
-import { createBattle } from "../../engine/battle";
+import { isCoreBattleCheckpoint } from "../../engine/seriesBattle";
 import type { Battle } from "../../engine/types";
 import { progressionStorageKey } from "../progressionStorageKey";
 
@@ -131,9 +130,9 @@ export function createExhibitionSession(access: () => Access, playtest = false,
     checkpoint(id: string, previous: Battle, battle: Battle) {
       const { match } = snapshot;
       if (match?.id !== id || match.battle !== previous || previous.phase === "complete") return false;
-      const fresh = createBattle(undefined, undefined, { core: { blue: match.roster, red: match.opponent.roster } });
       const eligible = battle.phase === "complete" && battle.winner === "blue";
-      if (!isBattleCheckpoint(fresh, battle) || !save({ ...match, battle }, eligible)) return false;
+      if (!isCoreBattleCheckpoint({ blue: match.roster, red: match.opponent.roster }, battle, previous) ||
+          !save({ ...match, battle }, eligible)) return false;
       if (eligible) processReward();
       return true;
     },

@@ -3,7 +3,7 @@ import { arenaTile, boardTileCentre, attackBadgePosition, cardContains, cardFace
   dockHitArea, fighterCardPlacement, fighterPreviewPlacement, isTap, liftedCardY, sameCanvasBounds, scenePoint, sceneWidth, skimCardIndex } from "./layout";
 import { arenaPresets } from "../../engine/arenaPresets";
 
-const baseline = fitScene(390, 789);
+const baseline = fitScene(390, 789, 8, 12);
 const { arena, ownPlate, opponentPlate, dockRail, turnArea, promptRow } = baseline;
 const tileCentre = (point: { x: number; y: number }) => boardTileCentre(point, arena);
 
@@ -23,7 +23,7 @@ describe("Pixi match coordinates", () => {
     expect(sameCanvasBounds(bounds, { ...bounds, top: 43 })).toBe(false);
   });
   it.each([[320, 534], [360, 766], [393, 839], [412, 881]])("keeps fighter inspection inside a %i×%i game viewport and above the dock", (width, height) => {
-    const fit = fitScene(width, height);
+    const fit = fitScene(width, height, 8, 12);
     for (const tile of [{ x: 0, y: 0 }, { x: 7, y: 11 }, { x: 3, y: 5 }]) {
       const origin = boardTileCentre(tile, fit.arena);
       const card = fighterCardPlacement(origin, fit);
@@ -43,7 +43,7 @@ describe("Pixi match coordinates", () => {
     expect(isTap("pending", false, origin, origin)).toBe(true);
   });
   it.each([[360, 800], [393, 873], [412, 915], [320, 568]])("maps every tile centre at %i × %i", (width, height) => {
-    const fit = fitScene(width, height);
+    const fit = fitScene(width, height, 8, 12);
     const bounds = { width, height, left: 17, top: 48 };
     for (let y = 0; y < 12; y++)
       for (let x = 0; x < 8; x++) {
@@ -148,7 +148,7 @@ describe("Pixi match coordinates", () => {
   });
 
   it.each([[320, 534], [360, 766], [393, 839], [412, 881]])("fits the wide hand within the %i × %i arena host", (width, height) => {
-    const fit = fitScene(width, height);
+    const fit = fitScene(width, height, 8, 12);
     for (const index of [0, 9]) {
       const card = handPlacement(index, 10, fit.handGap, fit.handScale);
       for (const x of [cardFace.x, cardFace.x + cardFace.width]) {
@@ -164,7 +164,7 @@ describe("Pixi match coordinates", () => {
   });
 
   it.each([[320, 534], [360, 766], [393, 839], [412, 881]])("fits larger tiles and a full size turn hit area in a %i × %i host", (width, height) => {
-    const fit = fitScene(width, height);
+    const fit = fitScene(width, height, 8, 12);
     const { arena, ownPlate, turnArea, promptRow, dockRail } = fit;
     expect(arena.tile).toBeGreaterThan(0);
     expect(fit.x + (arena.x + 8 * arena.tile) * fit.scale).toBeLessThanOrEqual(width + 0.01);

@@ -5,7 +5,7 @@ import { boardTileCentre, fitScene } from "./layout";
 import { footprintLayout } from "./terrainArt";
 
 const board = { width: 8, height: 12 };
-const grid = fitScene(390, 789).arena;
+const grid = fitScene(390, 789, board.width, board.height).arena;
 
 describe("Arena placement preview", () => {
   it.each(["core-016", "core-017", "core-018", "core-019", "core-020", "core-028"] as const)(

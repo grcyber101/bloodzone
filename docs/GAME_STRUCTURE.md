@@ -10,7 +10,7 @@ The default URL opens the main menu. **Team Draft** opens the full-screen Draft 
 
 Use `?dev=1` to boot directly into the arena prototype and its existing Game menu. Match Lab, test decks, hot-seat play and the Broadcast Studio preview are available there. Use `?dev=1&renderer=html` for the maintenance fallback. Existing local-only diagnostics retain their local build requirements.
 
-In the PixiJS Match Lab, select **Arena dimensions** and restart to experiment with 7×10, 6×9, 7×7 or 5×7. The 8×12 default remains in production and is unchanged in existing checkpoints. [Battlefield visual language](../design/BATTLEFIELD_VISUAL_LANGUAGE.md)
+New matches use the standard 7×7 board. Draft Series and Exhibition resume existing 8×12 checkpoints at their original size. In the PixiJS Match Lab, select **Arena dimensions** and restart to experiment with 8×12, 7×10, 6×9 or 5×7. [Battlefield visual language](../design/BATTLEFIELD_VISUAL_LANGUAGE.md)
 
 Use `?dev=progression` to playtest the normal game with development-only progression fixtures. It uses an isolated save and preference namespace, with a **DEV PLAYTEST** indicator and a fixture tool on the playtest main menu. [Playtest guide](PLAYTEST.md)
 

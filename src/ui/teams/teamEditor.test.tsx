@@ -126,7 +126,7 @@ describe("professional roster management", () => {
     const arena = exhibition();
     const match = arena.start(team, "Normal")!;
     const card = match.battle.resources.blue.hand[0];
-    const planned = playCard(match.battle, { cardId: card.id, target: { x: 0, y: 11 } }).state;
+    const planned = playCard(match.battle, { cardId: card.id, target: { x: 0, y: match.battle.height - 1 } }).state;
     expect(arena.checkpoint(match.id, match.battle, planned)).toBe(true);
     const untouched = raw.get(exhibitionKey);
     expect(coach.updateTeamRoster(team, replacements)).toBe(true);

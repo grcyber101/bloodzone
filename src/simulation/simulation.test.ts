@@ -95,7 +95,7 @@ describe("competitive simulation", () => {
   it("matches engine setup and the first legal team turn without manufacturing a result", () => {
     const plan = { ...scheduledMatches(config)[0], maxTurns: 1 };
     const kits = { blue: plan.coaches[plan.blue], red: plan.coaches[otherSlot(plan.blue)] };
-    const initial = createBattle(8, 12, { core: { blue: kits.blue.roster, red: kits.red.roster } });
+    const initial = createBattle(undefined, undefined, { core: { blue: kits.blue.roster, red: kits.red.roster } });
     const blue = playAISetup(initial, () => plan.first, kits.blue.profile).state;
     const open = playAISetup(blue, () => plan.first, kits.red.profile).state;
     const played = playAIMatchTurn(open, kits[plan.first].profile);

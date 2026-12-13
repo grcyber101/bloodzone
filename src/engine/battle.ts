@@ -1,6 +1,6 @@
 import { validAbilityDefinition } from "./abilities";
 import { createCoreResources, createResources } from "./cardDefinitions";
-import { RULES, key, same } from "./config";
+import { RULES, key, legacyArena, same } from "./config";
 import { arenaCardDefinition } from "./coreSet";
 import { footprintTiles, inBounds, solidTerrain } from "./terrain";
 import type { Battle, Deck, OpeningActionBonus, Player } from "./types";
@@ -24,12 +24,9 @@ export function createBattle(
     (bonus) => !Number.isSafeInteger(bonus) || bonus < 0,
   )) throw new RangeError("Opening Action bonuses must be non-negative safe integers.");
   const obstacles =
-    width === RULES.width && height === RULES.height
-      ? [
-          { x: 2, y: Math.floor(height / 2) - 1 },
-          { x: width - 3, y: Math.ceil(height / 2) },
-        ]
-      : [];
+    width === RULES.width && height === RULES.height ? [{ x: 1, y: 2 }, { x: 5, y: 4 }]
+    : width === legacyArena.width && height === legacyArena.height ? [{ x: 2, y: 5 }, { x: 5, y: 6 }]
+    : [];
   return {
     phase: "setup",
     resources: typeof deck === "string"

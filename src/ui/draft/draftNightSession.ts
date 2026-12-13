@@ -118,7 +118,7 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
     commitBattle(fixture: SeriesFixture, previous: Battle, battle: Battle) {
       const { series, arena } = snapshot;
       if (!series || !arena || arena.battle !== previous || !isCurrentFixture(series, fixture) ||
-          !isSeriesBattle(series, fixture, battle)) return false;
+          !isSeriesBattle(series, fixture, battle, previous)) return false;
       if (battle.phase !== "complete") return save({
         ...snapshot, series: { ...series, updatedAt: Math.max(now(), series.updatedAt) }, arena: { ...fixture, battle },
       }, true);

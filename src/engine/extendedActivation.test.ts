@@ -23,7 +23,7 @@ const fighter = (id: string, x: number, y: number, abilities: AbilityDefinition[
   movement: 1, range: 4, attack: 3, defence: 3, maxDefence: 3,
   abilities: abilities.map((definition) => ({ origin: "innate", definition })),
 });
-const field = (...units: Unit[]): Battle => ({ ...createBattle(), phase: "combat", obstacles: [], units });
+const field = (...units: Unit[]): Battle => ({ ...createBattle(8, 12), phase: "combat", obstacles: [], units });
 const select = { type: "select", unitId: "a" } as const;
 const hold = { type: "hold" } as const;
 const pass = { type: "pass" } as const;

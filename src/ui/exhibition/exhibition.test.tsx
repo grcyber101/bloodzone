@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { createBattle } from "../../engine/battle";
 import { cardDefinition } from "../../engine/cardDefinitions";
 import { commitSetup, playCard } from "../../engine/cards";
 import { exhibitionResult, isExhibitionMatch, type ExhibitionMatch } from "../../engine/exhibition";
@@ -30,7 +31,7 @@ function combat(match: ExhibitionMatch) {
   let battle = match.battle;
   for (const player of ["blue", "red"] as const) {
     const card = battle.resources[player].hand.find((card) => cardDefinition(card).effect.type === "deploy")!;
-    battle = playCard(battle, { cardId: card.id, target: { x: 0, y: player === "blue" ? 11 : 0 } }).state;
+    battle = playCard(battle, { cardId: card.id, target: { x: 0, y: player === "blue" ? battle.height - 1 : 0 } }).state;
     battle = commitSetup(battle, () => "blue").state;
   }
   expect(battle.phase).toBe("combat");
@@ -58,7 +59,7 @@ describe("Exhibition", () => {
     const play = session();
     const match = play.start(teams[0], "Normal")!;
     const card = match.battle.resources.blue.hand[0];
-    const planned = playCard(match.battle, { cardId: card.id, target: { x: 0, y: 11 } }).state;
+    const planned = playCard(match.battle, { cardId: card.id, target: { x: 0, y: match.battle.height - 1 } }).state;
     expect(planned.setup.blue.plays).toHaveLength(1);
     expect(play.checkpoint(match.id, match.battle, planned)).toBe(true);
     expect(play.checkpoint(match.id, match.battle, planned)).toBe(false);
@@ -70,6 +71,25 @@ describe("Exhibition", () => {
     expect(restored.close(match.id, false)).toBe(true);
     expect(session().getSnapshot().match).toBeNull();
     expect(raw.get("bloodzone.draft-series")).toBe("untouched");
+  });
+
+  it("resumes an 8×12 checkpoint and starts the rematch on 7×7", () => {
+    const { raw, session } = harness();
+    const match = session().start(teams[0], "Normal")!;
+    expect(match.battle).toMatchObject({ width: 7, height: 7 });
+    const legacy = createBattle(8, 12, { core: { blue: match.roster, red: match.opponent.roster } });
+    const combatBoard = combat({ ...match, battle: legacy });
+    const save = JSON.parse(raw.get(exhibitionStorageKey)!);
+    save.match.battle = combatBoard;
+    raw.set(exhibitionStorageKey, JSON.stringify(save));
+    const restored = session();
+    const resumed = restored.getSnapshot().match!.battle;
+    expect(resumed).toEqual(combatBoard);
+    expect(restored.checkpoint(match.id, resumed, match.battle)).toBe(false);
+    const outcome = { ...resumed, phase: "complete" as const, winner: "blue" as const,
+      units: resumed.units.filter(({ player }) => player === "blue") };
+    expect(restored.checkpoint(match.id, resumed, outcome)).toBe(true);
+    expect(restored.replay(match.id, teams[0])?.battle).toMatchObject({ width: 7, height: 7 });
   });
 
   it.each(["blue", "red", "draw"] as const)("keeps a %s result until acknowledged", (winner: MatchWinner) => {

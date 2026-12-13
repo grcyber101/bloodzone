@@ -45,7 +45,7 @@ function outcome(match: ExhibitionMatch, winner: MatchWinner) {
   let battle = match.battle;
   for (const player of ["blue", "red"] as const) {
     const card = battle.resources[player].hand.find((slot) => cardDefinition(slot).effect.type === "deploy")!;
-    battle = playCard(battle, { cardId: card.id, target: { x: 0, y: player === "blue" ? 11 : 0 } }).state;
+    battle = playCard(battle, { cardId: card.id, target: { x: 0, y: player === "blue" ? battle.height - 1 : 0 } }).state;
     battle = commitSetup(battle, () => "blue").state;
   }
   expect(battle.phase).toBe("combat");

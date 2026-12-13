@@ -39,7 +39,7 @@ const fighter = (id: string, player: Player, x: number, y: number, ...abilities:
   abilities: abilities.map((definition) => ({ origin: "innate", definition })),
 });
 const board = (...units: Unit[]): Battle => ({
-  ...createBattle(), phase: "combat", teamTurns: { blue: 1, red: 0 }, obstacles: [], units,
+  ...createBattle(8, 12), phase: "combat", teamTurns: { blue: 1, red: 0 }, obstacles: [], units,
 });
 const act = (state: Battle, ...commands: Command[]) => commands.reduce((battle, command) => resolveAction(battle, command).state, state);
 const select = (unit: Unit) => ({ type: "select", unitId: unit.id }) as const;
@@ -326,7 +326,7 @@ describe("planning and wave snapshots", () => {
 
 it("gives all thirteen abilities to the test deck and preserves the prototype card definitions", () => {
   const experimental = createBattle(8, 12, "mechanics");
-  const prototype = createBattle();
+  const prototype = createBattle(8, 12);
   const kinds = new Set(experimental.resources.blue.hand.flatMap((card) => {
     const { effect } = definitions.cardDefinition(card);
     return effect.type === "deploy" ? effect.abilities?.map(({ kind }) => kind) ?? []

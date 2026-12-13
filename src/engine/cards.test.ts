@@ -28,7 +28,7 @@ function begin(first: Player = "blue", bonus?: OpeningActionBonus) {
 }
 
 it.each(["blue", "red"] as const)("only allows %s characters on their home row in setup and combat", (team) => {
-  const empty = createBattle();
+  const empty = createBattle(8, 12);
   const setup = team === "blue" ? empty : act(useCard(empty, "runner", 0, 11), commit);
   const home = team === "blue" ? 11 : 0;
   const nextRow = team === "blue" ? 10 : 1;
@@ -45,7 +45,7 @@ describe("private opening setup", () => {
   it("starts empty with the permanent cover and two identical ten-card decks", () => {
     const battle = createBattle();
     expect(battle).toMatchObject({
-      phase: "setup", width: 8, height: 12, units: [], obstacles: [{ x: 2, y: 5 }, { x: 5, y: 6 }],
+      phase: "setup", width: 7, height: 7, units: [], obstacles: [{ x: 1, y: 2 }, { x: 5, y: 4 }],
     });
     const { blue, red } = battle.resources;
     expect(blue.actions).toBe(5);
@@ -58,7 +58,7 @@ describe("private opening setup", () => {
   });
 
   it("requires both players to deploy and reveals only after both commit", () => {
-    const empty = createBattle();
+    const empty = createBattle(8, 12);
     const choose = vi.fn(() => "red" as const);
     expect(resolveAction(empty, commit, choose).state).toBe(empty);
     const planned = useCard(empty, "enforcer", 1, 11);
@@ -91,7 +91,7 @@ describe("private opening setup", () => {
     const rolled = vi.spyOn(Math, "random").mockReturnValueOnce(0.1).mockReturnValueOnce(0.9);
     try {
       for (const first of ["blue", "red"]) {
-        const red = act(useCard(createBattle(), "runner", 0, 11), commit);
+        const red = act(useCard(createBattle(8, 12), "runner", 0, 11), commit);
         expect(act(useCard(red, "runner", 0, 0), commit).firstTeam).toBe(first);
       }
     } finally {
@@ -100,7 +100,7 @@ describe("private opening setup", () => {
   });
 
   it("restricts planned placement, accepts boosts on planned allies, and undoes plans", () => {
-    const empty = createBattle();
+    const empty = createBattle(8, 12);
     expect(act(empty, { type: "play-card", ...play(empty, "barricade", 0, 9) })).toBe(empty);
     expect(act(empty, { type: "play-card", ...play(empty, "runner", 0, 9) })).toBe(empty);
     expect(act(empty, { type: "play-card", ...play(empty, "armour", 0, 11) })).toBe(empty);
@@ -118,7 +118,7 @@ describe("private opening setup", () => {
   });
 
   it("keeps duplicate instances independent and refuses an unaffordable plan", () => {
-    const opening = createBattle();
+    const opening = createBattle(8, 12);
     const first = play(opening, "runner", 0, 11);
     const planned = act(opening, { type: "play-card", ...first });
     expect(act(planned, { type: "play-card", ...first, target: { x: 1, y: 11 } })).toBe(planned);
@@ -147,7 +147,7 @@ describe("combat cards and Actions", () => {
   ] as const)("applies the bonus once when %s starts with bonuses %i/%i", (first, firstBonus, secondBonus) => {
     const bonus = { first: firstBonus, second: secondBonus };
     const initial = createBattle(8, 12, "prototype", bonus);
-    expect(initial.resources).toEqual(createBattle().resources);
+    expect(initial.resources).toEqual(createBattle(8, 12).resources);
     const started = begin(first, bonus);
     const second = act(started, end);
     expect(started.resources[second.activeTeam].actions).toBe(4);
@@ -232,7 +232,7 @@ describe("combat cards and Actions", () => {
   });
 
   it("lets AI open independently, spend Actions on legal cards, and hand off a normal turn", () => {
-    const blue = act(useCard(createBattle(), "runner", 0, 11), commit);
+    const blue = act(useCard(createBattle(8, 12), "runner", 0, 11), commit);
     const revealed = playAISetup(blue, () => "blue").state;
     expect(revealed.units.filter((unit) => unit.player === "red")).toHaveLength(3);
     expect(revealed.resources.red.actions).toBe(0);

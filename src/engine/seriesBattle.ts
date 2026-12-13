@@ -1,8 +1,8 @@
-import { assertValidBattle } from "./battle";
+import { assertValidBattle, createBattle } from "./battle";
 import { ACTIONS, cardDefinition } from "./cardDefinitions";
 import { canCommitSetup, openingView } from "./cards";
-import { same } from "./config";
-import { createSeriesBattle, type DraftSeries } from "./draftSeries";
+import { legacyArena, RULES, same } from "./config";
+import type { DraftSeries } from "./draftSeries";
 import { finishCombat } from "./effects";
 import type { Battle, Player } from "./types";
 
@@ -18,9 +18,20 @@ export function isCurrentFixture(series: DraftSeries | null, fixture: SeriesFixt
 }
 
 /** Check persisted command boundaries. Selection drafts and animation frames are never checkpoints. */
-export function isSeriesBattle(series: DraftSeries, fixture: SeriesFixture, value: unknown): value is Battle {
-  if (!isCurrentFixture(series, fixture)) return false;
-  return isBattleCheckpoint(createSeriesBattle(series, fixture.matchId)!, value);
+export function isSeriesBattle(series: DraftSeries, fixture: SeriesFixture, value: unknown, previous?: Battle): value is Battle {
+  if (series.status !== "active" || !series.currentMatch || !isCurrentFixture(series, fixture)) return false;
+  return isCoreBattleCheckpoint({ blue: series.roster, red: series.currentMatch.opponent.roster }, value, previous);
+}
+
+export function isCoreBattleCheckpoint(core: Readonly<Record<Player, readonly string[]>>, value: unknown, previous?: Battle): value is Battle {
+  if (!value || typeof value !== "object") return false;
+  // Restore only recognized production geometries. Subsequent writes must
+  // match the resumed checkpoint, even if the other geometry is valid.
+  const { width, height } = previous ?? (value as Partial<Battle>);
+  const standard = width === RULES.width && height === RULES.height;
+  const legacy = width === legacyArena.width && height === legacyArena.height;
+  if (!standard && !legacy) return false;
+  return isBattleCheckpoint(createBattle(width, height, { core }), value);
 }
 
 export function isBattleCheckpoint(fresh: Battle, value: unknown): value is Battle {

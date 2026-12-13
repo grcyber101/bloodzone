@@ -2,7 +2,7 @@ import { aiIntelligenceBands, draftAICoach, type AICoachProfile } from "./aiCoac
 import { createBattle } from "./battle";
 import { isCoreRoster } from "./coreSet";
 import type { ProfessionalTeam } from "./professionalTeam";
-import { isBattleCheckpoint } from "./seriesBattle";
+import { isCoreBattleCheckpoint } from "./seriesBattle";
 import { isTeamDraftState, type TeamDraftState } from "./teamDraft";
 import type { Battle, MatchWinner } from "./types";
 
@@ -56,7 +56,7 @@ export function isExhibitionMatch(value: unknown): value is ExhibitionMatch {
   const opponent = { picks: value.opponent.roster, offer: null };
   return !!difficulty && isProfile(value.opponent.profile, difficulty) &&
     isCoreRoster(roster) && isTeamDraftState(opponent) &&
-    isBattleCheckpoint(freshBattle(roster, opponent.picks), value.battle);
+    isCoreBattleCheckpoint({ blue: roster, red: opponent.picks }, value.battle);
 }
 
 export function isExhibitionTeam(match: ExhibitionMatch, team: ProfessionalTeam | undefined): team is ProfessionalTeam {

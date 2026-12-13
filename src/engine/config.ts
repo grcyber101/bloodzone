@@ -13,9 +13,10 @@ const coreUnits = Object.fromEntries(CORE_SET.filter((card): card is CorePlayerC
 
 export const UNIT_DEFINITIONS = { ...prototypeUnits, ...coreUnits };
 
+export const legacyArena = { width: 8, height: 12 } as const;
 export const RULES = {
-  width: 8,
-  height: 12,
+  width: 7,
+  height: 7,
   normalEventMs: 300,
   fastEventMs: 100,
 } as const;
