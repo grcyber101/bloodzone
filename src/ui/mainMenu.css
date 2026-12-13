@@ -184,16 +184,14 @@
 }
 .main-menu .stadium { background: #100725; }
 .progression-dev-label ~ .main-menu .main-menu-modes { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
-.orbit-sky, .orbit-city, .guest, .freighter, .orbit-sign { position: absolute; }
+.orbit-sky, .orbit-city, .guest, .spacecraft, .orbit-sign { position: absolute; }
 .orbit-sky, .orbit-city { inset: 0; width: 100%; height: 100%; }
 .orbit-sky { animation: drift 23s ease-in-out infinite alternate; }
 @keyframes drift { to { transform: scale(1.12) translateX(-4%); } }
-.freighter { width: 36%; top: 21%; left: 43%; animation: transit 13s linear infinite; }
+.spacecraft { width: 36%; left: 43%; animation: transit linear both; }
 @keyframes transit {
-  0% { transform: translate(0, 0) rotate(-7deg); }
-  27%, 45% { transform: translate(200%, -60%) rotate(-12deg); }
-  45.1%, 68% { transform: translate(-220%, 60%); }
-  100% { transform: translate(0, 0) rotate(-7deg); }
+  from { translate: -82cqw var(--rise); }
+  to { translate: 60cqw calc(-1 * var(--rise)); }
 }
 .orbit-sign {
   top: 27%; right: 3%; width: 29%; height: 6%;
@@ -310,7 +308,7 @@
 @media (max-height: 710px) {
   .main-menu-modes { margin-top: max(0px, 30cqh - 37cqw); gap: 5px; }
   .main-menu .orbit-sign { top: 22%; }
-  .freighter { top: 20%; width: 32%; }
+  .spacecraft { width: 32%; }
 }
 .game-loading { min-height: 100dvh; display: grid; place-items: center; }
 .channel-wipe {

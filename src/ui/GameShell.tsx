@@ -147,7 +147,7 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
     {wipe && <ChannelWipe key="cover" opening={false} onDone={cutToDraft} />}
     <main className="main-menu channel" aria-label="BLOODZONE main menu" inert={!!wipe}>
       <Stadium menu />
-      <ChannelTitle menu />
+      <ChannelTitle />
       <nav className="main-menu-modes" aria-label="Game modes">
         <button type="button" className="arcade primary" autoFocus={returning} aria-describedby={context.draft ? "draft-context" : undefined} onClick={() => {
           cue("switch");

@@ -14,7 +14,8 @@ describe("game entry", () => {
       expect(page).toContain('disabled="" aria-describedby="exhibition-unlock"><span>Exhibition</span>');
       expect(page).toContain(">How to Play</button>");
       expect(page).toContain(">Settings</button>");
-      for (const layer of ["masthead", "sky", "freighter", "stadium", "assassin"]) {
+      expect(page).toContain("ca7/logo.webp");
+      for (const layer of ["sky", "freighter", "stadium", "assassin"]) {
         expect(page).toContain(`ca7/menu/${layer}.webp`);
       }
       expect(page).not.toContain("branding/cast.webp");

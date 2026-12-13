@@ -1,7 +1,40 @@
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 
 const art = import.meta.env.BASE_URL + "assets/ca7/menu/";
 const guests = ["assassin", "star", "robot", "oracle"];
+const fleet = [
+  { name: "freighter", seconds: 5 },
+  { name: "tug", seconds: 7 },
+  { name: "racer", seconds: 3 },
+];
+
+function Traffic() {
+  // Start in frame, then schedule one new pass at each exit.
+  const [flight, setFlight] = useState({ index: 0, leftward: false, climb: 3, speed: 1, delay: -2.9 });
+  const ship = fleet[flight.index];
+  function flyNext() {
+    const offset = 1 + Math.floor(Math.random() * (fleet.length - 1));
+    setFlight({
+      index: (flight.index + offset) % fleet.length,
+      leftward: Math.random() < .5,
+      climb: Math.random() * 10 - 5,
+      speed: .85 + Math.random() * .3,
+      delay: 1 + Math.random() * 3,
+    });
+  }
+
+  return <img key={ship.name} className="spacecraft" alt="" src={art + ship.name + ".webp"}
+    onAnimationEnd={flyNext}
+    style={{
+      animationDuration: ship.seconds * flight.speed + "s",
+      animationDelay: flight.delay + "s",
+      animationDirection: flight.leftward ? "reverse" : "normal",
+      scale: flight.leftward ? "-1 1" : "1",
+      rotate: -flight.climb + "deg",
+      "--rise": flight.climb * 1.24 + "cqw",
+      top: 21 + flight.climb * .2 + "%",
+    } as CSSProperties} />;
+}
 
 export function Spaceport() {
   const [guest, setGuest] = useState(0);
@@ -37,7 +70,7 @@ export function Spaceport() {
 
   return <>
     <img className="orbit-sky" src={art + "sky.webp"} alt="" />
-    <img className="freighter" src={art + "freighter.webp"} alt="" />
+    <Traffic />
     <img className="orbit-city" src={art + "stadium.webp"} alt="" />
     <div className="orbit-sign"><i /><b>BUY LUCK</b><b>NO REFUNDS</b></div>
     <img key={guest} className={"guest " + guests[guest]} src={art + guests[guest] + ".webp"} alt="" fetchPriority="high" />
