@@ -1,3 +1,4 @@
+import { scenePaused, sceneTimeout } from "../sceneVisibility";
 import { useLayoutEffect, useState, type ComponentProps, type CSSProperties, type RefObject } from "react";
 import type { DraftCardId } from "./draftNightSession";
 import { coreCardDefinition } from "../../engine/coreSet";
@@ -30,12 +31,14 @@ export function DraftPickEffect({ transition, handCard, art, onFinish }: {
     }
     setDestination(cardPose(slot, slot.style.getPropertyValue("--hand-angle")));
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const timeout = window.setTimeout(onFinish, 500);
-    window.addEventListener("resize", onFinish);
+    const cancel = sceneTimeout(onFinish, 500);
+    const width = window.innerWidth;
+    const resize = () => { if (!scenePaused() && window.innerWidth !== width) onFinish(); };
+    window.addEventListener("resize", resize);
     motion.addEventListener("change", onFinish);
     return () => {
-      window.clearTimeout(timeout);
-      window.removeEventListener("resize", onFinish);
+      cancel();
+      window.removeEventListener("resize", resize);
       motion.removeEventListener("change", onFinish);
     };
   }, [handCard, onFinish]);

@@ -1,3 +1,4 @@
+import { observeVisibility, scenePaused } from "../sceneVisibility";
 import { Standby, usePrediction } from "../SceneReady";
 import { deadline } from "../assetPool";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
@@ -73,9 +74,9 @@ export function PixiMatch({ match, development, onExit, qualifying }: {
       abortPress();
     });
     resize.observe(element);
-    const handleVisibility = () => { if (document.hidden) abortPress(); };
+    const handleVisibility = () => { if (scenePaused()) abortPress(); };
     window.addEventListener("blur", abortPress);
-    document.addEventListener("visibilitychange", handleVisibility);
+    const unsubscribe = observeVisibility(handleVisibility);
     const controller = new AbortController();
     const { signal } = controller;
     let created: Scene | undefined;
@@ -109,7 +110,7 @@ export function PixiMatch({ match, development, onExit, qualifying }: {
       press.current = null;
       resize.disconnect();
       window.removeEventListener("blur", abortPress);
-      document.removeEventListener("visibilitychange", handleVisibility);
+      unsubscribe();
       created?.canvas.removeEventListener("webglcontextlost", failed);
       created?.destroy();
       scene.current = null;

@@ -1,48 +1,89 @@
-.feed-standby {
+/* Bootstrap CRT. The reduced wordmark ships inline, independent of the scene cache. */
+#broadcast {
   position: fixed;
   inset: 0;
-  z-index: 200;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: .85rem;
-  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
   overflow: hidden;
-  background: #100e1c;
-  color: #fff0cb;
-  font: bold 14px/1.2 system-ui, sans-serif;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  text-align: center;
+  background: #121417;
+  color: white;
+  isolation: isolate;
+  touch-action: none;
 }
-/* Local signal noise works even before React, Pixi or the game assets arrive.
-   Move one tiled monochrome grain sample rather than regenerating it per frame. */
-.feed-standby::before, .feed-standby::after {
-  content: "";
+#broadcast::backdrop { background: #000; }
+#broadcast[data-hidden] * { animation-play-state: paused; }
+.signal-snow {
   position: absolute;
-  pointer-events: none;
-  z-index: -1;
-}
-.feed-standby::before {
   inset: -64px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='snow' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' stitchTiles='stitch'/%3E%3CfeColorMatrix values='3 0 0 0 -1 3 0 0 0 -1 3 0 0 0 -1 0 0 0 0 1'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23snow)' d='M0 0h180v180H0z'/%3E%3C/svg%3E") repeat;
-  background-size: 310px 250px;
-  opacity: .54;
+  background-size: 244px 182px;
+  opacity: .76;
 }
-.feed-standby::after {
+.signal-image {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: min(3vh, 22px);
+  background: radial-gradient(ellipse 62% 31% at 50% 54%, #030309de 5%, transparent 100%);
+  text-align: center;
+  font: 900 clamp(19px, 4.6vmin, 34px)/1.22 ui-monospace, monospace;
+  text-shadow: -1px 0 #41edff, 1px 0 #ff305b, 0 0 8px #ffffff72, 0 2px 4px black;
+}
+.signal-image img {
+  width: min(83vw, 112vh, 590px);
+  height: auto;
+  filter: drop-shadow(-1.5px 0 #00dfffab) drop-shadow(1.5px 0 #ff1a4ccc) drop-shadow(0 0 6px #ffb32260);
+}
+#signal-message {
+  max-width: 82%;
+  text-wrap: balance;
+}
+#signal-message span:last-child { display: none; }
+@media (orientation: landscape) {
+  #signal-message span:first-child { display: none; }
+  #signal-message span:last-child { display: block; }
+  /* Covers nested top-layer dialogs too. Visibility preserves layout and animation time. */
+  #root, #root *, #root *::backdrop { visibility: hidden !important; }
+  #root *, #root *::before, #root *::after { animation-play-state: paused !important; }
+}
+.signal-roll {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 27%;
+  background: linear-gradient(transparent, #e3f5ff31 59%, #edfbff13 61%, #0a001745 62%, transparent 82%);
+}
+#broadcast::after {
+  content: "";
+  position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 84% 22% at center, #0a0718eb 5%, transparent 100%),
-    radial-gradient(ellipse at center, transparent 43%, #060312aa 100%),
-    repeating-linear-gradient(#110d2100 0 2px, #100a2480 2px 4px),
-    linear-gradient(transparent 40%, #d2e7ff24 48%, #0b082553 50%, transparent 55%);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 200%;
+    repeating-linear-gradient(transparent 0 2px, #0005 2px 3px),
+    radial-gradient(ellipse 69% 68% at center, transparent 48%, #09091738 75%, #000c 96%, black),
+    radial-gradient(ellipse 50% 7% at 50% 0%, #f2fcff30, transparent);
+  box-shadow: inset 0 0 3.5vmin 1vmin #000b;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .feed-standby[role="status"]::before { animation: tv-snow .5s steps(1) infinite; }
-  .feed-standby[role="status"]::after { animation: tv-roll 3.6s steps(50) infinite; }
+  .signal-snow { animation: tv-snow .64s steps(1) infinite; }
+  .signal-roll { animation: tv-roll 5.4s linear infinite; }
+  .signal-image { animation: tracking 7.6s linear infinite; }
 }
+@media (prefers-reduced-motion: no-preference) and (orientation: portrait) {
+  #signal-message span:first-child { display: inline-block; animation: standby-fade 2.6s ease-in-out infinite; }
+}
+@keyframes tracking {
+  0%, 34%, 38%, 81%, 84%, 100% { transform: none; }
+  35%, 82% { transform: skewX(-.55deg) translateX(-2px); }
+  36% { transform: skewX(.35deg) translateX(1px); }
+}
+@keyframes standby-fade { 50% { opacity: .23; } }
+@keyframes tv-roll { from { transform: translateY(-100%); } to { transform: translateY(400%); } }
 @keyframes tv-snow {
   12% { transform: translate(-47px, 21px); }
   25% { transform: translate(18px, -53px); }
@@ -52,10 +93,26 @@
   75% { transform: translate(-60px, -36px); }
   87% { transform: translate(31px, 8px); }
 }
-@keyframes tv-roll {
-  from { background-position: center, center, center, 0 125%; }
-  to { background-position: center, center, center, 0 -25%; }
+
+.feed-standby {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .85rem;
+  isolation: isolate;
+  overflow: auto;
+  justify-content: safe center;
+  background: #100e1c;
+  color: #fff0cb;
+  font: bold 14px/1.2 system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  text-align: center;
 }
+
 .feed-standby strong {
   font: italic 1000 clamp(28px, 10vw, 60px)/1 system-ui, sans-serif;
   color: #ffda28;
@@ -70,10 +127,3 @@
   font: inherit;
 }
 .pixi-host:not([data-renderer="ready"]) > canvas { visibility: hidden; }
-.draft-board > .feed-standby {
-  position: relative;
-  padding: 1em;
-  z-index: auto;
-  animation: feed-wait .01s .18s backwards;
-}
-@keyframes feed-wait { from { opacity: 0; } }

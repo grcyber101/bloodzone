@@ -1,3 +1,4 @@
+import { observeVisibility, scenePaused, sceneTimeout } from "../sceneVisibility";
 import { brandLogo, brandLogoSize } from "../brand";
 import { useCallback, useEffect, useRef } from "react";
 import { audioPreference, MatchAudio, readAudioSettings } from "../pixi/matchAudio";
@@ -14,11 +15,11 @@ export function useChannelAudio(enabled: boolean, playtest: boolean) {
     if (!enabled) return;
     const audio = new MatchAudio(undefined, false);
     bus.current = audio;
-    const visibility = () => audio.setHidden(document.hidden);
+    const visibility = () => audio.setHidden(scenePaused());
     visibility();
-    document.addEventListener("visibilitychange", visibility);
+    const unsubscribe = observeVisibility(visibility);
     return () => {
-      document.removeEventListener("visibilitychange", visibility);
+      unsubscribe();
       audio.dispose();
       bus.current = null;
     };
@@ -44,11 +45,11 @@ export function Stadium({ menu = false, road = false, backstage = false }: { men
     let dispose: (() => void) | undefined;
     let revision = 0;
     const sync = () => {
-      scene.classList.toggle("channel-paused", document.hidden);
+      scene.classList.toggle("channel-paused", scenePaused());
       const current = ++revision;
       dispose?.();
       dispose = undefined;
-      if (document.hidden || motion.matches || (!menu && !road)) return;
+      if (scenePaused() || motion.matches || (!menu && !road)) return;
       void import("../pixi/stadiumLights").then(async ({ lightStadium }) => {
         if (current !== revision) return;
         const stop = await lightStadium(host);
@@ -57,12 +58,12 @@ export function Stadium({ menu = false, road = false, backstage = false }: { men
       }).catch(() => { /* Practical lights and controls still work without WebGL. */ });
     };
     sync();
-    document.addEventListener("visibilitychange", sync);
+    const unsubscribe = observeVisibility(sync);
     motion.addEventListener("change", sync);
     return () => {
       revision++;
       dispose?.();
-      document.removeEventListener("visibilitychange", sync);
+      unsubscribe();
       motion.removeEventListener("change", sync);
     };
   }, [menu, road]);
@@ -102,8 +103,7 @@ export function ChannelWipe({ opening, onDone }: { opening: boolean; onDone: () 
     completion.current();
   }, []);
   useEffect(() => {
-    const timer = window.setTimeout(finish, 500);
-    return () => window.clearTimeout(timer);
+    return sceneTimeout(finish, 500);
   }, [finish]);
   return <div aria-hidden="true" className={`channel-wipe ${opening ? "uncover" : "cover"}`}
     onAnimationEnd={(event) => { if (event.target === event.currentTarget) finish(); }}>

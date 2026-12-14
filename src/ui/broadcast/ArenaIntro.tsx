@@ -1,3 +1,4 @@
+import { sceneTimeout } from "../sceneVisibility";
 import { useEffect } from "react";
 import { ChannelTitle, ChannelWipe, Stadium } from "./Channel";
 import "./liveArenaIntro.css";
@@ -6,11 +7,11 @@ export function ArenaIntro({ onComplete }: { onComplete: () => void }) {
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const skipMotion = () => { if (motion.matches) onComplete(); };
-    const timer = window.setTimeout(onComplete, 1700);
+    const cancel = sceneTimeout(onComplete, 1700);
     motion.addEventListener("change", skipMotion);
     skipMotion();
     return () => {
-      window.clearTimeout(timer);
+      cancel();
       motion.removeEventListener("change", skipMotion);
     };
   }, [onComplete]);

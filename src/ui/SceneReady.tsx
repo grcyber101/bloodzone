@@ -1,14 +1,20 @@
-import { Component, useEffect, useState, type ReactNode } from "react";
+import { observeVisibility, scenePaused } from "./sceneVisibility";
+import { requestStandby } from "./BroadcastInterruption";
+import { Component, useLayoutEffect, useEffect, useState, type ReactNode } from "react";
 import type { CoreCard } from "../engine/coreSet";
 import { composed, predict, prepareScene, printedFaces, type Prediction, type SceneName } from "./sceneAssets";
 
 export function Standby({ retry, onExit, onFallback, onText }: {
   retry?: () => void; onExit?: () => void; onFallback?: () => void; onText?: () => void;
 }) {
-  return <div className="feed-standby" role={retry ? "alert" : "status"}>
-    <strong>{retry ? "SIGNAL LOST" : "STANDBY"}</strong>
-    <span>{retry ? "Unable to prepare the live feed" : "Live feed connecting"}</span>
-    {retry && <button type="button" onClick={retry}>Retry</button>}
+  const loading = !retry;
+  useLayoutEffect(() => loading ? requestStandby() : undefined, [loading]);
+  // Accessible fallback for a standalone shell. The native modal makes this inert in game.
+  if (loading) return <span className="sr-only" role="status">Standby...</span>;
+  return <div className="feed-standby" role="alert">
+    <strong>SIGNAL LOST</strong>
+    <span>Unable to prepare the live feed</span>
+    <button type="button" onClick={retry}>Retry</button>
     {onFallback && <button type="button" onClick={onFallback}>Use HTML renderer</button>}
     {onText && <button type="button" onClick={onText}>Use text cards</button>}
     {onExit && <button type="button" onClick={onExit}>Back</button>}
@@ -31,17 +37,17 @@ export function usePrediction(next?: Prediction) {
     let started = false;
     function schedule() {
       clearTimeout(timer);
-      if (started || document.hidden) return;
+      if (started || scenePaused()) return;
       timer = window.setTimeout(() => {
         started = true;
         void predict(next!).catch(() => { /* Retry at foreground priority on entry. */ });
       }, 350);
     }
     schedule();
-    document.addEventListener("visibilitychange", schedule);
+    const unsubscribe = observeVisibility(schedule);
     return () => {
       clearTimeout(timer);
-      document.removeEventListener("visibilitychange", schedule);
+      unsubscribe();
     };
   }, [next]);
 }

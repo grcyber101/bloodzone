@@ -1,3 +1,4 @@
+import { observeVisibility, scenePaused } from "../sceneVisibility";
 import { useEffect, useRef, useState } from "react";
 import { audioDefaults, audioPreference, MatchAudio, readAudioSettings, type Sound } from "./matchAudio";
 import type { CombatCue } from "./combatCues";
@@ -15,19 +16,19 @@ export function useMatchAudio(enabled: boolean, playtest = false) {
     const audio = new MatchAudio();
     manager.current = audio;
     const unlock = () => audio.unlock();
-    const visibility = () => audio.setHidden(document.hidden);
+    const visibility = () => audio.setHidden(scenePaused());
     visibility();
     document.addEventListener("pointerdown", unlock, true);
     document.addEventListener("pointerup", unlock, true);
     document.addEventListener("keydown", unlock, true);
     document.addEventListener("click", unlock, true);
-    document.addEventListener("visibilitychange", visibility);
+    const unsubscribe = observeVisibility(visibility);
     return () => {
       document.removeEventListener("pointerdown", unlock, true);
       document.removeEventListener("pointerup", unlock, true);
       document.removeEventListener("keydown", unlock, true);
       document.removeEventListener("click", unlock, true);
-      document.removeEventListener("visibilitychange", visibility);
+      unsubscribe();
       audio.dispose();
       manager.current = null;
     };

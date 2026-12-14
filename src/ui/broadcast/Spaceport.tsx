@@ -1,3 +1,4 @@
+import { observeVisibility, scenePaused } from "../sceneVisibility";
 import { loadImage } from "../assetPool";
 import { type CSSProperties, useEffect, useState } from "react";
 
@@ -49,24 +50,24 @@ export function Spaceport() {
     let cancelled = false;
     const sync = () => {
       clearTimeout(timer);
-      if (document.hidden || motion.matches) return;
+      if (scenePaused() || motion.matches) return;
       const next = (guest + 1) % guests.length;
       timer = window.setTimeout(async () => {
         try {
           await loadImage(art + guests[next] + ".webp", "low");
-          if (!cancelled && !document.hidden && !motion.matches) setGuest(next);
+          if (!cancelled && !scenePaused() && !motion.matches) setGuest(next);
         } catch {
           if (!cancelled) sync();
         }
       }, 10000 + Math.random() * 3500);
     };
     sync();
-    document.addEventListener("visibilitychange", sync);
+    const unsubscribe = observeVisibility(sync);
     motion.addEventListener("change", sync);
     return () => {
       cancelled = true;
       clearTimeout(timer);
-      document.removeEventListener("visibilitychange", sync);
+      unsubscribe();
       motion.removeEventListener("change", sync);
     };
   }, [guest]);

@@ -90,6 +90,8 @@ The owner formally accepted Foundations First and the Elite qualification reward
 
 ## Motion and environment
 
+**Portrait only.** Every location shares one full-screen analogue interruption. In landscape conceal the game and hold its place. Keep “Bloodzone only broadcasts in portrait mode” steady beneath the official wordmark until the viewport returns to portrait. During ordinary loading the only caption is “Standby...” fading slowly. Run monochrome snow, scanlines, tracking drift, rolling exposure and edge falloff across the same signal as the lettering. Keep both captions legible, freeze the signal under reduced motion and reserve recovery controls for real failures. Never extend a load for effect.
+
 Stage each major location in physical depth. Establish distance through perspective, scale, overlap and shadow. Give independently moving layers a reason to move and a light source that belongs in the painting. A passing medical drone disappears behind a nearer figure while its beam travels across the wet floor. Anchor glints to eyes, instruments and practical lamps. Keep the frozen composition convincing under reduced motion, pause hidden scenes and include every illustrated layer in scene readiness.
 Design each environment around the actual playable layout. Check the space occupied by cards, controls and full hands on short and tall phones before placing faces, landmarks or sightlines. Keep detail in the exposed spaces and separate important figures from the scenery when they need to move with the layout. Verify the composition in play with empty and full rosters.
 

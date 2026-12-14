@@ -1,3 +1,4 @@
+import { observeVisibility, scenePaused, sceneTimeout } from "./sceneVisibility";
 import { brandLogo, brandLogoSize } from "./brand";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { playAIMatchTurn, playAISetup } from "../engine/ai";
@@ -94,7 +95,6 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
   const pixi = coreTestActive ? !coreTestFallback : pixiPreference;
   const preferences = useMatchPreferences(managed?.playtest);
   const { speed, setSpeed, haptics } = preferences;
-  const [backgrounded, setBackgrounded] = useState(() => document.hidden);
   const [playback, setPlayback] = useState<Playback | null>(null);
   const [pendingSave, setPendingSave] = useState<{ result: Resolution; forcePlayback: boolean } | null>(null);
   const [log, setLog] = useState<ResolutionEvent[]>([]);
@@ -128,12 +128,11 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
 
   useEffect(() => {
     function onVisibility() {
-      setBackgrounded(document.hidden);
-      if (document.hidden) cancelVibration();
+      if (scenePaused()) cancelVibration();
     }
-    document.addEventListener("visibilitychange", onVisibility);
+    const unsubscribe = observeVisibility(onVisibility);
     return () => {
-      document.removeEventListener("visibilitychange", onVisibility);
+      unsubscribe();
       cancelVibration();
     };
   }, []);
@@ -280,9 +279,9 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
   }, [event, pixi, haptics]);
 
   useEffect(() => {
-    if (!playback || backgrounded) return;
+    if (!playback) return;
     const { result, index } = playback;
-    const timer = window.setTimeout(() => {
+    return sceneTimeout(() => {
       if (index >= 0) setLog((old) => appendLog(old, [result.events[index]]));
       if (index + 1 === result.events.length) {
         setBattle(result.state);
@@ -291,18 +290,16 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
         setPlayback({ result, index: index + 1 });
       }
     }, index < 0 ? (pixi && !result.events.length ? 180 : 80) : playbackMs);
-    return () => window.clearTimeout(timer);
-  }, [playback, playbackMs, pixi, backgrounded]);
+  }, [playback, playbackMs, pixi]);
 
   useEffect(() => {
-    if (backgrounded || !aiTurn || resolving || pendingSave || (managed && overlay)) return;
-    const timer = window.setTimeout(() => {
+    if (!aiTurn || resolving || pendingSave || (managed && overlay)) return;
+    return sceneTimeout(() => {
       const result = setup ? playAISetup(battle, undefined, managed?.profile) : playAIMatchTurn(battle, managed?.profile);
       setResolutionError(result.error);
       presentResolution(result);
     }, 250);
-    return () => window.clearTimeout(timer);
-  }, [backgrounded, aiTurn, battle, overlay, pendingSave, presentResolution, resolving, managed, setup]);
+  }, [aiTurn, battle, overlay, pendingSave, presentResolution, resolving, managed, setup]);
 
   function command(action: ActivationCommand | Extract<Command, { type: "cancel" }>) {
     if (frozen || activeCard || setup || (pixi && overlay)) return;

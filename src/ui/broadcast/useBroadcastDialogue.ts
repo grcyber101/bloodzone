@@ -1,3 +1,4 @@
+import { observeVisibility, scenePaused } from "../sceneVisibility";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { createDialogueController, type DialogueOutcome, type DialogueSequence } from "./dialogue";
 
@@ -20,9 +21,9 @@ export function useBroadcastDialogue() {
     let interval: number | undefined;
     const sync = () => {
       window.clearInterval(interval);
-      if (!document.hidden) interval = window.setInterval(() => controller.tick(current), 24);
+      if (!scenePaused()) interval = window.setInterval(() => controller.tick(current), 24);
     };
-    document.addEventListener("visibilitychange", sync);
+    const unsubscribe = observeVisibility(sync);
     sync();
     const onPreferenceChange = (event: MediaQueryListEvent) => {
       if (event.matches) controller.reveal(current);
@@ -30,7 +31,7 @@ export function useBroadcastDialogue() {
     motion.addEventListener("change", onPreferenceChange);
     return () => {
       window.clearInterval(interval);
-      document.removeEventListener("visibilitychange", sync);
+      unsubscribe();
       motion.removeEventListener("change", onPreferenceChange);
     };
   }, [controller, motion, typingLine, typingRun]);

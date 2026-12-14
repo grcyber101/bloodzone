@@ -10,6 +10,10 @@
 
 ## Loading and recovery
 
+The shared [broadcast interruption](../src/ui/BroadcastInterruption.tsx) controls a single native modal in `index.html`. Its CSS snow, system lettering and inline 560×187 WebP reduction of the official logo (`src/ui/signal-logo.webp`, refresh with the master) work before scene downloads. The image has a text alternative. Overlapping standby requests share the surface. Landscape takes precedence even during recovery. Returning to portrait exposes the current loading, error or ready state without remounting the shell.
+
+Use [scene visibility](../src/ui/sceneVisibility.ts) for presentation work. A landscape viewport or hidden document pauses the game. Use `sceneTimeout` for on-air timing, including transition fallbacks. Real asset deadlines still run in wall time. The modal blocks input and the gate cancels interrupted gestures. CSS animations retain their place while landscape conceals the game.
+
 [assetPool.ts](../src/ui/assetPool.ts) shares pending promises and retains successful decoded images under a 48 MiB estimated RGBA budget. The browser manages the HTTP cache and may evict decoded backing data under memory pressure. Both broadcast faces load once through the Font Loading API. The shell and loading view use native text and CSS without waiting for artwork or custom fonts.
 
 The welcome, bay, later recruitment picks and Road anticipate the next location. My Teams warms match setup. Pack inventory warms only shared card surfaces before opening. The arena uses a fixed common texture set so requests do not identify the opposing hand. A Qualifying arena warms Road for the return. Optional spacecraft and rotating guests decode before swapping. Stadium lighting remains optional. The existing synthesised audio bus unlocks on interaction and never gates a scene.

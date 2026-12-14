@@ -1,3 +1,4 @@
+import { observeVisibility, scenePaused } from "../sceneVisibility";
 import { Application, Container, Graphics } from "pixi.js";
 import { auraArea, auraSources } from "../../engine/auras";
 import { cardAllowedInPhase, cardDefinition } from "../../engine/cardDefinitions";
@@ -177,7 +178,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     })
     : undefined;
   function pauseReason(): AtmospherePause | undefined {
-    return atmospherePause(motion.matches || !!diagnostics?.reduced, document.hidden, inView);
+    return atmospherePause(motion.matches || !!diagnostics?.reduced, scenePaused(), inView);
   }
   const pauseAtmosphere = () => {
     const light = atmosphere.update(0, false, false);
@@ -185,7 +186,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     diagnostics?.update(pauseReason(), false, atmosphere.flashCount);
   };
   const syncVisibility = () => {
-    if (document.hidden || !inView) {
+    if (scenePaused() || !inView) {
       app.stop();
       pauseAtmosphere();
     } else app.start();
@@ -195,7 +196,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     syncVisibility();
   });
   visibility.observe(host);
-  document.addEventListener("visibilitychange", syncVisibility);
+  const unsubscribe = observeVisibility(syncVisibility);
   motion.addEventListener("change", pauseAtmosphere);
   const cards = new Map<string, CardNode>();
   const units = new Map<string, UnitNode>();
@@ -954,7 +955,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     destroy() {
       observer.disconnect();
       visibility.disconnect();
-      document.removeEventListener("visibilitychange", syncVisibility);
+      unsubscribe();
       motion.removeEventListener("change", pauseAtmosphere);
       diagnostics?.destroy();
       app.destroy({ removeView: true }, { children: true });

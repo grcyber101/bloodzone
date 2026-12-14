@@ -1,3 +1,4 @@
+import { observeVisibility, scenePaused } from "../sceneVisibility";
 import { composed } from "../sceneAssets";
 import { usePrediction, useScene } from "../SceneReady";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
@@ -72,15 +73,15 @@ export function DraftNight({ opening, onCue, session, onExit, onNextMatch, onEnt
       setHeld(false);
       setInspected(null);
     }
-    function onVisibility() { if (document.hidden) cancelGesture(); }
+    function onVisibility() { if (scenePaused()) cancelGesture(); }
     window.addEventListener("blur", cancelGesture);
     window.addEventListener("resize", cancelGesture);
-    document.addEventListener("visibilitychange", onVisibility);
+    const unsubscribe = observeVisibility(onVisibility);
     return () => {
       window.clearTimeout(gesture.current?.timer);
       window.removeEventListener("blur", cancelGesture);
       window.removeEventListener("resize", cancelGesture);
-      document.removeEventListener("visibilitychange", onVisibility);
+      unsubscribe();
     };
   }, []);
   useEffect(() => {

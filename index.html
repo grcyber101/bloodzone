@@ -16,9 +16,19 @@
     <title>BLOODZONE</title>
   </head>
   <body>
-    <div id="root">
-      <div class="feed-standby" role="status"><strong>STANDBY</strong><span>Live feed connecting</span></div>
-    </div>
+    <!-- The shared signal is available before the first JS chunk or scene. -->
+    <dialog id="broadcast" open aria-labelledby="signal-message" closedby="none">
+      <div class="signal-snow"></div>
+      <div class="signal-image">
+        <img src="/src/ui/signal-logo.webp?inline" width="560" height="187" alt="BLOODZONE" fetchpriority="high" />
+        <div id="signal-message" role="status">
+          <span>Standby...</span>
+          <span>Bloodzone only broadcasts in portrait mode</span>
+        </div>
+      </div>
+      <div class="signal-roll"></div>
+    </dialog>
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

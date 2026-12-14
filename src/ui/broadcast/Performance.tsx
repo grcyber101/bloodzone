@@ -1,3 +1,4 @@
+import { observeVisibility, scenePaused, sceneTimeout } from "../sceneVisibility";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { brandLogo } from "../brand";
 import type { ChannelCue } from "./Channel";
@@ -34,7 +35,7 @@ export function Performance({ script, curtainCall, cue, onComplete, onExit }: {
   script: PerformanceScript; curtainCall: Finale; cue?: ChannelCue; onComplete: () => void; onExit?: () => void;
 }) {
   const { state, start, skip, advance } = useBroadcastDialogue();
-  const [hidden, setHidden] = useState(document.hidden);
+  const [hidden, setHidden] = useState(scenePaused());
   const frame = state.status === "playing" ? state : undefined;
   const beat = frame && script[frame.index];
   const finale = state.status === "finished" && state.outcome === "completed";
@@ -52,26 +53,26 @@ export function Performance({ script, curtainCall, cue, onComplete, onExit }: {
   }, [onComplete]);
 
   useEffect(() => {
-    const sync = () => setHidden(document.hidden);
-    document.addEventListener("visibilitychange", sync);
+    const sync = () => setHidden(scenePaused());
+    const unsubscribe = observeVisibility(sync);
     return () => {
-      document.removeEventListener("visibilitychange", sync);
+      unsubscribe();
       cue?.("cut");
     };
   }, [cue]);
 
   useEffect(() => {
-    if (hidden || state.status !== "idle") return;
+    if (state.status !== "idle") return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const sting = reduced ? undefined : window.setTimeout(() => cue?.("start"), 30);
-    const timer = window.setTimeout(() => start(script, outcome => {
+    const sting = reduced ? undefined : sceneTimeout(() => cue?.("start"), 30);
+    const timer = sceneTimeout(() => start(script, outcome => {
       if (outcome === "skipped" || matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
     }), reduced ? 0 : 710);
     return () => {
-      window.clearTimeout(sting);
-      window.clearTimeout(timer);
+      sting?.();
+      timer();
     };
-  }, [hidden, script, start, state.status, cue, finish]);
+  }, [script, start, state.status, cue, finish]);
 
   useEffect(() => {
     if (!finale) return;
@@ -82,17 +83,17 @@ export function Performance({ script, curtainCall, cue, onComplete, onExit }: {
   }, [finale, cue]);
 
   useEffect(() => {
-    if (!finale || hidden) return;
+    if (!finale) return;
     // The wipe normally completes the handoff. Guard against disabled CSS animations.
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     if (motion.matches) return finish();
-    const timer = window.setTimeout(finish, 2450);
+    const timer = sceneTimeout(finish, 2450);
     motion.addEventListener("change", finish);
     return () => {
-      window.clearTimeout(timer);
+      timer();
       motion.removeEventListener("change", finish);
     };
-  }, [finale, hidden, finish]);
+  }, [finale, finish]);
 
   useEffect(() => {
     if (!beat) return;
