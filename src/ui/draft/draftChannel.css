@@ -5,13 +5,12 @@
 .draft-channel .stadium {
   background: #120b19 url("/assets/ca7/draft/tunnel.webp") center / 100% 100%;
   --gate: 67%;
-  --figure: 22%;
 }
 @container (min-aspect-ratio: 1/2) {
-  .draft-channel .stadium { --gate: 71%; --figure: 20%; }
+  .draft-channel .stadium { --gate: 71%; }
 }
-.draft-channel .stadium::before, .bay-lights, .bay-cases,
-.bay-drone, .bay-steam, .bay-cyborg, .bay-mantis,
+.draft-channel .stadium::before, .bay-lights, .bay-rig,
+.bay-drone, .bay-steam,
 :where(.draft-channel .stadium div)::before, :where(.draft-channel .stadium div)::after {
   position: absolute;
   inset: 0;
@@ -59,46 +58,73 @@
 .bay-steam::after {
   content: ""; background: inherit; scale: -1 1; left: 65%; width: 100%;
 }
-.bay-cyborg, .bay-mantis {
-  inset: var(--gate) auto auto 0;
-  height: var(--figure); width: min(30%, 14cqh);
-  transform-origin: bottom left;
-  background: url("/assets/ca7/draft/cyborg.webp") left top / 100% 100% no-repeat;
+/* Mirrored yokes sit on the floor. Pivot the light at the painted Fresnel lens. */
+.bay-spot {
+  --gel: 255 151 60;
+  --direction: 1;
+  --pan: 8.7s;
+  --offset: -2.2s;
+  position: absolute;
+  top: calc(var(--gate) + 5%);
+  left: -2%;
+  width: min(27%, 13cqh);
+  aspect-ratio: 1;
+  background: url("/assets/ca7/draft/spotlight.webp") center / contain no-repeat,
+    radial-gradient(ellipse 47% 12% at 50% 95%, #090216 45%, transparent);
 }
-.bay-mantis {
-  left: auto; right: 0; width: min(29%, 13.5cqh);
-  transform-origin: bottom right;
-  background-image: url("/assets/ca7/draft/mantis.webp");
+.bay-spot:last-child {
+  --gel: 60 214 255;
+  --direction: -1;
+  --pan: 10.9s;
+  --offset: -7.6s;
+  left: auto;
+  right: -2%;
 }
-.bay-cyborg::after {
+.bay-spot::before {
   content: "";
-  background: radial-gradient(ellipse 10% 5% at 48% 26%, #73faffbd, transparent),
-    radial-gradient(ellipse 20% 13% at 78% 73%, #18ffff99, transparent),
-    radial-gradient(ellipse 10% 14% at 12% 29%, #1af6ff99, transparent);
+  inset: 99% -85% -98% -25%;
+  background: radial-gradient(ellipse 24% 8% at 32% 0%, #060313 20%, transparent),
+    radial-gradient(ellipse 9% 65% at 30% 18%, rgb(var(--gel) / .68), transparent),
+    radial-gradient(ellipse 39% 75% at 39% 16%, rgb(var(--gel) / .42), transparent);
+  mask-image: repeating-linear-gradient(177deg, #000 0 2px, #0007 3px, #0009 7px);
 }
-.bay-mantis::after {
+.bay-spot:last-child::before { left: -85%; right: -25%; scale: -1 1; }
+.bay-spot::after {
   content: "";
-  background: radial-gradient(ellipse 15% 9% at 25% 25%, #cdff448f, transparent),
-    radial-gradient(ellipse 7% 26% at 5% 29%, #ff961baa, transparent);
+  inset: -55% -48% 15%;
+  background: radial-gradient(ellipse 22% 15%, #ffffedcc 23%, rgb(var(--gel) / .7) 55%, transparent 76%),
+    radial-gradient(ellipse 50% 3%, #fff9de88, transparent),
+    radial-gradient(ellipse closest-side, rgb(var(--gel) / .65), transparent);
 }
-.bay-cases {
-  inset: calc(var(--gate) + var(--figure) - 4%) 0 0;
-  background: linear-gradient(transparent 26%, #090615d9 93%);
+.bay-spot i {
+  position: absolute;
+  width: 310%;
+  height: 78cqh;
+  bottom: 77%;
+  left: -105%;
+  transform-origin: 50% 100%;
+  transform: rotate(calc(3deg * var(--direction)));
+  background: linear-gradient(90deg, transparent 40%, #fff6 50%, transparent 60%),
+    linear-gradient(transparent, rgb(var(--gel)) 40%, rgb(var(--gel)) 88%, #fffde2);
+  mask: url("/assets/ca7/draft/light-shaft.webp") center / 100% 100%;
 }
-.bay-cases::before, .bay-cases::after {
+.bay-rig::after {
   content: "";
-  background: url("/assets/ca7/draft/kit-case.webp") -15cqw top / 47% auto no-repeat;
+  opacity: 0;
+  background: radial-gradient(ellipse 56% 15% at 50% var(--gate), #fff5c6ab, transparent),
+    radial-gradient(ellipse 40% 58% at 12% 50%, #ff922a9c, transparent),
+    radial-gradient(ellipse 40% 58% at 88% 50%, #58e7ff9c, transparent);
 }
-.bay-cases::after { transform: scaleX(-1); background-position: -19cqw top; background-size: 50% auto; }
 @media (prefers-reduced-motion: no-preference) {
   .bay-lights { animation: relay 8.7s linear infinite; }
   .bay-lights::before { animation: arena-spill 6.3s ease-in-out infinite alternate; }
   .bay-drone { animation: triage 14s linear -2s infinite; }
   .bay-steam { animation: vent 7.3s ease-out -1s infinite; }
-  .bay-cyborg { animation: check-arm 9s ease-in-out infinite; }
-  .bay-cyborg::after { animation: diagnosis 9s ease-in-out infinite; }
-  .bay-mantis { animation: stalk 7.6s ease-in-out infinite; }
-  .bay-mantis::after { animation: relay 5.7s -2s infinite reverse; }
+  .bay-spot i { animation: follow-spot var(--pan) ease-in-out var(--offset) infinite; }
+  .bay-spot::before, .bay-spot::after { animation: spill var(--pan) ease-in-out var(--offset) infinite; }
+  .bay-rig[data-cue="offer"]::after { animation: offer-light .48s ease-out; }
+  .bay-rig[data-cue="pick"]::after { animation: pick-light .38s ease-out; }
+  .bay-rig[data-cue="complete"]::after { animation: team-light .39s ease-out; }
 }
 @keyframes relay {
   0%, 33%, 40%, 82%, 100% { opacity: 1; }
@@ -121,9 +147,22 @@
   18% { opacity: .36; }
   70%, 100% { transform: translate(16%, -35%) scale(1.15); }
 }
-@keyframes check-arm { 0%, 25%, 82%, 100% { transform: none; } 45%, 67% { transform: rotate(2deg); } }
-@keyframes diagnosis { 0%, 30%, 80%, 100% { opacity: .13; } 46%, 63% { opacity: 1; } }
-@keyframes stalk { 0%, 20%, 100% { transform: none; } 61% { transform: rotate(-1.6deg); } }
+@keyframes follow-spot {
+  0%, 100% { transform: rotate(calc(-3deg * var(--direction))); }
+  28% { transform: rotate(calc(2deg * var(--direction))); }
+  55% { transform: rotate(calc(7deg * var(--direction))); }
+  79% { transform: rotate(0deg); }
+}
+@keyframes spill { 0%, 100% { opacity: .62; } 55% { opacity: 1; } }
+@keyframes offer-light { 40% { opacity: .48; } }
+@keyframes pick-light {
+  36% { opacity: .58; }
+  to { transform: translateY(13%); }
+}
+@keyframes team-light {
+  0% { transform: translateY(12%); }
+  72%, 100% { opacity: .85; transform: translateY(-5%); }
+}
 .draft-mast {
   position: relative; height: min(30cqw,14cqh); margin: .6cqh auto 0;
 }

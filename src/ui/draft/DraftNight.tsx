@@ -50,6 +50,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
   const { art, standby } = useScene(name, blocked ? [] : [...(draft?.picks ?? []), ...(offer ?? [])], onExit);
   // Prepare the incoming offer while the outgoing cards are still in flight.
   const waiting = !!standby && !transition;
+  const lighting = transition ? (pickCount === CORE_DECK_SIZE ? "complete" : "pick") : waiting ? "idle" : "offer";
   usePrediction(waiting || blocked ? undefined : performing ? "recruitment" :
     road && series?.status === "active" ? "arena" : channel && pickCount >= 8 ? "road" : undefined);
   const finishDesk = useCallback(() => {
@@ -188,7 +189,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
         if (road) closeInspection();
         else setInspected(null);
       }}>
-      {!performing && (channel || road) && <Stadium backstage={channel} road={road} />}
+      {!performing && (channel || road) && <Stadium backstage={channel ? lighting : undefined} road={road} />}
       <div hidden={performing} inert={road && !!chosen}>
         {channel ? <h1 className="sr-only">Qualifying</h1> : road ? <header className="draft-mast road-mast">
           <ChannelTitle road />

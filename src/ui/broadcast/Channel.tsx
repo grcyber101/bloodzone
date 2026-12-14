@@ -36,7 +36,9 @@ export function useChannelAudio(enabled: boolean, playtest: boolean) {
   }, [playtest]);
 }
 
-export function Stadium({ menu = false, road = false, backstage = false }: { menu?: boolean; road?: boolean; backstage?: boolean }) {
+export function Stadium({ menu = false, road = false, backstage }: {
+  menu?: boolean; road?: boolean; backstage?: "idle" | "offer" | "pick" | "complete";
+}) {
   const stage = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const host = stage.current!;
@@ -72,9 +74,10 @@ export function Stadium({ menu = false, road = false, backstage = false }: { men
       <div className="bay-lights" />
       <div className="bay-drone" />
       <div className="bay-steam" />
-      <div className="bay-cyborg" />
-      <div className="bay-mantis" />
-      <div className="bay-cases" />
+      <div className="bay-rig" data-cue={backstage}>
+        <div className="bay-spot"><i /></div>
+        <div className="bay-spot"><i /></div>
+      </div>
     </> : <>
       {road && <Traffic />}
       <div className="rig"><i /><i /></div>

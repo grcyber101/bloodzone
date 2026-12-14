@@ -26,7 +26,7 @@ export const scenes = {
   replay: [logo, studio],
   welcome: [logo, studio, "ca7/studio/floor.webp", "ca7/studio/crew.webp", ...poses],
   recruitment: [logo, "ca7/draft/tunnel.webp", "ca7/draft/trauma-drone.webp", "ca7/draft/steam.webp",
-    "ca7/draft/cyborg.webp", "ca7/draft/mantis.webp", "ca7/draft/kit-case.webp"],
+    "ca7/draft/spotlight.webp", "ca7/draft/light-shaft.webp"],
   road: [logo, sky, ship, "ca7/draft/palace.webp", "ca7/draft/fans.webp"],
   desk: ["ca7/draft/max.webp", "ca7/draft/nikki.webp"],
   ceremony: ["broadcast/broadcast-studio.webp"],

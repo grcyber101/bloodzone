@@ -31,6 +31,8 @@ describe("Draft Night integration", () => {
     expect(markup).toContain('aria-label="Cards drafted"');
     expect(markup).toContain('aria-label="Team roster"');
     expect(markup).toContain("Standard Players");
+    expect(markup).toContain('data-cue="offer"');
+    expect(markup.match(/class="bay-spot"/g)).toHaveLength(2);
     expect(markup).not.toMatch(/ca7\/logo.webp|draft-mast|bay-lift|bay-marquee|bay-prompt/);
     expect(markup).toContain("Pick 1 of 10");
     expect(markup.match(/class="draft-offer"/g)).toHaveLength(4);

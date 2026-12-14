@@ -67,7 +67,7 @@ A **roster** is one team's ten cards. The **collection** is the Coach's shared s
 
 ## Recruitment and Player prestige
 
-Recruitment happens off the air in the industrial bowels of the stadium. A Coach can spot tomorrow's star among the hopefuls waiting by the service bays. Show the risks of armed competition through worn armour, field repairs, medical traffic and combatants intent on their preparations. Leave the spotlights and presenter patter in the studio. Incidental recruits are environmental characters with no playable card identity.
+Recruitment happens off the air in the industrial bowels of the stadium. A Coach can spot tomorrow's star among the hopefuls waiting by the service bays. Two battered event spotlights turn the wet service tunnel into an improvised talent showcase. Let warm and cool shafts move through the steam and respond to each pick behind the cards. Keep the presenters in the studio and the medical traffic and distant athletes in the tunnel.
 
 **Standard Players** are aspiring professionals, journeymen, mercenaries and undiscovered talent. Show ambition, improvisation and individual stories in their dress, equipment, poses and dialogue.
 
