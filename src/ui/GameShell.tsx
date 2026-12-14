@@ -14,6 +14,7 @@ const CardPacks = lazy(() => import("./packs/CardPacks").then(({ CardPacks }) =>
 const Collection = lazy(() => import("./collection/Collection").then(({ Collection }) => ({ default: Collection })));
 const Exhibition = lazy(() => import("./exhibition/Exhibition").then(({ Exhibition }) => ({ default: Exhibition })));
 const Arena = lazy(() => import("./App"));
+const PerformanceReplay = lazy(() => import("./playtest/PerformanceReplay"));
 const GameSupport = lazy(() => import("./GameSupport").then(({ GameSupport }) => ({ default: GameSupport })));
 const loadDraft = () => import("./draft/DraftNight").then(({ DraftNight }) => ({ default: DraftNight }));
 const DraftNight = lazy(loadDraft);
@@ -196,7 +197,7 @@ export function GameShell({ search }: { search: string }) {
   const development = new URLSearchParams(search).get("dev");
   return (
     <Suspense fallback={<main className="game-loading" role="status">Loading…</main>}>
-      {development === "1" ? <Arena /> : development === "progression"
+      {development === "performance" ? <PerformanceReplay /> : development === "1" ? <Arena /> : development === "progression"
         ? <ProgressionLab renderGame={(openFixtures, blockRewardWrites) => <GameModes openFixtures={openFixtures} blockRewardWrites={blockRewardWrites} />} /> : <GameModes />}
     </Suspense>
   );

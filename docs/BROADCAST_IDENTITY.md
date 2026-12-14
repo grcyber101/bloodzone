@@ -1,5 +1,19 @@
 # BLOODZONE Broadcast Identity
 
+## CA.7D.1 · The Theatrical Stage
+
+The [Creative Bible](../design/CREATIVE_BIBLE_CA7.md#character-performance-direction) governs the current identities. **Draft New Team** opens Welcome to Qualifying. Tap once to reveal a line and again to advance, or skip directly to recruitment. Menu leaves before a draft begins. Returning to a saved pick bypasses the introduction.
+
+**Replay** at [the performance preview](https://grcyber101.github.io/bloodzone/?dev=performance). Replay mounts the same production without a campaign, uses the current audio preferences and returns to the replay button after completion or Skip.
+
+The [script](../src/ui/draft/draftNightScript.ts) supplies a beat per line. Set speaker, text, voice cue, camera zoom and optional marks for each actor. A mark gives a pose suffix, horizontal centre and height in stage percentages, and optional horizontal reversal. Omit a mark to exit. Speaking brings a performer forward. A smaller listening pose keeps its feet on the stage. The [React stage](../src/ui/broadcast/Performance.tsx) uses the shared dialogue controller and channel audio. CSS composites the vista, architecture, spotlights, performers, camera operator and live captions. Reduced motion cuts directly between poses. Hiding pauses text and animation and stops audio. Unmount releases timers and listeners.
+
+Generated six transparent full-body plates, using the first drawing of each host as the continuity reference for the other two. Standalone arena, transparent proscenium and alien camera operator illustrations complete the set. All are optimised WebP files in `public/assets/ca7/studio/`. Replace poses as `<presenter>-<pose>.webp` on the same 680 × 1020 transparent canvas, keeping feet on the baseline. The [original vocal synthesis](../src/ui/broadcast/vocalisations.ts) drives three resonances with pitched pulses and breath noise. The shared Web Audio effects bus caches clips and honours master volume, effects and mute. No recorded dialogue or samples.
+
+## Historical studio and earlier implementations
+
+The notes below describe earlier artwork, including the legacy development preview and optional commentary. They do not define the CA.7D.1 cast or setting.
+
 This document records the established presenters and shipped studio. For future treatments, the [CA.7 Creative Bible](../design/CREATIVE_BIBLE_CA7.md) supersedes the alternate-1987 setting and earlier studio and branding direction below.
 
 **The Coach never leaves the broadcast.** BLOODZONE is live television from an alternate 1987, where a futuristic professional arena sport sells danger, celebrity and spectacle. Modes, rules explanations, Team Draft, match commentary and qualification should feel like segments of the same show. Clear game information comes first. The presenters, studio and broadcast graphics give it a consistent voice.

@@ -45,33 +45,9 @@
 .bay-marquee span { grid-area: 1/1; animation: sponsor 12s steps(1) infinite; }
 .bay-marquee span + span { animation-delay: -6s; color: #42ffdb; }
 @keyframes sponsor { 50%,100% { opacity: 0; } }
-.bay-feed {
-  position: absolute; bottom: 5%; left: 1%; z-index: 2; pointer-events: none;
-  padding: 3px 7px; transform: skew(-9deg) rotate(-4deg);
-  background: var(--scan),#0e0714; color: var(--ca-yellow);
-  border-inline-start: 3px solid #ff3051; font: 400 min(4cqw,2cqh)/1 Shout,sans-serif;
-  animation: patch-in .32s ease-out;
-}
-@keyframes patch-in { from { opacity: 0; translate: -30% 0; } }
 .draft-mast {
   position: relative; height: min(30cqw,14cqh); margin: .6cqh auto 0;
 }
-.draft-channel .draft-mast::before, .draft-channel .draft-mast::after {
-  content: ""; position: absolute; inset: 0 auto -15% -3%; width: 33%;
-  background: url("/assets/ca7/draft/max.webp") center top / cover;
-  mask-image: linear-gradient(black 76%, transparent); pointer-events: none;
-}
-.draft-channel .draft-mast::after {
-  left: auto; right: -3%; background-image: url("/assets/ca7/draft/nikki.webp");
-}
-.draft-channel:has(.draft-readout[data-foundations="false"]) .draft-mast::before {
-  background-image: url("/assets/ca7/draft/nikki.webp"); scale: -1 1;
-}
-.draft-channel:has(.draft-readout[data-foundations="false"]) .draft-mast::after {
-  background-image: url("/assets/ca7/draft/max.webp"); scale: -1 1;
-}
-.draft-channel:has(.draft-desk) .draft-mast::before,
-.draft-channel:has(.draft-desk) .draft-mast::after { display: none; }
 .draft-mast .channel-title { width: min(53%,27cqh); margin: auto; z-index: 1; }
 .draft-mast .channel-bug { display: none; }
 .draft-mast .channel-title img { width: 100%; left: 0; }

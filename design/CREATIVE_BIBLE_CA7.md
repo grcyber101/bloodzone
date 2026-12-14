@@ -27,6 +27,19 @@ Express sexuality through fashion, attitude, charisma, atmosphere and innuendo r
 
 Preserve the possibility of mainstream digital distribution while maintaining a strong adult-oriented artistic identity.
 
+## Character performance direction
+
+The primary composition is **mobile portrait**. The artistic medium is **underground retro science-fiction comics**, the animation technique **Living Illustrations**, the presentation architecture **The Theatrical Stage**, the entertainment personality **Interstellar Television Spectacle** and the voices **Emotive Stylised Vocalisations**.
+
+Performers inhabit physical sets. Direct the whole silhouette, gesture, eye line and reaction. Change illustrated poses, blocking, camera emphasis and lighting in rhythm with the lines. Keep foreground equipment, performers, architecture and distant scenery independently controllable. Preserve the drawn anatomy. Avoid rubbery distortion, puppet limbs, repetitive bobbing and permanently attaching faces to controls. Short wordless inflections, laughter and dismissals support accessible live captions.
+
+Max Sterling and Nikki Vice are equal celebrities. Their differences drive the show.
+
+- **Max Sterling** wears a voluminous dark eighties mane with a white streak, red aviators, an ivory suit with gold epaulettes, black open-neck shirt, gold jewellery and flamboyant gold shoes. An extravagant showman with sweeping gestures, rising resonant phrasing, boisterous laughter and huge reactions.
+- **Nikki Vice** wears voluminous jet-black eighties hair, purple eyeshadow, red lipstick, gold jewellery, provocative black and purple leather and high boots. She commands the floor with precise gestures, sharp wit, warm melodic delivery and a knowing smile. The blonde menu guest is earmarked for the future Elite Siren. She is distinct from Nikki.
+
+See [the studio implementation](../docs/BROADCAST_IDENTITY.md) for the reusable production format. Older portrait designs are historical.
+
 ## Brand and shared UI
 Use the jagged red-to-yellow BLOODZONE lettering alone, with a rough ivory outline, screen-printed shading and heavy black inks. Omit the former target sight from all wordmarks. Bone-white and ink-black form the foundation, with selective magenta, cyan, acid yellow and purple. Official brand, underground culture and sporting spectacle are complementary expressions. No BTV/BZTV or old chrome logo. Illustrations chaotic; interface disciplined. Tactile controls, consistent hierarchy, legibility and restrained distress. Use live text and controls, not baked interface images.
 
@@ -48,7 +61,7 @@ A **roster** is one team's ten cards. The **collection** is the Coach's shared s
 The owner formally accepted Foundations First and the Elite qualification reward after passing all seven playtest checks on the implementation at `797e87e`. That functional acceptance is separate from CA.7D visual review.
 
 - Main Menu: asymmetric underground composition, large rotating character showcase left, navigation right, existing destinations, settings/help. No invented currency, levels or schedules.
-- Qualifying (draft): industrial backstage, four offers in 2×2, ten-pick progress, shared fanned inspectable hand, direct selection, selected card animates into hand; occasional Max/Nikki. No redundant Draft button.
+- Qualifying (draft): skippable studio welcome, then industrial backstage, four offers in 2×2, ten-pick progress, shared fanned inspectable hand, direct selection, selected card animates into hand. No permanent presenter heads, nameplates or redundant Draft button.
 - Qualifying (matches): arena exterior, Road to Prime Time, ten victory and three defeat indicators, shared inspectable fanned hand, Next Match and secondary Disband. Preserve existing qualification logic.
 - Live Arena: approved 7×7 tactical grid with square, full-width tiles where height permits, overhead compact cards, restrained industrial grandstands, clear tiles, live active-player scoreboard, existing gestures and contextual Confirm/End Turn. No oversized logo or miniatures. Stats and status readable at a glance. Existing 8×12 match checkpoints retain their saved geometry.
 - Results: stay in live arena, animate final scoreboard, hand-inked Victory/Defeat (and existing Draw outcome), crowd, lighting, sound, relevant progression and continue. Brief/skippable. No character montage.
@@ -83,6 +96,7 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7B.5 | Battlefield readability, responsive sizing and isolated Match Lab board experiments | Complete. Owner approved 7×7 as the standard |
 | CA.7C | Main Menu | Formally accepted by the project owner |
 | CA.7D | Qualifying draft and matches | Implemented, awaiting owner playtesting |
+| CA.7D.1 | Character Performance System and Welcome to Qualifying | Implemented for owner review. CA.7D remains pending creative acceptance |
 | CA.7E | Live Arena and combat presentation | Planned |
 | CA.7F | Results and qualification | Planned |
 | CA.7G | My Teams, Play Match, My Collection and Team Editor | Planned |

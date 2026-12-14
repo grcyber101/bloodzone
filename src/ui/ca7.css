@@ -18,7 +18,7 @@
 }
 
 :is(.franchise-screen, .draft-screen, .app.pixi-app .game-dialog)
-  :is(button, select):not(:is(.arcade, .draft-offer, [data-hand-index], [aria-pressed], .draft-reveal)) {
+  :is(button, select):not(:is(.arcade, .studio-next, .draft-offer, [data-hand-index], [aria-pressed], .draft-reveal)) {
   --ca-button-top: #3a3030;
   --ca-button-face: #211a19;
   --ca-button-edge: var(--ca-edge);

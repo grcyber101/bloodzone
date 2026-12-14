@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
 import { CORE_DECK_SIZE, coreCardDefinition } from "../../engine/coreSet";
 import { FOUNDATION_PICKS, type TeamDraftState } from "../../engine/teamDraft";
-import { ChannelTitle, ChannelWipe, Stadium } from "../broadcast/Channel";
+import { ChannelTitle, ChannelWipe, Stadium, type ChannelCue } from "../broadcast/Channel";
 import "./draftChannel.css";
 import "./roadToPrimeTime.css";
-import { BroadcastDialogue } from "../broadcast/BroadcastDialogue";
-import { useBroadcastDialogue } from "../broadcast/useBroadcastDialogue";
+import { Performance } from "../broadcast/Performance";
 import { cardPreviewPlacement, cardPreviewSize, handPlacement, sceneWidth, skimCardIndex } from "../pixi/layout";
 import { DraftCardFace, DraftCardReadout, draftCardType, useDraftCardArt } from "./DraftCard";
 import { cardPose, DraftPickEffect, type DraftPickTransition } from "./DraftPickEffect";
@@ -15,15 +14,8 @@ import { draftNightScript } from "./draftNightScript";
 
 type HandGesture = { pointerId: number; x: number; index: number; inspecting: boolean; timer: number };
 
-function DraftDesk({ onComplete }: { onComplete: () => void }) {
-  const dialogue = useBroadcastDialogue();
-  const { start } = dialogue;
-  useEffect(() => { start(draftNightScript.intro, onComplete); }, [start, onComplete]);
-  return <BroadcastDialogue {...dialogue} portraits />;
-}
-
 export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, onRegister }: {
-  onCue?: (sound: "card" | "deploy" | "switch") => void;
+  onCue?: ChannelCue;
   session: DraftNightSession; onExit: () => void; onNextMatch?: () => void; onEnterArena?: () => void; onRegister?: () => void;
 }) {
   const { series, notice, arenaIssue, resultId, registration } = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
@@ -50,9 +42,11 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
   const title = overview?.status === "qualified" ? "Qualified!" : "Qualifying";
   const blocked = notice === "corrupt" || notice === "incompatible";
   const channel = !overview && !blocked;
+  const performing = channel && !draft;
   const road = !!overview && overview.status !== "qualified" && !blocked;
-  const art = useDraftCardArt(!!draft || channel);
+  const art = useDraftCardArt(!!draft);
   const finishDesk = useCallback(() => {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setSeriesWipe(true);
     session.start();
   }, [session]);
   const finishPick = useCallback(() => {
@@ -187,14 +181,11 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
         if (road) closeInspection();
         else setInspected(null);
       }}>
-      {(channel || road) && <Stadium backstage={channel} road={road} />}
-      {road && seriesWipe && <ChannelWipe opening onDone={() => setSeriesWipe(false)} />}
-      <div inert={road && !!chosen}>
+      {!performing && (channel || road) && <Stadium backstage={channel} road={road} />}
+      {seriesWipe && <ChannelWipe opening onDone={() => setSeriesWipe(false)} />}
+      <div hidden={performing} inert={road && !!chosen}>
         {channel || road ? <header className={road ? "draft-mast road-mast" : "draft-mast"}>
           <ChannelTitle draft={!road} road={road} />
-          {channel && draft && <div className="bay-feed" aria-hidden="true" key={foundations ? "max" : "nikki"}>
-            {foundations ? "Max Sterling" : "Nikki Vice"}
-          </div>}
           <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
         </header> : <header className="draft-header">
           <span className="live-bug"><i aria-hidden="true" /> LIVE</span>
@@ -221,17 +212,15 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
           </section>
         </div>
       ) : !draft ? (
-        <section onClickCapture={() => onCue?.("card")} className="broadcast-studio draft-desk" aria-label="Qualifying studio">
-          <DraftDesk onComplete={finishDesk} />
-        </section>
+        <Performance script={draftNightScript.intro} cue={onCue} onComplete={finishDesk} onExit={onExit} />
       ) : (
         <section className={overview ? "draft-night draft-series" : "draft-night"} aria-label={overview ? "Qualifying matches" : "Draft your roster"}>
-          {!overview && <header className="draft-readout" data-foundations={foundations}>
+          {!overview && <header className="draft-readout">
             <p className="draft-stage">{draft.rules !== "foundations" ? "Draft" : foundations ? "Standard Players" : "Mixed picks"}</p>
             <h2 ref={heading} tabIndex={-1}>{offer ? `Pick ${pickCount + 1} of ${CORE_DECK_SIZE}` : "Draft complete"}</h2>
             <progress aria-label="Cards drafted" value={pickCount} max={CORE_DECK_SIZE} />
           </header>}
-          <div className="draft-board" aria-busy={!!transition} inert={road && ((!!chosen && !held) || seriesWipe)}>
+          <div className="draft-board" aria-busy={!!transition} inert={seriesWipe || (road && !!chosen && !held)}>
             {overview ? (
               <DraftSeriesOverview key={overview.id} series={overview} onNextMatch={onNextMatch} onEnterArena={onEnterArena} arenaIssue={arenaIssue}
                 onRegister={onRegister} registrationStarted={!!registration} roster={roadRoster || undefined}

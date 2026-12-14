@@ -38,12 +38,12 @@ describe("Draft Night integration", () => {
     expect(markup).not.toContain("Confirm pick");
   });
 
-  it("hands the recruitment feed to Nikki at the mixed picks without another desk break", () => {
+  it("moves to mixed picks without presenter heads or another desk break", () => {
     const session = createDraftNightSession(() => 0);
     session.start();
     for (let index = 0; index < 4; index++) {
       const markup = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} />);
-      expect(markup).toContain(index < 3 ? "Max Sterling" : "Nikki Vice");
+      expect(markup).not.toMatch(/Max Sterling|Nikki Vice|bay-feed/);
       expect(markup).toContain(index < 3 ? "Standard Players" : "Mixed picks");
       expect(markup.match(/class="draft-offer"/g)).toHaveLength(4);
       expect(markup).toContain(`Pick ${index + 1} of 10`);

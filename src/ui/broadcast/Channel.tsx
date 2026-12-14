@@ -3,6 +3,9 @@ import { useCallback, useEffect, useRef } from "react";
 import { audioPreference, MatchAudio, readAudioSettings } from "../pixi/matchAudio";
 import { progressionStorageKey } from "../progressionStorageKey";
 import { Spaceport, Traffic } from "./Spaceport";
+import type { VocalCue } from "./vocalisations";
+
+export type ChannelCue = (sound: "switch" | "card" | "deploy" | "start" | "cut" | VocalCue, delay?: number) => void;
 
 // One effects-only bus for the broadcast scenes. Never start arena ambience.
 export function useChannelAudio(enabled: boolean, playtest: boolean) {
@@ -20,14 +23,15 @@ export function useChannelAudio(enabled: boolean, playtest: boolean) {
       bus.current = null;
     };
   }, [enabled]);
-  return useCallback((sound: "switch" | "card" | "deploy") => {
+  return useCallback<ChannelCue>((sound, delay) => {
     const audio = bus.current;
     if (!audio) return;
+    if (sound === "cut") return audio.clearEffects();
     try {
       audio.configure(readAudioSettings(localStorage.getItem(progressionStorageKey(audioPreference, playtest))));
     } catch { return; }
     audio.unlock();
-    audio.play(sound);
+    audio.play(sound, delay);
   }, [playtest]);
 }
 

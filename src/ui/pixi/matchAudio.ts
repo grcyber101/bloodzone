@@ -1,4 +1,5 @@
 import type { CombatEffect } from "./combatCues";
+import { vocalise, type VocalCue } from "../broadcast/vocalisations";
 
 export type AudioSettings = { master: number; effects: number; ambience: number; music: number; muted: boolean };
 export const audioPreference = "bloodzone.audio.v1";
@@ -40,6 +41,10 @@ const recipes: Record<Exclude<Sound, "crowd">, VoiceRecipe> = {
   elimination: [.37, 370, 58, .40, [0, -4, -11]],
   invalid: [.12, 142, 107, .12],
 };
+
+function isVocal(kind: Sound | VocalCue | "bed"): kind is VocalCue {
+  return kind.startsWith("max-") || kind.startsWith("nikki-");
+}
 
 function priority(kind: Sound) {
   if (["victory", "draw", "elimination", "knockout", "aftershock", "shield-break", "momentum"].includes(kind)) return 3;
@@ -92,7 +97,7 @@ export class MatchAudio {
   private ambience?: GainNode;
   private music?: GainNode;
   private bed?: AudioBufferSourceNode;
-  private buffers = new Map<Sound | "bed", AudioBuffer>();
+  private buffers = new Map<Sound | VocalCue | "bed", AudioBuffer>();
   private playing = new Set<Playing>();
   private settings = audioDefaults;
   private hidden = false;
@@ -154,12 +159,12 @@ export class MatchAudio {
     }
   }
 
-  play(kind: Sound, delay = 0) {
+  play(kind: Sound | VocalCue, delay = 0) {
     const context = this.context;
     if (!context || this.disposed || this.hidden || this.settings.muted ||
         (context.state !== "running" && !this.arena)) return;
     try {
-      const rank = priority(kind);
+      const rank = isVocal(kind) ? 2 : priority(kind);
       if (this.playing.size >= 8) {
         const oldestQuiet = Array.from(this.playing).find((voice) => voice.rank < rank);
         if (!oldestQuiet) return;
@@ -205,10 +210,10 @@ export class MatchAudio {
     this.music?.gain.setTargetAtTime(this.settings.music, time, .10);
   }
 
-  private buffer(kind: Sound | "bed") {
+  private buffer(kind: Sound | VocalCue | "bed") {
     const cached = this.buffers.get(kind);
     if (cached) return cached;
-    const buffer = synthesize(this.context!, kind);
+    const buffer = isVocal(kind) ? vocalise(this.context!, kind) : synthesize(this.context!, kind);
     this.buffers.set(kind, buffer);
     return buffer;
   }

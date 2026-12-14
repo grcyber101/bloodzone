@@ -69,6 +69,26 @@ describe("match audio", () => {
     audio.dispose();
   });
 
+  it("cuts presenter cues on interruption and reuses them without an arena bed", () => {
+    const { audio, context, sources } = testAudio(false);
+    audio.unlock();
+    audio.play("max-welcome", .09);
+    audio.clearEffects();
+    expect(sources[0].stop).toHaveBeenCalledOnce();
+    audio.play("max-welcome");
+    audio.play("nikki-chuckle");
+    expect(context.createBuffer).toHaveBeenCalledTimes(2);
+    audio.setHidden(true);
+    audio.play("nikki-cut");
+    expect(sources).toHaveLength(3);
+    expect(sources.every(s => !s.loop && s.stop.mock.calls.length === 1)).toBe(true);
+    audio.configure({ ...audioDefaults, muted: true });
+    audio.setHidden(false);
+    audio.play("nikki-cut");
+    expect(sources).toHaveLength(3);
+    audio.dispose();
+  });
+
   it("caps low-priority voices and reserves room for significant impacts", () => {
     const { audio, sources } = testAudio();
     audio.unlock();

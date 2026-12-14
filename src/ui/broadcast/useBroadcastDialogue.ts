@@ -17,13 +17,20 @@ export function useBroadcastDialogue() {
       controller.reveal(current);
       return;
     }
-    const interval = window.setInterval(() => controller.tick(current), 24);
+    let interval: number | undefined;
+    const sync = () => {
+      window.clearInterval(interval);
+      if (!document.hidden) interval = window.setInterval(() => controller.tick(current), 24);
+    };
+    document.addEventListener("visibilitychange", sync);
+    sync();
     const onPreferenceChange = (event: MediaQueryListEvent) => {
       if (event.matches) controller.reveal(current);
     };
     motion.addEventListener("change", onPreferenceChange);
     return () => {
       window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", sync);
       motion.removeEventListener("change", onPreferenceChange);
     };
   }, [controller, motion, typingLine, typingRun]);
