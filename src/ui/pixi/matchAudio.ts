@@ -20,12 +20,13 @@ export function readAudioSettings(saved: string | null): AudioSettings {
   }
 }
 
-export type Sound = CombatEffect | "card" | "confirm" | "turn" | "start" | "invalid" | "crowd" | "elimination" | "switch";
+export type Sound = CombatEffect | "card" | "confirm" | "turn" | "start" | "invalid" | "crowd" | "elimination" | "switch" | "recruit";
 
 // Duration, opening pitch, closing pitch, grit and optional electronic stinger notes.
 type VoiceRecipe = readonly [seconds: number, high: number, low: number, grit: number, notes?: readonly number[]];
 const recipes: Record<Exclude<Sound, "crowd">, VoiceRecipe> = {
   switch: [.35, 870, 62, .62],
+  recruit: [1.55, 196, 196, .08, [0, 7, 12, 10, 14, 19, 19, 19]],
   move: [.13, 141, 59, .53], retreat: [.19, 320, 96, .37], ranged: [.16, 192, 52, .65],
   melee: [.17, 81, 38, .77], damage: [.19, 122, 49, .58], knockout: [.42, 220, 49, .55, [0, -5, -12]],
   deploy: [.24, 220, 116, .34, [0, 7]], rally: [.30, 359, 305, .14, [0, 5, 12]], charge: [.23, 294, 380, .32, [0, 7]],

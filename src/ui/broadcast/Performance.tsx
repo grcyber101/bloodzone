@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { brandLogo } from "../brand";
 import type { ChannelCue } from "./Channel";
 import type { DialogueLine, PresenterId } from "./dialogue";
@@ -8,8 +8,10 @@ import type { VocalCue } from "./vocalisations";
 import "./performance.css";
 
 type Mark = { pose: string; x: number; size: number; reverse?: boolean };
-type Beat = DialogueLine & { zoom: number; voice: VocalCue } & Partial<Record<PresenterId, Mark>>;
+type Shot = { zoom: number } & Partial<Record<PresenterId, Mark>>;
+type Beat = DialogueLine & Shot & { voice: VocalCue };
 export type PerformanceScript = readonly [Beat, ...Beat[]];
+export type Finale = Shot & { lead: string; headline: string };
 
 const art = import.meta.env.BASE_URL + "assets/ca7/studio/";
 const cast = ["max", "nikki"] as const;
@@ -28,13 +30,15 @@ function Performer({ id, mark, featured }: { id: PresenterId; mark?: Mark; featu
   </div>;
 }
 
-export function Performance({ script, cue, onComplete, onExit }: {
-  script: PerformanceScript; cue?: ChannelCue; onComplete: () => void; onExit?: () => void;
+export function Performance({ script, curtainCall, cue, onComplete, onExit }: {
+  script: PerformanceScript; curtainCall: Finale; cue?: ChannelCue; onComplete: () => void; onExit?: () => void;
 }) {
   const { state, start, skip, advance } = useBroadcastDialogue();
   const [hidden, setHidden] = useState(document.hidden);
   const frame = state.status === "playing" ? state : undefined;
   const beat = frame && script[frame.index];
+  const finale = state.status === "finished" && state.outcome === "completed";
+  const shot = finale ? curtainCall : beat;
   const action = !frame || frame.visible !== frame.line.text ? "Reveal full line" :
     frame.index + 1 === script.length ? "Finish" : "Next line";
   const next = useRef<HTMLButtonElement>(null);
@@ -43,16 +47,16 @@ export function Performance({ script, cue, onComplete, onExit }: {
   useEffect(() => {
     // Fetch only the poses in this production. Never gate Skip on image loading.
     const sources = new Set<string>();
-    for (const line of script) for (const id of cast) {
+    for (const line of [...script, curtainCall]) for (const id of cast) {
       if (line[id]) sources.add(art + id + "-" + line[id].pose + ".webp");
     }
     for (const src of sources) new Image().src = src;
-  }, [script]);
-  const finish = () => {
+  }, [script, curtainCall]);
+  const finish = useCallback(() => {
     if (done.current) return;
     done.current = true;
     onComplete();
-  };
+  }, [onComplete]);
 
   useEffect(() => {
     const sync = () => setHidden(document.hidden);
@@ -67,12 +71,35 @@ export function Performance({ script, cue, onComplete, onExit }: {
     if (hidden || state.status !== "idle") return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const sting = reduced ? undefined : window.setTimeout(() => cue?.("start"), 30);
-    const timer = window.setTimeout(() => start(script, finish), reduced ? 0 : 710);
+    const timer = window.setTimeout(() => start(script, outcome => {
+      if (outcome === "skipped" || matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
+    }), reduced ? 0 : 710);
     return () => {
       window.clearTimeout(sting);
       window.clearTimeout(timer);
     };
-  }, [hidden, script, start, state.status, cue]);
+  }, [hidden, script, start, state.status, cue, finish]);
+
+  useEffect(() => {
+    if (!finale) return;
+    cue?.("cut");
+    cue?.("recruit");
+    cue?.("deploy", .58);
+    cue?.("switch", 1.84);
+  }, [finale, cue]);
+
+  useEffect(() => {
+    if (!finale || hidden) return;
+    // The wipe normally completes the handoff. Guard against disabled CSS animations.
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    if (motion.matches) return finish();
+    const timer = window.setTimeout(finish, 2450);
+    motion.addEventListener("change", finish);
+    return () => {
+      window.clearTimeout(timer);
+      motion.removeEventListener("change", finish);
+    };
+  }, [finale, hidden, finish]);
 
   useEffect(() => {
     if (!beat) return;
@@ -82,14 +109,14 @@ export function Performance({ script, cue, onComplete, onExit }: {
   }, [cue, beat, frame?.index]);
 
   return <section className={"playhouse" + (hidden ? " channel-paused" : "")}
-    aria-label="Welcome to Qualifying" data-speaker={beat?.speaker}>
-    <div className="studio-set" aria-hidden="true" style={{ "--zoom": beat?.zoom ?? .94 } as CSSProperties}>
+    aria-label="Welcome to Qualifying" data-speaker={beat?.speaker} data-finale={finale}>
+    <div className="studio-set" aria-hidden="true" style={{ "--zoom": shot?.zoom ?? .94 } as CSSProperties}>
       <div className="studio-vista" />
       <div className="studio-arch" />
       <div className="studio-beams"><i /><i /></div>
-      {cast.map(id => <Performer key={id} id={id} mark={beat?.[id]} featured={id === beat?.speaker} />)}
+      {cast.map(id => <Performer key={id} id={id} mark={shot?.[id]} featured={finale || id === beat?.speaker} />)}
       <img className="studio-crew" src={art + "crew.webp"} alt="" />
-      {!frame && <div className="studio-ident">Welcome to <b>Qualifying</b></div>}
+      {!shot && <div className="studio-ident">Welcome to <b>Qualifying</b></div>}
     </div>
     <header>
       {onExit && <button onClick={onExit} aria-label="Main menu">Menu</button>}
@@ -108,8 +135,14 @@ export function Performance({ script, cue, onComplete, onExit }: {
       <span key={frame.index} className="studio-caption" aria-hidden="true">
         <strong>{presenters[beat.speaker].name}</strong>
         <span className="studio-copy"><span>{beat.text}</span><span>{frame.visible}</span></span>
-        <small>{action === "Finish" ? "Recruit »" : action === "Next line" ? "Next ›" : "Tap to reveal"}</small>
+        {frame.visible === frame.line.text && <small>{action === "Finish" ? "Recruit »" : "Next ›"}</small>}
       </span>
     </button>}
+    {finale && <>
+      <div className="studio-finale" role="status"><span>{curtainCall.lead}</span> <b>{curtainCall.headline}</b></div>
+      <div className="channel-wipe studio-out" aria-hidden="true" onAnimationEnd={finish}>
+        <img src={brandLogo} alt="" />
+      </div>
+    </>}
   </section>;
 }

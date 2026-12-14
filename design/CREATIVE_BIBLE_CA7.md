@@ -40,6 +40,10 @@ Max Sterling and Nikki Vice are equal celebrities. Their differences drive the s
 
 See [the studio implementation](../docs/BROADCAST_IDENTITY.md) for the reusable production format. Older portrait designs are historical.
 
+## Arena identity in artwork
+
+Every depiction of a BLOODZONE arena must reflect the actual tactical sport, including distant views, studio windows, promotional art and in-world broadcasts. Show a square 7×7 industrial tiled battlefield with physical cover, armoured perimeter barriers, spectator galleries and broadcast infrastructure. Preserve the square geometry in perspective. Exclude conventional football pitches, field markings and goals.
+
 ## Brand and shared UI
 Use the jagged red-to-yellow BLOODZONE lettering alone, with a rough ivory outline, screen-printed shading and heavy black inks. Omit the former target sight from all wordmarks. Bone-white and ink-black form the foundation, with selective magenta, cyan, acid yellow and purple. Official brand, underground culture and sporting spectacle are complementary expressions. No BTV/BZTV or old chrome logo. Illustrations chaotic; interface disciplined. Tactile controls, consistent hierarchy, legibility and restrained distress. Use live text and controls, not baked interface images.
 
@@ -96,7 +100,7 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7B.5 | Battlefield readability, responsive sizing and isolated Match Lab board experiments | Complete. Owner approved 7×7 as the standard |
 | CA.7C | Main Menu | Formally accepted by the project owner |
 | CA.7D | Qualifying draft and matches | Implemented, awaiting owner playtesting |
-| CA.7D.1 | Character Performance System and Welcome to Qualifying | Implemented for owner review. CA.7D remains pending creative acceptance |
+| CA.7D.1 | Character Performance System and Welcome to Qualifying | Owner approved presenter identities, presence, staging, entrances, poses and studio atmosphere. Arena view and finale pending review |
 | CA.7E | Live Arena and combat presentation | Planned |
 | CA.7F | Results and qualification | Planned |
 | CA.7G | My Teams, Play Match, My Collection and Team Editor | Planned |
@@ -105,3 +109,5 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7J | Cohesion, performance and regression checks | Planned |
 
 Review each milestone before starting the next. CA.8 is the integrated creative playtest, followed by CA.9 acceptance. Stage 3 covers card design and balance.
+
+CA.7D.1 vocalisations are accepted as functional placeholders through CA.7I, when final audio is due. Current dialogue and caption treatment are sufficient for this stage. Further thematic refinement is deferred until the wider game matures.

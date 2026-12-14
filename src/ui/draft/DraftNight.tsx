@@ -212,7 +212,8 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
           </section>
         </div>
       ) : !draft ? (
-        <Performance script={draftNightScript.intro} cue={onCue} onComplete={finishDesk} onExit={onExit} />
+        <Performance script={draftNightScript.intro} curtainCall={draftNightScript.curtainCall}
+          cue={onCue} onComplete={finishDesk} onExit={onExit} />
       ) : (
         <section className={overview ? "draft-night draft-series" : "draft-night"} aria-label={overview ? "Qualifying matches" : "Draft your roster"}>
           {!overview && <header className="draft-readout">

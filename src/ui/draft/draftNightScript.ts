@@ -1,4 +1,4 @@
-import type { PerformanceScript } from "../broadcast/Performance";
+import type { Finale, PerformanceScript } from "../broadcast/Performance";
 
 export const draftNightScript = {
   intro: [
@@ -15,4 +15,9 @@ export const draftNightScript = {
     { speaker: "nikki", voice: "nikki-chuckle", text: "Register and pick one of four Elites for your collection. Now let’s meet the talent!",
       zoom: 1, max: { pose: "open", x: 22, size: 80 }, nikki: { pose: "show", x: 68, size: 81 } },
   ],
-} as const satisfies { intro: PerformanceScript };
+  curtainCall: {
+    lead: "Build your", headline: "Team!", zoom: 1.16,
+    max: { pose: "pitch", x: 25, size: 105 },
+    nikki: { pose: "laugh", x: 76, size: 108 },
+  },
+} as const satisfies { intro: PerformanceScript; curtainCall: Finale };
