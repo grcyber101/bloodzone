@@ -1,11 +1,11 @@
 import { deadline } from "./assetPool";
 import { FeedBoundary, SceneGate, Standby } from "./SceneReady";
 import { prepareScene } from "./sceneAssets";
-import { lazy, startTransition, Suspense, useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { createDraftNightSession } from "./draft/draftNightSession";
 import { createDraftSeriesStorage, draftSeriesStorageKey } from "./draft/draftSeriesStorage";
 import type { ManagedArenaContext } from "./App";
-import { ChannelTitle, ChannelWipe, Stadium, useChannelAudio } from "./broadcast/Channel";
+import { ChannelTitle, Stadium, useChannelAudio } from "./broadcast/Channel";
 import { ArenaIntro } from "./broadcast/ArenaIntro";
 import { createExhibitionSession, exhibitionStorageKey } from "./exhibition/exhibitionSession";
 import { progressionStorageKey } from "./progressionStorageKey";
@@ -44,7 +44,6 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
 
   const [arenaIntro, setArenaIntro] = useState(false);
   const finishIntro = useCallback(() => setArenaIntro(false), []);
-  const [wipe, setWipe] = useState<"cover" | "uncover">();
   const cue = useChannelAudio(screen === "main-menu" || (screen === "team-draft" && (!fixture || fixture.preview || arenaIntro) &&
     series?.status !== "qualified"), playtest);
 
@@ -89,14 +88,6 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
     setScreen("teams");
   }
 
-  function cutToDraft() {
-    draft.open();
-    startTransition(() => {
-      setScreen("team-draft");
-      setWipe("uncover");
-    });
-  }
-
   function enterExhibition(match: ExhibitionMatch) {
     setFixture({ preview: false, arena: {
       matchId: match.id, initial: match.battle, profile: match.opponent.profile, playtest,
@@ -106,7 +97,6 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
   }
 
   function returnToMenu() {
-    setWipe(undefined);
     setFixture(undefined);
     setArenaIntro(false);
     setPreferredTeam(undefined);
@@ -138,7 +128,7 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
   }
   if (screen === "team-draft" || screen === "registration") {
     return <>
-      <DraftNight opening={wipe === "uncover"} onCue={cue} session={draft} onExit={returnToMenu}
+      <DraftNight onCue={cue} session={draft} onExit={returnToMenu}
         onRegister={() => setScreen("registration")}
         onEnterArena={fixture?.preview ? () => {
           cue("switch");
@@ -161,19 +151,15 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
   }
 
   return <SceneGate name="menu" next={!series || (series.status === "disbanded" && series.reason === "voluntary") ? "welcome" : undefined}>
-    {wipe && <ChannelWipe key="cover" opening={false} onDone={cutToDraft} />}
-    <main className="main-menu channel" aria-label="BLOODZONE main menu" inert={!!wipe}>
+    <main className="main-menu channel" aria-label="BLOODZONE main menu">
       <Stadium menu />
       <ChannelTitle />
       <nav className="main-menu-modes" aria-label="Game modes">
         <button type="button" className="arcade primary" autoFocus={returning} aria-describedby={context.draft ? "draft-context" : undefined} onClick={() => {
           cue("switch");
-          void loadDraft().catch(() => {});
           if (!series) void prepareScene("welcome").catch(() => {});
-          if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            draft.open();
-            startTransition(() => setScreen("team-draft"));
-          } else setWipe("cover");
+          draft.open();
+          setScreen("team-draft");
         }}><span>{context.draftLabel}</span></button>
         {context.draft && <small id="draft-context" hidden>{context.draft}</small>}
         <button type="button" className="arcade franchises" disabled={!context.exhibitionAvailable}

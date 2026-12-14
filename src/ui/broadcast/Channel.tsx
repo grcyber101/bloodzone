@@ -1,4 +1,4 @@
-import { observeVisibility, scenePaused, sceneTimeout } from "../sceneVisibility";
+import { observeVisibility, scenePaused } from "../sceneVisibility";
 import { brandLogo, brandLogoSize } from "../brand";
 import { useCallback, useEffect, useRef } from "react";
 import { audioPreference, MatchAudio, readAudioSettings } from "../pixi/matchAudio";
@@ -90,23 +90,5 @@ export function ChannelTitle({ draft = false, road = false }: { draft?: boolean;
       <span>{road || draft ? "Qualifying" : "Prime Time. No Mercy."}</span>
     </h1>
     <span className="channel-bug" role="img" aria-label="BLOODZONE LIVE"><b>LIVE</b></span>
-  </div>;
-}
-
-export function ChannelWipe({ opening, onDone }: { opening: boolean; onDone: () => void }) {
-  const completion = useRef(onDone);
-  const finished = useRef(false);
-  useEffect(() => { completion.current = onDone; }, [onDone]);
-  const finish = useCallback(() => {
-    if (finished.current) return;
-    finished.current = true;
-    completion.current();
-  }, []);
-  useEffect(() => {
-    return sceneTimeout(finish, 500);
-  }, [finish]);
-  return <div aria-hidden="true" className={`channel-wipe ${opening ? "uncover" : "cover"}`}
-    onAnimationEnd={(event) => { if (event.target === event.currentTarget) finish(); }}>
-    <img src={brandLogo} {...brandLogoSize} alt="" />
   </div>;
 }

@@ -84,10 +84,10 @@ export function Performance({ script, curtainCall, cue, onComplete, onExit }: {
 
   useEffect(() => {
     if (!finale) return;
-    // The wipe normally completes the handoff. Guard against disabled CSS animations.
+    // Preserve the duration of the studio sting before cutting directly to the bay.
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     if (motion.matches) return finish();
-    const timer = sceneTimeout(finish, 2450);
+    const timer = sceneTimeout(finish, 2130);
     motion.addEventListener("change", finish);
     return () => {
       timer();
@@ -132,11 +132,8 @@ export function Performance({ script, curtainCall, cue, onComplete, onExit }: {
         {frame.visible === frame.line.text && <small>{finalLine ? action : "Next ›"}</small>}
       </span>
     </button>}
-    {finale && <>
-      <div className="studio-finale" role="status"><span>{curtainCall.lead}</span> <b>{curtainCall.headline}</b></div>
-      <div className="channel-wipe studio-out" aria-hidden="true" onAnimationEnd={finish}>
-        <img src={brandLogo} alt="" />
-      </div>
-    </>}
+    {finale && <div className="studio-finale" role="status">
+      <span>{curtainCall.lead}</span> <b>{curtainCall.headline}</b>
+    </div>}
   </section>;
 }

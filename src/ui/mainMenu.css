@@ -10,7 +10,7 @@
   src: url("/assets/branding/fonts/bangers.ttf");
   font-display: swap;
 }
-.channel, .channel-wipe {
+.channel {
   --pink: #ff008b;
   --ice: #00e5ff;
   --shock: #ffe600;
@@ -18,7 +18,6 @@
   --chrome-rim: linear-gradient(160deg, #fff 4%, #6a388f 10%, white 16%, #292654 24%, #e3faff 30%, #63559a 40%, #fff 54%, #40224b 70%, #fefaff 87%, #373264);
   --scan: repeating-linear-gradient(0deg, #1b002414 0 1px, transparent 1px 3px);
   --hit: 120ms;
-  --cut: 185ms;
   --deal: 450ms;
   --call: italic 900 1rem/1 BloodzoneDisplay, Impact, sans-serif;
   -webkit-tap-highlight-color: transparent;
@@ -290,29 +289,7 @@
   .spacecraft { width: 32%; }
 }
 .game-loading { min-height: 100dvh; display: grid; place-items: center; }
-.channel-wipe {
-  position: fixed;
-  z-index: 18;
-  inset: -1px -40dvh;
-  display: grid;
-  place-items: center;
-  transform: skewX(-22deg);
-  background: var(--scan), repeating-linear-gradient(90deg,#1c0038 0 6%,#ff0095 6.2%,#6b004f 7%,#120029 12%);
-  border-inline: 1.4dvh solid white;
-  box-shadow: 0 0 14px 8px #f0a, inset 0 0 24px #00d9ff;
-  animation: sweep var(--cut) ease-in both;
-}
-.channel-wipe.uncover { animation: clear-stage var(--cut) ease-in 65ms both; }
-.channel-wipe img {
-  width: min(91vw, 80dvh);
-  height: auto;
-  transform: skewX(22deg);
-  filter: drop-shadow(0 6px 5px #100225);
-}
-@keyframes clear-stage { from { translate: 0 0; } to { translate: 110% 0; } }
-@keyframes sweep { from { translate: -110% 0; } to { translate: 0 0; } }
 .channel-paused *, .channel-paused *::after { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   .channel *, .channel *::after { animation: none !important; transition: none !important; }
-  .channel-wipe { animation-duration: 1ms; }
 }

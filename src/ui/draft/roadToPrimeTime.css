@@ -207,7 +207,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .road-roster::before { animation: none; }
-  .road-channel .channel-wipe.uncover { animation: clear-stage 1ms both !important; }
 }
 
 

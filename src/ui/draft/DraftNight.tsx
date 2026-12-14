@@ -4,7 +4,7 @@ import { usePrediction, useScene } from "../SceneReady";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
 import { CORE_DECK_SIZE, coreCardDefinition } from "../../engine/coreSet";
 import { FOUNDATION_PICKS, type TeamDraftState } from "../../engine/teamDraft";
-import { ChannelTitle, ChannelWipe, Stadium, type ChannelCue } from "../broadcast/Channel";
+import { ChannelTitle, Stadium, type ChannelCue } from "../broadcast/Channel";
 import "./draftChannel.css";
 import "./roadToPrimeTime.css";
 import { Performance } from "../broadcast/Performance";
@@ -17,8 +17,8 @@ import { draftNightScript } from "./draftNightScript";
 
 type HandGesture = { pointerId: number; x: number; index: number; inspecting: boolean; timer: number };
 
-export function DraftNight({ opening, onCue, session, onExit, onNextMatch, onEnterArena, onRegister }: {
-  opening?: boolean; onCue?: ChannelCue;
+export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, onRegister }: {
+  onCue?: ChannelCue;
   session: DraftNightSession; onExit: () => void; onNextMatch?: () => void; onEnterArena?: () => void; onRegister?: () => void;
 }) {
   const { series, notice, arenaIssue, resultId, registration } = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
@@ -27,7 +27,6 @@ export function DraftNight({ opening, onCue, session, onExit, onNextMatch, onEnt
   const [inspected, setInspected] = useState<number | null>(null);
   const [held, setHeld] = useState(false);
   const [transition, setTransition] = useState<DraftPickTransition | null>(null);
-  const [seriesWipe, setSeriesWipe] = useState(!!opening);
   const gesture = useRef<HandGesture>(null);
   const lastPointerPick = useRef(-Infinity);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -54,15 +53,11 @@ export function DraftNight({ opening, onCue, session, onExit, onNextMatch, onEnt
   usePrediction(waiting || blocked ? undefined : performing ? "recruitment" :
     road && series?.status === "active" ? "arena" : channel && pickCount >= 8 ? "road" : undefined);
   const finishDesk = useCallback(() => {
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setSeriesWipe(true);
     session.start();
   }, [session]);
   const finishPick = useCallback(() => {
     setTransition(null);
-    if (pickCount === CORE_DECK_SIZE) {
-      setSeriesWipe(true);
-      onCue?.("switch");
-    }
+    if (pickCount === CORE_DECK_SIZE) onCue?.("switch");
   }, [pickCount, onCue]);
 
   useEffect(() => {
@@ -194,7 +189,6 @@ export function DraftNight({ opening, onCue, session, onExit, onNextMatch, onEnt
         else setInspected(null);
       }}>
       {!performing && (channel || road) && <Stadium backstage={channel} road={road} />}
-      {seriesWipe && <ChannelWipe opening onDone={() => setSeriesWipe(false)} />}
       <div hidden={performing} inert={road && !!chosen}>
         {channel ? <h1 className="sr-only">Qualifying</h1> : road ? <header className="draft-mast road-mast">
           <ChannelTitle road />
@@ -236,7 +230,7 @@ export function DraftNight({ opening, onCue, session, onExit, onNextMatch, onEnt
               <progress aria-label="Cards drafted" value={pickCount} max={CORE_DECK_SIZE} />
             </div>
           </header>}
-          <div className="draft-board" aria-busy={!!transition} inert={seriesWipe || (road && !!chosen && !held)}>
+          <div className="draft-board" aria-busy={!!transition} inert={road && !!chosen && !held}>
             {overview ? (
               <DraftSeriesOverview key={overview.id} series={overview} onNextMatch={onNextMatch} onEnterArena={onEnterArena} arenaIssue={arenaIssue}
                 onRegister={onRegister} registrationStarted={!!registration} roster={roadRoster || undefined}

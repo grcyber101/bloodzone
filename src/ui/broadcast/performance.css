@@ -166,7 +166,6 @@
   68% { opacity: 1; transform: scale(.95); }
   to { transform: scale(1); }
 }
-.playhouse .studio-out { pointer-events: none; animation-delay: 1.87s; animation-duration: .26s; }
 @media (max-height: 490px) {
   .studio-caption { min-height: 0; padding-bottom: 5px; }
   .studio-copy { font-size: 14px; padding-block: 6px; }

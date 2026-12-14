@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { GameShell } from "./GameShell";
-import { ChannelWipe } from "./broadcast/Channel";
+import { Standby } from "./SceneReady";
 
 describe("game entry", () => {
   it.each(["", "?dev=0", "?renderer=html", "?arena=preview"])(
@@ -31,9 +31,16 @@ describe("game entry", () => {
     },
   );
 
-  it.each([true, false])("uses the master wordmark on both sides of the cut (%s)", (opening) => {
-    expect(renderToStaticMarkup(<ChannelWipe opening={opening} onDone={() => {}} />))
-      .toContain("ca7/logo.webp");
+  it("leaves normal loading to the shared signal without an extra overlay or controls", () => {
+    const page = renderToStaticMarkup(<Standby onExit={() => {}} />);
+    expect(page).toContain("Standby...");
+    expect(page).not.toMatch(/channel-wipe|<button|<img/);
+  });
+
+  it("exposes retry and back when a scene fails", () => {
+    const page = renderToStaticMarkup(<Standby retry={() => {}} onExit={() => {}} />);
+    expect(page).toContain(">Retry</button>");
+    expect(page).toContain(">Back</button>");
   });
 
   it("reserves the arena entry for the explicit developer link", () => {
