@@ -72,11 +72,13 @@ function updateCompactCard(fighter: ReturnType<typeof compactCard>, unit: Unit, 
   if (chargeReady) drawStatusSymbol(g, "charge", 0, -15, color.ready);
 }
 
-export async function createMatchScene(host: HTMLElement, development: boolean, cols: number, rows: number) {
-  const [textures, floor, stands, floorMark] = await Promise.all([
-    loadCardTextures(), loadArenaFloor(), loadLiveStands(), loadFloorMark(),
-    document.fonts.load("italic 900 14px BloodzoneDisplay").catch(() => []),
-  ]);
+export function prepareArena() {
+  return Promise.all([loadCardTextures(), loadArenaFloor(), loadLiveStands(), loadFloorMark()]);
+}
+
+export async function createMatchScene(host: HTMLElement, development: boolean, cols: number, rows: number, signal: AbortSignal) {
+  const [textures, floor, stands, floorMark] = await prepareArena();
+  signal.throwIfAborted();
   const app = new Application();
   try {
     await app.init({
@@ -85,6 +87,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       width: Math.max(1, host.clientWidth), height: Math.max(1, host.clientHeight),
       eventFeatures: { move: false, globalMove: false, click: false, wheel: false },
     });
+    signal.throwIfAborted();
   } catch (error) {
     if (app.renderer) app.destroy({ removeView: true }, { children: true });
     throw error;
@@ -930,6 +933,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   resize();
   return {
     canvas,
+    render: () => app.render(),
     get layout() { return layout; },
     sync,
     controlAt(point: Position) {

@@ -1,3 +1,5 @@
+import { composed } from "../sceneAssets";
+import { usePrediction, useScene } from "../SceneReady";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
 import { CORE_DECK_SIZE, coreCardDefinition } from "../../engine/coreSet";
 import { FOUNDATION_PICKS, type TeamDraftState } from "../../engine/teamDraft";
@@ -6,7 +8,7 @@ import "./draftChannel.css";
 import "./roadToPrimeTime.css";
 import { Performance } from "../broadcast/Performance";
 import { cardPreviewPlacement, cardPreviewSize, handPlacement, sceneWidth, skimCardIndex } from "../pixi/layout";
-import { DraftCardFace, DraftCardReadout, draftCardType, useDraftCardArt } from "./DraftCard";
+import { DraftCardFace, DraftCardReadout, draftCardType } from "./DraftCard";
 import { cardPose, DraftPickEffect, type DraftPickTransition } from "./DraftPickEffect";
 import { DraftSeriesOverview } from "./DraftSeriesOverview";
 import { draftedRoster, type DraftCardId, type DraftNightSession } from "./draftNightSession";
@@ -14,8 +16,8 @@ import { draftNightScript } from "./draftNightScript";
 
 type HandGesture = { pointerId: number; x: number; index: number; inspecting: boolean; timer: number };
 
-export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, onRegister }: {
-  onCue?: ChannelCue;
+export function DraftNight({ opening, onCue, session, onExit, onNextMatch, onEnterArena, onRegister }: {
+  opening?: boolean; onCue?: ChannelCue;
   session: DraftNightSession; onExit: () => void; onNextMatch?: () => void; onEnterArena?: () => void; onRegister?: () => void;
 }) {
   const { series, notice, arenaIssue, resultId, registration } = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
@@ -24,7 +26,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
   const [inspected, setInspected] = useState<number | null>(null);
   const [held, setHeld] = useState(false);
   const [transition, setTransition] = useState<DraftPickTransition | null>(null);
-  const [seriesWipe, setSeriesWipe] = useState(false);
+  const [seriesWipe, setSeriesWipe] = useState(!!opening);
   const gesture = useRef<HandGesture>(null);
   const lastPointerPick = useRef(-Infinity);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -44,7 +46,12 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
   const channel = !overview && !blocked;
   const performing = channel && !draft;
   const road = !!overview && overview.status !== "qualified" && !blocked;
-  const art = useDraftCardArt(!!draft);
+  const name = performing ? "welcome" : road ? "road" : channel ? "recruitment" : "franchise";
+  const { art, standby } = useScene(name, blocked ? [] : [...(draft?.picks ?? []), ...(offer ?? [])], onExit);
+  // Prepare the incoming offer while the outgoing cards are still in flight.
+  const waiting = !!standby && !transition;
+  usePrediction(waiting || blocked ? undefined : performing ? "recruitment" :
+    road && series?.status === "active" ? "arena" : channel && pickCount >= 8 ? "road" : undefined);
   const finishDesk = useCallback(() => {
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setSeriesWipe(true);
     session.start();
@@ -78,7 +85,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
   }, []);
   useEffect(() => {
     if (draft) heading.current?.focus({ preventScroll: true });
-  }, [draft, pickCount, title]);
+  }, [draft, pickCount, title, waiting]);
 
   function pick(shown: TeamDraftState, id: DraftCardId, detail: number) {
     const now = performance.now();
@@ -142,6 +149,10 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
     setInspected(null);
     requestAnimationFrame(() => inspectedTrigger.current?.focus({ preventScroll: true }));
   }
+
+  // Keep the bay and the existing hand mounted when only the next four faces are missing.
+  const betweenPicks = waiting && channel && offer && pickCount > 0 && composed("recruitment", draft.picks);
+  if (waiting && !betweenPicks) return standby;
 
   const hand = <ol className="draft-hand" aria-label="Team roster"
     onPointerDown={pressHand} onPointerMove={skimHand} onPointerUp={releaseHand}
@@ -229,7 +240,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
                 onDisband={() => {
                   if (session.disband(overview)) onExit();
                 }} />
-            ) : transition ? null : offer ? (
+            ) : transition ? null : betweenPicks ? standby : offer ? (
               <div className="draft-offers" aria-label="Offered cards" ref={offers} key={pickCount}>
                 {offer.map((id) => {
                   const card = coreCardDefinition(id)!;

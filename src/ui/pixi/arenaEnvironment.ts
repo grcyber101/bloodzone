@@ -6,15 +6,15 @@ import { sceneWidth, type MatchLayout } from "./layout";
 
 
 export function loadLiveStands() {
-  return Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/branding/live-grandstand.webp`).catch(() => undefined);
+  return Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/branding/live-grandstand.webp`);
 }
 
 export function loadFloorMark() {
-  return Assets.load<Texture>(brandLogo).catch(() => undefined);
+  return Assets.load<Texture>(brandLogo);
 }
 
 export function loadArenaFloor() {
-  return Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/arena-floor.webp`).catch(() => undefined);
+  return Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/arena-floor.webp`);
 }
 
 function drawCardBay(g: Graphics, width: number, depth: number, trim: number) {

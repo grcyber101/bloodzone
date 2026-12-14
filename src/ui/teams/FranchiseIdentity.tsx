@@ -1,3 +1,4 @@
+import { useScene } from "../SceneReady";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { TEAM_COLOURS, type TeamIdentity } from "../../engine/professionalTeam";
 
@@ -31,8 +32,10 @@ export function FranchisePlate({ identity, tagline, established }: { identity: T
 export function FranchiseFrame({ title, onMenu, children }: {
   title: string; onMenu: () => void; children: ReactNode;
 }) {
+  const { standby } = useScene("franchise", [], onMenu);
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { heading.current?.focus({ preventScroll: true }); }, [title]);
+  useEffect(() => { heading.current?.focus({ preventScroll: true }); }, [title, !!standby]);
+  if (standby) return standby;
   return <main className="franchise-screen" aria-label={title}
     style={{ "--franchise-art": `url("${import.meta.env.BASE_URL}assets/broadcast/draft-night.webp")` } as CSSProperties}>
     <header className="draft-header">

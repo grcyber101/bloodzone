@@ -1,3 +1,5 @@
+import { Standby, usePrediction } from "../SceneReady";
+import { deadline } from "../assetPool";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { abilityDescription } from "../../engine/abilities";
 import { cardAllowedInPhase, cardDefinition } from "../../engine/cardDefinitions";
@@ -16,7 +18,9 @@ type Press = {
 };
 const inspectionDelay = 175;
 
-export function PixiMatch({ match, development }: { match: SceneMatch; development: boolean }) {
+export function PixiMatch({ match, development, onExit, qualifying }: {
+  match: SceneMatch; development: boolean; onExit?: () => void; qualifying?: boolean;
+}) {
   const host = useRef<HTMLElement>(null);
   const scene = useRef<Scene | null>(null);
   const recent = useRef(match);
@@ -27,6 +31,9 @@ export function PixiMatch({ match, development }: { match: SceneMatch; developme
   const [fighterPeek, setFighterPeek] = useState<FighterPeek | null>(null);
   const [accessiblePeek, setAccessiblePeek] = useState<FighterPeek | null>(null);
   const [renderer, setRenderer] = useState<"loading" | "ready" | "failed">("loading");
+
+  const [attempt, setAttempt] = useState(0);
+  usePrediction(renderer === "ready" && qualifying ? "results" : undefined);
 
   const abortPress = useCallback(() => {
     const gesture = press.current;
@@ -69,15 +76,23 @@ export function PixiMatch({ match, development }: { match: SceneMatch; developme
     const handleVisibility = () => { if (document.hidden) abortPress(); };
     window.addEventListener("blur", abortPress);
     document.addEventListener("visibilitychange", handleVisibility);
-    let disposed = false;
+    const controller = new AbortController();
+    const { signal } = controller;
     let created: Scene | undefined;
     const failed = () => {
-      if (disposed) return;
+      if (signal.aborted) return;
+      controller.abort();
+      scene.current = null;
+      created?.canvas.removeEventListener("webglcontextlost", failed);
+      created?.destroy();
+      created = undefined;
       abortPress();
       setRenderer("failed");
     };
-    void import("./scene").then(({ createMatchScene }) => createMatchScene(element, development, recent.current.width, recent.current.height)).then((stage) => {
-      if (disposed) {
+    void deadline(import("./scene").then(async ({ createMatchScene }) => {
+      signal.throwIfAborted();
+      const stage = await createMatchScene(element, development, recent.current.width, recent.current.height, signal);
+      if (signal.aborted) {
         stage.destroy();
         return;
       }
@@ -85,10 +100,11 @@ export function PixiMatch({ match, development }: { match: SceneMatch; developme
       scene.current = stage;
       stage.canvas.addEventListener("webglcontextlost", failed);
       stage.sync(recent.current);
+      stage.render();
       setRenderer("ready");
-    }).catch(failed);
+    })).catch(failed);
     return () => {
-      disposed = true;
+      controller.abort();
       window.clearTimeout(press.current?.timer);
       press.current = null;
       resize.disconnect();
@@ -98,7 +114,7 @@ export function PixiMatch({ match, development }: { match: SceneMatch; developme
       created?.destroy();
       scene.current = null;
     };
-  }, [abortPress, development]);
+  }, [abortPress, development, attempt]);
 
   function point(event: PointerEvent, bounds: CanvasBounds) {
     return scenePoint({ x: event.clientX, y: event.clientY }, bounds, scene.current!.layout);
@@ -241,11 +257,9 @@ export function PixiMatch({ match, development }: { match: SceneMatch; developme
       onPointerCancel={(event) => pointerEnd(event, true)}
       onLostPointerCapture={(event) => pointerEnd(event, true)}
       onContextMenu={(event) => { if (event.target === scene.current?.canvas) event.preventDefault(); }}>
-      {renderer === "loading" && <div className="pixi-message" role="status">Loading arena…</div>}
-      {renderer === "failed" && <div className="pixi-message" role="status">
-        <p>The PixiJS renderer could not run on this device.</p>
-        <button onClick={match.onFallback}>Use HTML renderer</button>
-      </div>}
+      {renderer !== "ready" && <Standby onExit={onExit}
+        onFallback={renderer === "failed" ? match.onFallback : undefined}
+        retry={renderer === "failed" ? () => { setRenderer("loading"); setAttempt(n => n + 1); } : undefined} />}
       {renderer === "ready" && <>
         {development && import.meta.env.DEV && new URLSearchParams(window.location.search).get("combat") === "preview" &&
           <CombatPreview play={(frames, reduced) => scene.current?.previewCombat(frames, match.previewCombatAudio, reduced)}

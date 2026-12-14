@@ -641,7 +641,8 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
           </button>
         </div>
       </header>
-      {pixi ? <PixiMatch key={`${shown.width}×${shown.height}`} development={!managed} match={{
+      {pixi ? <PixiMatch key={`${shown.width}×${shown.height}`} development={!managed}
+        onExit={managed?.onExit} qualifying={managed?.resultLabel === "Qualifying Result"} match={{
         tiles, width: shown.width, height: shown.height, phase: shown.phase, viewer, activeTeam: shown.activeTeam,
         ownActions: ownResources.actions, opposingActions: opponentResources.actions,
         opposingCount: opponentResources.hand.length, hand: handover ? [] : ownResources.hand,

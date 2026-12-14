@@ -1,0 +1,84 @@
+import { Component, useEffect, useState, type ReactNode } from "react";
+import type { CoreCard } from "../engine/coreSet";
+import { composed, predict, prepareScene, printedFaces, type Prediction, type SceneName } from "./sceneAssets";
+
+export function Standby({ retry, onExit, onFallback, onText }: {
+  retry?: () => void; onExit?: () => void; onFallback?: () => void; onText?: () => void;
+}) {
+  return <div className="feed-standby" role={retry ? "alert" : "status"}>
+    <strong>{retry ? "SIGNAL LOST" : "STANDBY"}</strong>
+    <span>{retry ? "Unable to prepare the live feed" : "Live feed connecting"}</span>
+    {retry && <button type="button" onClick={retry}>Retry</button>}
+    {onFallback && <button type="button" onClick={onFallback}>Use HTML renderer</button>}
+    {onText && <button type="button" onClick={onText}>Use text cards</button>}
+    {onExit && <button type="button" onClick={onExit}>Back</button>}
+  </div>;
+}
+
+// Lazy JS failures require a fresh module graph (for example after a Pages release).
+export class FeedBoundary extends Component<{ children: ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    return this.state.failed ? <Standby retry={() => location.reload()} /> : this.props.children;
+  }
+}
+
+export function usePrediction(next?: Prediction) {
+  useEffect(() => {
+    if (!next || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    let timer: number;
+    let started = false;
+    function schedule() {
+      clearTimeout(timer);
+      if (started || document.hidden) return;
+      timer = window.setTimeout(() => {
+        started = true;
+        void predict(next!).catch(() => { /* Retry at foreground priority on entry. */ });
+      }, 350);
+    }
+    schedule();
+    document.addEventListener("visibilitychange", schedule);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", schedule);
+    };
+  }, [next]);
+}
+
+// Key by content, not array identity. A late completion can warm the cache but
+// cannot enter a scene, start dialogue or replace a newer offer.
+export function useScene(name: SceneName, cards: readonly CoreCard["id"][] = [], onExit?: () => void) {
+  const [textOnly, setTextOnly] = useState(false);
+  if (textOnly) cards = [];
+  const key = name + ":" + cards.join(",");
+  const [result, setResult] = useState<{ key: string; failed: boolean }>();
+  const [attempt, retry] = useState(0);
+  const ready = typeof document === "undefined" || (result?.key === key && !result.failed) || composed(name, cards);
+  useEffect(() => {
+    if (ready) return;
+    let active = true;
+    void prepareScene(name, cards).then(() => {
+      if (active) setResult({ key, failed: false });
+    }, () => {
+      if (active) setResult({ key, failed: true });
+    });
+    return () => { active = false; };
+  }, [key, attempt, ready]);
+  const failed = result?.key === key && result.failed;
+  const standby = !ready && <Standby onExit={onExit}
+    onText={failed && cards.length ? () => setTextOnly(true) : undefined}
+    retry={failed ? () => {
+      setResult(undefined);
+      retry(n => n + 1);
+    } : undefined} />;
+  return { art: textOnly ? undefined : printedFaces, standby };
+}
+
+export function SceneGate({ name, onExit, children, next }: {
+  name: SceneName; onExit?: () => void; children: ReactNode; next?: Prediction;
+}) {
+  const { standby } = useScene(name, [], onExit);
+  usePrediction(standby ? undefined : next);
+  return standby || children;
+}

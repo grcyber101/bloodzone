@@ -1,9 +1,10 @@
+import { useScene } from "../SceneReady";
 import { useEffect, useRef, useState } from "react";
 import { ownedQuantity, ownsLegalRoster, type CardCollection } from "../../engine/cardCollection";
 import { CORE_DECK_SIZE, CORE_SET, coreCardDefinition, validateCoreDeck, type CoreCard } from "../../engine/coreSet";
 import type { ProfessionalTeam } from "../../engine/professionalTeam";
 import { CardInspectionDialog } from "../draft/CardInspectionDialog";
-import { DraftCardFace, draftCardType, useDraftCardArt } from "../draft/DraftCard";
+import { DraftCardFace, draftCardType } from "../draft/DraftCard";
 import { FranchiseFrame, FranchisePlate } from "./FranchiseIdentity";
 import "./teamEditor.css";
 
@@ -24,7 +25,8 @@ export function TeamEditor({ team, collection, arenaIssue, onSave, onCancel, onM
   const confirmation = useRef<HTMLDialogElement>(null);
   const [exit, setExit] = useState<"gallery" | "menu">();
   const [failed, setFailed] = useState(false);
-  const art = useDraftCardArt(true);
+  const { art, standby } = useScene("franchise", [...original.roster,
+    ...CORE_SET.filter(card => ownedQuantity(collection, card.id) > 0).map(card => card.id)], onCancel);
   const dirty = roster.length !== original.roster.length || roster.some((id, index) => id !== original.roster[index]);
   const stale = team !== original;
   const validation = validateCoreDeck(roster);
@@ -49,6 +51,7 @@ export function TeamEditor({ team, collection, arenaIssue, onSave, onCancel, onM
     else onMenu();
   }
 
+  if (standby) return standby;
   return <FranchiseFrame title="Edit Team" onMenu={() => leave("menu")}>
     <FranchisePlate identity={team} tagline="Professional team" />
     {stale && <p role="alert">The saved team changed. Return to My Teams and reopen the editor.</p>}

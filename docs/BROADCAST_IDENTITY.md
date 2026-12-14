@@ -2,6 +2,8 @@
 
 ## CA.7D.1 · The Theatrical Stage
 
+The owner formally accepted CA.7D.1 after all five final playtest checks passed. Vocalisations remain placeholders until CA.7I. Further dialogue and caption refinement is deferred. [CA.7D.2](ASSET_STREAMING.md) prepares the studio and scripted poses before starting the performance, including replay.
+
 The studio window now looks onto a tiled 7×7 tactical arena. The landscape alone was revised with ImageGen and exported to `arena-view.webp`. The studio, crew and cast remain separate. During text reveal the accessible advance button keeps its label without an on-screen instruction.
 
 Tapping **LETS GO!** brings both hosts forward for **Build your Team!** with sweeping lights and a synthesised sting. The closing wipe takes about 2.1 seconds including the pose and lettering, then recruitment opens. Skip bypasses the remaining performance at any point. Reduced motion bypasses the finale. In the independent preview, completion returns to Replay without starting a draft.

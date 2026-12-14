@@ -1,3 +1,4 @@
+import { SceneGate } from "../SceneReady";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { DRAFT_SERIES_TARGET } from "../../engine/draftSeries";
 import { BroadcastDialogue } from "../broadcast/BroadcastDialogue";
@@ -53,7 +54,9 @@ export function DraftSeriesOverview({ series, onDisband, onNextMatch, onEnterAre
     if (!desk) heading.current?.focus({ preventScroll: true });
   }, [desk, result, title]);
 
-  if (desk && commentary) return <SeriesDesk portraits={!!roster} script={commentary} onClose={closeDesk} />;
+  if (desk && commentary) return <SceneGate name={roster ? "desk" : "ceremony"} onExit={closeDesk}>
+    <SeriesDesk portraits={!!roster} script={commentary} onClose={closeDesk} />
+  </SceneGate>;
 
   return (
     <section className="draft-series-overview series-broadcast" aria-label="Qualifying record"

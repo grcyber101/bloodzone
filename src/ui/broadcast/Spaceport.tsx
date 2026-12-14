@@ -1,3 +1,4 @@
+import { loadImage } from "../assetPool";
 import { type CSSProperties, useEffect, useState } from "react";
 
 const art = import.meta.env.BASE_URL + "assets/ca7/menu/";
@@ -12,10 +13,14 @@ export function Traffic() {
   // Start in frame, then schedule one new pass at each exit.
   const [flight, setFlight] = useState({ index: 0, leftward: false, climb: 3, speed: 1, delay: -2.9 });
   const ship = fleet[flight.index];
-  function flyNext() {
+  async function flyNext() {
     const offset = 1 + Math.floor(Math.random() * (fleet.length - 1));
+    const index = (flight.index + offset) % fleet.length;
+    try {
+      await loadImage(art + fleet[index].name + ".webp", "low");
+    } catch { return; }
     setFlight({
-      index: (flight.index + offset) % fleet.length,
+      index,
       leftward: Math.random() < .5,
       climb: Math.random() * 10 - 5,
       speed: .85 + Math.random() * .3,
@@ -47,10 +52,8 @@ export function Spaceport() {
       if (document.hidden || motion.matches) return;
       const next = (guest + 1) % guests.length;
       timer = window.setTimeout(async () => {
-        const image = new Image();
-        image.src = art + guests[next] + ".webp";
         try {
-          await image.decode();
+          await loadImage(art + guests[next] + ".webp", "low");
           if (!cancelled && !document.hidden && !motion.matches) setGuest(next);
         } catch {
           if (!cancelled) sync();

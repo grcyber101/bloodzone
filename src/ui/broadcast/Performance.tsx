@@ -45,14 +45,6 @@ export function Performance({ script, curtainCall, cue, onComplete, onExit }: {
   const next = useRef<HTMLButtonElement>(null);
   const pressed = useRef(-Infinity);
   const done = useRef(false);
-  useEffect(() => {
-    // Fetch only the poses in this production. Never gate Skip on image loading.
-    const sources = new Set<string>();
-    for (const line of [...script, curtainCall]) for (const id of cast) {
-      if (line[id]) sources.add(art + id + "-" + line[id].pose + ".webp");
-    }
-    for (const src of sources) new Image().src = src;
-  }, [script, curtainCall]);
   const finish = useCallback(() => {
     if (done.current) return;
     done.current = true;

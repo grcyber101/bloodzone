@@ -1,3 +1,4 @@
+import { AssetPool, prepareFonts } from "../assetPool";
 import { Assets, Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js";
 import type { CardDefinitionId, CardInstance, Player, PrototypeUnitKind, Unit } from "../../engine/types";
 import { color, insignia, label, plate, teamColor } from "./art";
@@ -11,7 +12,6 @@ const panels = ["frame-standard", "frame-elite", "frame-arena", "frame-special",
 type Panel = typeof panels[number];
 const assetUrl = (name: string) => `${import.meta.env.BASE_URL}assets/cards/${name}`;
 const treatmentUrl = (name: Panel) => `${import.meta.env.BASE_URL}assets/ca7/${name}.${name === "card-back" ? "webp" : "svg"}`;
-let assetCache: Promise<CardTextures> | undefined;
 
 interface CardTextures {
   panels: Record<Panel, Texture>;
@@ -37,20 +37,19 @@ async function loadPortrait(kind: PrototypeUnitKind | typeof broadcastPlayers[nu
   return [kind, { compact, full: new Texture({ source: compact.source, frame }) }] as const;
 }
 
-export function loadCardTextures() {
-  return assetCache ??= (async () => {
-    const kinds = ["runner", "brawler", "gunner", "enforcer", ...broadcastPlayers] as const;
-    const [surfaces, portraits] = await Promise.all([
-      Promise.all(panels.map(async (name) => [name, await Assets.load<Texture>(treatmentUrl(name))] as const)),
-      Promise.all(kinds.map(loadPortrait)),
-      document.fonts?.load('italic 900 25px "BloodzoneDisplay"').catch(() => undefined),
-    ]);
-    return { panels: Object.fromEntries(surfaces) as CardTextures["panels"],
-      portraits: Object.fromEntries(portraits) };
-  })().catch((error: unknown) => {
-    assetCache = undefined;
-    throw error;
-  });
+// Pixi owns the source textures. Share the cropped views too, across every renderer.
+const kinds = ["runner", "brawler", "gunner", "enforcer", ...broadcastPlayers] as const;
+const crops = new AssetPool<Awaited<ReturnType<typeof loadPortrait>>>(kinds.length);
+
+export async function loadCardTextures(ids?: readonly CardDefinitionId[]): Promise<CardTextures> {
+  const required = ids && new Set(ids.map(id => corePortraits[id] ?? id));
+  const [surfaces, portraits] = await Promise.all([
+    Promise.all(panels.map(async name => [name, name === "card-back" && ids
+      ? Texture.EMPTY : await Assets.load<Texture>(treatmentUrl(name))] as const)),
+    Promise.all(kinds.filter(id => !required || required.has(id)).map(id => crops.load(id, () => loadPortrait(id)))),
+    prepareFonts(),
+  ]);
+  return { panels: Object.fromEntries(surfaces) as CardTextures["panels"], portraits: Object.fromEntries(portraits) };
 }
 
 function sprite(texture: Texture, x: number, y: number, width: number, height: number) {

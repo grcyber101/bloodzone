@@ -1,7 +1,8 @@
+import { useScene, usePrediction } from "../SceneReady";
 import { useState, type KeyboardEvent } from "react";
 import { CARD_PACKS, packDefinition, unopenedQuantity, type PackId, type PackState } from "../../engine/cardPacks";
 import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
-import { DraftCardFace, useDraftCardArt } from "../draft/DraftCard";
+import { DraftCardFace } from "../draft/DraftCard";
 import { CardInspectionDialog } from "../draft/CardInspectionDialog";
 import type { DraftNightSession } from "../draft/draftNightSession";
 import { FranchiseFrame } from "../teams/FranchiseIdentity";
@@ -23,7 +24,7 @@ export function CardPacks({ packs, notice, arenaIssue, session, onCollection, on
   onDevAward?: (id: PackId) => void;
 }) {
   const [inspected, setInspected] = useState<CoreCard>();
-  const art = useDraftCardArt(!!packs.receipt);
+  const { art, standby } = useScene("franchise", packs.receipt?.cards, onMenu);
   const { receipt, unopened } = packs;
   const needsRecovery = notice === "corrupt" || notice === "incompatible" || arenaIssue;
   const hasPacks = CARD_PACKS.some(({ id }) => unopenedQuantity(unopened, id) > 0);
@@ -32,6 +33,8 @@ export function CardPacks({ packs, notice, arenaIssue, session, onCollection, on
     if (!receipt || session.acknowledgePack(packs)) destination();
   }
 
+  usePrediction(!standby && hasPacks && !receipt ? "pack" : undefined);
+  if (standby) return standby;
   return <FranchiseFrame title="Card Packs" onMenu={onMenu}>
     {needsRecovery && <p role="status">Check the save in Qualifying before changing your pack inventory.</p>}
     {notice === "changed" && <p role="status">The saved progression changed in another tab. The current inventory is shown.</p>}

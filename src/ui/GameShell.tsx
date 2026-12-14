@@ -1,3 +1,6 @@
+import { deadline } from "./assetPool";
+import { FeedBoundary, SceneGate, Standby } from "./SceneReady";
+import { prepareScene } from "./sceneAssets";
 import { lazy, startTransition, Suspense, useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { createDraftNightSession } from "./draft/draftNightSession";
 import { createDraftSeriesStorage, draftSeriesStorageKey } from "./draft/draftSeriesStorage";
@@ -10,17 +13,17 @@ import { homeContext } from "./menuContext";
 import type { ExhibitionMatch } from "../engine/exhibition";
 import "./mainMenu.css";
 
-const CardPacks = lazy(() => import("./packs/CardPacks").then(({ CardPacks }) => ({ default: CardPacks })));
-const Collection = lazy(() => import("./collection/Collection").then(({ Collection }) => ({ default: Collection })));
-const Exhibition = lazy(() => import("./exhibition/Exhibition").then(({ Exhibition }) => ({ default: Exhibition })));
-const Arena = lazy(() => import("./App"));
-const PerformanceReplay = lazy(() => import("./playtest/PerformanceReplay"));
-const GameSupport = lazy(() => import("./GameSupport").then(({ GameSupport }) => ({ default: GameSupport })));
+const CardPacks = lazy(() => deadline(import("./packs/CardPacks").then(({ CardPacks }) => ({ default: CardPacks }))));
+const Collection = lazy(() => deadline(import("./collection/Collection").then(({ Collection }) => ({ default: Collection }))));
+const Exhibition = lazy(() => deadline(import("./exhibition/Exhibition").then(({ Exhibition }) => ({ default: Exhibition }))));
+const Arena = lazy(() => deadline(import("./App")));
+const PerformanceReplay = lazy(() => deadline(import("./playtest/PerformanceReplay")));
+const GameSupport = lazy(() => deadline(import("./GameSupport").then(({ GameSupport }) => ({ default: GameSupport }))));
 const loadDraft = () => import("./draft/DraftNight").then(({ DraftNight }) => ({ default: DraftNight }));
-const DraftNight = lazy(loadDraft);
-const TeamRegistration = lazy(() => import("./teams/TeamRegistration").then(({ TeamRegistration }) => ({ default: TeamRegistration })));
-const TeamGallery = lazy(() => import("./teams/TeamGallery").then(({ TeamGallery }) => ({ default: TeamGallery })));
-const ProgressionLab = lazy(() => import("./playtest/ProgressionLab").then(({ ProgressionLab }) => ({ default: ProgressionLab })));
+const DraftNight = lazy(() => deadline(loadDraft()));
+const TeamRegistration = lazy(() => deadline(import("./teams/TeamRegistration").then(({ TeamRegistration }) => ({ default: TeamRegistration }))));
+const TeamGallery = lazy(() => deadline(import("./teams/TeamGallery").then(({ TeamGallery }) => ({ default: TeamGallery }))));
+const ProgressionLab = lazy(() => deadline(import("./playtest/ProgressionLab").then(({ ProgressionLab }) => ({ default: ProgressionLab }))));
 
 function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?: () => void; blockRewardWrites?: boolean }) {
   const [screen, setScreen] = useState<"main-menu" | "team-draft" | "registration" | "teams" | "exhibition" | "collection" | "packs" | "help" | "settings">("main-menu");
@@ -111,7 +114,7 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
     setReturning(true);
     setScreen("main-menu");
   }
-  if (fixture && !fixture.preview && arenaIntro) return <ArenaIntro onComplete={finishIntro} />;
+  if (fixture && !fixture.preview && arenaIntro) return <SceneGate name="intro" onExit={returnToMenu}><ArenaIntro onComplete={finishIntro} /></SceneGate>;
   if (fixture && !fixture.preview) return <Arena key={fixture.arena.matchId} managed={fixture.arena} />;
   if (screen === "help" || screen === "settings") return <GameSupport screen={screen} playtest={playtest} onMenu={returnToMenu} />;
   if (screen === "packs") return <CardPacks packs={packs} notice={notice} arenaIssue={arenaIssue} session={draft}
@@ -135,12 +138,11 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
   }
   if (screen === "team-draft" || screen === "registration") {
     return <>
-      {wipe === "uncover" && <ChannelWipe key="uncover" opening onDone={() => setWipe(undefined)} />}
-      <DraftNight onCue={cue} session={draft} onExit={returnToMenu}
+      <DraftNight opening={wipe === "uncover"} onCue={cue} session={draft} onExit={returnToMenu}
         onRegister={() => setScreen("registration")}
         onEnterArena={fixture?.preview ? () => {
           cue("switch");
-          void import("./App");
+          void import("./App").catch(() => {});
           setArenaIntro(!matchMedia("(prefers-reduced-motion: reduce)").matches);
           setFixture((current) => current && { ...current, preview: false });
         } : undefined}
@@ -158,7 +160,7 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
     </>;
   }
 
-  return <>
+  return <SceneGate name="menu" next={!series || (series.status === "disbanded" && series.reason === "voluntary") ? "welcome" : undefined}>
     {wipe && <ChannelWipe key="cover" opening={false} onDone={cutToDraft} />}
     <main className="main-menu channel" aria-label="BLOODZONE main menu" inert={!!wipe}>
       <Stadium menu />
@@ -166,7 +168,8 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
       <nav className="main-menu-modes" aria-label="Game modes">
         <button type="button" className="arcade primary" autoFocus={returning} aria-describedby={context.draft ? "draft-context" : undefined} onClick={() => {
           cue("switch");
-          void loadDraft();
+          void loadDraft().catch(() => {});
+          if (!series) void prepareScene("welcome").catch(() => {});
           if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
             draft.open();
             startTransition(() => setScreen("team-draft"));
@@ -190,15 +193,15 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
         </div>
       </nav>
     </main>
-  </>;
+  </SceneGate>;
 }
 
 export function GameShell({ search }: { search: string }) {
   const development = new URLSearchParams(search).get("dev");
   return (
-    <Suspense fallback={<main className="game-loading" role="status">Loading…</main>}>
+    <FeedBoundary><Suspense fallback={<Standby />}>
       {development === "performance" ? <PerformanceReplay /> : development === "1" ? <Arena /> : development === "progression"
         ? <ProgressionLab renderGame={(openFixtures, blockRewardWrites) => <GameModes openFixtures={openFixtures} blockRewardWrites={blockRewardWrites} />} /> : <GameModes />}
-    </Suspense>
+    </Suspense></FeedBoundary>
   );
 }

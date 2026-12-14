@@ -1,9 +1,11 @@
+import { useScene } from "./SceneReady";
 import { useEffect, useRef } from "react";
 import { BroadcastDialogue, broadcastAssetPath, StudioMaster } from "./broadcast/BroadcastDialogue";
 import { presenters, studioIntro } from "./broadcast/studioIntro";
 import { useBroadcastDialogue } from "./broadcast/useBroadcastDialogue";
 
 export function BroadcastStudio({ onBack }: { onBack: () => void }) {
+  const { standby } = useScene("lab", [], onBack);
   const dialogue = useBroadcastDialogue();
   const playButton = useRef<HTMLButtonElement>(null);
   const playing = dialogue.state.status === "playing";
@@ -12,6 +14,7 @@ export function BroadcastStudio({ onBack }: { onBack: () => void }) {
     if (dialogue.state.status === "finished") playButton.current?.focus({ preventScroll: true });
   }, [dialogue.state.status]);
 
+  if (standby) return standby;
   return (
     <section className="broadcast-studio" aria-label="Broadcast Studio artwork and dialogue">
       <div className="studio-toolbar">
@@ -27,7 +30,7 @@ export function BroadcastStudio({ onBack }: { onBack: () => void }) {
           <div className="studio-presenters">
             {Object.values(presenters).map(({ file, name, title, alt }) => (
               <figure key={file}>
-                <img src={broadcastAssetPath + file} alt={alt} width={800} height={1000} loading="lazy" decoding="async" />
+                <img src={broadcastAssetPath + file} alt={alt} width={800} height={1000} />
                 <figcaption><strong>{name}</strong><span>{title}</span></figcaption>
               </figure>
             ))}

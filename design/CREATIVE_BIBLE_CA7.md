@@ -87,6 +87,8 @@ Mechanical, electronic, organic, occult and comedic sonic families. Consistent c
 Electronic first: electro, EBM, industrial techno, acid, electro-funk, dark ambient and experimental electronica. Hardware-inspired analogue/FM synthesis, drum machines, distortion, modulation and unusual sampling. Rock/metal not a primary influence. Original signature motif across arrangements. Main menu signature; draft sleazy electro-funk; series anticipation; arena industrial rhythm; victory/defeat stings; qualification fanfare; collection relaxed groove; packs suspense. Optional adaptive stems, not a mandatory complex engine. Use original or appropriately licensed audio.
 
 ## Production and acceptance
+Follow the [scene readiness contract](../docs/ASSET_STREAMING.md). Essential layers, lettering and card faces must be ready together before the entrance begins. Keep optional effects and sound independent. Hold the existing composition where practical or use the broadcast standby treatment. Never use partially loaded character plates as an entrance.
+
 Retain PixiJS/React architecture, HTML fallback, engine and saves. Use independent reusable assets, lazy loading and texture reuse. Suspend hidden scenes, clean up resources and respect reduced motion and audio settings. Aim for responsive 60fps on target phones and measure performance. Preserve existing functional tests and build. Inspect actual mobile gameplay alongside screenshots.
 
 Within each commissioned milestone, Codex may create, refine and integrate supporting artwork directly under the approved artistic direction. The owner reviews the result through inspection and playtesting in the running game. Individual supporting assets need no advance sign-off. Candidate references still require explicit verification. Keep provisional characters distinct from approved Player identities. Preserve the production standards above and review each milestone before extending the treatment.
@@ -100,7 +102,8 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7B.5 | Battlefield readability, responsive sizing and isolated Match Lab board experiments | Complete. Owner approved 7×7 as the standard |
 | CA.7C | Main Menu | Formally accepted by the project owner |
 | CA.7D | Qualifying draft and matches | Implemented, awaiting owner playtesting |
-| CA.7D.1 | Character Performance System and Welcome to Qualifying | Owner approved presenter identities, presence, staging, entrances, poses and studio atmosphere. Arena view and finale pending review |
+| CA.7D.1 | Character Performance System and Welcome to Qualifying | Formally accepted by the owner, 5/5 final playtest checks passed |
+| CA.7D.2 | Asset streaming and scene readiness | Implemented, awaiting owner review |
 | CA.7E | Live Arena and combat presentation | Planned |
 | CA.7F | Results and qualification | Planned |
 | CA.7G | My Teams, Play Match, My Collection and Team Editor | Planned |

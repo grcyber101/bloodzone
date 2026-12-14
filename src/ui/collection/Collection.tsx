@@ -1,8 +1,9 @@
+import { useScene } from "../SceneReady";
 import { useState } from "react";
 import { collectionTotals, ownedQuantity, type CardCollection } from "../../engine/cardCollection";
 import { CORE_SET, type CoreCard } from "../../engine/coreSet";
 import { CardInspectionDialog } from "../draft/CardInspectionDialog";
-import { DraftCardFace, draftCardType, useDraftCardArt } from "../draft/DraftCard";
+import { DraftCardFace, draftCardType } from "../draft/DraftCard";
 import type { DraftNightSession } from "../draft/draftNightSession";
 import { FranchiseFrame } from "../teams/FranchiseIdentity";
 import "../teams/franchise.css";
@@ -17,7 +18,7 @@ export function Collection({ collection, notice, onMenu, onTeams }: {
   const [type, setType] = useState("all");
   const [ownership, setOwnership] = useState("all");
   const [inspected, setInspected] = useState<CoreCard>();
-  const art = useDraftCardArt(true);
+  const { art, standby } = useScene("franchise", CORE_SET.map(card => card.id), onMenu);
   const { total, unique } = collectionTotals(collection);
   const cards = CORE_SET.filter((card) => {
     const owned = ownedQuantity(collection, card.id) > 0;
@@ -25,6 +26,7 @@ export function Collection({ collection, notice, onMenu, onTeams }: {
       (ownership === "all" || (ownership === "owned" ? owned : !owned));
   });
 
+  if (standby) return standby;
   return <FranchiseFrame title="My Collection" onMenu={onMenu}>
     <p className="collection-count"><strong>{total}</strong> cards owned · <strong>{unique}/{CORE_SET.length}</strong> unique</p>
     {notice === "unavailable" || notice === "corrupt" || notice === "incompatible" ?

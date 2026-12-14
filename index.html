@@ -11,10 +11,14 @@
       name="description"
       content="BLOODZONE is a corporate-sponsored tactical arena sport in a dystopian 1980s. PRIME TIME. NO MERCY."
     />
+    <link rel="preload" href="/assets/ca7/logo.webp" as="image" />
+    <link rel="stylesheet" href="/src/ui/standby.css" />
     <title>BLOODZONE</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="feed-standby" role="status"><strong>STANDBY</strong><span>Live feed connecting</span></div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

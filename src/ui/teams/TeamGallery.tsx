@@ -1,3 +1,4 @@
+import { useScene, usePrediction } from "../SceneReady";
 import { useState } from "react";
 import type { CardCollection } from "../../engine/cardCollection";
 import type { Signing } from "../draft/draftSeriesStorage";
@@ -5,7 +6,7 @@ import { TeamEditor } from "./TeamEditor";
 import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import type { ProfessionalTeam } from "../../engine/professionalTeam";
 import { CardInspectionDialog } from "../draft/CardInspectionDialog";
-import { DraftCardFace, draftCardType, useDraftCardArt } from "../draft/DraftCard";
+import { DraftCardFace, draftCardType } from "../draft/DraftCard";
 import { FranchiseFrame, FranchisePlate } from "./FranchiseIdentity";
 import "./franchise.css";
 
@@ -23,8 +24,10 @@ export function TeamGallery({ teams, signings = [], onSign, preferredTeamId, reg
   const signing = signings.find(entry => entry.teamId === signingId);
   const [editing, setEditing] = useState(false);
   const [card, setCard] = useState<CoreCard>();
-  const art = useDraftCardArt(true);
   const team = teams.find(({ id }) => id === selectedId) ?? teams.at(-1);
+  const { art, standby } = useScene("franchise", signing?.offer ?? team?.roster, onMenu);
+  usePrediction(standby || editing || signing ? undefined : "play");
+  if (standby) return standby;
 
   if (signing && onSign) return <FranchiseFrame title="YOUR FIRST PROFESSIONAL SIGNING" onMenu={onMenu}>
     <p>Inspect an Elite, then sign one for My Collection. Use Edit Team to add them to your roster.</p>

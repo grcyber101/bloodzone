@@ -1,3 +1,4 @@
+import { usePrediction } from "../SceneReady";
 import { useState } from "react";
 import { exhibitionDifficulties, exhibitionResult, isExhibitionTeam, type ExhibitionDifficulty, type ExhibitionMatch } from "../../engine/exhibition";
 import { emptyExhibitionRewards, EXHIBITION_REWARD, rewardForMatch, type ExhibitionRewards } from "../../engine/exhibitionRewards";
@@ -35,6 +36,8 @@ export function Exhibition({ session, match, notice, teams, rosterIssues, getPla
   const remaining = Math.max(0, EXHIBITION_REWARD.victoriesPerPack - rewards.progress);
   const [retryFailed, setRetryFailed] = useState(false);
   const unreadable = notice === "corrupt" || notice === "incompatible";
+
+  usePrediction(team && !winner && !unreadable ? "match" : undefined);
 
   function enter(next: ExhibitionMatch | undefined) {
     if (next) onEnter(next);

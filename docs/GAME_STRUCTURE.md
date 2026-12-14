@@ -4,6 +4,8 @@ The [Stage 1 acceptance record](FRAMEWORK_ACCEPTANCE.md) documents the accepted 
 
 The [CA.7 Creative Bible](../design/CREATIVE_BIBLE_CA7.md) governs Stage 2 presentation. The implementation notes below describe the shipped game.
 
+[Scene readiness](ASSET_STREAMING.md) controls when a composed view enters. It never generates a draft offer, commits a pick, acknowledges a receipt or writes a save.
+
 ## Entry points
 
 The default URL opens the main menu with **Draft New Team** (or **Continue Draft**), **My Teams**, **My Collection** and **Card Packs**. Settings and How to Play remain available. My Teams unlocks when a team is registered and also provides recovery for an existing match save. The opening menu has no automatic dialogue or background arena.
