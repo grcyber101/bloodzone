@@ -39,8 +39,9 @@ export function Performance({ script, curtainCall, cue, onComplete, onExit }: {
   const beat = frame && script[frame.index];
   const finale = state.status === "finished" && state.outcome === "completed";
   const shot = finale ? curtainCall : beat;
+  const finalLine = frame?.index === script.length - 1;
   const action = !frame || frame.visible !== frame.line.text ? "Reveal full line" :
-    frame.index + 1 === script.length ? "Finish" : "Next line";
+    finalLine ? "LETS GO!" : "Next line";
   const next = useRef<HTMLButtonElement>(null);
   const pressed = useRef(-Infinity);
   const done = useRef(false);
@@ -135,7 +136,7 @@ export function Performance({ script, curtainCall, cue, onComplete, onExit }: {
       <span key={frame.index} className="studio-caption" aria-hidden="true">
         <strong>{presenters[beat.speaker].name}</strong>
         <span className="studio-copy"><span>{beat.text}</span><span>{frame.visible}</span></span>
-        {frame.visible === frame.line.text && <small>{action === "Finish" ? "Recruit »" : "Next ›"}</small>}
+        {frame.visible === frame.line.text && <small>{finalLine ? action : "Next ›"}</small>}
       </span>
     </button>}
     {finale && <>

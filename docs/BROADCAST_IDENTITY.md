@@ -4,7 +4,7 @@
 
 The studio window now looks onto a tiled 7×7 tactical arena. The landscape alone was revised with ImageGen and exported to `arena-view.webp`. The studio, crew and cast remain separate. During text reveal the accessible advance button keeps its label without an on-screen instruction.
 
-On the final **Recruit** tap the scripted curtain call brings both hosts forward for **Build your Team!** with sweeping lights and a synthesised sting. The closing wipe takes about 2.1 seconds including the pose and lettering, then recruitment opens. Skip bypasses the remaining performance at any point. Reduced motion bypasses the finale. In the independent preview, completion returns to Replay without starting a draft.
+Tapping **LETS GO!** brings both hosts forward for **Build your Team!** with sweeping lights and a synthesised sting. The closing wipe takes about 2.1 seconds including the pose and lettering, then recruitment opens. Skip bypasses the remaining performance at any point. Reduced motion bypasses the finale. In the independent preview, completion returns to Replay without starting a draft.
 
 The [Creative Bible](../design/CREATIVE_BIBLE_CA7.md#character-performance-direction) governs the current identities. **Draft New Team** opens Welcome to Qualifying. Tap once to reveal a line and again to advance, or skip directly to recruitment. Menu leaves before a draft begins. Returning to a saved pick bypasses the introduction.
 
