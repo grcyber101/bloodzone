@@ -1407,11 +1407,8 @@ h3 {
 }
 .draft-screen .draft-offer {
   filter: drop-shadow(0 5px 6px #000b);
-  animation: draft-deal .2s ease-out;
   transition: transform .13s ease-out;
 }
-.draft-offer:nth-child(odd) { rotate: -2deg; }
-.draft-offer:nth-child(even) { rotate: 2deg; }
 .draft-offer:focus-visible { outline: 2px solid #ffce8b; }
 @media (hover: hover) {
   .draft-offer:hover { transform: translateY(-3px); }
@@ -1574,30 +1571,28 @@ h3 {
   pointer-events: none;
 }
 .draft-pick-flight,
-.draft-pick-burn {
+.draft-pick-withdraw {
   position: absolute;
-  transform: rotate(var(--from-angle));
 }
 .draft-pick-flight {
   z-index: 1;
   filter: drop-shadow(0 5px 6px #000a);
-  animation: draft-flight .53s cubic-bezier(.3, .06, .26, 1) both;
+  animation: draft-flight .39s cubic-bezier(.3, .06, .26, 1) both;
 }
-.draft-burn-canvas { position: absolute; }
+.draft-pick-withdraw { animation: draft-withdraw .18s ease-in both; }
+@keyframes draft-withdraw {
+  to { opacity: 0; transform: translate(var(--exit-x), -5%) rotate(var(--exit-angle)) scale(.78); }
+}
 @keyframes draft-flight {
-  0% { transform: rotate(var(--from-angle)); }
-  26% { transform: translateY(-5px) rotate(var(--from-angle)) scale(1.025); }
+  0% { transform: none; }
+  28% { transform: translateY(-3%) scale(1.06); }
   100% { transform: translate(var(--to-x), var(--to-y)) rotate(var(--to-angle)) scale(var(--to-scale)); }
-}
-@keyframes draft-deal {
-  from { opacity: .55; scale: .94; }
 }
 @media (prefers-reduced-motion: reduce) {
   .draft-screen .draft-offer,
   .draft-hand li,
   .draft-pick-flight,
-  .draft-pick-burn .draft-card-face,
-  .draft-pick-burn::after { animation: none; transition: none; }
+  .draft-pick-withdraw { animation: none; transition: none; }
 }
 .pixi-app .dialog-heading { border-bottom-color: #c4597b76; }
 .pixi-app .game-dialog :is(button, select),

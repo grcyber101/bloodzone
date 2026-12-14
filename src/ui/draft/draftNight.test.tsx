@@ -26,12 +26,12 @@ describe("Draft Night integration", () => {
     expect(session.getDraft()).toBe(firstOffer);
     expect(random).toHaveBeenCalledTimes(4);
     const markup = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} />);
-    expect(markup).toContain("<span>Qualifying</span>");
+    expect(markup).toContain('<h1 class="sr-only">Qualifying</h1>');
+    expect(markup).toContain('aria-label="Main menu"');
+    expect(markup).toContain('aria-label="Cards drafted"');
     expect(markup).toContain('aria-label="Team roster"');
     expect(markup).toContain("Standard Players");
-    expect(markup).toContain("ca7/logo.webp");
-    expect(markup).toContain("draft-mast");
-    expect(markup).toContain("bay-lift");
+    expect(markup).not.toMatch(/ca7\/logo.webp|draft-mast|bay-lift|bay-marquee|bay-prompt/);
     expect(markup).toContain("Pick 1 of 10");
     expect(markup.match(/class="draft-offer"/g)).toHaveLength(4);
     expect(markup).not.toContain("<dialog");

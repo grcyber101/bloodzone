@@ -67,12 +67,7 @@ export function Stadium({ menu = false, road = false, backstage = false }: { men
     };
   }, [menu, road]);
   return <div ref={stage} className="stadium" aria-hidden="true">
-    {menu ? <Spaceport /> : backstage ? <>
-      <div className="bay-lift">{["left", "right"].map(side => <div key={side}>
-        <i><b /></i>
-      </div>)}</div>
-      <div className="bay-marquee"><span>Rent a halo • Sin on credit</span><span>New face • Same debt</span></div>
-    </> : <>
+    {menu ? <Spaceport /> : backstage ? null : <>
       {road && <Traffic />}
       <div className="rig"><i /><i /></div>
       <div className="flood" /><div className="flood right" />

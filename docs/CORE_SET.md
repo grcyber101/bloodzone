@@ -42,7 +42,7 @@ All four choices are distinct. Cards return to their pools between picks, so rep
 
 Choose **Draft New Team** or **Continue Draft** to enter Qualifying. Tap one of the four offers to draft it immediately. Hold or skim across cards in the bottom hand to preview them, or tap a drafted card to keep its preview open. Picks and the current offer are saved locally across reloads. The completed hand becomes the locked [Draft Series](DRAFT_SERIES.md) roster and remains inspectable.
 
-After each pick, the other three offers burn away and the chosen card flies into the hand. Reduced-motion mode adds the card immediately.
+After each pick, the other three offers withdraw and the chosen card flies into the hand. Reduced-motion mode adds the card immediately.
 
 ## Arena Cards
 

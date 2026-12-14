@@ -92,7 +92,7 @@ export function DraftNight({ opening, onCue, session, onExit, onNextMatch, onEnt
     if (transition || gesture.current || detail > 1 || (detail && now - lastPointerPick.current < 240)) return;
     const buttons = offers.current?.querySelectorAll<HTMLButtonElement>(".draft-offer");
     const cards = buttons && shown.offer?.length === buttons.length && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? shown.offer.map((id, index) => ({ id, pose: cardPose(buttons[index], index % 2 === 0 ? "-2deg" : "2deg") }))
+      ? shown.offer.map((id, index) => ({ id, pose: cardPose(buttons[index]) }))
       : undefined;
     if (!session.pick(shown, id)) return;
     onCue?.("deploy");
@@ -195,8 +195,8 @@ export function DraftNight({ opening, onCue, session, onExit, onNextMatch, onEnt
       {!performing && (channel || road) && <Stadium backstage={channel} road={road} />}
       {seriesWipe && <ChannelWipe opening onDone={() => setSeriesWipe(false)} />}
       <div hidden={performing} inert={road && !!chosen}>
-        {channel || road ? <header className={road ? "draft-mast road-mast" : "draft-mast"}>
-          <ChannelTitle draft={!road} road={road} />
+        {channel ? <h1 className="sr-only">Qualifying</h1> : road ? <header className="draft-mast road-mast">
+          <ChannelTitle road />
           <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
         </header> : <header className="draft-header">
           <span className="live-bug"><i aria-hidden="true" /> LIVE</span>
@@ -231,6 +231,7 @@ export function DraftNight({ opening, onCue, session, onExit, onNextMatch, onEnt
             <p className="draft-stage">{draft.rules !== "foundations" ? "Draft" : foundations ? "Standard Players" : "Mixed picks"}</p>
             <h2 ref={heading} tabIndex={-1}>{offer ? `Pick ${pickCount + 1} of ${CORE_DECK_SIZE}` : "Draft complete"}</h2>
             <progress aria-label="Cards drafted" value={pickCount} max={CORE_DECK_SIZE} />
+            <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
           </header>}
           <div className="draft-board" aria-busy={!!transition} inert={seriesWipe || (road && !!chosen && !held)}>
             {overview ? (
@@ -261,7 +262,6 @@ export function DraftNight({ opening, onCue, session, onExit, onNextMatch, onEnt
               <p>Team roster <strong>{pickCount}/{CORE_DECK_SIZE}</strong></p>
             </div>
             <div className="draft-hand-zone">
-              {!pickCount && <p className="bay-prompt">Tap a card to recruit</p>}
               {hand}
               {chosen && preview && <div className={held ? "draft-peek draft-peek-held" : "draft-peek"}
                 style={{ left: `${preview.x / sceneWidth * 100}%`,

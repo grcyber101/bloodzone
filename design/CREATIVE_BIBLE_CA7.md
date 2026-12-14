@@ -53,13 +53,21 @@ One shared card system across hand, inspection, gallery, editor and arena. Full 
 
 The four primary destinations, in order, are **Draft New Team** (or **Continue Draft**), **My Teams**, **My Collection** and **Card Packs**. Keep How to Play and Settings accessible. My Teams unlocks on registration. Preserve access to pending results and save recovery.
 
-**Qualifying** covers both the ten-card draft and the matches that follow. Keep this heading across both locations. Distinguish picks from match progress beneath it. Ten wins before three defeats earn **Qualified!** and permanent ownership of the ten cards. Draws are neutral. Continue Draft resumes unfinished progress, including registration.
+**Qualifying** covers both the ten-card draft and the matches that follow. Keep the Qualifying name accessible throughout. In recruitment the pick category and counter replace the visible masthead. Restore the visible heading on Road to Prime Time. Ten wins before three defeats earn **Qualified!** and permanent ownership of the ten cards. Draws are neutral. Continue Draft resumes unfinished progress, including registration.
 
 **Foundations First** applies to new Qualifying campaigns and their AI opponents. Offer four distinct Standard Players on each of the first three picks, then four distinct non-Elites in the [approved mixed proportions](../docs/CORE_SET.md#team-draft-engine). Preserve the ten picks and direct selection. No Elite opening round or desk break. Legacy campaigns retain their original format and rewards.
 
 Each new qualification earns one Elite signing alongside the ten cards. After registration show **YOUR FIRST PROFESSIONAL SIGNING** with four inspectable Elite Players. The Coach confirms one for My Collection or returns later through My Teams. Only Edit Team changes the roster. Use shared cards and the existing inspection view.
 
 A **roster** is one team's ten cards. The **collection** is the Coach's shared supply. In My Teams, select a team and choose **Play Match** or **Edit Team**. Draft Night, Draft Series and Exhibition remain internal names only. Keep the main menu free of visible status captions. Preserve accessible descriptions and surface recovery actions inside the relevant destination.
+
+## Recruitment and Player prestige
+
+Recruitment happens off the air in the industrial bowels of the stadium. A Coach can spot tomorrow's star among the hopefuls waiting by the service bays. Preserve the painted alien crowd, worn machinery and practical lighting around the four offers. Leave the spotlights and presenter patter in the studio.
+
+**Standard Players** are aspiring professionals, journeymen, mercenaries and undiscovered talent. Show ambition, improvisation and individual stories in their dress, equipment, poses and dialogue.
+
+**Elite Players** are established celebrities, notorious champions and exceptional individuals with reputations that precede them. Show their prestige through signature imagery, public recognition and how the world responds to them. Their eventual signing should feel like a major professional event, far more prestigious than scouting in the bay. Carry this distinction into future character designs, illustration, dialogue, settings and staging.
 
 ## Screen contracts
 The owner formally accepted Foundations First and the Elite qualification reward after passing all seven playtest checks on the implementation at `797e87e`. That functional acceptance is separate from CA.7D visual review.
@@ -103,7 +111,7 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7C | Main Menu | Formally accepted by the project owner |
 | CA.7D | Qualifying draft and matches | Implemented, awaiting owner playtesting |
 | CA.7D.1 | Character Performance System and Welcome to Qualifying | Formally accepted by the owner, 5/5 final playtest checks passed |
-| CA.7D.2 | Asset streaming and scene readiness | Implemented, awaiting owner review |
+| CA.7D.2 | Asset streaming and scene readiness | Formally accepted by the owner, 8/8 playtest checks passed |
 | CA.7E | Live Arena and combat presentation | Planned |
 | CA.7F | Results and qualification | Planned |
 | CA.7G | My Teams, Play Match, My Collection and Team Editor | Planned |

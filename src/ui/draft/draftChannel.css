@@ -6,45 +6,19 @@
   background: #120b19 url("/assets/ca7/draft/bay.webp") center / 100% 100%;
 }
 .draft-channel .stadium::before {
-  content: ""; position: absolute; inset: 0 0 73%;
-  background: radial-gradient(ellipse at 26% 68%, #ff481d65, transparent 32%),
-    radial-gradient(ellipse at 76% 68%, #ff194a66, transparent 31%);
+  content: ""; position: absolute; inset: 0;
+  /* Follow the painted work lamps and their reflection down the wet aisle. */
+  background: radial-gradient(ellipse 12% 6% at 20% 10%, #ff8c426b, transparent),
+    radial-gradient(ellipse 14% 9% at 24% 14%, #ff481d52, transparent),
+    radial-gradient(ellipse 12% 8% at 75% 21%, #ff194a66, transparent),
+    radial-gradient(ellipse 16% 17% at 27% 94%, #ff542937, transparent);
   animation: bay-lamps 5s ease-in-out infinite alternate;
 }
 @keyframes bay-lamps { 0%, 18% { opacity: .18; } 72%, 100% { opacity: 1; } }
-.bay-lift { position: absolute; inset: 18% 0 23%; overflow: hidden; }
-.bay-lift > div {
-  position: absolute; width: 6%; height: 100%;
-  background: linear-gradient(90deg, #100814 15%, #916b5a 16%, #24101c 27%, #09050b 60%, #e99153 65%, #0b0511 80%);
-  mask-image: linear-gradient(black 0 32%,transparent 47% 71%,black 84%);
+.draft-channel .stadium::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 63% 50% at 50% 40%, #080513c9 46%, transparent 85%);
 }
-.bay-lift > div + div { right: 0; scale: -1 1; }
-.bay-lift i {
-  position: absolute; width: 100%; height: 15%; top: 1%;
-  background: repeating-linear-gradient(130deg,#080613 0 5px,#ffae21 5px 10px);
-  border: 2px solid #0c0613;
-  box-shadow: inset 0 5px #fff4a6, inset 0 -9px #431331, 0 0 10px #ff492d;
-  animation: hoist 8s ease-in-out infinite alternate;
-}
-.bay-lift b {
-  position: absolute; width: 100%; aspect-ratio: 1; top: 29%; border-radius: 50%;
-  border: 2px solid #0b0712;
-  background: radial-gradient(circle,#fff 8%, #ff6122 15%, #140918 30%, transparent 35%),
-    repeating-conic-gradient(#1a0d22 0 20deg, #bfb6b1 20deg 45deg);
-  animation: winch 8s ease-in-out infinite alternate;
-}
-.bay-lift > div + div :is(i,b) { animation-delay: -4s; animation-duration: 11s; }
-@keyframes winch { 0%,15% { rotate: 0deg; } 42%,55% { rotate: 240deg; } 95%,100% { rotate: 590deg; } }
-@keyframes hoist { 0%,15% { transform: translateY(0); } 42%,55% { transform: translateY(150%); } 95%,100% { transform: translateY(535%); } }
-.bay-marquee {
-  position: absolute; bottom: 1%; right: 0; height: 21%; width: 5.5%;
-  writing-mode: vertical-rl; display: grid; place-items: center;
-  background: var(--scan), #160917df; color: #ffcf46; border-left: 2px solid #ff234c;
-  font: 400 min(3.8cqw,1.7cqh)/1 Shout,sans-serif; letter-spacing: .04em;
-}
-.bay-marquee span { grid-area: 1/1; animation: sponsor 12s steps(1) infinite; }
-.bay-marquee span + span { animation-delay: -6s; color: #42ffdb; }
-@keyframes sponsor { 50%,100% { opacity: 0; } }
 .draft-mast {
   position: relative; height: min(30cqw,14cqh); margin: .6cqh auto 0;
 }
@@ -101,34 +75,46 @@
 .draft-channel progress::-webkit-progress-bar { background: #644861; }
 .draft-channel progress::-webkit-progress-value { background: #ffcc00; }
 .draft-channel progress::-moz-progress-bar { background: #ffcc00; }
-.draft-channel .draft-board { margin: 1.3cqh 5%; }
-.draft-channel .draft-offers { width: min(97%,69cqh); gap: 2.5cqw; }
+.draft-channel .draft-readout {
+  grid-template-columns: auto auto 1fr auto;
+  gap: 2.2cqw;
+  margin: max(7px, 1.4cqh) 4% 0;
+  padding-right: 0;
+}
+.draft-channel .draft-readout button {
+  min-height: 44px; padding: 0 2.5cqw; font: inherit;
+  border: 0; border-left: 2px solid #ff3872;
+}
+.draft-channel .draft-board { margin: 1cqh 4.5%; }
+.draft-channel .draft-offers {
+  width: min(100%, 69cqh);
+  gap: min(2.1cqw, 1.6cqh);
+}
 .draft-channel .draft-offer {
-  box-shadow: 2px 4px 4px #07030e;
-  animation: broadcast-deal var(--deal) cubic-bezier(.2,.8,.2,1) backwards;
+  filter: drop-shadow(1px 4px 3px #07030ecc);
 }
-.draft-channel .draft-offer:nth-child(even) { animation-delay: 50ms; }
-.draft-channel .draft-offer:active { transform: scale(.96); }
+.draft-channel .draft-offer:active { transform: scale(.97); }
 .draft-channel .draft-offer:is(:active,:focus-visible) { filter: drop-shadow(0 0 5px var(--shock)) brightness(1.12); }
-.draft-channel .draft-dock { justify-content: center; gap: 12px; justify-self: center; margin: 0 0 .8cqh; }
-.draft-channel .draft-dock button { min-height: 40px; }
-.draft-channel .bay-prompt {
-  position: absolute; top: 35%; width: 100%; text-align: center; color: #fff6cd;
-  text-shadow: 2px 2px #0b0611, -2px -1px #0b0611; font: 400 6cqw/1 Shout,sans-serif;
-  transform: rotate(-4deg);
+.draft-channel .draft-dock {
+  justify-content: center; justify-self: center;
+  margin: 0 0 .6cqh; min-height: clamp(26px, 3.7cqh, 36px);
+  padding-inline: 4cqw;
 }
-.draft-channel .draft-hand-zone { background: linear-gradient(transparent,#08030e88); }
-@media (max-height: 700px) {
-  .draft-channel .draft-hand-zone { width: 86%; justify-self: center; }
-  .draft-channel .draft-board { margin-block: 1cqh; }
-  .draft-channel .draft-stage { font-size: 4cqw; }
+.draft-channel .draft-hand-zone {
+  width: min(100%, 48cqh); justify-self: center;
+  background: linear-gradient(transparent,#08030e88);
 }
-@keyframes broadcast-deal {
-  from { opacity: .25; transform: translateY(-16%) scale(.83); }
-  72% { transform: translateY(1%) scale(1.015); }
+@media (prefers-reduced-motion: no-preference) {
+  .draft-channel .draft-offer { animation: bay-deal .21s cubic-bezier(.17,.74,.27,1) backwards; }
+  .draft-channel .draft-offer:nth-child(2) { animation-delay: 24ms; }
+  .draft-channel .draft-offer:nth-child(3) { animation-delay: 48ms; }
+  .draft-channel .draft-offer:nth-child(4) { animation-delay: 72ms; }
+}
+@keyframes bay-deal {
+  from { opacity: 0; transform: translateY(-7%) scale(.91); }
+  75% { transform: translateY(.6%) scale(1.01); }
 }
 .channel-paused:is(.draft-channel,.road-channel) *::before { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .draft-channel .stadium::before { animation: none; }
-  .bay-marquee span + span { display: none; }
 }
