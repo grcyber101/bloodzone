@@ -33,6 +33,8 @@ describe("Draft Night integration", () => {
     expect(markup).toContain("Standard Players");
     expect(markup).toContain('data-cue="offer"');
     expect(markup.match(/class="bay-spot"/g)).toHaveLength(2);
+    expect(markup.match(/class="bay-head"/g)).toHaveLength(2);
+    expect(markup).not.toContain("bay-drone");
     expect(markup).not.toMatch(/ca7\/logo.webp|draft-mast|bay-lift|bay-marquee|bay-prompt/);
     expect(markup).toContain("Pick 1 of 10");
     expect(markup.match(/class="draft-offer"/g)).toHaveLength(4);

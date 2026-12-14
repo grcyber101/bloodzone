@@ -72,11 +72,10 @@ export function Stadium({ menu = false, road = false, backstage }: {
   return <div ref={stage} className="stadium" aria-hidden="true">
     {menu ? <Spaceport /> : backstage ? <>
       <div className="bay-lights" />
-      <div className="bay-drone" />
       <div className="bay-steam" />
       <div className="bay-rig" data-cue={backstage}>
-        <div className="bay-spot"><i /></div>
-        <div className="bay-spot"><i /></div>
+        <div className="bay-spot"><div className="bay-head"><i /></div></div>
+        <div className="bay-spot"><div className="bay-head"><i /></div></div>
       </div>
     </> : <>
       {road && <Traffic />}

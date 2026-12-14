@@ -10,7 +10,7 @@
   .draft-channel .stadium { --gate: 71%; }
 }
 .draft-channel .stadium::before, .bay-lights, .bay-rig,
-.bay-drone, .bay-steam,
+.bay-head, .bay-steam,
 :where(.draft-channel .stadium div)::before, :where(.draft-channel .stadium div)::after {
   position: absolute;
   inset: 0;
@@ -31,25 +31,6 @@
     radial-gradient(ellipse 18% 10% at 50% 70%, #ffca6685, transparent),
     radial-gradient(ellipse 10% 20% at 50% 87%, #ff692775, transparent);
 }
-/* One flight path carries the searchlight, its pool on the wet floor and the drone. */
-.bay-drone {
-  inset: calc(var(--gate) + 1.5%) auto auto 0;
-  width: min(15%, 7cqh);
-  aspect-ratio: 2;
-  background: url("/assets/ca7/draft/trauma-drone.webp") center / contain no-repeat;
-  transform: translateX(175%);
-}
-.draft-channel .bay-drone::before {
-  content: ""; inset: 45% -65% -150% 32%;
-  background: radial-gradient(ellipse at 45% 12%, #eaffff 0%, #47e9ff95 10%, transparent 62%);
-  transform: skew(-12deg);
-}
-.draft-channel .bay-drone::after {
-  content: ""; inset: 180% -60% -260% -45%;
-  background: radial-gradient(ellipse at 31% 65%, #090315de, transparent 35%),
-    radial-gradient(ellipse at 67% 40%, #59f8ffba, transparent 55%);
-  mask-image: repeating-linear-gradient(175deg, #000 0 2px, #0006 3px 5px);
-}
 .bay-steam {
   inset: auto auto 22% 10%; width: 53%; aspect-ratio: 2;
   background: url("/assets/ca7/draft/steam.webp") center / contain no-repeat;
@@ -58,25 +39,24 @@
 .bay-steam::after {
   content: ""; background: inherit; scale: -1 1; left: 65%; width: 100%;
 }
-/* Mirrored yokes sit on the floor. Pivot the light at the painted Fresnel lens. */
+/* Split the painted fixture at its trunnions. Only the drum, glow and beam swivel. */
 .bay-spot {
   --gel: 255 151 60;
   --direction: 1;
-  --pan: 8.7s;
-  --offset: -2.2s;
+  --pan: 9.6s;
+  --offset: -.8s;
   position: absolute;
   top: calc(var(--gate) + 5%);
   left: -2%;
   width: min(27%, 13cqh);
   aspect-ratio: 1;
-  background: url("/assets/ca7/draft/spotlight.webp") center / contain no-repeat,
-    radial-gradient(ellipse 47% 12% at 50% 95%, #090216 45%, transparent);
+  background: radial-gradient(ellipse 47% 12% at 50% 95%, #090216 45%, transparent);
 }
 .bay-spot:last-child {
   --gel: 60 214 255;
   --direction: -1;
-  --pan: 10.9s;
-  --offset: -7.6s;
+  --pan: 11.4s;
+  --offset: -1s;
   left: auto;
   right: -2%;
 }
@@ -89,7 +69,21 @@
   mask-image: repeating-linear-gradient(177deg, #000 0 2px, #0007 3px, #0009 7px);
 }
 .bay-spot:last-child::before { left: -85%; right: -25%; scale: -1 1; }
+.bay-spot::after, .bay-head::before {
+  content: "";
+  background: url("/assets/ca7/draft/spotlight.webp") center / contain no-repeat;
+}
 .bay-spot::after {
+  clip-path: polygon(0 30%, 16% 30%, 20% 56%, 30% 69%, 72% 69%, 81% 56%, 84% 30%, 100% 30%, 100% 100%, 0 100%);
+}
+.bay-head {
+  transform-origin: 50% 41%;
+  transform: rotate(calc(4deg * var(--direction)));
+}
+.bay-head::before {
+  clip-path: polygon(15% 0, 84% 0, 82% 44%, 77% 57%, 70% 62%, 57% 66%, 44% 66%, 30% 62%, 22% 55%, 17% 41%);
+}
+.bay-head::after {
   content: "";
   inset: -55% -48% 15%;
   background: radial-gradient(ellipse 22% 15%, #ffffedcc 23%, rgb(var(--gel) / .7) 55%, transparent 76%),
@@ -102,8 +96,6 @@
   height: 78cqh;
   bottom: 77%;
   left: -105%;
-  transform-origin: 50% 100%;
-  transform: rotate(calc(3deg * var(--direction)));
   background: linear-gradient(90deg, transparent 40%, #fff6 50%, transparent 60%),
     linear-gradient(transparent, rgb(var(--gel)) 40%, rgb(var(--gel)) 88%, #fffde2);
   mask: url("/assets/ca7/draft/light-shaft.webp") center / 100% 100%;
@@ -118,10 +110,9 @@
 @media (prefers-reduced-motion: no-preference) {
   .bay-lights { animation: relay 8.7s linear infinite; }
   .bay-lights::before { animation: arena-spill 6.3s ease-in-out infinite alternate; }
-  .bay-drone { animation: triage 14s linear -2s infinite; }
   .bay-steam { animation: vent 7.3s ease-out -1s infinite; }
-  .bay-spot i { animation: follow-spot var(--pan) ease-in-out var(--offset) infinite; }
-  .bay-spot::before, .bay-spot::after { animation: spill var(--pan) ease-in-out var(--offset) infinite; }
+  .bay-head { animation: follow-spot var(--pan) ease-in-out var(--offset) infinite; }
+  .bay-spot::before, .bay-head::after { animation: spill var(--pan) ease-in-out var(--offset) infinite; }
   .bay-rig[data-cue="offer"]::after { animation: offer-light .48s ease-out; }
   .bay-rig[data-cue="pick"]::after { animation: pick-light .38s ease-out; }
   .bay-rig[data-cue="complete"]::after { animation: team-light .39s ease-out; }
@@ -132,15 +123,6 @@
   90% { opacity: .65; }
 }
 @keyframes arena-spill { 0%, 28% { opacity: .12; } 85%, 100% { opacity: 1; } }
-@keyframes triage {
-  0%, 100% { transform: translateX(-120%) scale(.7); }
-  19% { transform: translate(174%, 5%) scale(.87); }
-  25% { transform: translate(198%, -9%) scale(.85); }
-  39% { transform: translate(322%, 8%) scale(.65); }
-  60%, 99% { transform: translateX(900%) scale(1.2); }
-  61%, 100% { opacity: 0; }
-  0%, 60% { opacity: 1; }
-}
 @keyframes vent {
   0%, 66%, 100% { opacity: 0; }
   0% { transform: scale(.38); }
@@ -148,10 +130,8 @@
   70%, 100% { transform: translate(16%, -35%) scale(1.15); }
 }
 @keyframes follow-spot {
-  0%, 100% { transform: rotate(calc(-3deg * var(--direction))); }
-  28% { transform: rotate(calc(2deg * var(--direction))); }
-  55% { transform: rotate(calc(7deg * var(--direction))); }
-  79% { transform: rotate(0deg); }
+  0%, 100% { transform: rotate(calc(-4deg * var(--direction))); }
+  50% { transform: rotate(calc(61deg * var(--direction))); }
 }
 @keyframes spill { 0%, 100% { opacity: .62; } 55% { opacity: 1; } }
 @keyframes offer-light { 40% { opacity: .48; } }
