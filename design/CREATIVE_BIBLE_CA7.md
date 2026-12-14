@@ -9,6 +9,8 @@ Use this Bible as the authority for new creative work. The [Stage 1 acceptance r
 The [CA.7 reference library](references/ca7/README.md) contains candidates only. The project owner must explicitly verify each candidate before it is treated as an approved reference. This specification and the authoritative game rules govern any discrepancies in mockup composition, branding, wording, controls or statistics. Previous individual approvals remain documented separately, including [VIPER's identity](CHARACTER_BIBLE.md#viper--011--the-untouchable--approved). Their use in new treatments follows this Bible and the scoped phase brief.
 
 ## Universe and art
+
+Let the eighties shape the ink, fashion, technology and swagger. Let alien biology and the demands of dangerous interstellar sport shape the bodies. Vary anatomy, silhouette, posture and equipment. A fighter absorbed in a cybernetic diagnostic or waiting in silence with a hooked blade tells us more than another smiling, musclebound animal mascot. Keep the glamour, humour and extravagance alongside the menace. Avoid defaulting to wrestling poses or nostalgia.
 A distant retro-futuristic interstellar civilisation, not alternate 1987. A morally bankrupt entertainment corporation sells spectacular violence. Alien cultures, robots, industrial technology, occult mystery, corporate satire, exploitation glamour and anarchic humour coexist. BLOODZONE is the sport, not the entire universe. Adult characters can be provocative, formidable, bizarre and charismatic. Avoid homogeneous musclebound humans.
 
 Underground science-fiction comics infused with eighties exploitation glamour are the medium, not a filter. Heavy expressive black inks, crosshatching, halftone, distressed print, dramatic perspective, exaggerated silhouettes and saturated contrasting colours with selective neon. Vary composition and palette. Avoid generic photorealistic cyberpunk, anime as the rendering style, repetitive magenta lighting and identical poses or expressions.
@@ -65,7 +67,7 @@ A **roster** is one team's ten cards. The **collection** is the Coach's shared s
 
 ## Recruitment and Player prestige
 
-Recruitment happens off the air in the industrial bowels of the stadium. A Coach can spot tomorrow's star among the hopefuls waiting by the service bays. Preserve the painted alien crowd, worn machinery and practical lighting around the four offers. Leave the spotlights and presenter patter in the studio.
+Recruitment happens off the air in the industrial bowels of the stadium. A Coach can spot tomorrow's star among the hopefuls waiting by the service bays. Show the risks of armed competition through worn armour, field repairs, medical traffic and combatants intent on their preparations. Leave the spotlights and presenter patter in the studio. Incidental recruits are environmental characters with no playable card identity.
 
 **Standard Players** are aspiring professionals, journeymen, mercenaries and undiscovered talent. Show ambition, improvisation and individual stories in their dress, equipment, poses and dialogue.
 
@@ -87,6 +89,8 @@ The owner formally accepted Foundations First and the Elite qualification reward
 - Card Packs: independent crimped foil pack, actual unopened count and five cards per pack, Open Pack/My Collection, dev-only Test Pack. Tactile tear, individual reveals, stronger Elite flourish, reveal all, inspectable cards. Preserve durable reward/opening logic.
 
 ## Motion and environment
+
+Stage each major location in physical depth. Establish distance through perspective, scale, overlap and shadow. Give independently moving layers a reason to move and a light source that belongs in the painting. A passing medical drone disappears behind a nearer figure while its beam travels across the wet floor. Anchor glints to eyes, instruments and practical lamps. Keep the frozen composition convincing under reduced motion, pause hidden scenes and include every illustrated layer in scene readiness.
 Design each environment around the actual playable layout. Check the space occupied by cards, controls and full hands on short and tall phones before placing faces, landmarks or sightlines. Keep detail in the exposed spaces and separate important figures from the scenery when they need to move with the layout. Verify the composition in play with empty and full rosters.
 
 Independent layers: distant environment, architecture, moving objects, foreground atmosphere, interactive interface. Passing spacecraft, machinery, reactive crowds, advertisements, alien humour and occasional irregular events. No full-screen AI mockups as runtime graphics; no particles over static artwork as the sole animation strategy. Main menu character and environment move independently. Draft backstage machinery; series arriving crowds; arena reactive spectators; match entrance mechanical doors; collection/editor restrained. Quiet moments give spectacle impact.

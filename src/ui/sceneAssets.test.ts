@@ -7,6 +7,12 @@ afterEach(() => {
 });
 
 describe("scene readiness", () => {
+  it("prepares every illustrated recruitment layer before entry", async () => {
+    const { scenes } = await import("./sceneAssets");
+    const layers = ["tunnel", "trauma-drone", "steam", "cyborg", "mantis", "kit-case"];
+    expect(scenes.recruitment).toEqual(expect.arrayContaining(layers.map(name => `ca7/draft/${name}.webp`)));
+  });
+
   it("shares work in flight and evicts the least recently used decoded bytes", async () => {
     const pool = new AssetPool<string>(5, item => item.length);
     const load = vi.fn(async () => "aa");
