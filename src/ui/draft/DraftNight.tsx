@@ -41,6 +41,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
   const inspectedTrigger = useRef<HTMLButtonElement>(null);
   const incomingCard = useRef<HTMLLIElement>(null);
   const pickCount = draft?.picks.length ?? 0;
+  const foundations = draft?.rules === "foundations" && pickCount < FOUNDATION_PICKS;
   const roster = draft ? draftedRoster(draft) : [];
   const chosen = inspected === null ? undefined : roster[inspected];
   const preview = inspected === null ? undefined : cardPreviewPlacement(handPlacement(inspected, pickCount));
@@ -191,6 +192,9 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
       <div inert={road && !!chosen}>
         {channel || road ? <header className={road ? "draft-mast road-mast" : "draft-mast"}>
           <ChannelTitle draft={!road} road={road} />
+          {channel && draft && <div className="bay-feed" aria-hidden="true" key={foundations ? "max" : "nikki"}>
+            {foundations ? "Max Sterling" : "Nikki Vice"}
+          </div>}
           <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
         </header> : <header className="draft-header">
           <span className="live-bug"><i aria-hidden="true" /> LIVE</span>
@@ -222,8 +226,8 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
         </section>
       ) : (
         <section className={overview ? "draft-night draft-series" : "draft-night"} aria-label={overview ? "Qualifying matches" : "Draft your roster"}>
-          {!overview && <header className="draft-readout">
-            <p className="draft-stage">{draft.rules !== "foundations" ? "Draft" : pickCount < FOUNDATION_PICKS ? "Players" : "Mixed picks"}</p>
+          {!overview && <header className="draft-readout" data-foundations={foundations}>
+            <p className="draft-stage">{draft.rules !== "foundations" ? "Draft" : foundations ? "Standard Players" : "Mixed picks"}</p>
             <h2 ref={heading} tabIndex={-1}>{offer ? `Pick ${pickCount + 1} of ${CORE_DECK_SIZE}` : "Draft complete"}</h2>
             <progress aria-label="Cards drafted" value={pickCount} max={CORE_DECK_SIZE} />
           </header>}
@@ -256,6 +260,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
               <p>Team roster <strong>{pickCount}/{CORE_DECK_SIZE}</strong></p>
             </div>
             <div className="draft-hand-zone">
+              {!pickCount && <p className="bay-prompt">Tap a card to recruit</p>}
               {hand}
               {chosen && preview && <div className={held ? "draft-peek draft-peek-held" : "draft-peek"}
                 style={{ left: `${preview.x / sceneWidth * 100}%`,

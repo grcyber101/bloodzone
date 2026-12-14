@@ -28,7 +28,7 @@ describe("Draft Night integration", () => {
     const markup = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} />);
     expect(markup).toContain("<span>Qualifying</span>");
     expect(markup).toContain('aria-label="Team roster"');
-    expect(markup).toContain("Players");
+    expect(markup).toContain("Standard Players");
     expect(markup).toContain("ca7/logo.webp");
     expect(markup).toContain("draft-mast");
     expect(markup).toContain("bay-lift");
@@ -36,6 +36,21 @@ describe("Draft Night integration", () => {
     expect(markup.match(/class="draft-offer"/g)).toHaveLength(4);
     expect(markup).not.toContain("<dialog");
     expect(markup).not.toContain("Confirm pick");
+  });
+
+  it("hands the recruitment feed to Nikki at the mixed picks without another desk break", () => {
+    const session = createDraftNightSession(() => 0);
+    session.start();
+    for (let index = 0; index < 4; index++) {
+      const markup = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} />);
+      expect(markup).toContain(index < 3 ? "Max Sterling" : "Nikki Vice");
+      expect(markup).toContain(index < 3 ? "Standard Players" : "Mixed picks");
+      expect(markup.match(/class="draft-offer"/g)).toHaveLength(4);
+      expect(markup).toContain(`Pick ${index + 1} of 10`);
+      expect(markup).not.toContain("Elite");
+      const draft = session.getDraft()!;
+      session.pick(draft, draft.offer![0]);
+    }
   });
 
   it("commits in one pick and rejects an unoffered, stale or repeated selection", () => {
@@ -96,6 +111,7 @@ describe("Draft Night integration", () => {
     expect(markup).toContain("Qualifying matches");
     expect(markup).toContain("Road to Prime Time");
     expect(markup).toContain("road-mast");
+    expect(markup).toContain("arena-gate");
     expect(markup).toContain('aria-label="Qualifying"');
     expect(markup).toContain('class="draft-hand" aria-label="Team roster"');
     expect(markup.match(/data-hand-index=/g)).toHaveLength(10);

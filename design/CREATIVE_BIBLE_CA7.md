@@ -45,6 +45,8 @@ Each new qualification earns one Elite signing alongside the ten cards. After re
 A **roster** is one team's ten cards. The **collection** is the Coach's shared supply. In My Teams, select a team and choose **Play Match** or **Edit Team**. Draft Night, Draft Series and Exhibition remain internal names only. Keep the main menu free of visible status captions. Preserve accessible descriptions and surface recovery actions inside the relevant destination.
 
 ## Screen contracts
+The owner formally accepted Foundations First and the Elite qualification reward after passing all seven playtest checks on the implementation at `797e87e`. That functional acceptance is separate from CA.7D visual review.
+
 - Main Menu: asymmetric underground composition, large rotating character showcase left, navigation right, existing destinations, settings/help. No invented currency, levels or schedules.
 - Qualifying (draft): industrial backstage, four offers in 2×2, ten-pick progress, shared fanned inspectable hand, direct selection, selected card animates into hand; occasional Max/Nikki. No redundant Draft button.
 - Qualifying (matches): arena exterior, Road to Prime Time, ten victory and three defeat indicators, shared inspectable fanned hand, Next Match and secondary Disband. Preserve existing qualification logic.
