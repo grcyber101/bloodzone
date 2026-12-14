@@ -32,6 +32,8 @@ The shell holds a fresh fixture at the Qualifying pre-match graphic until the Co
 
 [CA.7D.1](BROADCAST_IDENTITY.md) opens new drafts with a skippable theatrical welcome. The isolated `?dev=performance` replay bypasses GameModes and both save adapters. The recruitment bay places four prepared offers against the illustrated facility. The pick strip includes Menu and progress. Qualifying remains the accessible screen name. Saved legacy drafts use a neutral Draft label. Road to Prime Time layers the arena gate, moving lights and cheering spectators over the spaceport sky and traffic. All ten victory lights and three defeat lights use the series record.
 
+Recruitment loads three independent illustrations in `public/assets/ca7/draft/`. The lamps and distant athletes in `tunnel.webp` frame the card grid. Two transparent layers, `hopeful.webp` and `leopard.webp`, flank the roster counter. Adjust their placement in `draftChannel.css` independently of card geometry. All three belong to the recruitment readiness manifest.
+
 Both locations use one inspectable fan with the shared card textures. Tap or use the keyboard for a persistent preview, or hold, slide and release to browse. A pick commits before the chosen card lifts into the fan and the other three withdraw. Reduced motion skips the flight and freezes the scenery. The shared Channel pauses ambient animation when hidden and releases Pixi lighting on exit. The owner accepted the underlying drafting and signing rules (7/7), with the visual treatment awaiting playtesting. Signing retains its functional screen until CA.7F.
 
 See [Live Arena](../design/LIVE_ARENA.md) for the arena assets, scoreboard timing and presentation lifecycle.

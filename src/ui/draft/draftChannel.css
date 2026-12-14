@@ -3,21 +3,43 @@
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
 .draft-channel .stadium {
-  background: #120b19 url("/assets/ca7/draft/bay.webp") center / 100% 100%;
+  background: #120b19 url("/assets/ca7/draft/tunnel.webp") center / 100% 100%;
+}
+.bay-hopeful, .bay-leopard {
+  position: absolute;
+  /* Keep faces in the space either side of the roster counter. */
+  --height: 32.5cqh;
+  --width: min(39cqw, var(--height) * 2 / 3);
+  --edge: min(0px, 31cqw - var(--width));
+  bottom: 0;
+  height: var(--height);
+  width: var(--width);
+  background: left top / 100% 100% no-repeat;
+}
+.bay-hopeful {
+  left: var(--edge);
+  background-image: url("/assets/ca7/draft/hopeful.webp");
+}
+.bay-leopard {
+  right: var(--edge);
+  background-image: url("/assets/ca7/draft/leopard.webp");
+}
+@container (min-aspect-ratio: 1/2) {
+  .bay-hopeful, .bay-leopard { --height: 29.5cqh; }
 }
 .draft-channel .stadium::before {
   content: ""; position: absolute; inset: 0;
   /* Follow the painted work lamps and their reflection down the wet aisle. */
-  background: radial-gradient(ellipse 12% 6% at 20% 10%, #ff8c426b, transparent),
-    radial-gradient(ellipse 14% 9% at 24% 14%, #ff481d52, transparent),
-    radial-gradient(ellipse 12% 8% at 75% 21%, #ff194a66, transparent),
-    radial-gradient(ellipse 16% 17% at 27% 94%, #ff542937, transparent);
+  background: radial-gradient(ellipse 14% 8% at 18% 9%, #ff8c426b, transparent),
+    radial-gradient(ellipse 14% 8% at 82% 9%, #ff481d52, transparent),
+    radial-gradient(ellipse 18% 10% at 50% 70%, #ffd77a5a, transparent),
+    radial-gradient(ellipse 12% 17% at 50% 87%, #ff952937, transparent);
   animation: bay-lamps 5s ease-in-out infinite alternate;
 }
 @keyframes bay-lamps { 0%, 18% { opacity: .18; } 72%, 100% { opacity: 1; } }
 .draft-channel .stadium::after {
   content: ""; position: absolute; inset: 0;
-  background: radial-gradient(ellipse 63% 50% at 50% 40%, #080513c9 46%, transparent 85%);
+  background: radial-gradient(ellipse 63% 36% at 50% 35%, #080513c9 46%, transparent 85%);
 }
 .draft-mast {
   position: relative; height: min(30cqw,14cqh); margin: .6cqh auto 0;
