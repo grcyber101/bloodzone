@@ -78,7 +78,7 @@
   display: block; font: inherit; font-size: 18cqw; color: var(--shock);
   -webkit-text-stroke: 1px black; text-shadow: 2px 4px #ba1333,4px 8px #110510;
 }
-.playhouse header button, .studio-replay > button {
+.playhouse header button, .studio-replay > button, .recruitment-bar > button {
   justify-self: start; min-height: 44px; padding: 4px 10px;
   transform: skew(-7deg); color: ivory; font: 400 clamp(16px,5cqw,22px)/1 Shout,sans-serif;
   border: 2px solid ivory; background: var(--ca-hatch),#13091c;

@@ -75,20 +75,24 @@
 .draft-channel progress::-webkit-progress-bar { background: #644861; }
 .draft-channel progress::-webkit-progress-value { background: #ffcc00; }
 .draft-channel progress::-moz-progress-bar { background: #ffcc00; }
+.recruitment-bar {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 3cqw;
+  margin: max(0px, 6px - env(safe-area-inset-top)) 3% 0;
+}
 .draft-channel .draft-readout {
-  grid-template-columns: auto auto 1fr auto;
+  grid-template-columns: auto auto 1fr;
   gap: 2.2cqw;
-  margin: max(7px, 1.4cqh) 4% 0;
-  padding-right: 0;
+  margin: 0;
 }
-.draft-channel .draft-readout button {
-  min-height: 44px; padding: 0 2.5cqw; font: inherit;
-  border: 0; border-left: 2px solid #ff3872;
-}
-.draft-channel .draft-board { margin: 1cqh 4.5%; }
+.draft-channel .draft-board { margin: 1cqh 11%; }
 .draft-channel .draft-offers {
-  width: min(100%, 69cqh);
-  gap: min(2.1cqw, 1.6cqh);
+  width: min(100%, 65cqh);
+  gap: min(3.5cqw, 2.4cqh);
+  align-self: start;
+  margin-top: max(1cqh, 40cqh - 56cqw);
 }
 .draft-channel .draft-offer {
   filter: drop-shadow(1px 4px 3px #07030ecc);

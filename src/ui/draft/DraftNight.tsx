@@ -227,11 +227,13 @@ export function DraftNight({ opening, onCue, session, onExit, onNextMatch, onEnt
           cue={onCue} onComplete={finishDesk} onExit={onExit} />
       ) : (
         <section className={overview ? "draft-night draft-series" : "draft-night"} aria-label={overview ? "Qualifying matches" : "Draft your roster"}>
-          {!overview && <header className="draft-readout">
-            <p className="draft-stage">{draft.rules !== "foundations" ? "Draft" : foundations ? "Standard Players" : "Mixed picks"}</p>
-            <h2 ref={heading} tabIndex={-1}>{offer ? `Pick ${pickCount + 1} of ${CORE_DECK_SIZE}` : "Draft complete"}</h2>
-            <progress aria-label="Cards drafted" value={pickCount} max={CORE_DECK_SIZE} />
+          {!overview && <header className="recruitment-bar">
             <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
+            <div className="draft-readout">
+              <p className="draft-stage">{draft.rules !== "foundations" ? "Draft" : foundations ? "Standard Players" : "Mixed picks"}</p>
+              <h2 ref={heading} tabIndex={-1}>{offer ? `Pick ${pickCount + 1} of ${CORE_DECK_SIZE}` : "Draft complete"}</h2>
+              <progress aria-label="Cards drafted" value={pickCount} max={CORE_DECK_SIZE} />
+            </div>
           </header>}
           <div className="draft-board" aria-busy={!!transition} inert={seriesWipe || (road && !!chosen && !held)}>
             {overview ? (

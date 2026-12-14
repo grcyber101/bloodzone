@@ -51,6 +51,8 @@ One shared card system across hand, inspection, gallery, editor and arena. Full 
 
 ## Approved navigation and terminology
 
+For future screens, place **Menu or Back at the top left**, **contextual secondary controls at the top right** and **primary activity-specific actions at the bottom**. Use the studio Menu button as the shared reference for size, placement and touch target. Direct interactions such as tapping a recruitment card stay on the card itself.
+
 The four primary destinations, in order, are **Draft New Team** (or **Continue Draft**), **My Teams**, **My Collection** and **Card Packs**. Keep How to Play and Settings accessible. My Teams unlocks on registration. Preserve access to pending results and save recovery.
 
 **Qualifying** covers both the ten-card draft and the matches that follow. Keep the Qualifying name accessible throughout. In recruitment the pick category and counter replace the visible masthead. Restore the visible heading on Road to Prime Time. Ten wins before three defeats earn **Qualified!** and permanent ownership of the ten cards. Draws are neutral. Continue Draft resumes unfinished progress, including registration.
