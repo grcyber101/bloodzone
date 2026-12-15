@@ -125,7 +125,7 @@ export function arenaArt(width: number, height: number, arena: ArenaGeometry, fl
   const h = height * arena.tile;
   const outline = boardQuad(arena, {x: 0, y: 0}, 0, width, height);
   g.poly(outline).fill(0x565866);
-  const surface = new Sprite({ texture: floor, tint: 0xc4ccd0 });
+  const surface = new Sprite({ texture: floor, tint: 0xf4f5fa });
   surface.position.set(arena.x, arena.y);
   surface.setSize(w, h);
   const mask = new Graphics().poly(outline).fill(0xffffff);
@@ -148,6 +148,10 @@ export function arenaArt(width: number, height: number, arena: ArenaGeometry, fl
     }
   }
   seams.poly(outline).stroke({ color: 0x06050b, width: 1.4 });
+  // Inset contact shadow below the raised parapets.
+  for (const [a,b] of [[outline[0],outline[3]], [outline[1],outline[2]]]) {
+    seams.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({color: 0x090713, alpha: .38, width: 6});
+  }
   layer.addChild(reflections, seams);
   return { layer, reflections };
 }

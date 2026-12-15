@@ -210,10 +210,10 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
 
   const sportsFont = "BloodzoneDisplay, Impact, sans-serif";
   function teamDisplay() {
-    const housing = new Sprite(venue.bezel);
-    const gauge = new Sprite(venue.meter);
+    const housing = new Graphics();
+    const gauge = new Graphics();
     const count = label("", 20, color.white, "900");
-    const resource = label("ACTIONS", 12);
+    const resource = label("ACTIONS", 13);
     const team = label("", 18, color.white, "400");
     const status = label("", 17, color.white, "900");
     for (const text of [count, resource, team, status]) {
@@ -228,11 +228,13 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   }
   function placeTeam(display: ReturnType<typeof teamDisplay>, bounds: Bounds, extras = 0) {
     const upper = display === topTeam;
-    display.housing.position.set(0, bounds.y + (upper ? -2 : 3));
-    display.housing.setSize(sceneWidth, bounds.height - (upper ? 1 : 2));
+    const barY = bounds.y + (upper ? -2 : 3);
+    const h = bounds.height - 1;
+    display.housing.clear().rect(0, barY, sceneWidth, h).fill(0x0b0b14)
+      .poly([0, barY, 100, barY, 90, barY+h, 0, barY+h]).fill(0x24212b);
     display.gauge.visible = !extras;
-    display.gauge.position.set(96, bounds.y + (upper ? 5 : 9));
-    display.gauge.setSize(87, upper ? 25 : 32);
+    display.gauge.clear().poly([103,barY+5,184,barY+5,176,barY+h-5,95,barY+h-5])
+      .fill({color:0xffffff, alpha:.16});
     const { x, y, height } = bounds;
     const midY = y + height / 2 + (upper ? -2 : 1);
     const editing = extras > 0;
@@ -291,8 +293,8 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   result.position.set(210, 352);
   broadcast.addChild(result);
 
-  const controlNodes = Array.from({ length: 3 }, (_, index) => {
-    const graphics = new Sprite(index === 0 ? venue.lever : venue.meter);
+  const controlNodes = Array.from({ length: 3 }, () => {
+    const graphics = new Graphics();
     const text = label("", 14);
     text.style.fontFamily = sportsFont;
     text.style.fontStyle = "italic";
@@ -731,9 +733,8 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       node.visible = true;
       const { x, y, width, height, action } = area;
       const turn = index === 0;
-      graphics.position.set(x, y + 6);
-      graphics.setSize(width, height - 9);
-      graphics.tint = action.disabled ? 0x544956 : turn && !action.emphasis ? 0xffe8ba : 0xffffff;
+      plate(graphics.clear(), x, y + 6, width, height - 9, 7)
+        .fill(action.disabled ? 0x393642 : turn ? 0xffc900 : 0x373346);
       text.text = action.label.toUpperCase();
       text.style.fontSize = turn ? 19 : 16;
       text.style.letterSpacing = turn ? 0.55 : 0.35;

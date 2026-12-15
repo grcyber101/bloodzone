@@ -1,15 +1,14 @@
 # Live Arena — CA.7E.1R
 
-*Neon Bloodzone Arena Showdown* sets the ambition for the arena. The owner found the layout and depth at `14f0dad` promising but declined the art. The Artistic Renaissance pass awaits owner review.
+The owner declined the Artistic Renaissance implementation at `ba541d6`. The composition-first revision awaits owner review.
 
-## One continuous venue
+## Design the whole venue first
 
-The Main Menu sets the scale of the foreground silhouettes, the hard black shadows and the turquoise planet. Recruitment supplies the language of worn machinery, warm practical lighting and equipment that frames the hand. The arena brings these together under open sky.
+Start with a single environmental painting free of interface elements. Judge its silhouettes, negative space, light and sightlines before deriving any runtime layers. This [development master](references/ca7/bowl.webp) uses an eclipsed sun behind a starport, tiers of spectators above red arches, a broad cool court and a foreground ledge in shadow. It stays outside the build.
 
-- Frame the official wordmark and live scores in the same worn metal as the stands. Keep the terraces continuous across the full width, with the spectators at crowd scale. Raise the opponent fan to show the printed card backs above the strip. The crowd and the opponent's face-down cards occupy separate layers. Omit the earlier portrait screen.
-- Carry the orange enamel from the terraces down the sloping hydraulic rails to the wings of the recessed hand bay. The illustrated team strips bridge the ends. Keep hands and controls unobstructed even when the short layout crops the stands.
-- Keep the brightest scrapes and printed colour at the edges of the floor. Leave a quieter centre for movement, targeting, statuses and Cover or Inspire fields. Use Cyan and Magenta for team information and reflected end lights.
-- Keep scores, Actions, availability, turn state and contextual controls live. The shock-yellow lever shows the current action and darkens when disabled. Place the shared Menu button at top left and LIVE at top right. Preserve the independent card pipeline, gestures and accessible alternatives.
+Use the painting as a common visual reference for separately generated assets. The production panorama compresses the terraces to protect space for the fan. The chipped crimson walls follow the projected board edges. Cold left and warm right reflections carry the floodlights onto the court. The hand rests on a darker continuation of the same material. Reserve strong team colours for live information and the yellow accent for the primary action.
+
+Compare the assembled game with the Main Menu at actual portrait sizes. Keep the Menu silhouette, expressive lettering and large areas of ink. Leave the court and card bay quiet. Check real hands, controls, forecasts and motion before seeking approval.
 
 ## Layout and lifecycle
 

@@ -1,29 +1,22 @@
 # Arena atmosphere
 
-## CA.7E.1R — Artistic Renaissance
+## CA.7E.1R — Composition First
 
-The owner approved *Neon Bloodzone Arena Showdown* as a reference and requested an artistic revision of `14f0dad`. [Live Arena](../design/LIVE_ARENA.md) records the design and outstanding approval. The reference stays outside the build.
+[Design and environmental master](../design/LIVE_ARENA.md). This revision replaces the venue at `ba541d6` and awaits owner review.
 
-### Venue assets
+The [venue loader](../src/ui/pixi/arenaEnvironment.ts) prepares four Pixi textures (about 366 KiB). The master painting informed three new independent WebPs under `public/assets/ca7/arena/`:
 
-The [arena directory](../public/assets/ca7/arena/) supplies eight independent new WebPs and the existing cover block, about 949 KiB in total. The preparation gate awaits these alongside the cards. Pixi Assets caches the venue paintings. Both the live header and Pixi use the strut and meter images, prepared through the shared image loader. Resizing rebuilds projected artwork while retaining the glow map and floor gradients until scene teardown. Existing motion, tab visibility and orientation controls still govern the ticker.
+- `eclipse.webp` places the crowd under a starport skyline. Floodlight glow follows the responsive crop.
+- `parapet.webp` follows the projected edges with a shadow at the floor joint.
+- `court.webp` supplies the quiet floor and a shadowed continuation beneath the hand.
 
-| File | Role |
-| --- | --- |
-| `rings.webp` | Open grandstand, ringed planet, crowd tiers and floodlight towers. Replaces the old crowd and portrait screen. |
-| `scar.webp` | Inked gouges and distressed paint under live rivets, seams and team reflections |
-| `strut.webp`, `exhaust.webp` | Upper hydraulic armour and lower cage lamps tracing the sides of the projected board |
-| `pit.webp` | Recessed enamel hand bay with wing motifs and a near-edge pipe |
-| `bezel.webp`, `meter.webp`, `lever.webp` | Illustrated housings behind dynamic team strips, counters and controls |
-| `block.webp` | Existing transparent cover block above a contact shadow |
-
-Short phones crop the terraces around the raised opponent fan. Camera flashes come from the middle tiers. The broadcast preview drives the towers. Warm rail light sits along the painted machinery while Cyan and Magenta mark the deployment ends.
+The existing `block.webp` retains its contact shadow. Grid, overlays, light washes, camera flashes, both hands, scoreboard and action controls are live. Scene-owned lights survive resizing and release at teardown. Reduced motion keeps steady light. Short layouts crop the eclipse and lower arches.
 
 ### Projection and validation
 
 [Layout](../src/ui/pixi/layout.ts) keeps row heights constant. Horizontal distances from the centre scale linearly from 84.5% at the far edge to 96% nearest the Coach. Touch and drag invert that scale at the pointer's height. Ground polygons, centres, card scale and playback use the same geometry, including saved 8×12 matches. Cards remain upright for readability. The desktop composition is centred.
 
-Chromium checks covered 360×800, 390×844, 430×932, 320×568 and 1440×900. Touch checks included hold inspection, drag deployment, movement and attack confirmation, rotation during playback and reloading a Qualifying setup with a Bunker and Runner. A temporary browser fixture exercised overlapping statuses and aura fields. Automated checks include seam hit tests across all presets. Short screens crop more of the terraces. Physical-device performance and owner visual approval remain open. CA.7E.2R covers detailed Player, terrain and tactical treatment.
+Chromium checks covered 360×800, 390×844, 430×932, 320×568 and 1440×900. Touch checks included hold inspection, drag deployment, movement, attack confirmation and combat playback. Automated checks include seam hit tests across all presets. Short screens crop more of the terraces. Physical-device performance and owner visual approval remain open. CA.7E.2R covers detailed Player, terrain and tactical treatment.
 
 ## Historical CA.7E.1 — rejected Live Arena environment
 

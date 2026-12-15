@@ -3,8 +3,7 @@ import { cameraDelay, cameraDuration, cameraMinGap, pulseEnvelope, type Atmosphe
 import { boardPoint, sceneWidth, type MatchLayout } from "./layout";
 
 const cameraPositions = [
-  [.22, .57], [.31, .63], [.43, .58],
-  [.56, .58], [.69, .66], [.75, .55],
+  [.055, .74], [.13, .83], [.21, .72], [.78, .72], [.87, .81], [.95, .73],
 ];
 const cyan = 0x37e4ed;
 const magenta = 0xff42b5;
@@ -49,7 +48,6 @@ export function arenaAtmosphere(layout: MatchLayout, texture: Texture | undefine
   const endCores = new Graphics();
   const sideCores = new Container();
   const reflections = new Container();
-  const industrial = new Container();
   const north = arena.y - 3;
   const south = arena.y + arena.height + 3;
   for (const [y, tint] of [[north, magenta], [south, cyan]]) {
@@ -63,21 +61,16 @@ export function arenaAtmosphere(layout: MatchLayout, texture: Texture | undefine
   }
   const sweeps = [glow(magenta, 24, 104), glow(cyan, 24, 104)];
   const railX = (y: number, right: boolean) => {
-    const x = boardPoint(arena, 0, (y - arena.y) / arena.tile).x - 13;
+    const x = boardPoint(arena, 0, (y - arena.y) / arena.tile).x - 5;
     return right ? sceneWidth - x : x;
   };
   for (const right of [false, true]) {
-    // Painted cage lights and the amber bulb inside the hydraulic assembly.
-    const lamp = glow(0xffae3b, 29, arena.height * .25);
-    const y = arena.y + arena.height * .715;
-    lamp.position.set(railX(y, right) + (right ? -3 : 3), y);
-    sideCores.addChild(lamp);
-    const bulb = glow(0xffb546, 24, 34);
-    const upper = arena.y + arena.height * .367;
-    bulb.position.set(railX(upper, right), upper);
-    industrial.addChild(bulb);
+    const wash = glow(right ? 0xffac58 : 0x64ecff, 32, arena.height * .8);
+    const y = arena.y + arena.height * .4;
+    wash.position.set(railX(y, right), y);
+    sideCores.addChild(wash);
   }
-  perimeter.addChild(housing, reflections, ...sweeps, endCores, sideCores, industrial);
+  perimeter.addChild(housing, reflections, ...sweeps, endCores, sideCores);
 
   const flash = glow(0xdaf4ff, 41, 39);
   const cameraCore = new Graphics().poly([0, -5, 1.6, -1.6, 5.8, 0, 1.6, 1.6, 0, 5, -1.6, 1.6, -5.8, 0, -1.6, -1.6])
@@ -86,7 +79,7 @@ export function arenaAtmosphere(layout: MatchLayout, texture: Texture | undefine
   camera.addChild(flash, cameraCore);
   layer.addChild(camera);
 
-  const towers = [.19, .81].map(x => {
+  const towers = [.07, .93].map(x => {
     const lamp = glow(0xffd996, 69, 51);
     layer.addChild(lamp);
     return { lamp, x };
@@ -113,13 +106,12 @@ export function arenaAtmosphere(layout: MatchLayout, texture: Texture | undefine
   let wasActive = false;
   let placeCamera = () => {};
 
-  function resize(fit: MatchLayout) {
+  function resize(fit: MatchLayout, crowd: Sprite) {
     const top = -fit.y / fit.scale;
-    const gallery = fit.opponentPlate.y + 10;
     const overhang = Math.min(fit.x / fit.scale, 26);
     for (const { lamp, x } of towers) {
-      lamp.position.set(x * sceneWidth, gallery * .07);
-      lamp.visible = gallery >= 110;
+      lamp.position.set(crowd.x + x * crowd.width, crowd.y + .35 * crowd.height);
+      lamp.visible = lamp.x > 0 && lamp.x < sceneWidth;
     }
     placeCamera = () => {
       if (cameraIndex < 0) return;
@@ -157,11 +149,10 @@ export function arenaAtmosphere(layout: MatchLayout, texture: Texture | undefine
     const railWave = active ? 0.5 + 0.5 * Math.sin(time / 805 + 1.9) : 0.45;
     const neon = preview === "neon" ? strength : 0;
     const fixture = preview === "industrial" ? strength : 0;
-    const crt = preview === "broadcast" ? strength : 0;
+    const floodlight = preview === "broadcast" ? strength : 0;
     endCores.alpha = Math.min(1, 0.67 + wave * 0.19 + combat * 0.1 + neon * 0.28);
     sideCores.alpha = Math.min(1, 0.18 + railWave * 0.27 + combat * 0.13 + fixture * 0.25);
     reflections.alpha = 0.36 + wave * 0.16 + combat * 0.16 + response * 0.12 + neon * 0.23;
-    industrial.alpha = Math.min(1, 0.36 + railWave * 0.35 + fixture * 0.42 + combat * 0.18);
     for (let i = 0; i < sweeps.length; i++) {
       const sweep = sweeps[i];
       sweep.y = arena.y + 74 + (0.5 + 0.5 * Math.sin(time / (1380 + i * 410) + i * 2.1)) * (arena.height - 145);
@@ -170,7 +161,7 @@ export function arenaAtmosphere(layout: MatchLayout, texture: Texture | undefine
     }
     for (let i = 0; i < towers.length; i++) {
       const phase = active ? Math.sin(time / (650 + i * 146) + i * 2.8) : 0;
-      towers[i].lamp.alpha = .27 + phase * .14 + crt * .36 + combat * .18;
+      towers[i].lamp.alpha = .27 + phase * .14 + floodlight * .36 + combat * .18;
     }
     return Math.min(1, 0.74 + wave * 0.16 + combat * 0.15 + response * 0.13 + (preview === "floor" ? strength * 0.34 : 0));
   }
