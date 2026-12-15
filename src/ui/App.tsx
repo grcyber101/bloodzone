@@ -19,7 +19,7 @@ import { MatchSide } from "./MatchSide";
 import { BroadcastStudio } from "./BroadcastStudio";
 import { Symbol } from "./Symbol";
 import { UnitActions } from "./UnitActions";
-import { MatchScoreboard } from "./pixi/MatchScoreboard";
+import { MatchScoreboard, type HeaderIdentity } from "./pixi/MatchScoreboard";
 import { PixiMatch } from "./pixi/PixiMatch";
 import { abilityForecast, attackForecast, canConfirm, cancelVibration, knockoutVictimIds, nextReadyFighter, playbackFrame, temporaryStatusDetails, vibrate } from "./pixi/matchFeedback";
 import { fighterReadout } from "./pixi/fighterReadout";
@@ -62,6 +62,8 @@ function beginPlayback(
 }
 
 export type ManagedArenaContext = {
+  home?: HeaderIdentity;
+  competition: string;
   playtest?: boolean;
   matchId: string;
   initial: Battle;
@@ -621,24 +623,25 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
       onPointerCancel={(event) => finishCardPress(event, false)}
       onLostPointerCapture={(event) => finishCardPress(event, false)}>
       <header className={rallyFocus ? "match-header rally-focus-header" : "match-header"}>
-        {pixi && <span className="live-bug"><i aria-hidden="true" /> LIVE</span>}
         {pixi ? <MatchScoreboard cyan={cyanCount} magenta={magentaCount} phase={battle.phase} winner={battle.winner}
+          competition={managed?.competition ?? (manual ? "Hot Seat" : "Match Lab")}
+          home={managed?.home} away={manual ? undefined : { coach: "AI Coach" }}
           openingHandover={pendingHandover?.opening}
           knockoutTeams={event?.kind === "knockout" ? event.knockouts?.map(({ player }) => player) : undefined} /> : <div className="brand">
           <h1 className="wordmark">BLOODZONE</h1>
           <p className="brand-tagline">PRIME TIME. NO MERCY.</p>
         </div>}
-        <div className="header-tools">
-          {!pixi && <span className="live-bug"><i aria-hidden="true" /> LIVE</span>}
-          <button className={pixi ? "arena-menu" : "menu-toggle"} aria-label="Game menu" aria-haspopup="dialog"
-            onClick={() => { if (pixi) setCardDrag(null); setOverlay("menu"); }}>
-            {pixi ? "Menu" : <svg viewBox="0 0 24 24" aria-hidden="true">
+        {!pixi && <div className="header-tools">
+          <span className="live-bug"><i aria-hidden="true" /> LIVE</span>
+          <button className="menu-toggle" aria-label="Game menu" aria-haspopup="dialog"
+            onClick={() => setOverlay("menu")}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>}
+            </svg>
           </button>
-        </div>
+        </div>}
       </header>
-      {pixi ? <PixiMatch key={`${shown.width}×${shown.height}`} development={!managed}
+      {pixi ? <PixiMatch onMenu={() => { setCardDrag(null); setOverlay("menu"); }} key={`${shown.width}×${shown.height}`} development={!managed}
         onExit={managed?.onExit} qualifying={managed?.resultLabel === "Qualifying Result"} match={{
         tiles, width: shown.width, height: shown.height, phase: shown.phase, viewer, activeTeam: shown.activeTeam,
         ownActions: ownResources.actions, opposingActions: opponentResources.actions,

@@ -1,3 +1,6 @@
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
+import { TEAM_COLOURS, type TeamIdentity } from "../../engine/professionalTeam";
+import { TeamEmblem } from "../teams/FranchiseIdentity";
 import { brandLogo } from "../brand";
 import "./liveArenaHud.css";
 import type { Battle, MatchWinner, Player } from "../../engine/types";
@@ -12,46 +15,95 @@ function ScoreSparks() {
   );
 }
 
-function ScoreTeam({ team, count, warnLastFighter, winner, knockout }: {
-  team: Player;
-  knockout?: boolean;
+export type HeaderIdentity = Partial<TeamIdentity> & { coach?: string; abbreviation?: string };
+export type HeaderSide = HeaderIdentity & {
   count: number;
-  warnLastFighter: boolean;
-  winner: MatchWinner | null;
-}) {
-  const cyan = team === "blue";
-  const state = count === 0 && winner === "draw" ? "draw"
-    : count === 0 && winner && winner !== team ? "eliminated"
-    : warnLastFighter && count === 1 ? "danger" : "normal";
-  const name = <span className="score-team-name">{cyan ? "Cyan" : "Magenta"}</span>;
+  state?: "normal" | "danger" | "eliminated" | "draw";
+  knockout?: boolean;
+};
+
+const art = import.meta.env.BASE_URL + "assets/ca7/arena/";
+const title = (side: HeaderIdentity, fallback: string) => side.name?.trim() || side.abbreviation || fallback;
+
+// Measure the rendered typeface again after font loading and container changes.
+function Lettering({ value, single = false }: { value: string; single?: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const box = ref.current!;
+    const text = box.firstElementChild as HTMLElement;
+    function fit() {
+      if (!box.clientWidth) return;
+      const { clientWidth: width, clientHeight: height } = box;
+      const chars = Array.from(value);
+      text.style.transform = "";
+      text.textContent = value;
+      text.style.fontSize = Math.min(single ? 13 : 23, height) + "px";
+      if (!single && text.offsetWidth > width * 1.5) {
+        const mid = Math.ceil(chars.length / 2);
+        const gap = chars.reduce((best, c, i) => c === " " && Math.abs(mid - i) < Math.abs(mid - best) ? i : best, 0);
+        const split = gap && Math.abs(mid - gap) <= chars.length / 4 ? gap : mid;
+        text.textContent = chars.slice(0, split).join("") + "\n" + chars.slice(split).join("").trimStart();
+        text.style.fontSize = Math.floor(height / 2) + "px";
+      }
+      const scale = Math.min(1, width / text.offsetWidth);
+      text.style.transform = "scaleX(" + scale + ")";
+    }
+    const observer = new ResizeObserver(fit);
+    observer.observe(box);
+    document.fonts.addEventListener("loadingdone", fit);
+    fit();
+    return () => { observer.disconnect(); document.fonts.removeEventListener("loadingdone", fit); };
+  }, [value, single]);
+  return <span ref={ref} className={single ? "match-caption" : "match-name"} title={value}><span>{value}</span></span>;
+}
+
+function ScoreTeam({ side, left }: { side: HeaderSide; left: boolean }) {
+  const name = title(side, left ? "Cyan" : "Magenta");
+  const colour = side.primary ? TEAM_COLOURS[side.primary].hex : left ? "#36e9ff" : "#ff418c";
+  const accent = side.secondary ? TEAM_COLOURS[side.secondary].hex : "#fff1d0";
   return (
-    <span className={`score-team ${team}`} data-led-state={state} aria-hidden="true">
-      {cyan && name}
-      <span key={count} className="score-window" data-knockout={knockout || undefined}>
-        <span className="score-digits"><span className="led-on">{count}</span></span>
-        {state === "eliminated" && <ScoreSparks />}
+    <span className={`score-team ${left ? "blue" : "red"}`} data-led-state={side.state ?? "normal"}
+      aria-hidden="true" style={{ "--team": colour, "--trim": accent } as CSSProperties}>
+      <span className="match-club">
+        {side.emblemId ? <span className="match-insignia"><TeamEmblem emblemId={side.emblemId} /></span>
+          : <span className="match-guest" style={{ backgroundImage: `url(${art}${left ? "racer" : "beast"}.webp)` }} />}
+        <Lettering value={name} />
+        {side.coach && <Lettering single value={side.coach} />}
       </span>
-      {!cyan && name}
+      <span key={side.count} className="score-window" data-knockout={side.knockout || undefined}>
+        <span className="score-digits"><span className="led-on">{side.count}</span></span>
+        {side.state === "eliminated" && <ScoreSparks />}
+      </span>
     </span>
   );
 }
 
-export function MatchScoreboard({ cyan, magenta, phase, winner, openingHandover, knockoutTeams }: {
-  cyan: number;
-  magenta: number;
-  phase: Battle["phase"];
-  winner: MatchWinner | null;
-  openingHandover?: boolean;
-  knockoutTeams?: readonly Player[];
+// Also accepts unsaved registration data. No match or storage access.
+export function MatchHeader({ left, right, competition }: { left: HeaderSide; right: HeaderSide; competition: string }) {
+  const names = [title(left, "Cyan"), title(right, "Magenta")];
+  const coaches = [left, right].map((side, i) => side.coach && names[i] + " coached by " + side.coach).filter(Boolean);
+  return <h1 className="match-scoreboard" aria-label={`Fighters on the board. ${names[0]} ${left.count}, ${names[1]} ${right.count}. ${competition}. ${coaches.join(". ")}`}>
+    <ScoreTeam side={left} left />
+    <span className="score-divider" aria-hidden="true">
+      <img src={brandLogo} alt="" />
+      <img src={art + "duel.webp"} alt="" />
+      <Lettering single value={competition} />
+    </span>
+    <ScoreTeam side={right} left={false} />
+  </h1>;
+}
+
+export function MatchScoreboard({ cyan, magenta, phase, winner, openingHandover, knockoutTeams,
+  home, away, competition = "Match Lab" }: {
+  cyan: number; magenta: number; phase: Battle["phase"]; winner: MatchWinner | null;
+  openingHandover?: boolean; knockoutTeams?: readonly Player[];
+  home?: HeaderIdentity; away?: HeaderIdentity; competition?: string;
 }) {
-  const warnLastFighter = phase === "combat" && !winner && !openingHandover;
-  return (
-    <h1 className="match-scoreboard" aria-label={`Fighters on the board. Cyan ${cyan}, Magenta ${magenta}.`}>
-      <ScoreTeam team="blue" count={cyan} warnLastFighter={warnLastFighter} winner={winner} knockout={knockoutTeams?.includes("blue")} />
-      <span className="score-divider" aria-hidden="true">
-        <img src={brandLogo} alt="" />
-      </span>
-      <ScoreTeam team="red" count={magenta} warnLastFighter={warnLastFighter} winner={winner} knockout={knockoutTeams?.includes("red")} />
-    </h1>
-  );
+  function side(team: Player, count: number, identity?: HeaderIdentity): HeaderSide {
+    const state = count === 0 && winner === "draw" ? "draw"
+      : count === 0 && winner && winner !== team ? "eliminated"
+      : phase === "combat" && !openingHandover && count === 1 ? "danger" : "normal";
+    return { ...identity, count, state, knockout: knockoutTeams?.includes(team) };
+  }
+  return <MatchHeader left={side("blue", cyan, home)} right={side("red", magenta, away)} competition={competition} />;
 }

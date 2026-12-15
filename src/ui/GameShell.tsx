@@ -90,6 +90,7 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
 
   function enterExhibition(match: ExhibitionMatch) {
     setFixture({ preview: false, arena: {
+      home: teams.find(team => team.id === match.teamId), competition: "Pro Match",
       matchId: match.id, initial: match.battle, profile: match.opponent.profile, playtest,
       checkpoint: (previous, next) => exhibition.checkpoint(match.id, previous, next),
       onExit: returnToMenu, resultLabel: "Match Result", onResult: () => setFixture(undefined),
@@ -141,6 +142,7 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
           if (!match) return;
           const { arena, profile, resumed } = match;
           setFixture((current) => current ?? { preview: !resumed, arena: {
+            competition: "Qualifying #" + ((series?.history.length ?? 0) + 1),
             matchId: arena.matchId, initial: arena.battle, profile, playtest,
             checkpoint: (previous, next) => draft.commitBattle(arena, previous, next),
             onExit: returnToMenu, resultLabel: "Qualifying Result",

@@ -2,6 +2,14 @@
 
 The owner declined the Artistic Renaissance implementation at `ba541d6`. The composition-first revision awaits owner review.
 
+## Match Header
+
+Environment iteration is paused. Keep the eclipse stadium available. The header alone carries the rivalry. Centre the official wordmark over live scores facing across a hand-lettered VS flash, place a concise competition caption below and give each side an emblem, name and optional Coach line. The Pixi arena moves Menu to the left end of the Coach dock and drops LIVE.
+
+[MatchHeader](../src/ui/pixi/MatchScoreboard.tsx) takes left and right identity data, counts, optional score effects and a competition label. The MatchScoreboard adapter derives warnings and elimination from playback. A future live registration preview must pass the evolving registration identity directly into MatchHeader, without creating a match or saving a team. Keep scores and emblems fixed while measuring names for up to two lines and Coach labels for one. Preserve full text and the existing 24-character save limit.
+
+Registered teams use their stored colours and emblem. Missing names fall back to a supplied abbreviation or the arena side. The tinted racer and beast represent unnamed sides only. AI Coach identifies a role. No personal Coach names are currently stored. Qualifying numbers include prior draws. The four new illustrations under `public/assets/ca7/arena/` are cosmos, duel, racer and beast.
+
 ## Design the whole venue first
 
 Start with a single environmental painting free of interface elements. Judge its silhouettes, negative space, light and sightlines before deriving any runtime layers. This [development master](references/ca7/bowl.webp) uses an eclipsed sun behind a starport, tiers of spectators above red arches, a broad cool court and a foreground ledge in shadow. It stays outside the build.

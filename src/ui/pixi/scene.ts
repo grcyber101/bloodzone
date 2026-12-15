@@ -1,3 +1,4 @@
+import { loadImage } from "../assetPool";
 import { observeVisibility, scenePaused } from "../sceneVisibility";
 import { Application, Container, Graphics, Sprite } from "pixi.js";
 import { auraArea, auraSources } from "../../engine/auras";
@@ -75,7 +76,9 @@ function updateCompactCard(fighter: ReturnType<typeof compactCard>, unit: Unit, 
 }
 
 export function prepareArena() {
-  return Promise.all([loadCardTextures(), loadVenue()]);
+  const header = ["cosmos", "duel", "racer", "beast"].map(name =>
+    loadImage(`${import.meta.env.BASE_URL}assets/ca7/arena/${name}.webp`));
+  return Promise.all([loadCardTextures(), loadVenue(), ...header] as const);
 }
 
 export async function createMatchScene(host: HTMLElement, development: boolean, cols: number, rows: number, signal: AbortSignal) {
@@ -159,6 +162,9 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     canvas.dataset.boardHeightCss = String(arena.height * fit.scale);
     canvas.dataset.boardLeftCss = String(fit.x + near.x * fit.scale);
     canvas.dataset.boardTopCss = String(fit.y + arena.y * fit.scale);
+    host.style.setProperty("--menu-y", (fit.y + (fit.ownPlate.y + fit.ownPlate.height / 2) * fit.scale) + "px");
+    host.style.setProperty("--menu-x", (fit.x + 45 * fit.scale) + "px");
+    host.style.setProperty("--menu-width", Math.max(44, 72 * fit.scale) + "px");
     placeTeam(topTeam, fit.opponentPlate);
     placeTeam(bottomTeam, fit.ownPlate);
     result.position.set(sceneWidth / 2, arena.y + arena.height / 2);
@@ -238,10 +244,11 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     const { x, y, height } = bounds;
     const midY = y + height / 2 + (upper ? -2 : 1);
     const editing = extras > 0;
-    const offset = extras === 1 ? 80 : 0;
+    // Reserve the left dock slot for Menu, including two-control edit states.
+    const offset = extras === 1 ? 80 : 60;
     display.count.position.set(editing ? x + 89 + offset : 159, midY + (editing ? 8 : 0));
     display.resource.position.set(editing ? x + 49 + offset : 124, midY + (editing ? 8 : 0));
-    display.team.visible = extras < 2;
+    display.team.visible = upper;
     display.team.position.set(60, midY - 1.5);
     display.status.position.set(x + (editing ? 61 + offset : upper ? 275 : 238), midY - (editing ? 9 : 0));
   }
@@ -510,7 +517,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       : mine ? match.activationTag ?? "YOUR TURN" : "STANDING BY"));
     for (const display of [topTeam, bottomTeam]) {
       display.status.scale.x = 1;
-      const space = display === topTeam ? 151 : editing ? 92 : 105;
+      const space = display === topTeam ? 151 : editing ? 85 : 105;
       if (display.status.width > space) display.status.width = space;
     }
     availabilityMarks.clear();
@@ -714,7 +721,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     const { turnArea, promptRow } = layout;
     controlHits.length = 0;
     controlHits.push({ ...turnArea, action: match.turnControl });
-    const slot = Math.min(94, (turnArea.x - promptRow.x) / Math.max(1, match.controls.length));
+    const slot = Math.min(94, (turnArea.x - Math.max(170, promptRow.x)) / Math.max(1, match.controls.length));
     match.controls.forEach((action, i) => {
       controlHits.push({ x: turnArea.x - slot * (i + 1), y: promptRow.y, width: slot - 3, height: promptRow.height, action });
     });

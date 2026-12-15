@@ -80,6 +80,7 @@ The owner formally accepted Foundations First and the Elite qualification reward
 - Qualifying (draft): skippable studio welcome, then industrial backstage, four offers in 2×2, ten-pick progress, shared fanned inspectable hand, direct selection, selected card animates into hand. No permanent presenter heads, nameplates or redundant Draft button.
 - Qualifying (matches): arena exterior, Road to Prime Time, ten victory and three defeat indicators, shared inspectable fanned hand, Next Match and secondary Disband. Preserve existing qualification logic.
 - Live Arena follows the owner-approved *Neon Bloodzone Arena Showdown* concept. Keep the 7×7 tactical board centred, with horizontal rows and shallow, symmetrical frontal perspective. The broadcast scoreboard, open-air spectator tiers, face-down fan, opponent strip, playing surface, Coach's action bar and clear hand bay form one venue. Preserve legible attributes, gestures and saved 8×12 geometry. Use sweeping tiers of small alien spectators, open sky, monumental architecture and a quiet hand bay. Keep the centre of the stands free of portrait screens. Establish the complete empty venue in a painting first. Derive production layers from its scale, lighting and material language. Runtime layers and live data remain independent.
+- [Match Header](LIVE_ARENA.md) celebrates rival identities with bone lettering, team-tinted inks, a cosmic print, central logo, live scores and illustrated VS burst. Reserve the header for match information. The arena places Menu beside the Coach's Actions as a navigation exception. Reuse this component for future live registration previews, including unsaved name, colours and emblem.
 - Results: stay in live arena, animate final scoreboard, hand-inked Victory/Defeat (and existing Draw outcome), crowd, lighting, sound, relevant progression and continue. Brief/skippable. No character montage.
 - Qualification: animated trophy, Qualified!, pyrotechnics and musical sting, then existing team registration with live name/colour/emblem preview.
 - My Teams: team selector, identity banner, qualifying record, Play Match, active roster 2×5 shared cards, Edit Team and existing navigation.
@@ -123,7 +124,7 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7D.1 | Character Performance System and Welcome to Qualifying | Formally accepted by the owner, 5/5 final playtest checks passed |
 | CA.7D.2 | Asset streaming and scene readiness | Formally accepted by the owner, 8/8 playtest checks passed |
 | CA.7E.1 | [Arena Environment](../docs/ARENA_ATMOSPHERE.md) | Owner rejected the visual implementation at `bc2b622` |
-| CA.7E.1R | [Live Arena — Composition First](LIVE_ARENA.md) | Concept approved. Art at `ba541d6` declined. Revised art awaiting owner review |
+| CA.7E.1R | [Live Arena — Composition First](LIVE_ARENA.md) | Concept approved. Art at `ba541d6` declined. Environment on hold. Match Header pending owner review |
 | CA.7E.2R | Player, terrain and tactical visual refinement | Planned |
 | CA.7E.3 | Combat Spectacle | Planned |
 | CA.7E.4 | Living Arena | Planned |

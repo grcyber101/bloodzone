@@ -19,8 +19,8 @@ type Press = {
 };
 const inspectionDelay = 175;
 
-export function PixiMatch({ match, development, onExit, qualifying }: {
-  match: SceneMatch; development: boolean; onExit?: () => void; qualifying?: boolean;
+export function PixiMatch({ match, development, onExit, onMenu, qualifying }: {
+  match: SceneMatch; development: boolean; onExit?: () => void; onMenu: () => void; qualifying?: boolean;
 }) {
   const host = useRef<HTMLElement>(null);
   const scene = useRef<Scene | null>(null);
@@ -262,6 +262,7 @@ export function PixiMatch({ match, development, onExit, qualifying }: {
         onFallback={renderer === "failed" ? match.onFallback : undefined}
         retry={renderer === "failed" ? () => { setRenderer("loading"); setAttempt(n => n + 1); } : undefined} />}
       {renderer === "ready" && <>
+        <button className="arena-menu" aria-label="Game menu" aria-haspopup="dialog" onClick={() => { abortPress(); onMenu(); }}>Menu</button>
         {development && import.meta.env.DEV && new URLSearchParams(window.location.search).get("combat") === "preview" &&
           <CombatPreview play={(frames, reduced) => scene.current?.previewCombat(frames, match.previewCombatAudio, reduced)}
             sound={match.previewSound} audioStatus={match.audioStatus} />}

@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { Battle, MatchWinner } from "../../engine/types";
-import { MatchScoreboard } from "./MatchScoreboard";
+import { MatchHeader, MatchScoreboard } from "./MatchScoreboard";
 
 function render(cyan: number, magenta: number, phase: Battle["phase"], winner: MatchWinner | null = null) {
   return renderToStaticMarkup(<MatchScoreboard cyan={cyan} magenta={magenta} phase={phase} winner={winner} />);
@@ -56,4 +56,25 @@ it("marks only the affected scoreboard window on a knockout playback frame", () 
   expect(markup.indexOf('data-knockout="true"')).toBeGreaterThan(markup.indexOf('class="score-team red"'));
   expect(markup).toContain("Fighters on the board. Cyan 2, Magenta 1.");
   expect(render(2, 1, "combat")).not.toContain("data-knockout");
+});
+
+describe("reusable match header", () => {
+  it("takes editable identities, colours and scores without a battle", () => {
+    const name = "W".repeat(24);
+    const markup = renderToStaticMarkup(<MatchHeader competition="Qualifying #11"
+      left={{ name, count: 10, coach: "Captain Sunshine", primary: "jade", secondary: "brass", emblemId: "hammer" }}
+      right={{ name: "Iron Vipers", count: 2, coach: "Jupiter", emblemId: "crown" }} />);
+    for (const value of [name, "Captain Sunshine", "Iron Vipers", "Jupiter", "Qualifying #11", "#72d3a0", "#efbe60", ">10<"])
+      expect(markup).toContain(value);
+    expect(markup).not.toMatch(/racer.webp|beast.webp|LIVE|<button/);
+  });
+
+  it("keeps unnamed sides transient and accepts an abbreviation when supplied", () => {
+    const markup = renderToStaticMarkup(<MatchHeader competition="Pro Match"
+      left={{ count: 3, abbreviation: "OCT" }} right={{ count: 1 }} />);
+    expect(markup).toContain("OCT 3, Magenta 1.");
+    expect(markup).toContain("racer.webp");
+    expect(markup).toContain("beast.webp");
+    expect(markup).not.toContain("coached by");
+  });
 });
