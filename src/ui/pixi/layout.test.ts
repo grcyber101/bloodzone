@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arenaTile, boardTileCentre, attackBadgePosition, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
+import { boardPoint, arenaTile, boardTileCentre, attackBadgePosition, cardContains, cardFace, cardGestureDirection, cardPreviewPlacement, cardPreviewSize, fitScene, handPlacement, opponentCardPlacement,
   dockHitArea, fighterCardPlacement, fighterPreviewPlacement, isTap, liftedCardY, sameCanvasBounds, scenePoint, sceneWidth, skimCardIndex } from "./layout";
 import { arenaPresets } from "../../engine/arenaPresets";
 
@@ -58,7 +58,7 @@ describe("Pixi match coordinates", () => {
   it("excludes the frame and selects the tile on the inside of a shared edge", () => {
     expect(arenaTile({ x: arena.x - 0.01, y: arena.y }, arena, 8, 12)).toBeUndefined();
     expect(arenaTile({ x: arena.x, y: arena.y + 12 * arena.tile }, arena, 8, 12)).toBeUndefined();
-    expect(arenaTile({ x: arena.x + arena.tile, y: arena.y }, arena, 8, 12)).toEqual({ x: 1, y: 0 });
+    expect(arenaTile(boardPoint(arena, 1, 0), arena, 8, 12)).toEqual({ x: 1, y: 0 });
   });
 
   it.each(Object.values(arenaPresets))("fits and hit-tests $width × $height", ({ width: cols, height: rows }) => {
@@ -81,6 +81,23 @@ describe("Pixi match coordinates", () => {
     const standard = fitScene(width, height, 8, 12);
     expect(standard.scale).toBe(fit.scale);
     expect(standard.dockRail.y).toBeGreaterThan(fit.dockRail.y);
+  });
+
+  it.each(Object.values(arenaPresets))("projects symmetric rails and both sides of every internal seam on $width × $height", ({width, height}) => {
+    const grid = fitScene(390, 790, width, height).arena;
+    expect(boardPoint(grid, 0, 0).x).toBeGreaterThan(boardPoint(grid, 0, height).x);
+    for (let y = 0; y < height; y++) {
+      const row = y + .8;
+      const left = boardPoint(grid, 0, row), right = boardPoint(grid, width, row);
+      expect(left.x + right.x).toBeCloseTo(sceneWidth);
+      expect(arenaTile({ ...left, x: left.x - .1 }, grid, width, height)).toBeUndefined();
+      expect(arenaTile(right, grid, width, height)).toBeUndefined();
+      for (let x = 1; x < width; x++) {
+        const p = boardPoint(grid, x, row);
+        expect(arenaTile(p, grid, width, height)).toEqual({x, y});
+        expect(arenaTile({...p, x: p.x - .1}, grid, width, height)).toEqual({x: x - 1, y});
+      }
+    }
   });
 
   it("exposes a separate grab point for every card in every hand size", () => {
@@ -126,10 +143,9 @@ describe("Pixi match coordinates", () => {
   });
 
   it("joins the control rail to the nameplate and aligns both buttons within it", () => {
-    expect(ownPlate.x).toBe(opponentPlate.x);
-    expect(ownPlate.width).toBe(opponentPlate.width);
+    expect(ownPlate.y).toBeGreaterThan(opponentPlate.y);
     expect(ownPlate.y).toBe(arena.y + 12 * arena.tile);
-    expect(dockRail.y).toBe(ownPlate.y + ownPlate.height);
+    expect(dockRail).toEqual(ownPlate);
     expect(turnArea.x + turnArea.width).toBeLessThan(dockRail.x + dockRail.width);
     expect(turnArea.y).toBe(promptRow.y);
     expect(turnArea.height).toBe(promptRow.height);
@@ -170,7 +186,7 @@ describe("Pixi match coordinates", () => {
     expect(fit.x + (arena.x + 8 * arena.tile) * fit.scale).toBeLessThanOrEqual(width + 0.01);
     expect(fit.y + (arena.y + 12 * arena.tile) * fit.scale).toBeLessThan(height);
     const turnHit = dockHitArea(turnArea, fit.scale, dockRail.y);
-    expect(turnHit.y).toBeGreaterThanOrEqual(ownPlate.y + ownPlate.height);
+    expect(turnHit.y).toBeGreaterThanOrEqual(ownPlate.y);
     expect(turnHit.y).toBeLessThanOrEqual(turnArea.y);
     expect(turnHit.y + turnHit.height).toBeGreaterThanOrEqual(turnArea.y + turnArea.height);
     expect(turnHit.height * fit.scale).toBeGreaterThanOrEqual(43.99);

@@ -1,8 +1,7 @@
 import type { Graphics } from "pixi.js";
 import { inBounds } from "../../engine/terrain";
 import type { Position } from "../../engine/types";
-import { obstacleArt, plate } from "./art";
-import { boardTileCentre, type ArenaGeometry } from "./layout";
+import { boardQuad, boardTileCentre, type ArenaGeometry } from "./layout";
 import type { SceneMatch, TerrainStyle } from "./model";
 
 const tints: Record<TerrainStyle, number> = {
@@ -12,21 +11,16 @@ const tints: Record<TerrainStyle, number> = {
   "movement-start-bonus": 0x8af35a,
 };
 
-export function terrainTileArt(g: Graphics, x: number, y: number, kind: TerrainStyle, tileSize: number) {
+export function terrainTileArt(g: Graphics, tile: Position, grid: ArenaGeometry, kind: Exclude<TerrainStyle, "solid">) {
   const tint = tints[kind];
-  if (kind === "solid") {
-    obstacleArt(g, x, y);
-    g.moveTo(x - 10, y + 9).lineTo(x + 10, y + 9).stroke({ color: tint, width: 1, alpha: .84 });
-    return;
-  }
-  const rim = tileSize / 2 - 1.2;
-  plate(g, x - rim, y - rim, rim * 2, rim * 2, 4)
-    .fill({ color: tint, alpha: .14 }).stroke({ color: 0x100e13, width: 2.2 });
-  plate(g, x - rim, y - rim, rim * 2, rim * 2, 4)
-    .stroke({ color: tint, width: 1, alpha: .85 });
+  const {x, y} = boardTileCentre(tile, grid);
+  const quad = boardQuad(grid, tile, 1.2);
+  const rim = (quad[1].x - quad[0].x) / 2;
+  g.poly(quad).fill({ color: tint, alpha: .14 }).stroke({ color: 0x100e13, width: 2.2 });
+  g.poly(quad).stroke({ color: tint, width: 1, alpha: .85 });
   for (const side of [-1, 1]) {
     const railX = x + side * rim;
-    const railY = y + side * rim;
+    const railY = side < 0 ? quad[0].y : quad[2].y;
     if (kind === "entry-damage") {
       for (const offset of [-10, 0, 10]) {
         g.moveTo(x + offset - 4, railY - side * 2.5).lineTo(x + offset - 1, railY + side * .25)
@@ -75,17 +69,14 @@ export function terrainFootprintArt(g: Graphics, preview: Footprint, board: Boar
   if (!visible.length) return;
   const tint = preview.valid ? 0x82ff8b : 0xff5c70;
   const dark = 0x140d18;
-  const radius = grid.tile / 2;
-  const centres = visible.map((tile) => boardTileCentre(tile, grid));
-  const right = Math.max(...centres.map((p) => p.x)) + radius - 2;
-  const bottom = Math.max(...centres.map((p) => p.y)) + radius - 2;
-  const left = origin.x - radius + 2;
-  const top = origin.y - radius + 2;
-  g.rect(left, top, right - left, bottom - top).fill({ color: tint, alpha: .17 });
-  for (const { x, y } of centres) {
-    g.rect(x - radius + 2, y - radius + 2, grid.tile - 4, grid.tile - 4)
-      .stroke({ color: dark, width: 2.5 });
-    g.rect(x - radius + 2, y - radius + 2, grid.tile - 4, grid.tile - 4)
+  const cols = Math.max(...visible.map(t => t.x)) - preview.anchor.x + 1;
+  const rows = Math.max(...visible.map(t => t.y)) - preview.anchor.y + 1;
+  const outline = boardQuad(grid, preview.anchor, 2, cols, rows);
+  const [{x:left,y:top},, {x:right,y:bottom}] = outline;
+  g.poly(outline).fill({ color: tint, alpha: .17 });
+  for (const tile of visible) {
+    const { x, y } = boardTileCentre(tile, grid);
+    g.poly(boardQuad(grid, tile, 2)).stroke({ color: dark, width: 2.5 })
       .stroke({ color: tint, width: 1, alpha: .9 });
     const anchor = x === origin.x && y === origin.y;
     if (anchor) g.poly([x, y - 10, x + 10, y, x, y + 10, x - 10, y])
@@ -96,8 +87,8 @@ export function terrainFootprintArt(g: Graphics, preview: Footprint, board: Boar
       .moveTo(x + 3.5, y - 3.5).lineTo(x - 3.5, y + 3.5);
     g.stroke({ color: tint, width: 1.8 });
   }
-  g.rect(left, top, right - left, bottom - top).stroke({ color: dark, width: 5 });
-  g.rect(left, top, right - left, bottom - top).stroke({ color: tint, width: 2.8 });
+  g.poly(outline).stroke({ color: dark, width: 5 });
+  g.poly(outline).stroke({ color: tint, width: 2.8 });
   // Flag the clipped edges without drawing over the team plates or action dock.
   if (overflow.some((tile) => tile.x >= board.width)) {
     const y = (top + bottom) / 2;

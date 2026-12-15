@@ -1,10 +1,10 @@
 import { Container, Graphics, Sprite, Texture } from "pixi.js";
 import { cameraDelay, cameraDuration, cameraMinGap, pulseEnvelope, type AtmosphereEffect } from "./atmosphereTiming";
-import { sceneWidth, type MatchLayout } from "./layout";
+import { boardPoint, sceneWidth, type MatchLayout } from "./layout";
 
 const cameraPositions = [
-  [.05, .39], [.16, .28], [.28, .31],
-  [.72, .34], [.82, .26], [.94, .43],
+  [.05, .54], [.16, .67], [.24, .56],
+  [.76, .61], [.82, .52], [.94, .66],
 ];
 const cyan = 0x37e4ed;
 const magenta = 0xff42b5;
@@ -33,7 +33,7 @@ function drawLight(housing: Graphics, core: Graphics, x: number, y: number, w: n
     .fill({ color: 0xfff2f8, alpha: 0.68 });
 }
 
-export function arenaAtmosphere(layout: MatchLayout, north: number, south: number) {
+export function arenaAtmosphere(layout: MatchLayout) {
   const { arena, dockRail } = layout;
   const layer = new Container({ eventMode: "none" });
   const perimeter = new Container({ eventMode: "none" });
@@ -52,26 +52,34 @@ export function arenaAtmosphere(layout: MatchLayout, north: number, south: numbe
   const sideCores = new Graphics();
   const reflections = new Container();
   const industrial = new Graphics();
+  const north = arena.y - 3;
+  const south = arena.y + arena.height + 3;
   for (const [y, tint] of [[north, magenta], [south, cyan]]) {
-    for (let i = 0; i < 6; i++) {
-      const segment = sceneWidth / 6;
-      drawLight(housing, endCores, i * segment + 15, y, segment - 30, 1, tint);
-    }
-    const light = glow(tint, sceneWidth, 28);
-    light.position.set(arena.x + arena.width / 2, y);
+    const edge = boardPoint(arena, 0, y === north ? 0 : arena.height / arena.tile).x;
+    const span = sceneWidth - 2 * edge;
+    for (let i = 0; i < 4; i++)
+      drawLight(housing, endCores, edge + (i + .14) * span / 4, y, span * .15, 1.7, tint);
+    const light = glow(tint, span, 32);
+    light.position.set(sceneWidth / 2, y);
     reflections.addChild(light);
   }
   const sweeps = [glow(magenta, 24, 104), glow(cyan, 24, 104)];
-  for (const [i, x] of [arena.x - 3, arena.x + arena.width + 2].entries()) {
-    for (let i = 1; i <= 4; i++) {
-      const y = arena.y + arena.height * i / 5;
-      drawLight(housing, sideCores, x, y, 1.45, 27, i === 0 ? 0xf285ae : 0x8fcbe6);
-      for (let dot = 0; dot < 3; dot++) {
-        housing.rect(x - 0.5, y + 32 + dot * 3.7, 2.6, 1.8).fill(0x381c21);
-        industrial.rect(x - 0.5, y + 32 + dot * 3.7, 2.6, 1.8).fill(dot === 0 ? 0xffcb86 : 0xfb3865);
-      }
+  const railX = (y: number, right: boolean) => {
+    const x = boardPoint(arena, 0, (y - arena.y) / arena.tile).x - 13;
+    return right ? sceneWidth - x : x;
+  };
+  for (const right of [false, true]) {
+    for (const t of [.1, .3, .5, .7, .9]) {
+      const y = arena.y + arena.height * t;
+      const x = railX(y, right);
+      const half = arena.height / 25;
+      drawLight(housing, sideCores, x - 2.4, y - half, 4.8, half * 2, t < .6 ? magenta : cyan);
+      sideCores.rect(x - 1, y - half, 2, half * 2).fill(0xfff4df);
+      const spill = glow(t < .6 ? magenta : cyan, 28, half * 3);
+      spill.position.set(x, y);
+      reflections.addChild(spill);
+      industrial.circle(x, y + half + 3, 1.4).fill(0xffcb86);
     }
-    sweeps[i].x = x + 0.7;
   }
   perimeter.addChild(housing, reflections, ...sweeps, endCores, sideCores, industrial);
 
@@ -162,12 +170,13 @@ export function arenaAtmosphere(layout: MatchLayout, north: number, south: numbe
     const fixture = preview === "industrial" ? strength : 0;
     const crt = preview === "broadcast" ? strength : 0;
     endCores.alpha = Math.min(1, 0.67 + wave * 0.19 + combat * 0.1 + neon * 0.28);
-    sideCores.alpha = Math.min(1, 0.48 + railWave * 0.28 + combat * 0.13 + fixture * 0.25);
-    reflections.alpha = 0.23 + wave * 0.19 + combat * 0.16 + response * 0.12 + neon * 0.23;
+    sideCores.alpha = Math.min(1, 0.78 + railWave * 0.18 + combat * 0.13 + fixture * 0.25);
+    reflections.alpha = 0.36 + wave * 0.16 + combat * 0.16 + response * 0.12 + neon * 0.23;
     industrial.alpha = Math.min(1, 0.36 + railWave * 0.35 + fixture * 0.42 + combat * 0.18);
     for (let i = 0; i < sweeps.length; i++) {
       const sweep = sweeps[i];
       sweep.y = arena.y + 74 + (0.5 + 0.5 * Math.sin(time / (1380 + i * 410) + i * 2.1)) * (arena.height - 145);
+      sweep.x = railX(sweep.y, i === 1);
       sweep.alpha = active ? Math.min(1, 0.22 + railWave * 0.29 + combat * 0.17 + response * 0.19 + fixture * 0.23) : 0;
     }
     for (let i = 0; i < monitors.length; i++) {

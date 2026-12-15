@@ -5,7 +5,7 @@ FC.1–FC.9 are complete. The [Stage 1 acceptance record](../docs/FRAMEWORK_ACCE
 | Stage | Status |
 | --- | --- |
 | 1. Core Framework | Complete |
-| 2. UI and Aesthetics | CA.7B.5 complete. 7×7 approved as the standard arena. CA.7C Main Menu formally accepted. Foundations First and Elite signing accepted after the owner's 7/7 playtest. CA.7D Qualifying implemented. CA.7D.1 formally accepted after the owner's 5/5 final playtest. [CA.7D.2 asset streaming](../docs/ASSET_STREAMING.md) formally accepted after the owner’s 8/8 playtest. Owner accepted recruitment at `be62158` for Stage 2. [Live Arena](../docs/ARENA_ATMOSPHERE.md) proceeds through CA.7E.1 Arena Environment (awaiting review), CA.7E.2 Arena Interface, CA.7E.3 Combat Spectacle and CA.7E.4 Living Arena |
+| 2. UI and Aesthetics | CA.7B.5 complete. 7×7 approved as the standard arena. CA.7C Main Menu formally accepted. Foundations First and Elite signing accepted after the owner's 7/7 playtest. CA.7D Qualifying implemented. CA.7D.1 formally accepted after the owner's 5/5 final playtest. [CA.7D.2 asset streaming](../docs/ASSET_STREAMING.md) formally accepted after the owner’s 8/8 playtest. Owner accepted recruitment at `be62158` for Stage 2. [Live Arena](../docs/ARENA_ATMOSPHERE.md) proceeds through CA.7E.1R Unified Arena Redesign (approved concept, awaiting implementation review after rejection of `bc2b622`), CA.7E.2R Player, terrain and tactical refinement, CA.7E.3 Combat Spectacle and CA.7E.4 Living Arena |
 | 3. Card Design and Balance | Future |
 | 4. Game Expansion | Future |
 

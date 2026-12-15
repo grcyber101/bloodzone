@@ -1,28 +1,33 @@
 .app.pixi-app {
+  max-width: min(680px, max(320px, 50dvh));
+  margin-inline: auto;
   --pixi-gutter: max(0px, env(safe-area-inset-left), env(safe-area-inset-right));
 }
+@media (orientation: portrait) and (max-width: 480px) {
+  .app.pixi-app { max-width: 100%; }
+}
 .app.pixi-app .match-header {
-  height: 55px;
-  background: repeating-linear-gradient(0deg, #06041745 0 1px, transparent 1px 3px),
-    radial-gradient(ellipse at 50% 100%, #3a1a66, transparent 67%),
-    linear-gradient(105deg, #17102f, #0a081e 36% 64%, #221034);
-  box-shadow: inset 0 1px #8f6bac, inset 0 -1px #ee64c4;
+  height: 54px;
+  grid-template-columns: minmax(44px, 13%) 1fr minmax(44px, 12%);
+  padding: 0 2px;
+  background: repeating-linear-gradient(115deg, #14151d 0 3px, #070609 3px 10px, #322a33 10px 11px, #09080e 11px 28px);
+  box-shadow: inset 0 -2px #050407;
 }
-.app.pixi-app .match-header::after {
-  height: 2px;
-  background: linear-gradient(90deg, #f32ca1, #674cbc 27%, #ffc6fc 50%, #674cbc 73%, #6bf1ff);
-}
+.app.pixi-app .match-header::after { display: none; }
 .app.pixi-app .live-bug {
   justify-self: start;
-  padding-left: 4px;
+  padding: 9px 4px;
+  border: 1px solid #846973;
+  background: linear-gradient(#0a070c, #461322);
+  clip-path: polygon(7px 0, 100% 0, 100% 70%, 85% 100%, 0 100%, 0 22%);
   gap: 4px;
-  font: italic 900 12px/1 BloodzoneDisplay, Impact, sans-serif;
+  font: italic 900 clamp(10px,3.1vw,14px)/1 BloodzoneDisplay, Impact, sans-serif;
   letter-spacing: .055em;
 }
 .app.pixi-app .match-scoreboard {
-  grid-template-columns: minmax(0, 1fr) minmax(88px, 42%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(88px, 44%) minmax(0, 1fr);
   gap: 4px;
-  width: clamp(238px, 74vw, 405px);
+  width: calc(100% - 10px);
   padding: 0;
   border: 0;
   box-shadow: none;
@@ -36,7 +41,7 @@
   place-items: center;
 }
 .score-divider img {
-  width: min(100%, 164px);
+  width: min(104%, 176px);
   height: 50px;
   object-fit: contain;
   filter: drop-shadow(0 2px 2px #0a051a);
@@ -50,20 +55,29 @@
   padding: 2px 4px;
   min-height: 42px;
   transform: skewX(-10deg);
+  clip-path: polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);
   border: 1px solid color-mix(in srgb, var(--team) 80%, white);
   background: repeating-linear-gradient(0deg, #180c3828 0 1px, transparent 1px 3px),
-    linear-gradient(165deg, color-mix(in srgb, var(--team) 35%, #19123a), #100921 58%);
+    linear-gradient(165deg, color-mix(in srgb, var(--team) 32%, #0b090f), #06070b 65%);
   box-shadow: inset 0 0 0 1px #070717, 0 0 6px color-mix(in srgb, var(--team) 42%, transparent);
 }
 .match-scoreboard .score-team-name {
   grid-row: 1;
-  font: italic 900 clamp(9px, 2.9vw, 14px)/1 BloodzoneDisplay, Impact, sans-serif;
+  font: italic 900 clamp(9px, 3.3vw, 14px)/1 BloodzoneDisplay, Impact, sans-serif;
   color: #eff5ff;
   letter-spacing: .04em;
 }
 .match-scoreboard .score-window { grid-row: 2; }
-.match-scoreboard .score-digits { height: 28px; padding: 1px; }
+.match-scoreboard .score-digits {
+  height: 28px;
+  width: auto;
+  padding: 0;
+  font: 900 italic 32px/.86 BloodzoneDisplay, Impact, sans-serif;
+  text-align: center;
+  text-shadow: 0 2px #080509;
+}
 
+.match-scoreboard .score-digits .led-on { filter: none; }
 .score-window[data-knockout]::after {
   content: "";
   position: absolute;
@@ -79,11 +93,13 @@
   0% { opacity: .86; transform: scale(.86); }
   100% { opacity: 0; transform: scale(1.18); }
 }
-.app.pixi-app .header-tools { inset-block-start: 6px; }
+.app.pixi-app .header-tools { inset-block-start: 7px; inset-inline-end: 1px; }
 .app.pixi-app .menu-toggle::before {
-  background: linear-gradient(#621b62, #201232);
-  border-color: #c997e0;
+  inset: 0 1px 9px;
+  background: linear-gradient(#221d29, #09070c);
+  border: 2px solid #96848b;
 }
+.app.pixi-app .menu-toggle { width: clamp(36px, 11vw, 46px); min-width: 0; padding-top: 12px; }
 @media (prefers-reduced-motion: reduce) {
   .score-window[data-knockout]::after { animation: none; opacity: .5; background: transparent; }
 }

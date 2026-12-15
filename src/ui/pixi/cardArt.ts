@@ -258,7 +258,12 @@ export function compactCard(textures: CardTextures, unit: Unit, readout?: Fighte
   if (unit.player === "red") edge.rect(-2, -21, 4, 3).fill(0x141210);
   const defence = compactCrest(11, unit.defence, 0x93caff, 0x111a26);
   const attack = compactCrest(-11, readout?.attack ?? unit.attack, 0xff6559, 0x261413);
-  node.addChild(ring, ink, portrait, edge, status, attack.node, defence.node, trim);
+  const base = new Graphics()
+    .poly([-22,15, 20,12, 26,26, 22,29, -17,29]).fill({color: 0x03030a, alpha: .54})
+    .roundRect(-22, -14, 44, 40, 3).fill(0x07070a)
+    .rect(-20, 21, 40, 3).fill({ color: team, alpha: .31 })
+    .rect(-15, 22, 30, 1).fill(0x100d16);
+  node.addChild(base, ring, ink, portrait, edge, status, attack.node, defence.node, trim);
   return { node, portrait, ring, status, trim, attack: attack.number, defence: defence.number };
 }
 

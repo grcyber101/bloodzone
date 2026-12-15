@@ -35,7 +35,7 @@ The portraits were made with the built-in image generation tool. The first gener
 
 ## Arena surround
 
-The [CA.7E.1 venue](ARENA_ATMOSPHERE.md) replaces the historical [arena plate](../public/assets/arena-surround.webp) in PixiJS. The visitor bay stays behind the opponent's hand and the home bay follows the Coach's fan as its spacing adapts to the viewport.
+The [CA.7E.1R venue](ARENA_ATMOSPHERE.md) replaces the historical [arena plate](../public/assets/arena-surround.webp) in PixiJS. The opponent fan sits in front of the terraces. The Coach’s fan sits on a recessed metal deck below the single action bar.
 
 <details>
 <summary>Arena artwork prompt</summary>

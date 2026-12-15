@@ -3,7 +3,7 @@ import { auraArea, auraSources } from "../../engine/auras";
 import { key } from "../../engine/config";
 import type { Battle, Player, Position } from "../../engine/types";
 import { teamColor } from "./art";
-import { boardTileCentre, type ArenaGeometry } from "./layout";
+import { boardQuad, boardTileCentre, type ArenaGeometry } from "./layout";
 
 type Kind = "cover" | "inspire";
 type Field = { team: Player; kind: Kind; tiles: Position[] };
@@ -37,13 +37,13 @@ export function drawBattlefieldFields(graphics: Graphics, fields: Field[], grid:
     const footprint = new Set(tiles.map(key));
     for (const tile of tiles) {
       const p = boardTileCentre(tile, grid);
-      const left = p.x - inner, right = p.x + inner, top = p.y - inner, bottom = p.y + inner;
-      graphics.rect(left, top, 2 * inner, 2 * inner)
-        .fill({ color: tint, alpha: cover ? .14 : .10 });
-      if (!footprint.has(key({ x: tile.x, y: tile.y - 1 }))) graphics.moveTo(left, top).lineTo(right, top);
-      if (!footprint.has(key({ x: tile.x, y: tile.y + 1 }))) graphics.moveTo(left, bottom).lineTo(right, bottom);
-      if (!footprint.has(key({ x: tile.x - 1, y: tile.y }))) graphics.moveTo(left, top).lineTo(left, bottom);
-      if (!footprint.has(key({ x: tile.x + 1, y: tile.y }))) graphics.moveTo(right, top).lineTo(right, bottom);
+      const corners = boardQuad(grid, tile, cover ? 1 : 4);
+      graphics.poly(corners).fill({ color: tint, alpha: cover ? .14 : .10 });
+      for (const [i, [dx, dy]] of [[0,-1],[1,0],[0,1],[-1,0]].entries()) {
+        if (footprint.has(key({ x: tile.x + dx, y: tile.y + dy }))) continue;
+        const a = corners[i], b = corners[(i + 1) % 4];
+        graphics.moveTo(a.x, a.y).lineTo(b.x, b.y);
+      }
       graphics.stroke({ color: tint, alpha: cover ? .68 : .54, width: cover ? 1.5 : 1 });
 
       // Opposing fields put their team-coded motifs on opposite sides of the tile.

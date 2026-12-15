@@ -1,6 +1,6 @@
 import { Container, FillGradient, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import type { Player } from "../../engine/types";
-import { type ArenaGeometry, type Bounds } from "./layout";
+import { boardQuad, type ArenaGeometry, type Bounds } from "./layout";
 
 export const color = { black: 0x100e13, red: 0xed263d, steel: 0x36343b, white: 0xe4dfd9, muted: 0xaaa3a6, ready: 0xffdf79 };
 export const teamColor: Record<Player, number> = { blue: 0x37e4ed, red: 0xff42b5 };
@@ -43,20 +43,34 @@ export function broadcastPlate(g: Graphics, { x, y, width, height }: Bounds, fac
       .stroke({ color: 0xb4a5b6, alpha: 0.064, width: 0.65 });
 }
 
-export function teamStrip(g: Graphics, { x, y, width, height }: Bounds, tint: number, active: boolean) {
-  broadcastPlate(g, { x, y, width, height }, 0x190f34, tint, active ? 1 : 0.62);
-  plate(g, x + 3, y + 3, 104, height - 6, 5).fill({ color: tint, alpha: active ? 0.14 : 0.07 });
-  g.moveTo(x + 7, y + 10).lineTo(x + 7, y + height - 6)
-    .stroke({ color: tint, alpha: active ? 1 : 0.50, width: 2 });
-  hazard(g, x + width - 97, y + height - 9, 28, 3, tint, active ? 0.63 : 0.32);
-  broadcastPlate(g, { x: x + width - 63, y: y + 3, width: 57, height: height - 6 }, 0x0b0c15, tint, active ? 0.97 : 0.68);
+export function teamStrip(g: Graphics, bounds: Bounds, tint: number, active: boolean, upper: boolean, extras: number) {
+  const { x, y, width, height } = bounds;
+  const top = y + (upper ? 2 : 6);
+  const h = height - 8;
+  broadcastPlate(g, { x, y: top, width, height: h }, 0x0d0d14, tint, active ? 1 : .68);
+  g.moveTo(x + 12, top + h - 3).lineTo(x + width - 20, top + h - 3)
+    .stroke({color: tint, width: 1.5, alpha: active ? .95 : .5});
+  if (extras < 2) {
+    plate(g, x + 4, top + 3, 84, h - 6, 8).fill({ color: tint, alpha: active ? .28 : .15 });
+    g.moveTo(x + 12, top + 3).lineTo(x + 82, top + 3).stroke({ color: tint, width: 1 });
+  }
+  if (!extras) {
+    plate(g, x + 79, top + 3, 86, h - 6, 9)
+      .fill(0x09090f).stroke({color: 0xccc2b5, width: 1.2});
+  }
+  if (upper) hazard(g, x + width - 57, top + h / 2 - 4, 46, 8, tint, active ? 1 : .50);
+  else if (active && !extras) hazard(g, x + 178, top + h - 6, 105, 4, tint, .8);
 }
 
 export function turnSwitch(g: Graphics, { x, y, width, height }: Bounds, disabled: boolean, emphasized: boolean) {
   const accent = disabled ? 0x967f67 : emphasized ? 0xf2e7ce : 0xffdc6e;
-  broadcastPlate(g, { x, y, width, height }, disabled ? 0x211a19 : emphasized ? 0xffdd2c : 0xffc900, accent, disabled ? 0.58 : 1);
+  broadcastPlate(g, { x, y, width, height }, disabled ? 0x211a19 : emphasized ? 0xffdd2c : 0xffb908, accent, disabled ? 0.58 : 1);
   g.poly([x + width - 19, y + 3, x + width - 3, y + 3, x + width - 3, y + height - 7,
     x + width - 7, y + height - 3, x + width - 23, y + height - 3]).fill({ color: accent, alpha: disabled ? 0.07 : 0.20 });
+  if (!disabled) {
+    g.moveTo(x + 12, y + 3).lineTo(x + width - 3, y + 3).stroke({color: 0xfff4a8, width: 1.7})
+      .moveTo(x + 4, y + height - 4).lineTo(x + width - 12, y + height - 4).stroke({color: 0xca5400, width: 2});
+  }
   g.moveTo(x + width - 14, y + height / 2 - 3.4).lineTo(x + width - 10, y + height / 2)
     .lineTo(x + width - 14, y + height / 2 + 3.4).stroke({ color: disabled ? accent : 0x141210, width: 1.7 });
 }
@@ -116,23 +130,20 @@ export function iceMark(g: Graphics, x: number, y: number, r: number, tint: numb
     .stroke({ color: tint, width });
 }
 
-export function arenaArt(width: number, height: number, arena: ArenaGeometry, dockRail: Bounds, floor?: Texture) {
+export function arenaArt(width: number, height: number, arena: ArenaGeometry, floor: Texture) {
   const layer = new Container({ eventMode: "none" });
   const g = new Graphics();
   layer.addChild(g);
   const w = width * arena.tile;
   const h = height * arena.tile;
-  const bottom = dockRail.y + dockRail.height;
-  broadcastPlate(g, dockRail, 0x160c2a, 0xf634a5, 0.94);
-  hazard(g, dockRail.x + 229, bottom - 4.3, 105, 2.7, color.red, 0.85);
-  hazard(g, dockRail.x + 13, bottom - 4.3, 86, 2.7, color.red, 0.70);
-  g.rect(arena.x, arena.y, w, h).fill(0x151923);
-  if (floor) {
-    const surface = new Sprite({ texture: floor, tint: 0xd2d9ed, alpha: 0.86 });
-    surface.position.set(arena.x, arena.y);
-    surface.setSize(w, h);
-    layer.addChild(surface);
-  }
+  const outline = boardQuad(arena, {x: 0, y: 0}, 0, width, height);
+  g.poly(outline).fill(0x565866);
+  const surface = new Sprite({ texture: floor, alpha: .72 });
+  surface.position.set(arena.x, arena.y);
+  surface.setSize(w, h);
+  const mask = new Graphics().poly(outline).fill(0xffffff);
+  surface.mask = mask;
+  layer.addChild(surface, mask);
 
   // The team colours are pinned to the physical deployment ends.
   const endLight = new FillGradient({
@@ -146,29 +157,23 @@ export function arenaArt(width: number, height: number, arena: ArenaGeometry, do
     colorStops: [{ offset: 0, color: "#f18cb71a" }, { offset: 0.11, color: "#f18cb700" },
       { offset: 0.89, color: "#9c9fff00" }, { offset: 1, color: "#9c9fff1a" }],
   });
-  const reflections = new Graphics().rect(arena.x, arena.y, w, h).fill(endLight);
+  const reflections = new Graphics().poly(outline).fill(endLight);
   reflections.once("destroyed", () => endLight.destroy());
-  const seams = new Graphics().rect(arena.x, arena.y, w, h).fill(railLight);
+  const seams = new Graphics().poly(outline).fill(railLight);
   for (let row = 0; row < height; row++) {
     for (let col = 0; col < width; col++) {
-      const x = arena.x + col * arena.tile;
-      const y = arena.y + row * arena.tile;
-      seams.moveTo(x, y + arena.tile).lineTo(x, y).lineTo(x + arena.tile, y)
-        .stroke({ color: 0x110e16, width: 1.25, alpha: 0.86 });
-      seams.moveTo(x + 0.9, y + arena.tile - 1).lineTo(x + 0.9, y + 0.9).lineTo(x + arena.tile - 1, y + 0.9)
-        .stroke({ color: 0xa1a5d5, alpha: 0.62, width: 0.75 });
+      const tile = { x: col, y: row };
+      const [a,b,,d] = boardQuad(arena, tile, 1.2);
+      seams.poly(boardQuad(arena, tile)).stroke({color: 0x090811, width: 1.45})
+        .moveTo(d.x, d.y).lineTo(a.x, a.y).lineTo(b.x, b.y)
+        .stroke({ color: 0xe8d6c5, alpha: .55, width: .8 });
+      if (arena.tile > 36) for (const p of boardQuad(arena, tile, 3.5)) {
+        seams.circle(p.x, p.y, 1.35).fill(0x100e12).circle(p.x, p.y - .45, .72).fill(0xb7a99a);
+      }
     }
   }
-  seams.rect(arena.x, arena.y, w, h).stroke({ color: 0x716372, width: 0.75 });
+  seams.poly(outline).stroke({ color: 0x06050b, width: 1.4 });
   seams.once("destroyed", () => railLight.destroy());
   layer.addChild(reflections, seams);
   return { layer, reflections };
-}
-
-export function obstacleArt(g: Graphics, x: number, y: number) {
-  broadcastPlate(g, { x: x - 14, y: y - 14, width: 28, height: 28 }, 0x454050, 0xa78c97, 0.77);
-  plate(g, x - 10, y - 10, 20, 20, 4).fill(0x302734).stroke({ color: 0x685766, width: 0.7 });
-  hazard(g, x - 9, y - 3.5, 19, 7, 0xffad79, 0.68);
-  g.moveTo(x - 10, y - 8).lineTo(x + 8, y - 8).moveTo(x - 8, y + 8).lineTo(x + 8, y + 8)
-    .stroke({ color: 0xb7a0a8, width: 0.7, alpha: 0.62 });
 }

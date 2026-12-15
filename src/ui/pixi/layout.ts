@@ -5,7 +5,7 @@ import { cardSize } from "./cardPresentation";
 // The shared horizontal artwork coordinate system. Arena height is fluid.
 export const sceneWidth = 420;
 const handOrigin = 724;
-const stripHeight = 30;
+const stripHeight = 38;
 
 export type Bounds = Position & { width: number; height: number };
 export type ArenaGeometry = Bounds & { tile: number };
@@ -15,31 +15,29 @@ export function fitScene(width: number, height: number, cols: number = RULES.wid
   // tile height absorbs the vertical constraint and controls keep their size.
   const scale = Math.min(width / sceneWidth, height / 410);
   const available = height / scale;
-  const dockHeight = Math.max(44 / scale, 44);
+  const dockHeight = Math.max(44 / scale, 48);
   const widthFitHeight = sceneWidth / cols * rows;
-  // Compact the two fans before giving up tile area. The dock stays touch-sized.
-  const shortage = widthFitHeight + 82 + stripHeight + dockHeight + 156 - available;
-  const compact = height < 540 ? 1 : Math.min(1, Math.max(0, shortage / 67));
-  const opponentHeight = 82 - 31 * compact;
+  const shortage = widthFitHeight + 105 + stripHeight + dockHeight + 156 - available;
+  const compact = Math.min(1, Math.max(0, shortage / 69));
   const handHeight = 156 - 36 * compact;
-  const handScale = 1 - .24 * compact;
-  const chrome = opponentHeight + stripHeight + dockHeight + handHeight;
+  const gallery = 105 - 33 * compact;
+  const chrome = gallery + stripHeight + dockHeight + handHeight;
   const tile = Math.min(sceneWidth / cols, (available - chrome) / rows);
+  const spare = Math.max(0, available - chrome - rows * tile);
+  const extraHand = Math.min(30, spare * .24);
+  const opponentPlate = { x: 15, width: sceneWidth - 30, y: gallery + spare - extraHand, height: stripHeight };
   const arena: ArenaGeometry = {
-    x: (sceneWidth - cols * tile) / 2, y: opponentHeight,
+    x: (sceneWidth - cols * tile) / 2, y: opponentPlate.y + stripHeight,
     width: cols * tile, height: rows * tile, tile,
   };
-  const strip = { x: 8, width: sceneWidth - 16, height: stripHeight };
-  const opponentPlate = { ...strip, y: arena.y - stripHeight };
-  const ownPlate = { ...strip, y: arena.y + arena.height };
-  const dockRail = { ...strip, y: ownPlate.y + stripHeight, height: dockHeight };
-  const promptRow = { x: strip.x + 8, y: dockRail.y, height: dockHeight };
-  const turnArea = { ...promptRow, x: strip.x + strip.width - 120, width: 112 };
-  const handY = dockRail.y + dockHeight + 71 - 17 * compact;
-  const spare = Math.max(0, available - chrome - arena.height);
-  return { scale, x: (width - sceneWidth * scale) / 2, y: spare * scale / 2,
-    arena, opponentPlate, ownPlate, dockRail, promptRow, turnArea,
-    cycleArea: { ...ownPlate, width: ownPlate.width - 64 },
+  const dockRail = { x: 3, width: sceneWidth - 6, y: arena.y + arena.height, height: dockHeight };
+  const promptRow = { x: 116, y: dockRail.y, height: dockHeight };
+  const turnArea = { ...promptRow, x: 300, width: 116 };
+  const handScale = 1 - .24 * compact + extraHand / 172;
+  const handY = dockRail.y + dockHeight + 71 - 17 * compact + extraHand / 2;
+  return { scale, x: (width - sceneWidth * scale) / 2, y: 0,
+    arena, opponentPlate, ownPlate: dockRail, dockRail, promptRow, turnArea,
+    cycleArea: { ...dockRail, width: turnArea.x - dockRail.x },
     handGap: handY - handOrigin, handScale, opponentScale: 1 - .34 * compact };
 }
 export type MatchLayout = ReturnType<typeof fitScene>;
@@ -82,16 +80,36 @@ export function scenePoint(pointer: Position, bounds: CanvasBounds, fit: MatchLa
   return { x: (pointer.x - bounds.left - fit.x) / fit.scale, y: (pointer.y - bounds.top - fit.y) / fit.scale };
 }
 
+// Linear horizontal taper. Rows stay level, and the same scanline scale
+// maps a touch back into the unchanged rectangular engine board.
+export function rowScale(grid: ArenaGeometry, y: number) {
+  return .845 + .115 * (y - grid.y) / grid.height;
+}
+
+export function boardPoint(grid: ArenaGeometry, col: number, row: number) {
+  const y = grid.y + row * grid.tile;
+  const x = grid.x + grid.width / 2 + (col * grid.tile - grid.width / 2) * rowScale(grid, y);
+  return { x, y };
+}
+
+export function boardQuad(grid: ArenaGeometry, tile: Position, inset = 0, cols = 1, rows = 1) {
+  const d = inset / grid.tile;
+  const left = tile.x + d, right = tile.x + cols - d;
+  const top = tile.y + d, bottom = tile.y + rows - d;
+  return [boardPoint(grid, left, top), boardPoint(grid, right, top),
+    boardPoint(grid, right, bottom), boardPoint(grid, left, bottom)];
+}
+
 export function arenaTile(point: Position, grid: ArenaGeometry, cols: number, rows: number): Position | undefined {
-  if (point.x < grid.x || point.x >= grid.x + grid.width ||
-      point.y < grid.y || point.y >= grid.y + grid.height) return;
-  const x = Math.floor((point.x - grid.x) / grid.tile);
-  const y = Math.floor((point.y - grid.y) / grid.tile);
+  if (point.y < grid.y || point.y >= grid.y + grid.height) return;
+  const middle = grid.x + grid.width / 2;
+  const x = Math.floor(((point.x - middle) / rowScale(grid, point.y) + grid.width / 2) / grid.tile + 1e-9);
+  const y = Math.floor((point.y - grid.y) / grid.tile + 1e-9);
   if (x >= 0 && x < cols && y >= 0 && y < rows) return { x, y };
 }
 
 export function boardTileCentre(tile: Position, grid: ArenaGeometry) {
-  return { x: grid.x + (tile.x + 0.5) * grid.tile, y: grid.y + (tile.y + 0.5) * grid.tile };
+  return boardPoint(grid, tile.x + .5, tile.y + .5);
 }
 
 export function attackBadgePosition(target: Position, width: number, occupied: readonly Position[], grid: ArenaGeometry): Position {
@@ -137,7 +155,7 @@ export function isTap(mode: string, cancelled: boolean, origin: Position, cursor
 
 export function handPlacement(index: number, count: number, handGap = 0, handScale = 1) {
   const offset = index - (count - 1) / 2;
-  const spread = offset * Math.min(56, 300 / Math.max(count - 1, 1));
+  const spread = offset * Math.min(56, (300 - Math.max(0, handScale - 1) * 118) / Math.max(count - 1, 1));
   const edge = spread / 150;
   return {
     x: sceneWidth / 2 + spread,
@@ -157,7 +175,7 @@ export function opponentCardPlacement(index: number, count: number, layout: Matc
   const offset = index - (count - 1) / 2;
   const spread = offset * Math.min(32, 145 / Math.max(count - 1, 1));
   const edge = spread / 73;
-  return { x: sceneWidth / 2 + spread, y: Math.max(layout.opponentPlate.y - 5, 41 * layout.opponentScale) + edge * edge * 3,
+  return { x: sceneWidth / 2 + spread, y: layout.opponentPlate.y - 1 + edge * edge * 3,
     rotation: edge * 0.21, scale: layout.opponentScale };
 }
 

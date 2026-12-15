@@ -10,7 +10,7 @@ function render(cyan: number, magenta: number, phase: Battle["phase"], winner: M
 describe("LED scoreboard", () => {
   it("renders one digit per team with no warning during deployment", () => {
     const markup = render(1, 0, "setup");
-    expect(markup.match(/viewBox="0 0 16 26"/g)).toHaveLength(2);
+    expect(markup.match(/class="led-on">\d</g)).toHaveLength(2);
     expect(markup).toContain("Fighters on the board. Cyan 1, Magenta 0.");
     expect(markup.match(/data-led-state="normal"/g)).toHaveLength(2);
     expect(markup).not.toContain("score-sparks");

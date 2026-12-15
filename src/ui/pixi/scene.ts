@@ -1,11 +1,11 @@
 import { observeVisibility, scenePaused } from "../sceneVisibility";
-import { Application, Container, Graphics } from "pixi.js";
+import { Application, Container, Graphics, Sprite } from "pixi.js";
 import { auraArea, auraSources } from "../../engine/auras";
 import { cardAllowedInPhase, cardDefinition } from "../../engine/cardDefinitions";
 import { otherTeam, teamName } from "../../engine/config";
 import type { CardDefinitionId, Position, ResolutionEvent, Unit } from "../../engine/types";
-import { arenaArt, broadcastPlate, color, displayFont, label, obstacleArt, plate, resultPlate, teamColor, teamStrip, turnSwitch } from "./art";
-import { attackBadgePosition, boardTileCentre, cardContains, cardPreviewPlacement, cardPreviewSize, contains, dockHitArea, fighterCardPlacement, fitScene, handPlacement, liftedCardY, opponentCardPlacement, sceneWidth, type Bounds } from "./layout";
+import { arenaArt, broadcastPlate, color, displayFont, label, plate, resultPlate, teamColor, teamStrip, turnSwitch } from "./art";
+import { attackBadgePosition, boardPoint, boardQuad, rowScale, boardTileCentre, cardContains, cardPreviewPlacement, cardPreviewSize, contains, dockHitArea, fighterCardPlacement, fitScene, handPlacement, liftedCardY, opponentCardPlacement, sceneWidth, type Bounds } from "./layout";
 import type { CardPeek, FighterPeek, SceneControl, SceneMatch } from "./model";
 import type { FighterReadout } from "./fighterReadout";
 import { compactCard, drawStatusSymbol, fullCard, handCard, loadCardTextures, opponentBack, updateCompactNumber } from "./cardArt";
@@ -101,12 +101,13 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   let layout = fitScene(Math.max(1, host.clientWidth), Math.max(1, host.clientHeight), cols, rows);
   const arena = { ...layout.arena };
   const tileCentre = (tile: Position) => boardTileCentre(tile, arena);
-  const deployedScale = () => (arena.tile - 5) / 44;
+  const deployedScale = (y: number) => (arena.tile * rowScale(arena, y) - 4) / 44;
   const restingCard = (index: number, count: number) => handPlacement(index, count, layout.handGap, layout.handScale);
   let environment = arenaEnvironment(layout, venue, Math.max(1, host.clientHeight));
   let atmosphere = environment.atmosphere;
   const terrain = new Container();
   const obstacles = new Graphics();
+  const blocks = new Container();
   const highlights = new Graphics();
   const auraField = new Graphics();
   const auraInspection = new Graphics();
@@ -122,7 +123,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   const rallyShade = new Graphics({ eventMode: "none" });
   const cardAim = new Graphics({ eventMode: "none" });
   const footprint = new Graphics({ eventMode: "none" });
-  root.addChild(environment.layer, terrain, environment.atmosphere.perimeter, auraField, auraInspection, obstacles, highlights, orders, ghosts, fighters, orderLabels, broadcast, effects, hands, controls, rallyShade, foreground, cardAim, footprint);
+  root.addChild(environment.layer, terrain, environment.atmosphere.perimeter, auraField, auraInspection, obstacles, blocks, highlights, orders, ghosts, fighters, orderLabels, broadcast, effects, hands, controls, rallyShade, foreground, cardAim, footprint);
   app.stage.addChild(root);
   let renderedWidth = 0;
   let renderedHeight = 0;
@@ -148,9 +149,11 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     root.position.set(fit.x, fit.y);
     root.scale.set(fit.scale);
     canvas.dataset.tileCss = String(arena.tile * fit.scale);
-    canvas.dataset.boardWidthCss = String(arena.width * fit.scale);
+    const far = boardPoint(arena, 0, 0), near = boardPoint(arena, 0, rows);
+    canvas.dataset.boardWidthCss = String((sceneWidth - 2 * near.x) * fit.scale);
+    canvas.dataset.farWidthCss = String((sceneWidth - 2 * far.x) * fit.scale);
     canvas.dataset.boardHeightCss = String(arena.height * fit.scale);
-    canvas.dataset.boardLeftCss = String(fit.x + arena.x * fit.scale);
+    canvas.dataset.boardLeftCss = String(fit.x + near.x * fit.scale);
     canvas.dataset.boardTopCss = String(fit.y + arena.y * fit.scale);
     placeTeam(topTeam, fit.opponentPlate);
     placeTeam(bottomTeam, fit.ownPlate);
@@ -201,40 +204,36 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   const units = new Map<string, UnitNode>();
   const backing = new Container();
   const nameplates = new Graphics();
+  const sportsFont = "BloodzoneDisplay, Impact, sans-serif";
   function teamDisplay(bounds: Bounds) {
-    const { x, y, width, height } = bounds;
-    const midY = y + height / 2;
-    const count = label("", 17, color.white, "900");
-    count.style.fontFamily = "BloodzoneDisplay, Impact, sans-serif";
-    count.style.fontStyle = "italic";
-    count.anchor.set(0.5);
-    count.position.set(x + width - 46, midY);
-    const resource = label("ACT", 8, color.muted);
-    resource.anchor.set(0.5);
-    resource.position.set(x + width - 22, midY);
-    const team = label("", 14, color.white, "900");
-    team.style.fontFamily = "BloodzoneDisplay, Impact, sans-serif";
-    team.style.fontStyle = "italic";
-    team.style.letterSpacing = 0.65;
-    team.anchor.set(0, 0.5);
-    team.position.set(x + 15, midY);
-    const status = label("", 10, color.white, "600");
-    status.anchor.set(0.5);
-    status.position.set(x + width / 2, midY);
+    const count = label("", 23, color.white, "900");
+    const resource = label("ACTIONS", 13);
+    const team = label("", 19, color.white, "900");
+    const status = label("", 17, color.white, "900");
+    for (const text of [count, resource, team, status]) {
+      text.style.fontFamily = sportsFont;
+      text.style.fontStyle = "italic";
+      text.anchor.set(.5);
+    }
     return { bounds, count, resource, team, status, total: -1, pulse: 0 };
   }
-  function placeTeam(display: ReturnType<typeof teamDisplay>, bounds: Bounds) {
+  function placeTeam(display: ReturnType<typeof teamDisplay>, bounds: Bounds, extras = 0) {
     display.bounds = bounds;
-    const { x, y, width, height } = bounds;
+    const { x, y, height } = bounds;
     const midY = y + height / 2;
-    display.count.position.set(x + width - 46, midY);
-    display.resource.position.set(x + width - 22, midY);
-    display.team.position.set(x + 15, midY);
-    display.status.position.set(x + width / 2, midY);
+    const editing = extras > 0;
+    const offset = extras === 1 ? 80 : 0;
+    display.count.position.set(x + (editing ? 86 + offset : 148), midY + (editing ? 8 : 0));
+    display.resource.position.set(x + (editing ? 42 + offset : 112), midY + (editing ? 8 : 0));
+    display.team.visible = extras < 2;
+    display.team.position.set(x + 44, midY);
+    display.status.position.set(x + (editing ? 56 + offset : display === topTeam ? 250 : 231), midY - (editing ? 9 : 0));
   }
   const topTeam = teamDisplay(layout.opponentPlate);
   const bottomTeam = teamDisplay(layout.ownPlate);
-  broadcast.addChild(backing, nameplates);
+  const handMask = new Graphics();
+  backing.mask = handMask;
+  broadcast.addChild(handMask, backing, nameplates);
   for (const team of [topTeam, bottomTeam]) broadcast.addChild(team.team, team.status, team.count, team.resource);
   const availabilityMarks = new Graphics();
   const availabilityText = label("", 10);
@@ -281,6 +280,8 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   const controlNodes = Array.from({ length: 3 }, () => {
     const graphics = new Graphics();
     const text = label("", 14);
+    text.style.fontFamily = sportsFont;
+    text.style.fontStyle = "italic";
     text.anchor.set(0.5);
     controls.addChild(graphics, text);
     return { graphics, text, visible: false };
@@ -309,11 +310,20 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   let auraFieldKey = "";
   let auraInspectionKey = "";
 
+  function coverBlock(p: Position) {
+    const block = new Sprite(venue.block);
+    block.anchor.set(.5);
+    const size = arena.tile * rowScale(arena, p.y);
+    block.setSize(size * .94, size * .96);
+    block.position.set(p.x, p.y - 1);
+    return block;
+  }
+
   function drawTerrain(match: SceneMatch) {
     const size = `${match.width}:${match.height}`;
     if (dimensions !== size) {
       for (const child of terrain.removeChildren()) child.destroy({ children: true });
-      const art = arenaArt(match.width, match.height, arena, layout.dockRail, venue.floor);
+      const art = arenaArt(match.width, match.height, arena, venue.floor);
       floorReflections = art.reflections;
       floorReflections.alpha = atmosphere.staticFloor;
       terrain.addChild(art.layer);
@@ -324,18 +334,22 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     const signature = `${match.viewer}:${state}`;
     if (arenaDrawing === signature) return;
     arenaDrawing = signature;
+    for (const block of blocks.removeChildren()) block.destroy();
     obstacles.clear();
     highlights.clear();
     for (const t of match.tiles) {
       const p = tileCentre(t.p);
-      if (t.terrain) terrainTileArt(obstacles, p.x, p.y, t.terrain, arena.tile);
-      else if (t.obstacle) obstacleArt(obstacles, p.x, p.y);
+      const size = arena.tile * rowScale(arena, p.y);
+      if (t.terrain === "solid" || t.obstacle) {
+        obstacles.roundRect(p.x - size * .4, p.y - size * .28, size * .94, size * .89, 4)
+          .fill({ color: 0x04030a, alpha: .64 });
+        blocks.addChild(coverBlock(p));
+      } else if (t.terrain) terrainTileArt(obstacles, t.p, arena, t.terrain);
       const cardTile = t.cardTile;
       const tint = t.retreat ? 0xc397ff : t.attack || t.previewHit ? 0xff596a : cardTile ? color.ready
         : t.move || t.deployment ? teamColor[match.viewer] : t.firingTile ? 0xff596a : undefined;
-      const edge = arena.tile / 2 - 2;
       if (tint !== undefined) {
-        const shape = plate(highlights, p.x - edge, p.y - edge, edge * 2, edge * 2, 5);
+        const shape = highlights.poly(boardQuad(arena, t.p, 2));
         const emptyFiringTile = t.firingTile && !t.attack && !t.previewHit;
         shape.fill({ color: tint, alpha: t.cardPreviewTile ? 0.36 : emptyFiringTile || (t.deployment && !cardTile) ? 0.10 : 0.18 });
         if (cardTile || t.move || t.retreat || t.attack || t.previewHit || t.firingTile)
@@ -348,8 +362,9 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
         if (cardTile) highlights.poly([p.x, p.y - 5, p.x + 5, p.y, p.x, p.y + 5, p.x - 5, p.y]).fill(tint);
       }
       if (t.targetLater) {
-        highlights.moveTo(p.x - edge, p.y - edge + 10).lineTo(p.x - edge, p.y - edge).lineTo(p.x - edge + 10, p.y - edge)
-          .moveTo(p.x + edge, p.y + edge - 10).lineTo(p.x + edge, p.y + edge).lineTo(p.x + edge - 10, p.y + edge)
+        const [a,,c] = boardQuad(arena, t.p, 2);
+        highlights.moveTo(a.x, a.y + 10).lineTo(a.x, a.y).lineTo(a.x + 10, a.y)
+          .moveTo(c.x, c.y - 10).lineTo(c.x, c.y).lineTo(c.x - 10, c.y)
           .stroke({ color: 0xff97b8, width: 1.25, alpha: 0.46 });
       }
     }
@@ -376,16 +391,14 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       const art = compactCard(textures, unit, readout);
       if (!isOrigin) updateCompactCard(art, unit, readout);
       const ghost = art.node;
-      ghost.scale.set(deployedScale());
       const p = tileCentre(unit);
+      ghost.scale.set(deployedScale(p.y));
       ghost.position.set(p.x, p.y);
       ghost.alpha = isOrigin ? 0.32 : 0.65;
       ghosts.addChild(ghost);
     }
     if (match.cardObstacle) {
-      const { x, y } = tileCentre(match.cardObstacle);
-      const ghost = new Graphics();
-      obstacleArt(ghost, x, y);
+      const ghost = coverBlock(tileCentre(match.cardObstacle));
       ghost.alpha = 0.62;
       ghosts.addChild(ghost);
     }
@@ -468,18 +481,28 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       display.team.style.fill = teamColor[team];
       display.count.style.fill = teamColor[team];
       display.status.text = secondary;
+      display.status.style.fill = match.turn && team === match.activeTeam && !match.winner && !match.handover
+        ? teamColor[team] : 0xf3e7da;
     };
-    show(topTeam, enemy, match.opposingActions, `${match.opposingUnits} ACTIVE`);
-    show(bottomTeam, match.viewer, match.ownActions, match.winner ? `${match.ownUnits} ACTIVE`
-      : match.handover ? "PASS DEVICE" : !match.turn ? "OPENING SETUP"
-      : match.activeTeam === match.viewer ? match.activationTag ?? "YOUR TURN" : "OPPONENT TURN");
+    const editing = !!match.controls.length;
+    placeTeam(bottomTeam, ownPlate, match.controls.length);
+    const mine = match.activeTeam === match.viewer;
+    const paused = match.winner ? "FINAL" : match.handover ? "PASS DEVICE" : "";
+    show(topTeam, enemy, match.opposingActions, paused || (!match.turn ? "OPENING SETUP" : mine ? "STANDING BY" : "OPPONENT’S TURN"));
+    show(bottomTeam, match.viewer, match.ownActions, paused || (!match.turn ? "OPENING SETUP"
+      : mine ? match.activationTag ?? "YOUR TURN" : "STANDING BY"));
+    for (const display of [topTeam, bottomTeam]) {
+      display.status.scale.x = 1;
+      const space = display === topTeam ? 151 : editing ? 92 : 116;
+      if (display.status.width > space) display.status.width = space;
+    }
     availabilityMarks.clear();
     availabilityText.text = "";
-    const showReady = !!match.turn && !match.winner && !match.handover;
-    const x = ownPlate.x + ownPlate.width / 2;
+    const showReady = mine && !editing && !!match.turn && !match.winner && !match.handover;
+    const x = bottomTeam.status.x;
     const centreY = ownPlate.y + ownPlate.height / 2;
-    const y = centreY + 6;
-    bottomTeam.status.y = showReady ? centreY - 5 : centreY;
+    const y = centreY + 10;
+    if (showReady) bottomTeam.status.y = centreY - 5;
     if (showReady) {
       const tint = teamColor[match.viewer];
       if (match.ownUnits > 7) {
@@ -497,17 +520,19 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       if (match.cycleFighter) availabilityMarks.moveTo(x + 36, y - 4).lineTo(x + 40, y).lineTo(x + 36, y + 4)
         .stroke({ color: tint, width: 1.3, alpha: 0.8 });
     }
-    const teams = `${match.viewer}:${match.activeTeam}`;
+    const teams = `${match.viewer}:${match.activeTeam}:${match.controls.length}:${paused}:${!!match.turn}`;
     if (teams !== teamDrawing) {
       teamDrawing = teams;
       nameplates.clear();
       for (const [display, team] of [[topTeam, enemy], [bottomTeam, match.viewer]] as const) {
-        teamStrip(nameplates, display.bounds, teamColor[team], team === match.activeTeam);
+        const upper = display === topTeam;
+        teamStrip(nameplates, display.bounds, teamColor[team], !paused && !!match.turn && team === match.activeTeam, upper, upper ? 0 : match.controls.length);
       }
     }
     const backKey = `${enemy}:${match.opposingCount}`;
     if (backKey === backDrawing) return;
     backDrawing = backKey;
+    handMask.clear().rect(0, 0, sceneWidth, layout.opponentPlate.y + 10).fill(0xffffff);
     for (const child of backing.removeChildren()) child.destroy({ children: true });
     for (let index = 0; index < match.opposingCount; index++) {
       const { x, y, rotation, scale } = opponentCardPlacement(index, match.opposingCount, layout);
@@ -620,9 +645,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       auraInspection.circle(x, y, 2).fill({ color: 0xe0bd9a, alpha: 0.58 });
     }
     for (const tile of area) {
-      const { x, y } = tileCentre(tile);
-      const edge = arena.tile / 2 - 4;
-      auraInspection.rect(x - edge, y - edge, 2 * edge, 2 * edge)
+      auraInspection.poly(boardQuad(arena, tile, 4))
         .fill({ color: 0xe68cff, alpha: .10 }).stroke({ color: 0xe68cff, width: 1, alpha: .55 });
     }
   }
@@ -638,7 +661,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       if (!fighter) {
         fighter = { ...compactCard(textures, unit, tile.readout), x, y, opacity: 1, flags: "", shownDefence: unit.defence, targetDefence: unit.defence };
         fighter.node.position.set(x, y);
-        fighter.node.scale.set(motion.matches ? deployedScale() : 0.48);
+        fighter.node.scale.set(motion.matches ? deployedScale(y) : 0.48);
         fighters.addChild(fighter.node);
         units.set(unit.id, fighter);
       }
@@ -683,13 +706,10 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     const { turnArea, promptRow } = layout;
     controlHits.length = 0;
     controlHits.push({ ...turnArea, action: match.turnControl });
-    const touch = Math.max(56, Math.min(68, 44 / root.scale.x));
-    let x = promptRow.x;
-    for (const action of match.controls) {
-      const width = Math.max(touch, action.label.length * 7.6 + 24);
-      controlHits.push({ x, y: promptRow.y, width, height: promptRow.height, action });
-      x += width + 5;
-    }
+    const slot = Math.min(94, (turnArea.x - promptRow.x) / Math.max(1, match.controls.length));
+    match.controls.forEach((action, i) => {
+      controlHits.push({ x: turnArea.x - slot * (i + 1), y: promptRow.y, width: slot - 3, height: promptRow.height, action });
+    });
     const signature = JSON.stringify(controlHits);
     if (controlDrawing === signature) return;
     controlDrawing = signature;
@@ -705,20 +725,24 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       node.visible = true;
       const { x, y, width, height, action } = area;
       const turn = index === 0;
+      const face = { x, y: y + 6, width, height: height - 9 };
       graphics.clear();
       if (turn) {
-        turnSwitch(graphics, area, !!action.disabled, !!action.emphasis);
+        turnSwitch(graphics, face, !!action.disabled, !!action.emphasis);
       } else {
         const primary = action.label !== "Cancel";
         const accent = primary ? 0xffc900 : 0x967f67;
-        broadcastPlate(graphics, area, !action.disabled && primary ? 0x3c2a12 : 0x211a19,
+        broadcastPlate(graphics, face, !action.disabled && primary ? 0x3c2a12 : 0x211a19,
           accent, action.disabled ? 0.45 : 0.85);
       }
       text.text = action.label.toUpperCase();
-      text.style.fontSize = turn && action.label.length > 9 ? 11 : 13;
+      text.style.fontSize = turn ? 19 : 16;
       text.style.letterSpacing = turn ? 0.55 : 0.35;
       text.style.fill = action.disabled ? color.muted : turn ? 0x141210 : 0xf2e7ce;
-      text.position.set(x + width / 2 - (turn ? 9 : 0), y + height / 2);
+      text.scale.x = 1;
+      const space = width - (turn ? 30 : 17);
+      if (text.width > space) text.width = space;
+      text.position.set(x + width / 2 - (turn ? 5 : 0), y + height / 2 + 1.5);
     });
   }
 
@@ -730,8 +754,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       .fill({ color: color.black, alpha: 0.68 });
     for (const tile of match.tiles) {
       if (!tile.cardTile || tile.disabled) continue;
-      const { x, y } = tileCentre(tile.p);
-      rallyShade.roundRect(x - arena.tile / 2 + 1, y - arena.tile / 2 + 1, arena.tile - 2, arena.tile - 2, 4).cut();
+      rallyShade.poly(boardQuad(arena, tile.p, 1)).cut();
     }
     for (const { x, y, width, height, action } of controlHits) {
       if (!action.disabled) rallyShade.roundRect(x - 1, y - 1, width + 2, height + 2, 3).cut();
@@ -746,26 +769,22 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     cardAim.clear();
     if (!aim) return;
 
-    const { x, y } = tileCentre(aim.tile);
-    const half = arena.tile / 2 + 2;
+    const quad = boardQuad(arena, aim.tile, 1);
     if (aim.valid) {
-      cardAim.rect(x - half + 2, y - half + 2, arena.tile, arena.tile)
-        .fill({ color: color.ready, alpha: 0.15 });
+      cardAim.poly(quad).fill({ color: color.ready, alpha: 0.15 });
       const corners = () => {
-        for (const dx of [-1, 1]) for (const dy of [-1, 1]) {
-          const cx = x + half * dx;
-          const cy = y + half * dy;
-          cardAim.moveTo(cx - 10 * dx, cy).lineTo(cx, cy).lineTo(cx, cy - 10 * dy);
-        }
+        quad.forEach(({ x, y }, i) => {
+          const dx = i === 0 || i === 3 ? 1 : -1;
+          cardAim.moveTo(x + 10 * dx, y).lineTo(x, y).lineTo(x, y + (i < 2 ? 10 : -10));
+        });
         return cardAim;
       };
       corners().stroke({ color: color.black, width: 5, join: "round" });
       corners().stroke({ color: color.ready, width: 2.4, join: "round" });
     } else {
       const tint = 0xa59aa4;
-      const bx = x + half;
-      const by = y + half;
-      cardAim.roundRect(x - half, y - half, half * 2, half * 2, 3).stroke({ color: tint, width: 1.5 });
+      const {x: bx, y: by} = quad[2];
+      cardAim.poly(quad).stroke({ color: tint, width: 1.5 });
       cardAim.circle(bx, by, 6).fill(color.black).stroke({ color: tint, width: 1.2 });
       cardAim.moveTo(bx - 2.3, by - 2.3).lineTo(bx + 2.3, by + 2.3)
         .moveTo(bx - 2.3, by + 2.3).lineTo(bx + 2.3, by - 2.3).stroke({ color: tint, width: 1.5 });
@@ -839,7 +858,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
         fighter.node.y += (fighter.y - fighter.node.y) * ease;
       }
       const fallen = latest.defeatedFighters.includes(id);
-      const scale = fallen ? 0.43 : deployedScale();
+      const scale = fallen ? 0.43 : deployedScale(fighter.node.y);
       fighter.node.scale.set(fighter.node.scale.x + (scale - fighter.node.scale.x) * ease);
       fighter.node.alpha += ((fallen ? 0 : fighter.opacity) - fighter.node.alpha) * ease;
       fighter.shownDefence += (fighter.targetDefence - fighter.shownDefence) * (motion.matches ? 1 : 1 - Math.exp(-dt / 36));

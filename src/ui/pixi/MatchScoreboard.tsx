@@ -2,37 +2,6 @@ import { brandLogo } from "../brand";
 import "./liveArenaHud.css";
 import type { Battle, MatchWinner, Player } from "../../engine/types";
 
-const segments = {
-  a: "M3 1h10l1.6 1.5L13 4H3L1.4 2.5Z",
-  b: "M13 5l1.7-1.6L16 5v6.2l-1.5 1.5-1.5-1.5Z",
-  c: "M13 15l1.5-1.5L16 15v6.2l-1.3 1.6-1.7-1.6Z",
-  d: "M3 22h10l1.6 1.5L13 25H3l-1.6-1.5Z",
-  e: "M0 15l1.5-1.5L3 15v6.2l-1.7 1.6L0 21.2Z",
-  f: "M0 5l1.3-1.6L3 5v6.2l-1.5 1.5L0 11.2Z",
-  g: "M3.5 11.5h9l1.5 1.5-1.5 1.5h-9L2 13Z",
-};
-const digits = ["abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abcdefg", "abcdfg"];
-
-function ScoreDigits({ count }: { count: number }) {
-  const value = String(count);
-  return (
-    <svg className="score-digits" viewBox={`0 0 ${value.length * 19 - 3} 26`}>
-      {Array.from(value, (digit, i) => {
-        const lit = digits[Number(digit)];
-        return (
-          <g key={i} transform={`translate(${i * 19} 0)`}>
-            {Object.entries(segments).map(([segment, path]) => {
-              const on = lit.includes(segment);
-              return <path key={segment} className={on ? "led-on" : "led-off"} d={path}
-                transform={digit === "1" && on ? "translate(-6.5 0)" : undefined} />;
-            })}
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
-
 function ScoreSparks() {
   return (
     <svg className="score-sparks" viewBox="0 0 56 34" fill="none" strokeLinecap="round" aria-hidden="true">
@@ -59,7 +28,7 @@ function ScoreTeam({ team, count, warnLastFighter, winner, knockout }: {
     <span className={`score-team ${team}`} data-led-state={state} aria-hidden="true">
       {cyan && name}
       <span key={count} className="score-window" data-knockout={knockout || undefined}>
-        <ScoreDigits count={count} />
+        <span className="score-digits"><span className="led-on">{count}</span></span>
         {state === "eliminated" && <ScoreSparks />}
       </span>
       {!cyan && name}

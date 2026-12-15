@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js";
 import { color, displayFont, label } from "./art";
 import type { CombatCue, CombatEffect } from "./combatCues";
-import { boardTileCentre, sceneWidth, type ArenaGeometry } from "./layout";
+import { boardQuad, boardTileCentre, rowScale, sceneWidth, type ArenaGeometry } from "./layout";
 
 const looks: Record<CombatEffect, [number, string]> = {
   move: [0x8ad9ed, ""], retreat: [0x8cfadb, "RETREAT"], ranged: [0xffbe77, ""], melee: [0xffa49c, ""],
@@ -94,8 +94,7 @@ function drawCue(g: Graphics, cue: CombatCue, phase: number, reduced: boolean, a
       g.circle(x, y, 8 + motion * 49).stroke({ color: tint, width: 3, alpha: fade });
       if (!reduced) sparks(g, x, y, 12 + motion * 34, tint, fade * .75);
       for (const tile of cue.points ?? []) {
-        const target = boardTileCentre(tile, arena);
-        g.roundRect(target.x - 17, target.y - 17, 34, 34, 4).stroke({ color: tint, width: 1, alpha: fade * .73 });
+        g.poly(boardQuad(arena, tile, 3)).stroke({ color: tint, width: 1, alpha: fade * .73 });
       }
       break;
     case "shield":
@@ -145,10 +144,12 @@ function drawCue(g: Graphics, cue: CombatCue, phase: number, reduced: boolean, a
       break;
     case "victory":
     case "draw":
-      for (const rail of [arena.x - 4, arena.x + arena.width + 4]) {
-        g.moveTo(rail, arena.y + 18).lineTo(rail, arena.y + arena.height - 18)
+      for (const side of [-1, 1]) {
+        const xAt = (y: number) => sceneWidth / 2 + side * (arena.width * rowScale(arena, y) / 2 + 4);
+        const top = arena.y + 18, bottom = arena.y + arena.height - 18;
+        g.moveTo(xAt(top), top).lineTo(xAt(bottom), bottom)
           .stroke({ color: tint, width: reduced ? 1.5 : 3, alpha: fade * .8 });
-        if (!reduced) sparks(g, rail, y, 11 + motion * 10, tint, fade);
+        if (!reduced) sparks(g, xAt(y), y, 11 + motion * 10, tint, fade);
       }
       break;
     default:

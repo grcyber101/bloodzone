@@ -1,14 +1,16 @@
-# CA.7B.5 Battlefield visual language
+# Battlefield visual language
+
+[CA.7E.1R](../docs/ARENA_ATMOSPHERE.md) projects the square logical board into a shallow frontal view. The original CA.7B.5 measurements below describe the earlier overhead layout.
 
 The PixiJS battlefield sizes square tiles from the canvas's usable width divided by the column count. Its height follows the row count. The team strips, action dock and hands are positioned from that board geometry. The HUD uses a horizontal artwork coordinate system with a fluid height. There is no fixed whole-scene aspect ratio. The transient turn banner sits above the battlefield.
 
-The layout compacts the two hands before reducing tile size where the available vertical space requires it. The turn dock retains a 44 CSS pixel touch height. When the board can fill the available width it sits flush to both edges. Input, terrain, previews, combat and playback consume the same layout geometry. Resizing updates the scene and cancels any in-progress gesture.
+The layout compacts the two hands before reducing tile size where the available vertical space requires it. The turn dock retains a 44 CSS pixel touch height. The projected edges leave room for the rails. Input, terrain, previews, combat and playback consume the same layout geometry. Resizing updates the scene and cancels any in-progress gesture.
 
 ## Match Lab arena experiments
 
 The owner approved 7×7 as the standard for all new matches. To experiment with **8×12**, **7×10**, **6×9** or **5×7**, open the PixiJS game with `?dev=1`, then **Game menu → Match lab → Arena dimensions** and restart. The choice stays in that Lab session and never writes progression checkpoints.
 
-With sufficient height and a usable width of 390 CSS pixels, the standard board measures 390×390 with tiles of about 55.7 CSS pixels. Player artwork, numerals and status treatments scale with the tiles.
+With sufficient height at 390 CSS pixels wide, the board is 390 pixels tall and tapers from 374.4 pixels near the Coach to 329.55 at the far edge. Player artwork, numerals and status treatments scale with the tiles.
 
 All presets use connected, rotationally symmetric obstacle pairs. Draft Series, Exhibition and headless simulation all start new matches on the standard board. Checkpoint validators accept the original 8×12 geometry with its original obstacles and keep that geometry fixed for the rest of the saved match. The audit covered board bounds, home rows, terrain footprints, connectivity, pathfinding, line of sight, targeting, AI and PixiJS geometry. Card statistics, abilities and Action costs carry forward.
 

@@ -1,6 +1,30 @@
 # Arena atmosphere
 
-## CA.7E.1 — Live Arena environment
+## CA.7E.1R — Unified Arena Redesign
+
+The owner rejected the presentation at `bc2b622` and approved *Neon Bloodzone Arena Showdown* as the new artistic reference. This implementation awaits owner playtesting. The concept is not shipped in the game.
+
+The scoreboard retains live totals, last-Player warnings and elimination feedback. A separate stadium screen hangs above the hidden opponent hand. Both team bars show Actions, with a single contextual dock on the Coach's side. The turn labels follow the active team. Setup, handover and final results have their own labels.
+
+### Venue assets
+
+Five standalone generated WebPs in [the arena directory](../public/assets/ca7/arena/) total about 676 KiB. The arena preparation gate awaits all five alongside the cards. Pixi Assets caches source textures across visits. The scene owns its sprites, masks and lighting resources. Existing motion, tab visibility and orientation controls still govern the ticker.
+
+| File | Role |
+| --- | --- |
+| `newstands.webp` | Spectators, hanging pennants and floodlights, cropped above the opponent bar |
+| `cast.webp` | Jumbotron portrait under a separate bezel and scanlines |
+| `iron.webp` | Steel under live rivets, seams and team reflections, also used for the recessed hand bay |
+| `bumper.webp` | Repeating perimeter armour with independently lit recesses |
+| `block.webp` | Transparent cover block above a contact shadow |
+
+### Projection and validation
+
+[Layout](../src/ui/pixi/layout.ts) keeps row heights constant. Horizontal distances from the centre scale linearly from 84.5% at the far edge to 96% nearest the Coach. Touch and drag invert that scale at the pointer's height. Ground polygons, centres, card scale and playback use the same geometry, including saved 8×12 matches. Cards remain upright for readability. The desktop composition is centred.
+
+Chromium checks covered 360×800, 390×844, 430×932, 320×568 and 1440×900. Touch checks included hold inspection, drag deployment, movement and attack confirmation, rotation during playback and reloading a Qualifying setup with a Bunker and Runner. A temporary browser fixture exercised overlapping statuses and aura fields. Automated checks include seam hit tests across all presets. Short screens crop more of the terraces. Physical-device performance and owner visual approval remain open. CA.7E.2R covers detailed Player, terrain and tactical treatment.
+
+## Historical CA.7E.1 — rejected Live Arena environment
 
 The interstellar colosseum frames the existing PixiJS match. Floodlights pick out an elevated hospitality box above the cheap seats. Alien spectators lean over the visitor end. A closer view of the sponsor fascia and lower galleries sits beyond the Coach's hand.
 
