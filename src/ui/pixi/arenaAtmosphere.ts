@@ -3,13 +3,13 @@ import { cameraDelay, cameraDuration, cameraMinGap, pulseEnvelope, type Atmosphe
 import { boardPoint, sceneWidth, type MatchLayout } from "./layout";
 
 const cameraPositions = [
-  [.05, .54], [.16, .67], [.24, .56],
-  [.76, .61], [.82, .52], [.94, .66],
+  [.22, .57], [.31, .63], [.43, .58],
+  [.56, .58], [.69, .66], [.75, .55],
 ];
 const cyan = 0x37e4ed;
 const magenta = 0xff42b5;
 
-function glowTexture() {
+export function glowTexture() {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 64;
   const context = canvas.getContext("2d");
@@ -33,12 +33,10 @@ function drawLight(housing: Graphics, core: Graphics, x: number, y: number, w: n
     .fill({ color: 0xfff2f8, alpha: 0.68 });
 }
 
-export function arenaAtmosphere(layout: MatchLayout) {
-  const { arena, dockRail } = layout;
+export function arenaAtmosphere(layout: MatchLayout, texture: Texture | undefined) {
+  const { arena } = layout;
   const layer = new Container({ eventMode: "none" });
   const perimeter = new Container({ eventMode: "none" });
-  const texture = glowTexture();
-  if (texture) layer.once("destroyed", () => texture.destroy(true));
 
   function glow(tint: number, width: number, height: number) {
     const sprite = new Sprite({ texture: texture ?? Texture.EMPTY, tint, blendMode: "add" });
@@ -49,9 +47,9 @@ export function arenaAtmosphere(layout: MatchLayout) {
 
   const housing = new Graphics();
   const endCores = new Graphics();
-  const sideCores = new Graphics();
+  const sideCores = new Container();
   const reflections = new Container();
-  const industrial = new Graphics();
+  const industrial = new Container();
   const north = arena.y - 3;
   const south = arena.y + arena.height + 3;
   for (const [y, tint] of [[north, magenta], [south, cyan]]) {
@@ -69,17 +67,15 @@ export function arenaAtmosphere(layout: MatchLayout) {
     return right ? sceneWidth - x : x;
   };
   for (const right of [false, true]) {
-    for (const t of [.1, .3, .5, .7, .9]) {
-      const y = arena.y + arena.height * t;
-      const x = railX(y, right);
-      const half = arena.height / 25;
-      drawLight(housing, sideCores, x - 2.4, y - half, 4.8, half * 2, t < .6 ? magenta : cyan);
-      sideCores.rect(x - 1, y - half, 2, half * 2).fill(0xfff4df);
-      const spill = glow(t < .6 ? magenta : cyan, 28, half * 3);
-      spill.position.set(x, y);
-      reflections.addChild(spill);
-      industrial.circle(x, y + half + 3, 1.4).fill(0xffcb86);
-    }
+    // Painted cage lights and the amber bulb inside the hydraulic assembly.
+    const lamp = glow(0xffae3b, 29, arena.height * .25);
+    const y = arena.y + arena.height * .715;
+    lamp.position.set(railX(y, right) + (right ? -3 : 3), y);
+    sideCores.addChild(lamp);
+    const bulb = glow(0xffb546, 24, 34);
+    const upper = arena.y + arena.height * .367;
+    bulb.position.set(railX(upper, right), upper);
+    industrial.addChild(bulb);
   }
   perimeter.addChild(housing, reflections, ...sweeps, endCores, sideCores, industrial);
 
@@ -90,17 +86,10 @@ export function arenaAtmosphere(layout: MatchLayout) {
   camera.addChild(flash, cameraCore);
   layer.addChild(camera);
 
-  const monitors = [0.076, 0.924].map((x, i) => {
-    const node = new Container();
-    const screen = new Graphics().poly([-7, -3, 6, -5, 6, 4, -7, 6])
-      .fill(0x1d4160).stroke({ color: 0x98acbe, width: 0.8 });
-    const scan = new Graphics().poly([-5, -0.2, 4, -1.5, 4, 0.2, -5, 1.5]).fill(0xb9f5ff);
-    const lamp = new Graphics().circle(i === 0 ? 8 : -9, 3, 1.35).fill(i === 0 ? cyan : magenta);
-    const spill = glow(i === 0 ? 0x7ad7ff : 0xaeafff, 30, 23);
-    node.skew.x = i === 0 ? -0.15 : 0.15;
-    node.addChild(spill, screen, scan, lamp);
-    layer.addChild(node);
-    return { x, node, scan, spill, lamp };
+  const towers = [.19, .81].map(x => {
+    const lamp = glow(0xffd996, 69, 51);
+    layer.addChild(lamp);
+    return { lamp, x };
   });
 
   // Cosmetic randomness never consumes the engine's random stream.
@@ -124,13 +113,13 @@ export function arenaAtmosphere(layout: MatchLayout) {
   let wasActive = false;
   let placeCamera = () => {};
 
-  function resize(height: number, fit: MatchLayout) {
-    const split = dockRail.y + dockRail.height;
+  function resize(fit: MatchLayout) {
     const top = -fit.y / fit.scale;
-    const bottom = (height - fit.y) / fit.scale;
+    const gallery = fit.opponentPlate.y + 10;
     const overhang = Math.min(fit.x / fit.scale, 26);
-    for (const { x, node } of monitors) {
-      node.position.set(x * sceneWidth + overhang * (x * 2 - 1), split + (bottom - split) * 0.246);
+    for (const { lamp, x } of towers) {
+      lamp.position.set(x * sceneWidth, gallery * .07);
+      lamp.visible = gallery >= 110;
     }
     placeCamera = () => {
       if (cameraIndex < 0) return;
@@ -170,7 +159,7 @@ export function arenaAtmosphere(layout: MatchLayout) {
     const fixture = preview === "industrial" ? strength : 0;
     const crt = preview === "broadcast" ? strength : 0;
     endCores.alpha = Math.min(1, 0.67 + wave * 0.19 + combat * 0.1 + neon * 0.28);
-    sideCores.alpha = Math.min(1, 0.78 + railWave * 0.18 + combat * 0.13 + fixture * 0.25);
+    sideCores.alpha = Math.min(1, 0.18 + railWave * 0.27 + combat * 0.13 + fixture * 0.25);
     reflections.alpha = 0.36 + wave * 0.16 + combat * 0.16 + response * 0.12 + neon * 0.23;
     industrial.alpha = Math.min(1, 0.36 + railWave * 0.35 + fixture * 0.42 + combat * 0.18);
     for (let i = 0; i < sweeps.length; i++) {
@@ -179,13 +168,9 @@ export function arenaAtmosphere(layout: MatchLayout) {
       sweep.x = railX(sweep.y, i === 1);
       sweep.alpha = active ? Math.min(1, 0.22 + railWave * 0.29 + combat * 0.17 + response * 0.19 + fixture * 0.23) : 0;
     }
-    for (let i = 0; i < monitors.length; i++) {
-      const { scan, spill, lamp } = monitors[i];
-      const phase = active ? Math.sin(time / (410 + i * 146) + i * 2.8) : 0;
-      scan.y = phase * 2;
-      scan.alpha = 0.33 + phase * 0.19 + crt * 0.40 + combat * 0.13;
-      spill.alpha = Math.min(1, 0.32 + wave * 0.21 + crt * 0.39 + combat * 0.12);
-      lamp.alpha = 0.68 + phase * 0.19 + crt * 0.1;
+    for (let i = 0; i < towers.length; i++) {
+      const phase = active ? Math.sin(time / (650 + i * 146) + i * 2.8) : 0;
+      towers[i].lamp.alpha = .27 + phase * .14 + crt * .36 + combat * .18;
     }
     return Math.min(1, 0.74 + wave * 0.16 + combat * 0.15 + response * 0.13 + (preview === "floor" ? strength * 0.34 : 0));
   }

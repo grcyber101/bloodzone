@@ -6,7 +6,7 @@ export const color = { black: 0x100e13, red: 0xed263d, steel: 0x36343b, white: 0
 export const teamColor: Record<Player, number> = { blue: 0x37e4ed, red: 0xff42b5 };
 export const displayFont = "Impact, Arial Narrow, sans-serif";
 
-export function label(text: string, size: number, fill = color.white, weight: "600" | "800" | "900" = "800") {
+export function label(text: string, size: number, fill = color.white, weight: "400" | "600" | "800" | "900" = "800") {
   return new Text({
     text, resolution: 2,
     style: { fontFamily: "system-ui, sans-serif", fontSize: size, fontWeight: weight, fill },
@@ -41,38 +41,6 @@ export function broadcastPlate(g: Graphics, { x, y, width, height }: Bounds, fac
   for (let line = y + 5; line < y + height - 3; line += 4)
     g.moveTo(x + cut + 1, line).lineTo(x + width - cut - 1, line)
       .stroke({ color: 0xb4a5b6, alpha: 0.064, width: 0.65 });
-}
-
-export function teamStrip(g: Graphics, bounds: Bounds, tint: number, active: boolean, upper: boolean, extras: number) {
-  const { x, y, width, height } = bounds;
-  const top = y + (upper ? 2 : 6);
-  const h = height - 8;
-  broadcastPlate(g, { x, y: top, width, height: h }, 0x0d0d14, tint, active ? 1 : .68);
-  g.moveTo(x + 12, top + h - 3).lineTo(x + width - 20, top + h - 3)
-    .stroke({color: tint, width: 1.5, alpha: active ? .95 : .5});
-  if (extras < 2) {
-    plate(g, x + 4, top + 3, 84, h - 6, 8).fill({ color: tint, alpha: active ? .28 : .15 });
-    g.moveTo(x + 12, top + 3).lineTo(x + 82, top + 3).stroke({ color: tint, width: 1 });
-  }
-  if (!extras) {
-    plate(g, x + 79, top + 3, 86, h - 6, 9)
-      .fill(0x09090f).stroke({color: 0xccc2b5, width: 1.2});
-  }
-  if (upper) hazard(g, x + width - 57, top + h / 2 - 4, 46, 8, tint, active ? 1 : .50);
-  else if (active && !extras) hazard(g, x + 178, top + h - 6, 105, 4, tint, .8);
-}
-
-export function turnSwitch(g: Graphics, { x, y, width, height }: Bounds, disabled: boolean, emphasized: boolean) {
-  const accent = disabled ? 0x967f67 : emphasized ? 0xf2e7ce : 0xffdc6e;
-  broadcastPlate(g, { x, y, width, height }, disabled ? 0x211a19 : emphasized ? 0xffdd2c : 0xffb908, accent, disabled ? 0.58 : 1);
-  g.poly([x + width - 19, y + 3, x + width - 3, y + 3, x + width - 3, y + height - 7,
-    x + width - 7, y + height - 3, x + width - 23, y + height - 3]).fill({ color: accent, alpha: disabled ? 0.07 : 0.20 });
-  if (!disabled) {
-    g.moveTo(x + 12, y + 3).lineTo(x + width - 3, y + 3).stroke({color: 0xfff4a8, width: 1.7})
-      .moveTo(x + 4, y + height - 4).lineTo(x + width - 12, y + height - 4).stroke({color: 0xca5400, width: 2});
-  }
-  g.moveTo(x + width - 14, y + height / 2 - 3.4).lineTo(x + width - 10, y + height / 2)
-    .lineTo(x + width - 14, y + height / 2 + 3.4).stroke({ color: disabled ? accent : 0x141210, width: 1.7 });
 }
 
 export function resultPlate(g: Graphics) {
@@ -130,21 +98,7 @@ export function iceMark(g: Graphics, x: number, y: number, r: number, tint: numb
     .stroke({ color: tint, width });
 }
 
-export function arenaArt(width: number, height: number, arena: ArenaGeometry, floor: Texture) {
-  const layer = new Container({ eventMode: "none" });
-  const g = new Graphics();
-  layer.addChild(g);
-  const w = width * arena.tile;
-  const h = height * arena.tile;
-  const outline = boardQuad(arena, {x: 0, y: 0}, 0, width, height);
-  g.poly(outline).fill(0x565866);
-  const surface = new Sprite({ texture: floor, alpha: .72 });
-  surface.position.set(arena.x, arena.y);
-  surface.setSize(w, h);
-  const mask = new Graphics().poly(outline).fill(0xffffff);
-  surface.mask = mask;
-  layer.addChild(surface, mask);
-
+export function floorLighting() {
   // The team colours are pinned to the physical deployment ends.
   const endLight = new FillGradient({
     type: "linear", textureSpace: "local", start: { x: 0, y: 0 }, end: { x: 0, y: 1 },
@@ -157,23 +111,43 @@ export function arenaArt(width: number, height: number, arena: ArenaGeometry, fl
     colorStops: [{ offset: 0, color: "#f18cb71a" }, { offset: 0.11, color: "#f18cb700" },
       { offset: 0.89, color: "#9c9fff00" }, { offset: 1, color: "#9c9fff1a" }],
   });
+  return { endLight, railLight, destroy() {
+    endLight.destroy();
+    railLight.destroy();
+  } };
+}
+
+export function arenaArt(width: number, height: number, arena: ArenaGeometry, floor: Texture, lights: ReturnType<typeof floorLighting>) {
+  const layer = new Container({ eventMode: "none" });
+  const g = new Graphics();
+  layer.addChild(g);
+  const w = width * arena.tile;
+  const h = height * arena.tile;
+  const outline = boardQuad(arena, {x: 0, y: 0}, 0, width, height);
+  g.poly(outline).fill(0x565866);
+  const surface = new Sprite({ texture: floor, tint: 0xc4ccd0 });
+  surface.position.set(arena.x, arena.y);
+  surface.setSize(w, h);
+  const mask = new Graphics().poly(outline).fill(0xffffff);
+  surface.mask = mask;
+  layer.addChild(surface, mask);
+
+  const { endLight, railLight } = lights;
   const reflections = new Graphics().poly(outline).fill(endLight);
-  reflections.once("destroyed", () => endLight.destroy());
   const seams = new Graphics().poly(outline).fill(railLight);
   for (let row = 0; row < height; row++) {
     for (let col = 0; col < width; col++) {
       const tile = { x: col, y: row };
       const [a,b,,d] = boardQuad(arena, tile, 1.2);
-      seams.poly(boardQuad(arena, tile)).stroke({color: 0x090811, width: 1.45})
+      seams.poly(boardQuad(arena, tile)).stroke({color: 0x080611, width: 1.9})
         .moveTo(d.x, d.y).lineTo(a.x, a.y).lineTo(b.x, b.y)
-        .stroke({ color: 0xe8d6c5, alpha: .55, width: .8 });
+        .stroke({ color: 0xffefc8, alpha: .70, width: .8 });
       if (arena.tile > 36) for (const p of boardQuad(arena, tile, 3.5)) {
         seams.circle(p.x, p.y, 1.35).fill(0x100e12).circle(p.x, p.y - .45, .72).fill(0xb7a99a);
       }
     }
   }
   seams.poly(outline).stroke({ color: 0x06050b, width: 1.4 });
-  seams.once("destroyed", () => railLight.destroy());
   layer.addChild(reflections, seams);
   return { layer, reflections };
 }

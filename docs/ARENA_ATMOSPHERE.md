@@ -1,22 +1,23 @@
 # Arena atmosphere
 
-## CA.7E.1R — Unified Arena Redesign
+## CA.7E.1R — Artistic Renaissance
 
-The owner rejected the presentation at `bc2b622` and approved *Neon Bloodzone Arena Showdown* as the new artistic reference. This implementation awaits owner playtesting. The concept is not shipped in the game.
-
-The scoreboard retains live totals, last-Player warnings and elimination feedback. A separate stadium screen hangs above the hidden opponent hand. Both team bars show Actions, with a single contextual dock on the Coach's side. The turn labels follow the active team. Setup, handover and final results have their own labels.
+The owner approved *Neon Bloodzone Arena Showdown* as a reference and requested an artistic revision of `14f0dad`. [Live Arena](../design/LIVE_ARENA.md) records the design and outstanding approval. The reference stays outside the build.
 
 ### Venue assets
 
-Five standalone generated WebPs in [the arena directory](../public/assets/ca7/arena/) total about 676 KiB. The arena preparation gate awaits all five alongside the cards. Pixi Assets caches source textures across visits. The scene owns its sprites, masks and lighting resources. Existing motion, tab visibility and orientation controls still govern the ticker.
+The [arena directory](../public/assets/ca7/arena/) supplies eight independent new WebPs and the existing cover block, about 950 KiB in total. The preparation gate awaits these alongside the cards. Pixi Assets caches the venue paintings. Both the live header and Pixi use the strut and meter images, prepared through the shared image loader. Resizing rebuilds projected artwork while retaining the glow map and floor gradients until scene teardown. Existing motion, tab visibility and orientation controls still govern the ticker.
 
 | File | Role |
 | --- | --- |
-| `newstands.webp` | Spectators, hanging pennants and floodlights, cropped above the opponent bar |
-| `cast.webp` | Jumbotron portrait under a separate bezel and scanlines |
-| `iron.webp` | Steel under live rivets, seams and team reflections, also used for the recessed hand bay |
-| `bumper.webp` | Repeating perimeter armour with independently lit recesses |
-| `block.webp` | Transparent cover block above a contact shadow |
+| `rings.webp` | Open grandstand, ringed planet, rival fans and floodlight towers. Replaces the old crowd and portrait screen. |
+| `scar.webp` | Inked gouges and distressed paint under live rivets, seams and team reflections |
+| `strut.webp`, `exhaust.webp` | Upper hydraulic armour and lower cage lamps tracing the sides of the projected board |
+| `pit.webp` | Recessed enamel hand bay with wing motifs and a near-edge pipe |
+| `bezel.webp`, `meter.webp`, `lever.webp` | Illustrated housings behind dynamic team strips, counters and controls |
+| `block.webp` | Existing transparent cover block above a contact shadow |
+
+The terrace crop protects the alien profiles on short phones. Camera flashes come from the middle tiers. The broadcast preview drives the towers. Warm rail light sits along the painted machinery while Cyan and Magenta mark the deployment ends.
 
 ### Projection and validation
 
