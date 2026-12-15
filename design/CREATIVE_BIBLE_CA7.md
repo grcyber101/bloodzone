@@ -119,10 +119,13 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7B | Shared UI, branding and card presentation | Implemented, awaiting playtest |
 | CA.7B.5 | Battlefield readability, responsive sizing and isolated Match Lab board experiments | Complete. Owner approved 7×7 as the standard |
 | CA.7C | Main Menu | Formally accepted by the project owner |
-| CA.7D | Qualifying draft and matches | Implemented, awaiting owner playtesting |
+| CA.7D | Qualifying draft and matches | Owner accepted recruitment at `be62158` for Stage 2. Match presentation remains separately reviewable |
 | CA.7D.1 | Character Performance System and Welcome to Qualifying | Formally accepted by the owner, 5/5 final playtest checks passed |
 | CA.7D.2 | Asset streaming and scene readiness | Formally accepted by the owner, 8/8 playtest checks passed |
-| CA.7E | Live Arena and combat presentation | Planned |
+| CA.7E.1 | [Arena Environment](../docs/ARENA_ATMOSPHERE.md) | Implemented, awaiting owner review |
+| CA.7E.2 | Arena Interface | Planned |
+| CA.7E.3 | Combat Spectacle | Planned |
+| CA.7E.4 | Living Arena | Planned |
 | CA.7F | Results and qualification | Planned |
 | CA.7G | My Teams, Play Match, My Collection and Team Editor | Planned |
 | CA.7H | Card Packs and opening | Planned |

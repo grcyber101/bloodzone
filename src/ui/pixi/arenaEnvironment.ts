@@ -1,20 +1,26 @@
-import { brandLogo } from "../brand";
-import { Assets, Container, FillGradient, Graphics, Sprite, Texture } from "pixi.js";
+import { Assets, Container, Graphics, Sprite, Texture } from "pixi.js";
 import { arenaAtmosphere } from "./arenaAtmosphere";
 import { sceneWidth, type MatchLayout } from "./layout";
 
-
-
-export function loadLiveStands() {
-  return Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/branding/live-grandstand.webp`);
+export async function loadVenue() {
+  const [floor, terraces, frontRow, barrier] = await Promise.all(
+    ["steel", "terraces", "front-row", "barrier"].map(name =>
+      Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/ca7/arena/${name}.webp`)),
+  );
+  return { floor, terraces, frontRow, barrier };
 }
 
-export function loadFloorMark() {
-  return Assets.load<Texture>(brandLogo);
-}
-
-export function loadArenaFloor() {
-  return Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/arena-floor.webp`);
+function barricade(texture: Texture, length: number, depth: number) {
+  const wall = new Container();
+  const count = Math.max(1, Math.round(length / 70));
+  const span = length / count;
+  for (let i = 0; i < count; i++) {
+    const section = new Sprite(texture);
+    section.setSize(span, depth);
+    section.x = i * span;
+    wall.addChild(section);
+  }
+  return wall;
 }
 
 function drawCardBay(g: Graphics, width: number, depth: number, trim: number) {
@@ -43,47 +49,56 @@ function drawCardBay(g: Graphics, width: number, depth: number, trim: number) {
   return g;
 }
 
-export function arenaEnvironment(layout: MatchLayout, crowd?: Texture) {
+export function arenaEnvironment(layout: MatchLayout, venue: Awaited<ReturnType<typeof loadVenue>>, height: number) {
   const { arena, dockRail } = layout;
   const splitY = dockRail.y + dockRail.height;
   const layer = new Container({ eventMode: "none" });
-  const grade = new FillGradient({
-    type: "linear", textureSpace: "local", start: { x: 0, y: 0 }, end: { x: 0, y: 1 },
-    colorStops: [{ offset: 0, color: 0x342065 }, { offset: .19, color: 0x150d36 },
-      { offset: .72, color: 0x100b2e }, { offset: 1, color: 0x211349 }],
-  });
   const bay = new Graphics();
-  bay.once("destroyed", () => grade.destroy());
-  const stands = crowd ? new Sprite({ texture: crowd }) : undefined;
-  const lowerStands = crowd ? new Sprite({ texture: crowd, alpha: .63, anchor: { x: 1, y: 0 } }) : undefined;
+  const stands = new Sprite(venue.terraces);
+  const spectators = new Sprite(venue.frontRow);
+  const lowerStands = new Sprite({ texture: venue.terraces, tint: 0x9899b6 });
   const visitor = drawCardBay(new Graphics(), 226, 72, 0xa33de2);
   visitor.position.set((sceneWidth - 226) / 2, layout.opponentPlate.y - 47 * layout.opponentScale);
   visitor.scale.set(layout.opponentScale);
   visitor.alpha = .8;
   const home = drawCardBay(new Graphics(), 404, 148, 0x876cf0);
-  const atmosphere = arenaAtmosphere(!!crowd, layout);
-  layer.addChild(bay);
-  if (stands && lowerStands) layer.addChild(stands, lowerStands);
+  const bottom = (height - layout.y) / layout.scale;
+  const top = -layout.y / layout.scale;
+  const gallery = layout.opponentPlate.y - top;
+  const wallHeight = Math.min(21, gallery * .4);
+  const wall = barricade(venue.barrier, sceneWidth, wallHeight);
+  const lowerWall = barricade(venue.barrier, sceneWidth, 22);
+  const backing = new Graphics().rect(0, layout.opponentPlate.y, sceneWidth, splitY - layout.opponentPlate.y).fill(0x100e17);
+  const atmosphere = arenaAtmosphere(layout, layout.opponentPlate.y - wallHeight / 2, bottom - 11);
+  layer.addChild(bay, stands, lowerStands, spectators, backing, wall, lowerWall);
+  // Only height-constrained boards have space for side armour.
+  if (arena.x >= 5) {
+    const depth = Math.min(24, arena.x);
+    for (const edge of [arena.x, sceneWidth - arena.x + depth]) {
+      const side = barricade(venue.barrier, arena.height, depth);
+      side.rotation = Math.PI / 2;
+      side.position.set(edge, arena.y);
+      layer.addChild(side);
+    }
+  }
   layer.addChild(visitor, home, atmosphere.layer);
 
-  function resize(height: number, fit: MatchLayout) {
-    const overhang = Math.min(fit.x / fit.scale, 26);
-    const top = -fit.y / fit.scale;
-    const bottom = (height - fit.y) / fit.scale;
-    bay.clear().rect(-overhang, top, sceneWidth + overhang * 2, bottom - top).fill(grade);
-    if (stands && lowerStands) {
-      const width = sceneWidth + overhang * 2;
-      const depth = width / stands.texture.width * stands.texture.height;
-      stands.position.set(-overhang, arena.y - depth + 10);
-      stands.setSize(width, depth);
-      lowerStands.position.set(-overhang, bottom - depth + 4);
-      lowerStands.setSize(width, depth);
-      lowerStands.scale.x = -Math.abs(lowerStands.scale.x);
-    }
-    home.position.set((sceneWidth - 404) / 2, splitY + 4);
-    home.scale.y = layout.handScale;
-    atmosphere.resize(height, fit);
-  }
+  const overhang = Math.min(layout.x / layout.scale, 26);
+  const width = sceneWidth + overhang * 2;
+  bay.rect(-overhang, top, width, bottom - top).fill(0x0e0c18);
+  stands.position.set(-overhang, top);
+  stands.setSize(width, Math.max(width / 3, gallery));
+  // Crop the front row at the shoulders rather than squashing faces on short screens.
+  const frontHeight = Math.min(width / 3, Math.max(76, gallery * 1.05));
+  spectators.setSize(width, frontHeight);
+  spectators.position.set(-overhang, top + gallery * .13 - frontHeight * .12);
+  wall.position.set(0, layout.opponentPlate.y - wallHeight);
+  lowerStands.setSize(width * 1.45, width * 1.45 / 3);
+  lowerStands.position.set(-overhang, Math.max(splitY, bottom - lowerStands.height + 10));
+  lowerWall.position.set(0, bottom - 22);
+  home.position.set((sceneWidth - 404) / 2, splitY + 4);
+  home.scale.y = layout.handScale;
+  atmosphere.resize(height, layout);
 
-  return { layer, resize, atmosphere };
+  return { layer, atmosphere };
 }

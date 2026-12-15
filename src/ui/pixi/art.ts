@@ -116,7 +116,7 @@ export function iceMark(g: Graphics, x: number, y: number, r: number, tint: numb
     .stroke({ color: tint, width });
 }
 
-export function arenaArt(width: number, height: number, arena: ArenaGeometry, dockRail: Bounds, floor?: Texture, floorMark?: Texture) {
+export function arenaArt(width: number, height: number, arena: ArenaGeometry, dockRail: Bounds, floor?: Texture) {
   const layer = new Container({ eventMode: "none" });
   const g = new Graphics();
   layer.addChild(g);
@@ -126,20 +126,12 @@ export function arenaArt(width: number, height: number, arena: ArenaGeometry, do
   broadcastPlate(g, dockRail, 0x160c2a, 0xf634a5, 0.94);
   hazard(g, dockRail.x + 229, bottom - 4.3, 105, 2.7, color.red, 0.85);
   hazard(g, dockRail.x + 13, bottom - 4.3, 86, 2.7, color.red, 0.70);
-  g.rect(arena.x, arena.y, w, h).fill(0x2e2950);
+  g.rect(arena.x, arena.y, w, h).fill(0x151923);
   if (floor) {
-    const surface = new Sprite({ texture: floor, tint: 0xded4ff, alpha: 0.59 });
+    const surface = new Sprite({ texture: floor, tint: 0xd2d9ed, alpha: 0.86 });
     surface.position.set(arena.x, arena.y);
     surface.setSize(w, h);
     layer.addChild(surface);
-  }
-
-  if (floorMark) {
-    const mark = new Sprite({ texture: floorMark, tint: 0xbac9ff, alpha: .16 });
-    mark.anchor.set(.5);
-    mark.position.set(arena.x + w / 2, arena.y + h / 2);
-    mark.setSize(w * .7, w * .7 * floorMark.height / floorMark.width);
-    layer.addChild(mark);
   }
 
   // The team colours are pinned to the physical deployment ends.

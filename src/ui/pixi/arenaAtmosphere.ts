@@ -3,8 +3,8 @@ import { cameraDelay, cameraDuration, cameraMinGap, pulseEnvelope, type Atmosphe
 import { sceneWidth, type MatchLayout } from "./layout";
 
 const cameraPositions = [
-  [0.085, 0.051], [0.2, 0.069], [0.34, 0.044],
-  [0.64, 0.042], [0.8, 0.063], [0.93, 0.049],
+  [.05, .39], [.16, .28], [.28, .31],
+  [.72, .34], [.82, .26], [.94, .43],
 ];
 const cyan = 0x37e4ed;
 const magenta = 0xff42b5;
@@ -33,7 +33,7 @@ function drawLight(housing: Graphics, core: Graphics, x: number, y: number, w: n
     .fill({ color: 0xfff2f8, alpha: 0.68 });
 }
 
-export function arenaAtmosphere(hasSurroundings: boolean, layout: MatchLayout) {
+export function arenaAtmosphere(layout: MatchLayout, north: number, south: number) {
   const { arena, dockRail } = layout;
   const layer = new Container({ eventMode: "none" });
   const perimeter = new Container({ eventMode: "none" });
@@ -52,13 +52,12 @@ export function arenaAtmosphere(hasSurroundings: boolean, layout: MatchLayout) {
   const sideCores = new Graphics();
   const reflections = new Container();
   const industrial = new Graphics();
-  const south = arena.y + arena.height;
-  for (const [y, tint] of [[arena.y + 3, magenta], [south - 4, cyan]]) {
-    for (let i = 0; i < 3; i++) {
-      const segment = arena.width / 3;
-      drawLight(housing, endCores, arena.x + i * segment + 5, y, segment - 10, 1, tint);
+  for (const [y, tint] of [[north, magenta], [south, cyan]]) {
+    for (let i = 0; i < 6; i++) {
+      const segment = sceneWidth / 6;
+      drawLight(housing, endCores, i * segment + 15, y, segment - 30, 1, tint);
     }
-    const light = glow(tint, arena.width, 28);
+    const light = glow(tint, sceneWidth, 28);
     light.position.set(arena.x + arena.width / 2, y);
     reflections.addChild(light);
   }
@@ -83,7 +82,7 @@ export function arenaAtmosphere(hasSurroundings: boolean, layout: MatchLayout) {
   camera.addChild(flash, cameraCore);
   layer.addChild(camera);
 
-  const monitors = hasSurroundings ? [0.076, 0.924].map((x, i) => {
+  const monitors = [0.076, 0.924].map((x, i) => {
     const node = new Container();
     const screen = new Graphics().poly([-7, -3, 6, -5, 6, 4, -7, 6])
       .fill(0x1d4160).stroke({ color: 0x98acbe, width: 0.8 });
@@ -94,7 +93,7 @@ export function arenaAtmosphere(hasSurroundings: boolean, layout: MatchLayout) {
     node.addChild(spill, screen, scan, lamp);
     layer.addChild(node);
     return { x, node, scan, spill, lamp };
-  }) : [];
+  });
 
   // Cosmetic randomness never consumes the engine's random stream.
   let seed = crypto.getRandomValues(new Uint32Array(1))[0];
@@ -128,15 +127,13 @@ export function arenaAtmosphere(hasSurroundings: boolean, layout: MatchLayout) {
     placeCamera = () => {
       if (cameraIndex < 0) return;
       const [x, y] = cameraPositions[cameraIndex];
-      const logicalX = x * sceneWidth;
-      const side = x < 0.5 ? logicalX / Math.max(16, arena.x) - 1 : 1 - (sceneWidth - logicalX) / Math.max(16, arena.x);
-      camera.position.set(logicalX + overhang * side, arena.y - 82 + (split - top) * y);
+      camera.position.set(x * (sceneWidth + overhang * 2) - overhang, top + (layout.opponentPlate.y - top) * y);
     };
     placeCamera();
   }
 
   function startFlash() {
-    if (!hasSurroundings || cameraCooldown > 0) return false;
+    if (cameraCooldown > 0) return false;
     cameraIndex = (cameraIndex + 1 + Math.floor(random() * (cameraPositions.length - 1))) % cameraPositions.length;
     placeCamera();
     flash.alpha = cameraCore.alpha = 0;
@@ -150,7 +147,6 @@ export function arenaAtmosphere(hasSurroundings: boolean, layout: MatchLayout) {
 
   function trigger(effect: AtmosphereEffect) {
     if (effect === "camera") {
-      if (!hasSurroundings) return false;
       pendingCamera = true;
       return true;
     }

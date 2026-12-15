@@ -10,7 +10,7 @@ import type { CardPeek, FighterPeek, SceneControl, SceneMatch } from "./model";
 import type { FighterReadout } from "./fighterReadout";
 import { compactCard, drawStatusSymbol, fullCard, handCard, loadCardTextures, opponentBack, updateCompactNumber } from "./cardArt";
 import { battlefieldEffects, deployedPresentation, handPresentation } from "./cardPresentation";
-import { arenaEnvironment, loadArenaFloor, loadLiveStands, loadFloorMark } from "./arenaEnvironment";
+import { arenaEnvironment, loadVenue } from "./arenaEnvironment";
 import { atmospherePause, type AtmospherePause } from "./atmosphereTiming";
 import { atmospherePreview } from "./atmospherePreview";
 import { combatEffects, movementProgress } from "./combatEffects";
@@ -74,11 +74,11 @@ function updateCompactCard(fighter: ReturnType<typeof compactCard>, unit: Unit, 
 }
 
 export function prepareArena() {
-  return Promise.all([loadCardTextures(), loadArenaFloor(), loadLiveStands(), loadFloorMark()]);
+  return Promise.all([loadCardTextures(), loadVenue()]);
 }
 
 export async function createMatchScene(host: HTMLElement, development: boolean, cols: number, rows: number, signal: AbortSignal) {
-  const [textures, floor, stands, floorMark] = await prepareArena();
+  const [textures, venue] = await prepareArena();
   signal.throwIfAborted();
   const app = new Application();
   try {
@@ -103,7 +103,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   const tileCentre = (tile: Position) => boardTileCentre(tile, arena);
   const deployedScale = () => (arena.tile - 5) / 44;
   const restingCard = (index: number, count: number) => handPlacement(index, count, layout.handGap, layout.handScale);
-  let environment = arenaEnvironment(layout, stands);
+  let environment = arenaEnvironment(layout, venue, Math.max(1, host.clientHeight));
   let atmosphere = environment.atmosphere;
   const terrain = new Container();
   const obstacles = new Graphics();
@@ -135,7 +135,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       const { layer, atmosphere: before } = environment;
       layer.destroy({ children: true });
       before.perimeter.destroy({ children: true });
-      environment = arenaEnvironment(fit, stands);
+      environment = arenaEnvironment(fit, venue, h);
       atmosphere = environment.atmosphere;
       root.addChildAt(environment.layer, 0);
       root.addChildAt(atmosphere.perimeter, 2);
@@ -147,7 +147,6 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     app.renderer.resize(w, h);
     root.position.set(fit.x, fit.y);
     root.scale.set(fit.scale);
-    environment.resize(h, fit);
     canvas.dataset.tileCss = String(arena.tile * fit.scale);
     canvas.dataset.boardWidthCss = String(arena.width * fit.scale);
     canvas.dataset.boardHeightCss = String(arena.height * fit.scale);
@@ -314,7 +313,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     const size = `${match.width}:${match.height}`;
     if (dimensions !== size) {
       for (const child of terrain.removeChildren()) child.destroy({ children: true });
-      const art = arenaArt(match.width, match.height, arena, layout.dockRail, floor, floorMark);
+      const art = arenaArt(match.width, match.height, arena, layout.dockRail, venue.floor);
       floorReflections = art.reflections;
       floorReflections.alpha = atmosphere.staticFloor;
       terrain.addChild(art.layer);

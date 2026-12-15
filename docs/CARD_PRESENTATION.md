@@ -35,7 +35,7 @@ The portraits were made with the built-in image generation tool. The first gener
 
 ## Arena surround
 
-[The arena plate](../public/assets/arena-surround.webp) was made with the built-in image generation tool. PixiJS places it below the live board and the card bays. The visitor bay stays behind the opponent's hand and the home bay follows the player's fan as its spacing adapts to the viewport. The asset contains no gameplay information.
+The [CA.7E.1 venue](ARENA_ATMOSPHERE.md) replaces the historical [arena plate](../public/assets/arena-surround.webp) in PixiJS. The visitor bay stays behind the opponent's hand and the home bay follows the Coach's fan as its spacing adapts to the viewport.
 
 <details>
 <summary>Arena artwork prompt</summary>
