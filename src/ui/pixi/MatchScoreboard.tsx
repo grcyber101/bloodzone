@@ -15,7 +15,7 @@ function ScoreSparks() {
   );
 }
 
-export type HeaderIdentity = Partial<TeamIdentity> & { coach?: string; abbreviation?: string };
+export type HeaderIdentity = Partial<TeamIdentity> & { coach?: string; role?: string; abbreviation?: string };
 export type HeaderSide = HeaderIdentity & {
   count: number;
   state?: "normal" | "danger" | "eliminated" | "draw";
@@ -33,20 +33,27 @@ function Lettering({ value, single = false }: { value: string; single?: boolean 
     const text = box.firstElementChild as HTMLElement;
     function fit() {
       if (!box.clientWidth) return;
-      const { clientWidth: width, clientHeight: height } = box;
+      const { clientHeight: height } = box;
+      const width = box.clientWidth - 2 * parseFloat(getComputedStyle(box).paddingLeft);
       const chars = Array.from(value);
-      text.style.transform = "";
+      text.style.removeProperty("--fit");
       text.textContent = value;
-      text.style.fontSize = Math.min(single ? 13 : 23, height) + "px";
-      if (!single && text.offsetWidth > width * 1.5) {
+      text.style.fontSize = height * (single ? .94 : .88) + "px";
+      if (!single && (value.includes(" ") || chars.length > 8)) {
         const mid = Math.ceil(chars.length / 2);
         const gap = chars.reduce((best, c, i) => c === " " && Math.abs(mid - i) < Math.abs(mid - best) ? i : best, 0);
         const split = gap && Math.abs(mid - gap) <= chars.length / 4 ? gap : mid;
         text.textContent = chars.slice(0, split).join("") + "\n" + chars.slice(split).join("").trimStart();
-        text.style.fontSize = Math.floor(height / 2) + "px";
+        text.style.fontSize = height * .56 + "px";
+      }
+      // Reduce type size before allowing any substantial horizontal compression.
+      const ratio = width / text.offsetWidth;
+      if (ratio < .86) {
+        const size = parseFloat(text.style.fontSize);
+        text.style.fontSize = Math.min(size, Math.max(10, size * ratio / .86)) + "px";
       }
       const scale = Math.min(1, width / text.offsetWidth);
-      text.style.transform = "scaleX(" + scale + ")";
+      text.style.setProperty("--fit", String(scale));
     }
     const observer = new ResizeObserver(fit);
     observer.observe(box);
@@ -59,18 +66,18 @@ function Lettering({ value, single = false }: { value: string; single?: boolean 
 
 function ScoreTeam({ side, left }: { side: HeaderSide; left: boolean }) {
   const name = title(side, left ? "Cyan" : "Magenta");
-  const colour = side.primary ? TEAM_COLOURS[side.primary].hex : left ? "#36e9ff" : "#ff418c";
+  const colour = side.primary ? TEAM_COLOURS[side.primary].hex : left ? "#00c6bf" : "#ff2656";
   const accent = side.secondary ? TEAM_COLOURS[side.secondary].hex : "#fff1d0";
   return (
     <span className={`score-team ${left ? "blue" : "red"}`} data-led-state={side.state ?? "normal"}
       aria-hidden="true" style={{ "--team": colour, "--trim": accent } as CSSProperties}>
       <span className="match-club">
         {side.emblemId ? <span className="match-insignia"><TeamEmblem emblemId={side.emblemId} /></span>
-          : <span className="match-guest" style={{ backgroundImage: `url(${art}${left ? "racer" : "beast"}.webp)` }} />}
+          : <span className="match-guest" style={{ backgroundImage: `url(${art}${left ? "viper" : "reaper"}.webp)` }} />}
         <Lettering value={name} />
-        {side.coach && <Lettering single value={side.coach} />}
+        <Lettering single value={side.coach ? (side.coach.length <= 9 ? `Coach: ${side.coach}` : side.coach) : side.role || "Coach"} />
       </span>
-      <span key={side.count} className="score-window" data-knockout={side.knockout || undefined}>
+      <span key={side.count} className="score-window" data-double={side.count >= 10 || undefined} data-knockout={side.knockout || undefined}>
         <span className="score-digits"><span className="led-on">{side.count}</span></span>
         {side.state === "eliminated" && <ScoreSparks />}
       </span>
@@ -86,7 +93,7 @@ export function MatchHeader({ left, right, competition }: { left: HeaderSide; ri
     <ScoreTeam side={left} left />
     <span className="score-divider" aria-hidden="true">
       <img src={brandLogo} alt="" />
-      <img src={art + "duel.webp"} alt="" />
+      <img src={art + "impact.webp"} alt="" />
       <Lettering single value={competition} />
     </span>
     <ScoreTeam side={right} left={false} />

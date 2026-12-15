@@ -1,6 +1,6 @@
 # Live Arena — CA.7E.1R
 
-The owner declined the Artistic Renaissance implementation at `ba541d6`. The composition-first revision awaits owner review.
+The owner declined the Artistic Renaissance implementation at `ba541d6`. The owner also declined the header at `af0af56`. The [supplied print](references/ca7/match-header.png) is the authoritative header reference. The new assembly awaits owner review.
 
 ## Match Header
 
@@ -8,7 +8,9 @@ Environment iteration is paused. Keep the eclipse stadium available. The header 
 
 [MatchHeader](../src/ui/pixi/MatchScoreboard.tsx) takes left and right identity data, counts, optional score effects and a competition label. The MatchScoreboard adapter derives warnings and elimination from playback. A future live registration preview must pass the evolving registration identity directly into MatchHeader, without creating a match or saving a team. Keep scores and emblems fixed while measuring names for up to two lines and Coach labels for one. Preserve full text and the existing 24-character save limit.
 
-Registered teams use their stored colours and emblem. Missing names fall back to a supplied abbreviation or the arena side. The tinted racer and beast represent unnamed sides only. AI Coach identifies a role. No personal Coach names are currently stored. Qualifying numbers include prior draws. The four new illustrations under `public/assets/ca7/arena/` are cosmos, duel, racer and beast.
+Registered teams use their stored colours and emblem. Missing names fall back to a supplied abbreviation or the arena side. The viper and helmeted skull are broadcast illustrations for sides without an emblem. Coach labels identify roles when no name exists. Qualifying numbers include prior draws.
+
+The generated WebP layers in `public/assets/ca7/arena/` are the neutral cosmic print (`orbit`), independent `viper` and `reaper` illustrations and the `impact` VS burst. Multiply team inks into the empty paper fields, keep the official wordmark separate and set names, Coach strips, counts and competition in live type. Never ship the reference as a texture or save its example identities.
 
 ## Design the whole venue first
 

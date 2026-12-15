@@ -625,7 +625,7 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
       <header className={rallyFocus ? "match-header rally-focus-header" : "match-header"}>
         {pixi ? <MatchScoreboard cyan={cyanCount} magenta={magentaCount} phase={battle.phase} winner={battle.winner}
           competition={managed?.competition ?? (manual ? "Hot Seat" : "Match Lab")}
-          home={managed?.home} away={manual ? undefined : { coach: "AI Coach" }}
+          home={manual ? { role: "Coach 1" } : managed?.home} away={{ role: manual ? "Coach 2" : "AI Coach" }}
           openingHandover={pendingHandover?.opening}
           knockoutTeams={event?.kind === "knockout" ? event.knockouts?.map(({ player }) => player) : undefined} /> : <div className="brand">
           <h1 className="wordmark">BLOODZONE</h1>

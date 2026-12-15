@@ -76,7 +76,7 @@ function updateCompactCard(fighter: ReturnType<typeof compactCard>, unit: Unit, 
 }
 
 export function prepareArena() {
-  const header = ["cosmos", "duel", "racer", "beast"].map(name =>
+  const header = ["orbit", "impact", "viper", "reaper"].map(name =>
     loadImage(`${import.meta.env.BASE_URL}assets/ca7/arena/${name}.webp`));
   return Promise.all([loadCardTextures(), loadVenue(), ...header] as const);
 }

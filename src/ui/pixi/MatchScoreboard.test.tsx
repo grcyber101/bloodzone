@@ -66,15 +66,15 @@ describe("reusable match header", () => {
       right={{ name: "Iron Vipers", count: 2, coach: "Jupiter", emblemId: "crown" }} />);
     for (const value of [name, "Captain Sunshine", "Iron Vipers", "Jupiter", "Qualifying #11", "#72d3a0", "#efbe60", ">10<"])
       expect(markup).toContain(value);
-    expect(markup).not.toMatch(/racer.webp|beast.webp|LIVE|<button/);
+    expect(markup).not.toMatch(/viper.webp|reaper.webp|LIVE|<button/);
   });
 
   it("keeps unnamed sides transient and accepts an abbreviation when supplied", () => {
     const markup = renderToStaticMarkup(<MatchHeader competition="Pro Match"
       left={{ count: 3, abbreviation: "OCT" }} right={{ count: 1 }} />);
     expect(markup).toContain("OCT 3, Magenta 1.");
-    expect(markup).toContain("racer.webp");
-    expect(markup).toContain("beast.webp");
+    expect(markup).toContain("viper.webp");
+    expect(markup).toContain("reaper.webp");
     expect(markup).not.toContain("coached by");
   });
 });

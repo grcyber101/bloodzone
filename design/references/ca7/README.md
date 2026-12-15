@@ -1,6 +1,10 @@
+# Owner-supplied Match Header
+
+[match-header.png](match-header.png) is the approved visual target for the header only. Names, scores and identities are illustrative.
+
 # Reference candidates — verify before promoting
 
-All eleven images are unverified candidates. They were identified visually from conversation assets, and exact generation IDs could not be matched to filenames. Only explicit verification by the project owner can promote a candidate. These files are design references outside the runtime asset tree. The [CA.7 Creative Bible](../../CREATIVE_BIBLE_CA7.md) and authoritative game rules take precedence over mockup text, stats, portraits, logos, layouts and mechanics. Results and qualification have written direction in the Bible. Rejected montage images are excluded.
+The following eleven images are unverified candidates. They were identified visually from conversation assets, and exact generation IDs could not be matched to filenames. Only explicit verification by the project owner can promote a candidate. These files are design references outside the runtime asset tree. The [CA.7 Creative Bible](../../CREATIVE_BIBLE_CA7.md) and authoritative game rules take precedence over mockup text, stats, portraits, logos, layouts and mechanics. Results and qualification have written direction in the Bible. Rejected montage images are excluded.
 
 - `shared-ui.png` — candidate for shared ui
 - `main-menu.png` — candidate for main menu

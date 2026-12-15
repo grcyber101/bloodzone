@@ -14,116 +14,137 @@
 }
 .app.pixi-app .match-header::after { display: none; }
 h1.match-scoreboard {
-  container-type: inline-size;
+  container-type: size;
   position: relative;
   isolation: isolate;
   overflow: clip;
-  grid-template-rows: minmax(0, 1fr);
-  grid-template-columns: 35% 30% 35%;
+  display: block;
   width: 100%;
-  height: clamp(68px, 10.5dvh, 98px);
+  height: clamp(80px, min(32vw, 15dvh), 152px);
   padding: 0;
-  gap: 0;
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  background: #0b080c url("/assets/ca7/arena/cosmos.webp") center / 100% 100% no-repeat;
-  color: #fff0d1;
+  background: #0b080c url("/assets/ca7/arena/orbit.webp") center / 100% 100% no-repeat;
+  color: #fff0c7;
   text-transform: uppercase;
-  text-shadow: 1px 2px #09050b, -1px 0 #09050b;
+  text-shadow: none;
+  font: italic 900 16px/1 BloodzoneDisplay, Impact, sans-serif;
 }
 .match-scoreboard .score-team {
-  position: relative;
-  display: block;
-  height: 100%;
-  min-width: 0;
-}
-.match-club {
-  display: grid;
-  grid-template-columns: minmax(0,1fr);
-  grid-template-rows: minmax(0,1fr) 32% 16%;
   position: absolute;
-  inset: 3% 12% 4% 2%;
-  justify-items: center;
+  display: block;
+  color: #fff0c7;
+  inset: 0 50% 0 0;
 }
-.score-team.red .match-club { inset-inline: 12% 2%; }
-.match-club::before {
+.match-scoreboard .score-team.red { inset: 0 0 0 50%; }
+/* Register each ink separation to the unprinted field inside orbit's keyline. */
+.match-scoreboard .score-team::before {
   content: "";
   position: absolute;
-  inset: -4% -14%;
-  mask-image: linear-gradient(90deg, #000 78%, transparent);
+  inset: 0;
   background: var(--team);
-  mix-blend-mode: color;
-  z-index: -1;
+  mix-blend-mode: multiply;
+  clip-path: polygon(2% 32%,20% 27%,32% 30%,39% 42%,57% 42%,59% 36%,100% 36%,100% 83%,19% 83%,20% 77%,7% 87%,2% 81%);
 }
-.red .match-club::before { transform: scaleX(-1); }
+.score-team.red::before { transform: scaleX(-1); }
 .match-guest, .match-insignia {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  top: 26%;
+  left: 2%;
+  width: 34%;
+  height: 60%;
   color: var(--trim);
-  filter: drop-shadow(2px 2px #09050b);
+  background: center / 100% 100% no-repeat;
+  filter: drop-shadow(1px 2px #09050b);
 }
-.match-guest {
-  transform: scale(1.06);
-  background: color-mix(in srgb, var(--team) 72%, white) center / contain no-repeat;
-  background-blend-mode: multiply;
-  mask: url("/assets/ca7/arena/racer.webp") center / contain no-repeat;
-}
-.red .match-guest {
-  transform: scale(-1.06,1.06);
-  mask-image: url("/assets/ca7/arena/beast.webp");
-}
+.red :is(.match-guest,.match-insignia) { left: 64%; }
 .match-insignia svg {
   width: 100%; height: 100%;
-  stroke: var(--team);
-  stroke-width: 4px;
-  filter: drop-shadow(-1px 1px #000) drop-shadow(-1px 1px var(--team));
+  stroke: #09050b;
+  stroke-width: 3px;
+  filter: drop-shadow(-1px 1px var(--trim));
 }
 .match-name, .match-caption {
+  position: absolute;
   display: grid;
-  align-items: center;
+  place-items: center;
   grid-template-columns: minmax(0,1fr);
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  color: #fff1d0;
+  grid-template-rows: minmax(0,1fr);
   text-align: center;
-  font: 400 16px/.96 Shout, sans-serif;
   white-space: pre;
 }
+.match-name {
+  top: 41%;
+  height: 27%;
+  width: 34%;
+  left: 33%;
+  line-height: .91;
+  paint-order: stroke fill;
+  -webkit-text-stroke-color: black;
+}
+.match-name span { -webkit-text-stroke-width: .14em; text-shadow: .06em .08em black; }
+.match-name span, .match-caption span { width: max-content; padding-inline: 2px; transform: scaleX(var(--fit, 1)); }
 .match-caption {
-  font: italic 900 11px/1 BloodzoneDisplay, Impact, sans-serif;
-  white-space: nowrap;
-  color: var(--team, #ffcf36);
+  top: 69%;
+  height: 12%;
+  left: 24%;
+  width: 42%;
+  color: #0c080d;
+  transform: skewX(-19deg);
+  background: #ffedb8;
+  box-shadow: 0 0 0 1.5px #08070b;
 }
-.match-name span, .match-caption span { width: max-content; justify-self: center; padding-inline: 2px; }
-.match-scoreboard .score-divider {
-  width: 100%;
-  background: none;
-  height: 100%;
-  display: grid;
-  grid-template-columns: minmax(0,1fr);
-  grid-template-rows: 41% 41% 18%;
-  justify-items: center;
+.red .match-caption { left: 34%; transform: skewX(12deg); }
+.match-club .match-caption span { font-style: normal; }
+.red .match-caption span { font-style: italic; transform: skewX(-12deg) scaleX(var(--fit, 1)); }
+.match-scoreboard .score-divider { display: contents; }
+.score-divider img {
+  position: absolute;
+  z-index: 1;
+  width: 15.6%;
+  left: 42.2%;
+  top: 32%;
+  height: 56%;
 }
-.score-divider img { width: 100%; height: 100%; object-fit: contain; }
-.score-divider img:first-child { width: 114%; }
+.score-divider img:first-child {
+  width: 46%;
+  left: 27%;
+  top: 0;
+  height: 42%;
+  filter: drop-shadow(0 1px #ffedb8) drop-shadow(-1px -1px #ffedb8) drop-shadow(0 1px black);
+}
+.score-divider .match-caption {
+  top: 82%;
+  left: 30%;
+  width: 40%;
+  height: 12%;
+  transform: none;
+  clip-path: polygon(0 0,100% 0,94% 100%,6% 100%);
+  padding-inline: 3%;
+}
 .match-scoreboard .score-window {
   position: absolute;
-  width: 10cqw;
-  top: 60%;
-  right: -10cqw;
-  transform: translateY(-50%);
-  z-index: 1;
+  left: 69%;
+  width: 19%;
+  top: 39%;
+  height: 40%;
+  display: grid;
+  place-items: center;
 }
-.match-scoreboard .red .score-window { left: -10cqw; }
+.match-scoreboard .red .score-window { left: 12%; }
 .match-scoreboard .score-digits {
-  color: var(--team);
-  height: auto; width: 100%; padding: 0;
-  font: italic 900 min(11.5cqw,5.2dvh)/1 BloodzoneDisplay, Impact, sans-serif;
-  text-align: center;
-  text-shadow: 2px 2px #060411;
+  width: auto;
+  height: auto;
+  padding: 0;
+  font-size: min(46cqh,14cqw);
+  transform: skewX(-4deg);
+  line-height: .9;
+  paint-order: stroke fill;
+  -webkit-text-stroke: .09em black;
+  text-shadow: .05em .09em black;
 }
+.match-scoreboard [data-double] .score-digits { font-size: min(30cqh,9cqw); }
 .match-scoreboard .score-team[data-led-state="danger"] .score-digits { box-shadow: none; }
 .match-scoreboard .score-digits .led-on { filter: none; }
 .app.pixi-app .arena-menu {

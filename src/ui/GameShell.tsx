@@ -142,7 +142,7 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
           if (!match) return;
           const { arena, profile, resumed } = match;
           setFixture((current) => current ?? { preview: !resumed, arena: {
-            competition: "Qualifying #" + ((series?.history.length ?? 0) + 1),
+            competition: "Qualifying • Match " + String((series?.history.length ?? 0) + 1).padStart(2, "0"),
             matchId: arena.matchId, initial: arena.battle, profile, playtest,
             checkpoint: (previous, next) => draft.commitBattle(arena, previous, next),
             onExit: returnToMenu, resultLabel: "Qualifying Result",
