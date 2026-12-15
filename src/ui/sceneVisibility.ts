@@ -1,6 +1,7 @@
 let query: MediaQueryList;
 export function landscape() {
-  return query ??= window.matchMedia("(orientation: landscape)");
+  // Match the bootstrap gate in standby.css. Desktop windows can be wide.
+  return query ??= window.matchMedia("(orientation: landscape) and (pointer: coarse) and (hover: none)");
 }
 
 export function scenePaused() {

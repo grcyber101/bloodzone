@@ -46,7 +46,10 @@
   text-wrap: balance;
 }
 #signal-message span:last-child { display: none; }
-@media (orientation: landscape) {
+@media (prefers-reduced-motion: no-preference) {
+  #signal-message span:first-child { display: inline-block; animation: standby-fade 2.6s ease-in-out infinite; }
+}
+@media (orientation: landscape) and (pointer: coarse) and (hover: none) {
   #signal-message span:first-child { display: none; }
   #signal-message span:last-child { display: block; }
   /* Covers nested top-layer dialogs too. Visibility preserves layout and animation time. */
@@ -73,9 +76,6 @@
   .signal-snow { animation: tv-snow .64s steps(1) infinite; }
   .signal-roll { animation: tv-roll 5.4s linear infinite; }
   .signal-image { animation: tracking 7.6s linear infinite; }
-}
-@media (prefers-reduced-motion: no-preference) and (orientation: portrait) {
-  #signal-message span:first-child { display: inline-block; animation: standby-fade 2.6s ease-in-out infinite; }
 }
 @keyframes tracking {
   0%, 34%, 38%, 81%, 84%, 100% { transform: none; }
