@@ -1,5 +1,4 @@
 import { observeVisibility, scenePaused } from "../sceneVisibility";
-import { composed } from "../sceneAssets";
 import { usePrediction, useScene } from "../SceneReady";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
 import { CORE_DECK_SIZE, coreCardDefinition } from "../../engine/coreSet";
@@ -27,6 +26,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
   const [inspected, setInspected] = useState<number | null>(null);
   const [held, setHeld] = useState(false);
   const [transition, setTransition] = useState<DraftPickTransition | null>(null);
+  const [lastPick, setLastPick] = useState<TeamDraftState>();
   const gesture = useRef<HandGesture>(null);
   const lastPointerPick = useRef(-Infinity);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -40,19 +40,23 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
   const chosen = inspected === null ? undefined : roster[inspected];
   const preview = inspected === null ? undefined : cardPreviewPlacement(handPlacement(inspected, pickCount));
   const offer = draft?.offer;
-  const overview = !transition && draft && series && series.status !== "drafting" ? series : undefined;
-  const title = overview?.status === "qualified" ? "Qualified!" : "Qualifying";
   const blocked = notice === "corrupt" || notice === "incompatible";
+  const destination = draft && series && series.status !== "drafting" ? series : undefined;
+  const name = blocked || destination?.status === "qualified" ? "franchise" :
+    destination ? "road" : draft ? "recruitment" : "welcome";
+  const { art, standby, failed } = useScene(name, blocked ? [] : [...(draft?.picks ?? []), ...(offer ?? [])], onExit);
+  // Keep the live bay through the deal, including pick ten's handoff to Road.
+  // A restored or externally replaced draft still needs the normal entry gate.
+  const waiting = !!standby && !transition;
+  const betweenPicks = waiting && !failed && draft === lastPick;
+  const overview = transition || betweenPicks ? undefined : destination;
+  const title = overview?.status === "qualified" ? "Qualified!" : "Qualifying";
   const channel = !overview && !blocked;
   const performing = channel && !draft;
   const road = !!overview && overview.status !== "qualified" && !blocked;
-  const name = performing ? "welcome" : road ? "road" : channel ? "recruitment" : "franchise";
-  const { art, standby } = useScene(name, blocked ? [] : [...(draft?.picks ?? []), ...(offer ?? [])], onExit);
-  // Prepare the incoming offer while the outgoing cards are still in flight.
-  const waiting = !!standby && !transition;
   const lighting = transition ? (pickCount === CORE_DECK_SIZE ? "complete" : "pick") : waiting ? "idle" : "offer";
   usePrediction(waiting || blocked ? undefined : performing ? "recruitment" :
-    road && series?.status === "active" ? "arena" : channel && pickCount >= 8 ? "road" : undefined);
+    road && series?.status === "active" ? "arena" : channel && offer ? pickCount >= 8 ? "road" : "offers" : undefined);
   const finishDesk = useCallback(() => {
     session.start();
   }, [session]);
@@ -91,7 +95,9 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
     const cards = buttons && shown.offer?.length === buttons.length && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
       ? shown.offer.map((id, index) => ({ id, pose: cardPose(buttons[index]) }))
       : undefined;
-    if (!session.pick(shown, id)) return;
+    const next = session.pick(shown, id);
+    if (!next) return;
+    setLastPick(next);
     onCue?.("deploy");
     if (cards) setTransition({ chosen: id, cards });
     if (detail) lastPointerPick.current = now;
@@ -147,8 +153,6 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
     requestAnimationFrame(() => inspectedTrigger.current?.focus({ preventScroll: true }));
   }
 
-  // Keep the bay and the existing hand mounted when only the next four faces are missing.
-  const betweenPicks = waiting && channel && offer && pickCount > 0 && composed("recruitment", draft.picks);
   if (waiting && !betweenPicks) return standby;
 
   const hand = <ol className="draft-hand" aria-label="Team roster"
@@ -231,7 +235,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
               <progress aria-label="Cards drafted" value={pickCount} max={CORE_DECK_SIZE} />
             </div>
           </header>}
-          <div className="draft-board" aria-busy={!!transition} inert={road && !!chosen && !held}>
+          <div className="draft-board" aria-busy={!!transition || betweenPicks} inert={road && !!chosen && !held}>
             {overview ? (
               <DraftSeriesOverview key={overview.id} series={overview} onNextMatch={onNextMatch} onEnterArena={onEnterArena} arenaIssue={arenaIssue}
                 onRegister={onRegister} registrationStarted={!!registration} roster={roadRoster || undefined}
@@ -239,7 +243,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
                 onDisband={() => {
                   if (session.disband(overview)) onExit();
                 }} />
-            ) : transition ? null : betweenPicks ? standby : offer ? (
+            ) : transition || betweenPicks ? null : offer ? (
               <div className="draft-offers" aria-label="Offered cards" ref={offers} key={pickCount}>
                 {offer.map((id) => {
                   const card = coreCardDefinition(id)!;

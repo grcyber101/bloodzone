@@ -78,7 +78,7 @@ export function useScene(name: SceneName, cards: readonly CoreCard["id"][] = [],
       setResult(undefined);
       retry(n => n + 1);
     } : undefined} />;
-  return { art: textOnly ? undefined : printedFaces, standby };
+  return { art: textOnly ? undefined : printedFaces, standby, failed };
 }
 
 export function SceneGate({ name, onExit, children, next }: {

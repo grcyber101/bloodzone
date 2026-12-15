@@ -9,9 +9,9 @@ afterEach(() => {
 describe("scene readiness", () => {
   it("prepares every illustrated recruitment layer before entry", async () => {
     const { scenes } = await import("./sceneAssets");
-    const layers = ["tunnel", "steam", "spotlight", "light-shaft"];
+    const layers = ["tunnel", "steam", "kit-case", "light-shaft"];
     expect(scenes.recruitment).toEqual(expect.arrayContaining(layers.map(name => `ca7/draft/${name}.webp`)));
-    expect(scenes.recruitment.join(" ")).not.toMatch(/cyborg|mantis|kit-case|trauma-drone/);
+    expect(scenes.recruitment.join(" ")).not.toMatch(/cyborg|mantis|spotlight|trauma-drone/);
   });
 
   it("shares work in flight and evicts the least recently used decoded bytes", async () => {

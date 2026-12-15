@@ -74,8 +74,8 @@ export function Stadium({ menu = false, road = false, backstage }: {
       <div className="bay-lights" />
       <div className="bay-steam" />
       <div className="bay-rig" data-cue={backstage}>
-        <div className="bay-spot"><div className="bay-head"><i /></div></div>
-        <div className="bay-spot"><div className="bay-head"><i /></div></div>
+        <div className="bay-tower"><i /><i /><i /></div>
+        <div className="bay-tower"><i /><i /><i /></div>
       </div>
     </> : <>
       {road && <Traffic />}

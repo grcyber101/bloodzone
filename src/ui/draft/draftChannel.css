@@ -10,7 +10,7 @@
   .draft-channel .stadium { --gate: 71%; }
 }
 .draft-channel .stadium::before, .bay-lights, .bay-rig,
-.bay-head, .bay-steam,
+.bay-steam,
 :where(.draft-channel .stadium div)::before, :where(.draft-channel .stadium div)::after {
   position: absolute;
   inset: 0;
@@ -39,67 +39,49 @@
 .bay-steam::after {
   content: ""; background: inherit; scale: -1 1; left: 65%; width: 100%;
 }
-/* Split the painted fixture at its trunnions. Only the drum, glow and beam swivel. */
-.bay-spot {
-  --gel: 255 151 60;
-  --direction: 1;
-  --pan: 9.6s;
-  --offset: -.8s;
+/* One mirrored lighting cue. The sources stay just below the case lids. */
+.bay-tower {
+  --gel: 255 169 72;
   position: absolute;
-  top: calc(var(--gate) + 5%);
-  left: -2%;
-  width: min(27%, 13cqh);
-  aspect-ratio: 1;
-  background: radial-gradient(ellipse 47% 12% at 50% 95%, #090216 45%, transparent);
+  top: calc(var(--gate) + 11%);
+  left: 0;
+  width: min(28%, 14cqh);
+  height: 27%;
 }
-.bay-spot:last-child {
-  --gel: 60 214 255;
-  --direction: -1;
-  --pan: 11.4s;
-  --offset: -1s;
+.bay-tower:last-child {
+  --gel: 104 217 255;
   left: auto;
-  right: -2%;
+  right: 0;
+  scale: -1 1;
 }
-.bay-spot::before {
+.bay-tower::before {
   content: "";
-  inset: 99% -85% -98% -25%;
-  background: radial-gradient(ellipse 24% 8% at 32% 0%, #060313 20%, transparent),
-    radial-gradient(ellipse 9% 65% at 30% 18%, rgb(var(--gel) / .68), transparent),
-    radial-gradient(ellipse 39% 75% at 39% 16%, rgb(var(--gel) / .42), transparent);
-  mask-image: repeating-linear-gradient(177deg, #000 0 2px, #0007 3px, #0009 7px);
+  inset: -49% -115% 2% -72%;
+  background: radial-gradient(ellipse 34% 3% at 41% 34%, #fffed9aa, transparent),
+    radial-gradient(ellipse 44% 36% at 41% 34%, rgb(var(--gel) / .66), transparent),
+    radial-gradient(ellipse 22% 54% at 60% 69%, rgb(var(--gel) / .31), transparent);
 }
-.bay-spot:last-child::before { left: -85%; right: -25%; scale: -1 1; }
-.bay-spot::after, .bay-head::before {
+.bay-tower::after {
   content: "";
-  background: url("/assets/ca7/draft/spotlight.webp") center / contain no-repeat;
+  inset: -2% 0 0 -58%;
+  background: url("/assets/ca7/draft/kit-case.webp") right top / 100% auto no-repeat;
+  filter: drop-shadow(2px 5px 3px #090313dc);
 }
-.bay-spot::after {
-  clip-path: polygon(0 30%, 16% 30%, 20% 56%, 30% 69%, 72% 69%, 81% 56%, 84% 30%, 100% 30%, 100% 100%, 0 100%);
-}
-.bay-head {
-  transform-origin: 50% 41%;
-  transform: rotate(calc(4deg * var(--direction)));
-}
-.bay-head::before {
-  clip-path: polygon(15% 0, 84% 0, 82% 44%, 77% 57%, 70% 62%, 57% 66%, 44% 66%, 30% 62%, 22% 55%, 17% 41%);
-}
-.bay-head::after {
-  content: "";
-  inset: -55% -48% 15%;
-  background: radial-gradient(ellipse 22% 15%, #ffffedcc 23%, rgb(var(--gel) / .7) 55%, transparent 76%),
-    radial-gradient(ellipse 50% 3%, #fff9de88, transparent),
-    radial-gradient(ellipse closest-side, rgb(var(--gel) / .65), transparent);
-}
-.bay-spot i {
+.bay-tower i {
+  --ray: 0;
   position: absolute;
-  width: 310%;
-  height: 78cqh;
-  bottom: 77%;
-  left: -105%;
-  background: linear-gradient(90deg, transparent 40%, #fff6 50%, transparent 60%),
-    linear-gradient(transparent, rgb(var(--gel)) 40%, rgb(var(--gel)) 88%, #fffde2);
+  width: 148%;
+  height: 80cqh;
+  bottom: 93%;
+  left: calc(-25% + var(--ray) * 15%);
+  transform-origin: 50% 100%;
+  transform: rotate(calc(21deg + var(--ray) * 18deg));
+  background: linear-gradient(90deg, transparent 39%, #fff8 50%, transparent 61%),
+    linear-gradient(transparent, rgb(var(--gel)) 36%, rgb(var(--gel)) 84%, #fffde2);
   mask: url("/assets/ca7/draft/light-shaft.webp") center / 100% 100%;
 }
+.bay-tower i:first-child { --ray: -1; }
+.bay-tower i:last-child { --ray: 1; }
 .bay-rig::after {
   content: "";
   opacity: 0;
@@ -111,8 +93,8 @@
   .bay-lights { animation: relay 8.7s linear infinite; }
   .bay-lights::before { animation: arena-spill 6.3s ease-in-out infinite alternate; }
   .bay-steam { animation: vent 7.3s ease-out -1s infinite; }
-  .bay-head { animation: follow-spot var(--pan) ease-in-out var(--offset) infinite; }
-  .bay-spot::before, .bay-head::after { animation: spill var(--pan) ease-in-out var(--offset) infinite; }
+  .bay-tower i { animation: premiere 16s cubic-bezier(.44,0,.32,1) infinite; }
+  .bay-tower::before { animation: spill 16s ease-in-out infinite; }
   .bay-rig[data-cue="offer"]::after { animation: offer-light .48s ease-out; }
   .bay-rig[data-cue="pick"]::after { animation: pick-light .38s ease-out; }
   .bay-rig[data-cue="complete"]::after { animation: team-light .39s ease-out; }
@@ -129,11 +111,16 @@
   18% { opacity: .36; }
   70%, 100% { transform: translate(16%, -35%) scale(1.15); }
 }
-@keyframes follow-spot {
-  0%, 100% { transform: rotate(calc(-4deg * var(--direction))); }
-  50% { transform: rotate(calc(61deg * var(--direction))); }
+/* Fan out, cross over the tunnel, gather in parallel, then open again. */
+@keyframes premiere {
+  0%, 100% { transform: rotate(calc(21deg + var(--ray) * 18deg)); }
+  18% { transform: rotate(calc(47deg + var(--ray) * 14deg)); }
+  36% { transform: rotate(calc(11deg + var(--ray) * 8deg)); }
+  58% { transform: rotate(calc(32deg + var(--ray) * 29deg)); }
+  74% { transform: rotate(calc(52deg + var(--ray) * 6deg)); }
+  90% { transform: rotate(calc(9deg + var(--ray) * 6deg)); }
 }
-@keyframes spill { 0%, 100% { opacity: .62; } 55% { opacity: 1; } }
+@keyframes spill { 0%, 36%, 90%, 100% { opacity: .6; } 18%, 58%, 74% { opacity: 1; } }
 @keyframes offer-light { 40% { opacity: .48; } }
 @keyframes pick-light {
   36% { opacity: .58; }

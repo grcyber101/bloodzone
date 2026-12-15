@@ -1,5 +1,5 @@
 import { presenters } from "./broadcast/studioIntro";
-import type { CoreCard } from "../engine/coreSet";
+import { CORE_SET, type CoreCard } from "../engine/coreSet";
 import type { PerformanceScript } from "./broadcast/Performance";
 import { deadline, fontsReady, imageReady, loadImage, prepareFonts } from "./assetPool";
 import { draftNightScript } from "./draft/draftNightScript";
@@ -26,7 +26,7 @@ export const scenes = {
   replay: [logo, studio],
   welcome: [logo, studio, "ca7/studio/floor.webp", "ca7/studio/crew.webp", ...poses],
   recruitment: [logo, "ca7/draft/tunnel.webp", "ca7/draft/steam.webp",
-    "ca7/draft/spotlight.webp", "ca7/draft/light-shaft.webp"],
+    "ca7/draft/kit-case.webp", "ca7/draft/light-shaft.webp"],
   road: [logo, sky, ship, "ca7/draft/palace.webp", "ca7/draft/fans.webp"],
   desk: ["ca7/draft/max.webp", "ca7/draft/nikki.webp"],
   ceremony: ["broadcast/broadcast-studio.webp"],
@@ -52,11 +52,16 @@ export async function prepareScene(name: SceneName, cards: readonly Id[] = [], p
 }
 
 // Optional work. No speculative roster generation, WebGL context or audio unlock.
-export type Prediction = "welcome" | "recruitment" | "road" | "arena" | "results" | "pack" | "play" | "match";
+export type Prediction = "welcome" | "recruitment" | "offers" | "road" | "arena" | "results" | "pack" | "play" | "match";
 export async function predict(next: Prediction) {
   switch (next) {
     case "welcome":
       return Promise.all([prepareScene(next, [], "low"), import("./draft/DraftNight")]);
+    case "offers":
+      // Warm shared portrait textures without printing speculative faces or rolling offers.
+      return import("./pixi/cardArt").then(m => m.loadCardTextures(CORE_SET
+        .filter(card => card.category === "Player" && card.classification === "Standard")
+        .map(card => card.id)));
     case "recruitment":
     case "pack":
       return Promise.all([
