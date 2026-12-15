@@ -175,8 +175,10 @@ export function opponentCardPlacement(index: number, count: number, layout: Matc
   const offset = index - (count - 1) / 2;
   const spread = offset * Math.min(32, 145 / Math.max(count - 1, 1));
   const edge = spread / 73;
-  return { x: sceneWidth / 2 + spread, y: layout.opponentPlate.y - 1 + edge * edge * 3,
-    rotation: edge * 0.21, scale: layout.opponentScale };
+  // Show the back design while tucking the foot of the fan under the team strip.
+  const scale = layout.opponentScale;
+  const y = layout.opponentPlate.y - (24 - edge * edge * 3) * scale;
+  return { x: sceneWidth / 2 + spread, y, rotation: edge * 0.21, scale };
 }
 
 export function cardContains(p: Position, { x, y, rotation, scale }: Position & { rotation: number; scale: number }) {

@@ -6,10 +6,10 @@
 
 The Main Menu sets the scale of the foreground silhouettes, the hard black shadows and the turquoise planet. Recruitment supplies the language of worn machinery, warm practical lighting and equipment that frames the hand. The arena brings these together under open sky.
 
-- Frame the official wordmark and live scores in the same worn metal as the stands. Leave the centre of the terraces open between the two fans. The crowd and the opponent's face-down cards occupy separate layers. Omit the earlier portrait screen.
+- Frame the official wordmark and live scores in the same worn metal as the stands. Keep the terraces continuous across the full width, with the spectators at crowd scale. Raise the opponent fan to show the printed card backs above the strip. The crowd and the opponent's face-down cards occupy separate layers. Omit the earlier portrait screen.
 - Carry the orange enamel from the terraces down the sloping hydraulic rails to the wings of the recessed hand bay. The illustrated team strips bridge the ends. Keep hands and controls unobstructed even when the short layout crops the stands.
 - Keep the brightest scrapes and printed colour at the edges of the floor. Leave a quieter centre for movement, targeting, statuses and Cover or Inspire fields. Use Cyan and Magenta for team information and reflected end lights.
-- Keep scores, Actions, availability, turn state and contextual controls live. The shock-yellow lever shows the current action and darkens when disabled. Preserve the independent card pipeline, gestures and accessible alternatives.
+- Keep scores, Actions, availability, turn state and contextual controls live. The shock-yellow lever shows the current action and darkens when disabled. Place the shared Menu button at top left and LIVE at top right. Preserve the independent card pipeline, gestures and accessible alternatives.
 
 ## Layout and lifecycle
 

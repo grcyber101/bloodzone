@@ -630,11 +630,11 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
         </div>}
         <div className="header-tools">
           {!pixi && <span className="live-bug"><i aria-hidden="true" /> LIVE</span>}
-          <button className="menu-toggle" aria-label="Game menu" aria-haspopup="dialog"
+          <button className={pixi ? "arena-menu" : "menu-toggle"} aria-label="Game menu" aria-haspopup="dialog"
             onClick={() => { if (pixi) setCardDrag(null); setOverlay("menu"); }}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
+            {pixi ? "Menu" : <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
+            </svg>}
           </button>
         </div>
       </header>

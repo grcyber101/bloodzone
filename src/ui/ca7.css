@@ -11,6 +11,12 @@
   --ca-hatch: repeating-linear-gradient(135deg, #100c0b24 0 1px, transparent 1px 5px);
 }
 
+.playhouse header button, .studio-replay > button, .recruitment-bar > button, .pixi-app .arena-menu {
+  justify-self: start; min-height: 44px; padding: 4px 10px;
+  transform: skew(-7deg); color: ivory; font: 400 clamp(16px,5cqw,22px)/1 Shout,sans-serif;
+  border: 2px solid ivory; background: var(--ca-hatch),#13091c;
+}
+
 :is(.channel, .franchise-screen, .draft-screen, .app.pixi-app) {
   --display-font: var(--ca-display);
   color: var(--ca-bone);

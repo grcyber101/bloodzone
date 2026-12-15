@@ -152,14 +152,19 @@ describe("Pixi match coordinates", () => {
     expect(turnArea.y + turnArea.height).toBe(dockRail.y + dockRail.height);
   });
 
-  it("keeps the opponent fan centred and tucks it behind its nameplate", () => {
+  it.each([baseline, fitScene(320, 514), fitScene(390, 790)])("shows the opponent backs above the strip without clipping the fan", (fit) => {
     for (let count = 1; count <= 10; count++) {
-      const first = opponentCardPlacement(0, count, baseline);
-      const last = opponentCardPlacement(count - 1, count, baseline);
+      const first = opponentCardPlacement(0, count, fit);
+      const last = opponentCardPlacement(count - 1, count, fit);
       expect(first.x + last.x).toBeCloseTo(sceneWidth);
       expect(first.rotation + last.rotation).toBeCloseTo(0);
-      expect(first.y - 30 * first.scale).toBeLessThan(opponentPlate.y);
-      expect(first.y + 30 * first.scale).toBeGreaterThan(opponentPlate.y);
+      for (let i = 0; i < count; i++) {
+        const { y, scale, rotation } = opponentCardPlacement(i, count, fit);
+        const halfHeight = (35.625 * Math.cos(rotation) + 25 * Math.abs(Math.sin(rotation))) * scale;
+        expect(y - halfHeight).toBeGreaterThan(0);
+        expect(fit.opponentPlate.y - y).toBeGreaterThan(20 * scale);
+        expect(y + halfHeight).toBeGreaterThan(fit.opponentPlate.y);
+      }
     }
   });
 

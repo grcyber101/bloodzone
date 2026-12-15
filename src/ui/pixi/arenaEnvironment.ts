@@ -20,7 +20,7 @@ type Venue = Awaited<ReturnType<typeof loadVenue>>;
 function grandstand(venue: Venue, height: number) {
   const tier = new Container();
   const crowd = new Sprite(venue.gallery);
-  // Short phones crop sky and parapet first, keeping the alien profiles in view.
+  // Short phones crop sky and parapet first, keeping the mid-tier crowd in view.
   const span = Math.max(147, height);
   crowd.setSize(sceneWidth, span);
   crowd.y = (height - span) * .46;

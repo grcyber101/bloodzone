@@ -6,18 +6,18 @@ The owner approved *Neon Bloodzone Arena Showdown* as a reference and requested 
 
 ### Venue assets
 
-The [arena directory](../public/assets/ca7/arena/) supplies eight independent new WebPs and the existing cover block, about 950 KiB in total. The preparation gate awaits these alongside the cards. Pixi Assets caches the venue paintings. Both the live header and Pixi use the strut and meter images, prepared through the shared image loader. Resizing rebuilds projected artwork while retaining the glow map and floor gradients until scene teardown. Existing motion, tab visibility and orientation controls still govern the ticker.
+The [arena directory](../public/assets/ca7/arena/) supplies eight independent new WebPs and the existing cover block, about 949 KiB in total. The preparation gate awaits these alongside the cards. Pixi Assets caches the venue paintings. Both the live header and Pixi use the strut and meter images, prepared through the shared image loader. Resizing rebuilds projected artwork while retaining the glow map and floor gradients until scene teardown. Existing motion, tab visibility and orientation controls still govern the ticker.
 
 | File | Role |
 | --- | --- |
-| `rings.webp` | Open grandstand, ringed planet, rival fans and floodlight towers. Replaces the old crowd and portrait screen. |
+| `rings.webp` | Open grandstand, ringed planet, crowd tiers and floodlight towers. Replaces the old crowd and portrait screen. |
 | `scar.webp` | Inked gouges and distressed paint under live rivets, seams and team reflections |
 | `strut.webp`, `exhaust.webp` | Upper hydraulic armour and lower cage lamps tracing the sides of the projected board |
 | `pit.webp` | Recessed enamel hand bay with wing motifs and a near-edge pipe |
 | `bezel.webp`, `meter.webp`, `lever.webp` | Illustrated housings behind dynamic team strips, counters and controls |
 | `block.webp` | Existing transparent cover block above a contact shadow |
 
-The terrace crop protects the alien profiles on short phones. Camera flashes come from the middle tiers. The broadcast preview drives the towers. Warm rail light sits along the painted machinery while Cyan and Magenta mark the deployment ends.
+Short phones crop the terraces around the raised opponent fan. Camera flashes come from the middle tiers. The broadcast preview drives the towers. Warm rail light sits along the painted machinery while Cyan and Magenta mark the deployment ends.
 
 ### Projection and validation
 
