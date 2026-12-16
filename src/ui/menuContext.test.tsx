@@ -12,8 +12,10 @@ describe("main menu context", () => {
     expect(homeContext(emptySeriesSave, noExhibition)).toMatchObject({
       draftLabel: "Draft New Team", draft: "Start here · Draft ten cards", exhibitionAvailable: false,
     });
-    for (const fixture of ["partial", "midway", "qualified", "registration"] as const) {
-      expect(homeContext(buildProgressionFixture(fixture), noExhibition).draftLabel).toBe("Continue Draft");
+    expect(homeContext(buildProgressionFixture("partial"), noExhibition).draftLabel).toBe("Continue Draft");
+    expect(homeContext({ ...buildProgressionFixture("opening"), pendingReview: true }, noExhibition).draftLabel).toBe("Continue Draft");
+    for (const fixture of ["opening", "midway", "qualified", "registration"] as const) {
+      expect(homeContext(buildProgressionFixture(fixture), noExhibition).draftLabel).toBe("Continue Qualifying");
     }
     expect(homeContext(buildProgressionFixture("severalTeams"), noExhibition).draftLabel).toBe("Draft New Team");
     expect(homeContext(buildProgressionFixture("partial"), noExhibition).draft).toMatch(/\d+\/10 drafted/);

@@ -266,6 +266,7 @@
 .primary span::before { background: currentColor; }
 .collection-entry span::before { clip-path: polygon(0 16%,16% 11%,16% 88%,76% 88%,76% 100%,0 100%,0 16%,24% 16%,24% 0,100% 0,100% 80%,24% 80%,24% 16%); }
 .packs-entry span::before { clip-path: polygon(0 0,100% 0,100% 10%,0 10%,0 17%,100% 17%,100% 83%,0 83%,0 90%,100% 90%,100% 100%,0 100%); }
+.main-menu-modes .qualifying-label { font-size: .82em; }
 .collection-entry span { font-size: .89em; }
 .franchises span::before { clip-path: polygon(0 10%,50% 0,100% 10%,90% 68%,50% 100%,10% 68%); }
 .arcade:disabled { --paint: #745881; color: #d4c7dc; opacity: 1; }

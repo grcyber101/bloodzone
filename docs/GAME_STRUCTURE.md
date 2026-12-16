@@ -8,7 +8,7 @@ The [CA.7 Creative Bible](../design/CREATIVE_BIBLE_CA7.md) governs Stage 2 prese
 
 ## Entry points
 
-The default URL opens the main menu with **Draft New Team** (or **Continue Draft**), **My Teams**, **My Collection** and **Card Packs**. Settings and How to Play remain available. My Teams unlocks when a team is registered and also provides recovery for an existing match save. The opening menu has no automatic dialogue or background arena.
+The default URL opens the main menu with **Draft New Team** (or **Continue Draft** / **Continue Qualifying**), **My Teams**, **My Collection** and **Card Packs**. Settings and How to Play remain available. My Teams unlocks when a team is registered and also provides recovery for an existing match save. The opening menu has no automatic dialogue or background arena.
 
 Use `?dev=1` to boot directly into the arena prototype and its existing Game menu. Match Lab, test decks, hot-seat play and the Broadcast Studio preview are available there. Use `?dev=1&renderer=html` for the maintenance fallback. Existing local-only diagnostics retain their local build requirements.
 
@@ -22,7 +22,7 @@ Use `?dev=progression` to playtest the normal game with development-only progres
 - [Qualifying](../src/ui/draft/DraftNight.tsx) owns its temporary dialogue, gestures, animation and card rendering. The [draft session](../src/ui/draft/draftNightSession.ts) connects the authoritative Team Draft and Draft Series engines to local persistence. Presentation resources are released when the screen closes.
 - [The arena](../src/ui/App.tsx) owns combat interaction, AI, playback and audio. The shell mounts it with the saved fixture and opponent profile for a qualifying match. The development entry mounts the same arena with Match Lab and test controls. The competitive context offers presentation, accessibility and audio settings and saves before playback.
 
-**Qualifying** starts with ten picks and continues through the qualifying matches. Continue Draft resumes the saved stage, including pending results and registration. Leaving the arena releases its resources and keeps the last committed checkpoint. For new campaigns the tenth victory opens **Qualified! → Register Team → Your First Professional Signing → My Teams**. Deferred signings are available under **My Teams → Claim Elite**. Legacy campaigns go directly from registration to My Teams. See [Qualifying lifecycle](DRAFT_SERIES.md).
+**Qualifying** starts with ten picks and continues through the qualifying matches. Continue Draft resumes recruitment or roster review. Continue Qualifying resumes matches, pending results and registration. Leaving the arena releases its resources and keeps the last committed checkpoint. For new campaigns the tenth victory opens **Qualified! → Register Team → Your First Professional Signing → My Teams**. Deferred signings are available under **My Teams → Claim Elite**. Legacy campaigns go directly from registration to My Teams. See [Qualifying lifecycle](DRAFT_SERIES.md).
 
 The shell holds a fresh fixture at the Qualifying pre-match graphic until the Coach selects **Enter Arena**, then plays the short skippable Live Arena intro. Resumed fixtures mount the arena directly. The shell returns from completed arena playback to the persisted result receipt. Only the series screen acknowledges that receipt, and optional studio dialogue leaves it intact.
 

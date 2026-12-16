@@ -162,7 +162,7 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
           if (!series) void prepareScene("welcome").catch(() => {});
           draft.open();
           setScreen("team-draft");
-        }}><span>{context.draftLabel}</span></button>
+        }}><span className={context.draftLabel === "Continue Qualifying" ? "qualifying-label" : undefined}>{context.draftLabel}</span></button>
         {context.draft && <small id="draft-context" hidden>{context.draft}</small>}
         <button type="button" className="arcade franchises" disabled={!context.exhibitionAvailable}
           aria-describedby="teams-context" onClick={showTeams}><span>My Teams</span></button>

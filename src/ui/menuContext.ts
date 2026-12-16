@@ -24,6 +24,8 @@ export function homeContext(coach: ReturnType<DraftNightSession["getSnapshot"]>,
   const count = CARD_PACKS.reduce((sum, { id }) => sum + unopenedQuantity(packs.unopened, id), 0);
   const packStatus = packs.receipt ? "Opening result ready" : count > 0 ? `${count} unopened` : undefined;
   const continuing = !!coach.resultId || (series && series.status !== "disbanded");
-  return { draftLabel: continuing ? "Continue Draft" : "Draft New Team", draft, exhibitionAvailable, exhibition: exhibitionStatus, packs: packStatus,
+  const draftLabel = !continuing ? "Draft New Team"
+    : series?.status === "drafting" || coach.pendingReview ? "Continue Draft" : "Continue Qualifying";
+  return { draftLabel, draft, exhibitionAvailable, exhibition: exhibitionStatus, packs: packStatus,
     teams: teams.length ? `${teams.length} registered` : undefined };
 }

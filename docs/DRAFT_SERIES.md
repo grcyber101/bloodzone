@@ -1,6 +1,6 @@
 # BLOODZONE Draft Series
 
-**Qualifying** includes the initial draft and subsequent matches. Choose **Draft New Team** to begin or **Continue Draft** to resume. It is free PvE with unlimited attempts and one active series per local Coach. The tenth pick starts the series and locks the ten cards in order. Teams remain unnamed through the series. Ten victories earn professional registration. Three defeats disband the team. Draws are recorded without affecting either threshold. Voluntary disbandment records no defeat and awards nothing.
+**Qualifying** includes the initial draft and subsequent matches. Choose **Draft New Team** to begin or resume with **Continue Draft** through roster review and **Continue Qualifying** thereafter. It is free PvE with unlimited attempts and one active series per local Coach. The tenth pick starts the series and locks the ten cards in order. Teams remain unnamed through the series. Ten victories earn professional registration. Three defeats disband the team. Draws are recorded without affecting either threshold. Voluntary disbandment records no defeat and awards nothing.
 
 ## Lifecycle
 
