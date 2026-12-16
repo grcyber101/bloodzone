@@ -1,4 +1,6 @@
-import { ChannelTitle } from "../broadcast/Channel";
+import { Fireworks, useQualificationShow } from "./QualificationShow";
+import type { DraftNightSession } from "./draftNightSession";
+import { ChannelTitle, type ChannelCue } from "../broadcast/Channel";
 import { observeVisibility } from "../sceneVisibility";
 import { SceneGate } from "../SceneReady";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -77,10 +79,10 @@ function DisbandButton({ onDisband }: { onDisband: () => void }) {
   </button>;
 }
 
-export function DraftSeriesOverview({ series, onDisband, onNextMatch, arenaIssue, resultId, onContinue, onNewDraft, onRegister, registrationStarted, onExit, roster }: {
+export function DraftSeriesOverview({ series, onDisband, onNextMatch, arenaIssue, resultId, onContinue, onNewDraft, onRegister, session, onCue, onExit, roster }: {
   onExit: () => void; series: LockedSeries; onDisband: () => void; onNextMatch?: () => void; arenaIssue?: boolean;
   resultId: string | null; onContinue: () => void; onNewDraft: () => void;
-  onRegister?: () => void; registrationStarted?: boolean; roster?: ReactNode;
+  onRegister?: () => void; session: DraftNightSession; onCue?: ChannelCue; roster: ReactNode;
 }) {
   const [desk, setDesk] = useState(false);
   const closeDesk = useCallback(() => setDesk(false), []);
@@ -88,49 +90,53 @@ export function DraftSeriesOverview({ series, onDisband, onNextMatch, arenaIssue
   const result = resultBroadcast(series, resultId);
   const outcome = result === "victory" ? "Victory" : result === "defeat" ? "Defeat" : result === "draw" ? "Draw" : undefined;
   const matchNumber = series.history.length;
+  const playing = useQualificationShow(series, session, onCue);
   const qualified = series.status === "qualified";
   const eliminated = series.status === "disbanded";
   const title = qualified ? "Professional berth earned" : eliminated ? "Eliminated" : outcome ?? "Qualifying";
   const needed = DRAFT_SERIES_TARGET.victories - series.victories;
   const latest = series.history.at(-1);
-  const commentary = seriesCommentary(series);
+  const commentary = eliminated && seriesCommentary(series);
   useEffect(() => {
     if (!desk) heading.current?.focus({ preventScroll: true });
   }, [desk, result, title]);
 
-  if (desk && commentary) return <SceneGate name={roster ? "desk" : "ceremony"} onExit={closeDesk}>
-    <SeriesDesk portraits={!!roster} script={commentary} onClose={closeDesk} />
+  if (desk && commentary) return <SceneGate name="desk" onExit={closeDesk}>
+    <SeriesDesk portraits script={commentary} onClose={closeDesk} />
   </SceneGate>;
 
   return (
     <section className="draft-series-overview series-broadcast" aria-label="Qualifying record"
+      data-show={qualified ? playing ? "opening" : "settled" : undefined}
       data-tone={qualified ? "qualified" : eliminated ? "eliminated" : result ?? "series"}>
-      {roster && <header className="recruitment-bar road-mast">
+      <header className="recruitment-bar road-mast">
         <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
-        <div className="draft-mast"><ChannelTitle road /></div>
-        {!result && !eliminated && <DisbandButton onDisband={onDisband} />}
-      </header>}
-      {roster && <div className="series-entrance" aria-hidden="true">
+        <div className="draft-mast"><ChannelTitle road qualified={qualified} /></div>
+        {!qualified && !result && !eliminated && <DisbandButton onDisband={onDisband} />}
+      </header>
+      <div className="series-entrance" aria-hidden="true">
+        {qualified && <Fireworks playing={playing} />}
         <div className="arena-gate"><i /><i /></div>
-      </div>}
+      </div>
       <div className="series-record">
-        <header className={roster && !result && !eliminated ? "sr-only" : "series-broadcast-mast"}>
+        <header className={qualified || (!result && !eliminated) ? "sr-only" : "series-broadcast-mast"}>
           {outcome ? <p>Match {matchNumber}{qualified || eliminated ? ` · ${outcome}` : " · Final"}</p> :
             qualified && <p>Qualifying</p>}
           <h2 ref={heading} tabIndex={-1}>{title}</h2>
         </header>
         <dl className="draft-series-score">
-          <RecordLights label="Victories" count={series.victories} limit={DRAFT_SERIES_TARGET.victories} latest={result === "victory"} kind="win" />
+          <RecordLights label="Victories" count={series.victories} limit={DRAFT_SERIES_TARGET.victories} latest={qualified ? playing : result === "victory"} kind="win" />
           <RecordLights label="Defeats" count={series.defeats} limit={DRAFT_SERIES_TARGET.defeats} latest={result === "defeat"} kind="loss" />
           {series.draws > 0 && <div className="series-draws"><dt>Draws</dt><dd>{series.draws}</dd></div>}
         </dl>
-        <p className="series-stakes">{qualified ? (series.draft.rules === "foundations" ? "Roster collected · Register to sign an Elite" : "Roster added to My Collection") : eliminated ? "Team disbanded" :
+        <p className="series-stakes">{qualified ? "Professional berth earned" : eliminated ? "Team disbanded" :
           `${needed === 1 ? "1 win" : `${needed} wins`} to qualify${series.defeats === DRAFT_SERIES_TARGET.defeats - 1 ? " · One loss left" : ""}`}</p>
-        {roster && latest && !result && <p className="road-last" data-result={latest.result}>Last match <strong>{latest.result}</strong></p>}
+        {!qualified && latest && !result && <p className="road-last" data-result={latest.result}>Last match <strong>{latest.result}</strong></p>}
       </div>
       <div className="draft-series-buttons">
-        {qualified && onRegister ? <button className="series-primary qualify-register" type="button" onClick={onRegister}>
-          {registrationStarted ? "Resume Registration" : "Register Team"}
+        {qualified && onRegister ? <button className="arcade primary complete-enter" type="button" onClick={onRegister}>
+          <span>Register this team!</span>
+          <i className="draft-sparkle" aria-hidden="true" />
         </button> : result ? <button className="arcade primary complete-enter" type="button" onClick={onContinue}><span>Continue</span></button> :
             eliminated ? <button className="arcade primary complete-enter" type="button" onClick={onNewDraft}><span>Draft New Team</span></button> :
               !qualified && <button className="arcade primary complete-enter" type="button" onClick={onNextMatch} disabled={!onNextMatch || arenaIssue}
@@ -138,8 +144,7 @@ export function DraftSeriesOverview({ series, onDisband, onNextMatch, arenaIssue
                 <span>{series.currentMatch ? "Resume Match" : "Next Match"}</span>
               </button>}
         {arenaIssue && <p id="draft-series-match-status" role="status">The saved match cannot be restored. Disbanding ends Qualifying and keeps your teams and collection.</p>}
-        {qualified && result && onRegister && <button className="series-secondary" type="button" onClick={onContinue}>Continue</button>}
-        {commentary && <button className="series-secondary" type="button" onClick={() => setDesk(true)}>{qualified ? "Qualification broadcast" : "From the desk"}</button>}
+        {commentary && <button className="series-secondary" type="button" onClick={() => setDesk(true)}>From the desk</button>}
       </div>
       {roster}
     </section>

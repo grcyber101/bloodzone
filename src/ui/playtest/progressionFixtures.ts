@@ -36,7 +36,7 @@ export const progressionFixtures = {
   lastChance: { label: "Qualifying · 0 wins, 2 losses", picks: CORE_DECK_SIZE, losses: 2 },
   midway: { label: "Qualifying · 5 wins, 1 loss", picks: CORE_DECK_SIZE, wins: 5, losses: 1 },
   matchPoint: { label: "Qualifying · 9 wins, 2 losses", picks: CORE_DECK_SIZE, wins: 9, losses: 2 },
-  qualified: { label: "Qualified! · awaiting registration", picks: CORE_DECK_SIZE, wins: DRAFT_SERIES_TARGET.victories, losses: 2 },
+  qualified: { label: "Qualified! · celebration preview", picks: CORE_DECK_SIZE, wins: DRAFT_SERIES_TARGET.victories, losses: 2 },
   registration: { label: "Qualified! · registration in progress", picks: CORE_DECK_SIZE, wins: DRAFT_SERIES_TARGET.victories, registration: true },
   oneTeam: { label: "One professional team", teams: 1 },
   singlePack: { label: "One unopened Core Pack", unopenedPacks: 1 },
@@ -119,6 +119,7 @@ export function buildProgressionFixture(id: ProgressionFixture): SeriesSave {
     ...emptySeriesSave, series, teams, packs, rewards,
     signings: recipe.signing ? [{ teamId: teams[0].id, offer: eliteOffer(fixtureRandom(777)) }] : [],
     collection: acquireCards(emptyCollection, earned),
+    ...(id === "qualified" && { pendingCelebration: true }),
     resultId: series?.status === "qualified" ? series.history.at(-1)!.id : null,
     registration: recipe.registration && series
       ? { seriesId: series.id, identity: { name: "Night", primary: "violet", secondary: "ivory", emblemId: "bolt" } } : null,

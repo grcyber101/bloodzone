@@ -63,7 +63,7 @@ The four primary destinations, in order, are **Draft New Team** (or **Continue D
 
 **Foundations First** applies to new Qualifying campaigns and their AI opponents. Offer four distinct Standard Players on each of the first three picks, then four distinct non-Elites in the [approved mixed proportions](../docs/CORE_SET.md#team-draft-engine). Preserve the ten picks and direct selection. No Elite opening round or desk break. Legacy campaigns retain their original format and rewards.
 
-Each new qualification earns one Elite signing alongside the ten cards. After registration show **YOUR FIRST PROFESSIONAL SIGNING** with four inspectable Elite Players. The Coach confirms one for My Collection or returns later through My Teams. Only Edit Team changes the roster. Use shared cards and the existing inspection view.
+**Current implementation through CA.7F.1.** Each new qualification earns one Elite signing alongside the ten cards. After registration show **YOUR FIRST PROFESSIONAL SIGNING** with four inspectable Elite Players. The Coach confirms one for My Collection or returns later through My Teams. Only Edit Team changes the roster. Use shared cards and the existing inspection view.
 
 A **roster** is one team's ten cards. The **collection** is the Coach's shared supply. In My Teams, select a team and choose **Play Match** or **Edit Team**. Draft Night, Draft Series and Exhibition remain internal names only. Keep the main menu free of visible status captions. Preserve accessible descriptions and surface recovery actions inside the relevant destination.
 
@@ -75,6 +75,12 @@ The Qualifying journey is **Welcome to Qualifying → Recruitment → Draft Comp
 - **Interaction consistency.** Give shared objects identical behaviour. Reuse the same card inspection implementation for enlargement, hold, skim, dismissal and keyboard access.
 - **Environmental authenticity.** Animate the world with independent practical lighting, atmospheric effects, particles and moving objects. Keep painted scenery still.
 - **Narrative pacing.** Reserve Max and Nikki for the welcome, ten victories and three defeats. Keep routine matches free of commentary stops and redundant confirmations.
+
+## CA.7F.1 — Qualified!
+
+The owner formally accepted CA.7D.4R at `9467523` after 8/8 manual checks. Use that stadium as the approved visual and interaction reference. Evolve familiar places through practical lighting, performance, motion and contextual controls throughout professional registration. Keep the stadium, masthead, completed record, inspectable fan and touch targets in place. The tenth lamp cues the yellow **Qualified!** title, warm light, fireworks and a 4.4-second electronic fanfare. **Register this team!** remains available throughout. No trophy or separate ceremony location.
+
+**Approved future flow, unimplemented.** Qualified! stadium → Max and Nikki’s studio congratulations → choose one of four Elites → permanently surrender one drafted card for the Elite → create team identity → register and enter My Teams. This supersedes the extra Elite reward design for future implementation. Award exactly the resulting ten cards, including the Elite. The outgoing copy is surrendered and no previously owned copies are affected. CA.7F.1 retains the current award and registration order.
 
 ## CA.7D.4R — Qualifying
 
@@ -104,8 +110,8 @@ The owner formally accepted Foundations First and the Elite qualification reward
 - Qualifying (matches): arena exterior, ten victory and three defeat indicators, shared inspectable fanned hand, Next Match and secondary Disband. Preserve existing qualification logic.
 - Live Arena follows the owner-approved *Neon Bloodzone Arena Showdown* concept. Keep the 7×7 tactical board centred, with horizontal rows and shallow, symmetrical frontal perspective. The broadcast scoreboard, open-air spectator tiers, face-down fan, opponent strip, playing surface, Coach's action bar and clear hand bay form one venue. Preserve legible attributes, gestures and saved 8×12 geometry. Use sweeping tiers of small alien spectators, open sky, monumental architecture and a quiet hand bay. Keep the centre of the stands free of portrait screens. Establish the complete empty venue in a painting first. Derive production layers from its scale, lighting and material language. Runtime layers and live data remain independent.
 - [Match Header](LIVE_ARENA.md) follows the [owner-supplied scoreboard](references/ca7/match-header.png). Frame two central scores with large opposing emblems, two-line team names and cream Coach strips. Celebrate rival identities with bone lettering, team-tinted inks, a cosmic print, central logo, live scores and illustrated VS burst. Reserve the header for match information. The arena places Menu beside the Coach's Actions as a navigation exception. Reuse this component for future live registration previews, including unsaved name, colours and emblem.
-- Results: stay in live arena, animate final scoreboard, hand-inked Victory/Defeat (and existing Draw outcome), crowd, lighting, sound, relevant progression and continue. Brief/skippable. No character montage.
-- Qualification: animated trophy, Qualified!, pyrotechnics and musical sting, then existing team registration with live name/colour/emblem preview.
+- Results (deferred with Live Arena until remaining screens are complete): stay in live arena, animate final scoreboard, hand-inked Victory/Defeat (and existing Draw outcome), crowd, lighting, sound, relevant progression and continue. Brief/skippable. No character montage.
+- Qualification: celebrate in the approved stadium and use the permanent hand and registration action described above.
 - My Teams: team selector, identity banner, qualifying record, Play Match, active roster 2×5 shared cards, Edit Team and existing navigation.
 - Play Match: selected team identity, suspended match recovery, Core Pack progress, Easy/Normal/Hard, Enter Arena, industrial entrance. No character montage.
 - My Collection: two-column scrollable card gallery, compact ownership badges, actual counts and filters, My Teams shortcut. No redundant panels or invented pagination.
@@ -148,13 +154,17 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7D.2 | Asset streaming and scene readiness | Formally accepted by the owner, 8/8 playtest checks passed |
 | CA.7D.3 | Draft Complete | Recruitment continuity accepted |
 | CA.7D.3R | Draft completion celebration | Owner formally accepted `84e85e5`, 5/5 manual checks passed |
-| CA.7D.4R | [Qualifying refinement](ROAD_TO_PRIME_TIME.md) | Implemented for owner review |
+| CA.7D.4R | [Qualifying refinement](ROAD_TO_PRIME_TIME.md) | Owner formally accepted `9467523`, 8/8 manual checks passed |
 | CA.7E.1 | [Arena Environment](../docs/ARENA_ATMOSPHERE.md) | Owner rejected the visual implementation at `bc2b622` |
 | CA.7E.1R | [Live Arena — Composition First](LIVE_ARENA.md) | Concept approved. Art at `ba541d6` declined. Further Live Arena art deferred by the owner until the remaining screens are complete. Preserve the functional venue and all references |
 | CA.7E.2R | Player, terrain and tactical visual refinement | Planned |
 | CA.7E.3 | Combat Spectacle | Planned |
 | CA.7E.4 | Living Arena | Planned |
-| CA.7F | Results and qualification | Planned |
+| CA.7F.1 | Qualified! stadium celebration | Implemented for owner review |
+| CA.7F.2 | Congratulatory studio broadcast with Max and Nikki | Planned |
+| CA.7F.3 | Elite signing and permanent roster trade | Planned |
+| CA.7F.4 | Professional team identity and registration | Planned |
+| CA.7F.5 | Elimination broadcast | Planned |
 | CA.7G | My Teams, Play Match, My Collection and Team Editor | Planned |
 | CA.7H | Card Packs and opening | Planned |
 | CA.7I | Audio and music | Planned |

@@ -1,7 +1,8 @@
-// One cached mono cue on the broadcast effects bus. All times follow the final landing.
-export function draftFanfare(context: AudioContext) {
+// Both broadcast cues use the same original synth brass and percussion voices.
+export const qualificationDuration = 4400;
+export function broadcastFanfare(context: AudioContext, cue: "draft-complete" | "qualified") {
   const rate = 22050;
-  const buffer = context.createBuffer(1, Math.round(rate * 3.3), rate);
+  const buffer = context.createBuffer(1, Math.round(rate * (cue === "qualified" ? qualificationDuration / 1000 : 3.3)), rate);
   const wave = buffer.getChannelData(0);
   const tau = Math.PI * 2;
   let seed = 701;
@@ -34,20 +35,36 @@ export function draftFanfare(context: AudioContext) {
     }
   }
 
-  drum(0, .86);
-  drum(.04, .25, true);
-  brass(0, -5, .32, .26);
-  // Three pickups, title hit, rising arpeggio through the fan and a final A major stab.
-  [12, 16, 19].forEach((note, i) => brass(.36 + i * .18, note, .21, .23));
-  for (const [at, root, length] of [[.9, 0, .55], [1.5, 5, .48], [2.04, 7, .5], [2.72, 12, .58]]) {
-    drum(at, .55);
-    brass(at, root - 12, length, .16);
-    for (const offset of [0, 4, 7, 12]) brass(at, root + offset, length, .095);
+  if (cue === "qualified") {
+    // Snare roll, dominant pickup, then the stadium opens on a D major downbeat.
+    [0, .2, .4, .5, .6, .68, .76].forEach((at, i) => drum(at, .09 + i * .028, true));
+    [0, 7, 12, 16].forEach((note, i) => brass(i * .2, note, .19, .19));
+    for (const [at, root, length] of [[.85, 5, .62], [1.55, 10, .46], [2.08, 12, .47], [2.62, 17, .29], [2.98, 12, .24], [3.31, 17, 1]]) {
+      drum(at, .68);
+      brass(at, root - 12, length, .17);
+      for (const tone of [0, 4, 7, 12]) brass(at, root + tone, length, .087);
+    }
+    [1.19, 1.88, 2.43, 2.83, 3.14, 3.22].forEach(t => drum(t, .22, true));
+    [17, 21, 24, 29, 26, 22, 26, 29, 28, 31, 36, 31].forEach((note, i) =>
+      brass(.85 + i * .145, note, .19, .09));
+    brass(3.31, 36, .86, .055);
+    brass(3.31, 41, .74, .05);
+  } else {
+    drum(0, .86);
+    drum(.04, .25, true);
+    brass(0, -5, .32, .26);
+    // Three pickups, title hit, rising arpeggio through the fan and a final A major stab.
+    [12, 16, 19].forEach((note, i) => brass(.36 + i * .18, note, .21, .23));
+    for (const [at, root, length] of [[.9, 0, .55], [1.5, 5, .48], [2.04, 7, .5], [2.72, 12, .58]]) {
+      drum(at, .55);
+      brass(at, root - 12, length, .16);
+      for (const offset of [0, 4, 7, 12]) brass(at, root + offset, length, .095);
+    }
+    [1.2, 1.79, 2.32, 2.51, 2.61].forEach(at => drum(at, .22, true));
+    [17, 21, 24, 29, 19, 23, 26, 31, 28, 31].forEach((note, i) =>
+      brass(1.5 + i * .12, note, .16, .115));
+    brass(2.72, 36, .5, .085);
   }
-  [1.2, 1.79, 2.32, 2.51, 2.61].forEach(at => drum(at, .22, true));
-  [17, 21, 24, 29, 19, 23, 26, 31, 28, 31].forEach((note, i) =>
-    brass(1.5 + i * .12, note, .16, .115));
-  brass(2.72, 36, .5, .085);
   const echo = Math.round(rate * .135);
   for (let i = 0; i < wave.length; i++) {
     const tail = i >= echo ? .18 * wave[i - echo] : 0;

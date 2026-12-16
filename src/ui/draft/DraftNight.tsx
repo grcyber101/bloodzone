@@ -22,7 +22,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onRegister }: 
   onCue?: ChannelCue;
   session: DraftNightSession; onExit: () => void; onNextMatch?: () => void; onRegister?: () => void;
 }) {
-  const { series, notice, arenaIssue, resultId, registration, pendingReview } = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
+  const { series, notice, arenaIssue, resultId, pendingReview } = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
   const draft = series?.status === "disbanded" && series.reason === "voluntary" ? null : series?.draft ?? null;
   const [confirmReset, setConfirmReset] = useState(false);
   const [inspected, setInspected] = useState<number | null>(null);
@@ -42,7 +42,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onRegister }: 
   const offer = draft?.offer;
   const blocked = notice === "corrupt" || notice === "incompatible";
   const destination = !pendingReview && draft && series && series.status !== "drafting" ? series : undefined;
-  const name = blocked || destination?.status === "qualified" ? "franchise" :
+  const name = blocked ? "franchise" :
     destination ? "road" : draft ? "recruitment" : "welcome";
   const { art, standby, failed } = useScene(name, blocked ? [] : [...(draft?.picks ?? []), ...(offer ?? [])], onExit);
   // Keep the live bay through the deal, including pick ten and roster review.
@@ -54,7 +54,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onRegister }: 
   const title = overview?.status === "qualified" ? "Qualified!" : "Qualifying";
   const channel = !overview && !blocked;
   const performing = channel && !draft;
-  const road = !!overview && overview.status !== "qualified" && !blocked;
+  const road = !!overview && !blocked;
   const lighting = transition ? (pickCount === CORE_DECK_SIZE ? "complete" : "pick") : waiting ? "idle" : "offer";
   usePrediction(waiting || blocked ? undefined : performing ? "recruitment" :
     road && series?.status === "active" ? "arena" : pendingReview || (offer && pickCount >= 8) ? "road" : offer ? "offers" : undefined);
@@ -258,7 +258,9 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onRegister }: 
               </h2>
             </> : overview ? (
               <DraftSeriesOverview key={overview.id} series={overview} onNextMatch={onNextMatch} arenaIssue={arenaIssue}
-                onRegister={onRegister} registrationStarted={!!registration} onExit={onExit} roster={road ? handZone : undefined}
+                onRegister={onRegister && (() => {
+                  if (!resultId || session.acknowledgeResult(resultId)) onRegister();
+                })} session={session} onCue={onCue} onExit={onExit} roster={handZone}
                 resultId={resultId} onContinue={() => resultId && session.acknowledgeResult(resultId)} onNewDraft={session.start}
                 onDisband={() => {
                   if (session.disband(overview)) onExit();

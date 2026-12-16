@@ -89,12 +89,12 @@
 
 @media (prefers-reduced-motion: no-preference) {
   [data-draft] .bay-tower i { animation: victory-lights 7s ease-in-out infinite alternate; }
-  [data-draft="ready"] .draft-sparkle::before,
-  [data-draft="ready"] .draft-sparkle::after {
+  :is([data-draft="ready"], [data-show="settled"]) .draft-sparkle::before,
+  :is([data-draft="ready"], [data-show="settled"]) .draft-sparkle::after {
     animation: draft-twinkle 3.4s ease-in-out infinite;
   }
-  [data-draft="ready"] .draft-sparkle::after { animation-delay: -2.55s; }
-  [data-draft="ready"] .complete-enter::after {
+  :is([data-draft="ready"], [data-show="settled"]) .draft-sparkle::after { animation-delay: -2.55s; }
+  :is([data-draft="ready"], [data-show="settled"]) .complete-enter::after {
     background: linear-gradient(115deg, transparent 44%, #fff9d4 50%, transparent 56%) 100% 0 / 300% 100%,
       radial-gradient(#b63e002e .7px, transparent 1px) 0 0 / 3px 3px, linear-gradient(155deg,#ffed40,#ffbb00);
     animation: draft-shine 3.4s ease-in-out infinite;

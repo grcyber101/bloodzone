@@ -22,22 +22,12 @@
   --signal: #ff98aa;
   --signal-edge: #ba455a;
 }
-.series-broadcast[data-tone="qualified"] {
-  --signal: #ffe0a1;
-  --signal-edge: #dcab62;
-  box-shadow: inset 0 0 0 3px #110c12, 0 8px 18px #0009, 0 -5px 18px #eb97312e;
-}
-.series-broadcast .qualify-register {
-  border-color: #e1b975;
-  background: linear-gradient(#705025, #3c2715);
-}
 .series-broadcast[data-tone="eliminated"] {
   --signal: #ff98aa;
   --signal-edge: #ba455a;
   background: repeating-linear-gradient(0deg, #ffffff05 0 1px, transparent 1px 4px),
     linear-gradient(#35101b, #190b11 34%, #10090e);
 }
-.series-broadcast[data-tone="qualified"] .series-record { display: contents; }
 .series-broadcast-mast {
   padding: 4px 4px 6px;
   border-bottom: 1px solid var(--signal-edge);

@@ -28,7 +28,11 @@ Corrupt series records require explicit replacement. An incompatible version is 
 
 The arena checkpoints resolved human commands, whole AI turns and the opening reveal before playback starts. It keeps gestures, animation frames and unconfirmed tactical plans in memory. The engine selects the first Coach at reveal, and the checkpoint preserves that choice. Reloading during playback opens the committed board. An AI turn runs again only if the restored checkpoint still requires one. Each write checks the series and match IDs and the expected prior board. New matches use 7×7. Existing 8×12 checkpoints keep their original geometry until the match ends.
 
-Completion atomically records the outcome, clears the arena checkpoint and saves the result's history ID. **Qualifying Result** leaves the live arena for the same receipt view that a reload opens. That view highlights the latest victory or defeat lamp and keeps the receipt until **Continue** or successful professional registration. Draws have their own tally. **Qualified!** offers a special, skippable studio segment and **Register Team**. The elimination result precedes the option to start a new draft. Studio segments and entrance animations are temporary presentation state.
+Completion atomically records the outcome, clears the arena checkpoint and saves the result's history ID. **Qualifying Result** leaves the live arena for the same receipt view that a reload opens. Ordinary results retain **Continue** and the latest lamp. Draws have their own tally. The elimination result precedes the option to start a new draft.
+
+**Qualified!** uses the same stadium. The tenth victory write also sets an optional version 8 `pendingCelebration` flag. Only a qualified record with its final receipt and no registration draft can restore the flag. At the first visible presentation a conflict-checked write clears just this flag before playback. A failed write leaves the show pending and displays the settled record. Reduced motion goes straight to the settled state. Old saves without the flag stay settled. Leaving during playback never changes the receipt or collection. **Register this team!** acknowledges any remaining receipt durably before opening or resuming registration. A failed acknowledgement keeps the Coach on the stadium screen for retry.
+
+The proposed one-for-one Elite exchange belongs to CA.7F.3. The current ten-card award and separate post-registration signing still apply.
 
 ## Professional teams
 

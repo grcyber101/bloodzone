@@ -285,13 +285,43 @@ describe("Draft Series storage and navigation", () => {
     expect(resumed.getSnapshot().series).toMatchObject({ status: "qualified", victories: 10 });
     const markup = renderToStaticMarkup(<DraftNight session={resumed} onExit={() => {}} onRegister={() => {}} />);
     expect(markup).toContain("Professional berth earned");
-    expect(markup).toContain("Register Team");
+    expect(markup).toContain("Register this team!");
+    expect(markup).toContain("arena-gate");
+    expect(markup.match(/data-hand-index=/g)).toHaveLength(10);
+    expect(markup.match(/data-kind="win"[^]*?<\/dd>/)?.[0].match(/data-lit="true"/g)).toHaveLength(10);
     expect(markup).toContain('data-tone="qualified"');
     const qualified = resumed.getSnapshot().series;
     if (qualified?.status !== "qualified") throw new Error("Expected qualified roster");
     expect(seriesCommentary(qualified)).toBe(seriesScripts.qualified);
     expect(markup).not.toContain("Disband team");
     expect(markup).not.toContain("Next Match");
+  });
+
+  it("consumes only the qualified show on first presentation and preserves the receipt and reward", () => {
+    const saved = fixture();
+    const session = saved.session();
+    draftRoster(session);
+    for (let i = 0; i < 9; i++) {
+      session.acknowledgeResult(finish(session, "blue"));
+      expect(session.presentQualification(session.getSnapshot().series!)).toBe(false);
+    }
+    const id = finish(session, "blue");
+    const first = saved.session();
+    const stale = saved.session();
+    const { series, collection, pendingCelebration } = first.getSnapshot();
+    expect(pendingCelebration).toBe(true);
+    saved.fail(true);
+    expect(first.presentQualification(series!)).toBe(false);
+    saved.fail(false);
+    expect(first.presentQualification(series!)).toBe(true);
+    expect(first.presentQualification(series!)).toBe(false);
+    expect(stale.presentQualification(stale.getSnapshot().series!)).toBe(false);
+    const resumed = saved.session();
+    expect(resumed.getSnapshot()).toMatchObject({ series, collection, resultId: id });
+    expect(resumed.presentQualification(resumed.getSnapshot().series!)).toBe(false);
+    expect(resumed.acknowledgeResult(id)).toBe(true);
+    expect(resumed.acknowledgeResult(id)).toBe(false);
+    expect(saved.session().getSnapshot().collection).toEqual(collection);
   });
 
   it("migrates a version 1 draft and prepared fixture without changing offers or rolling a new opponent", () => {
@@ -626,9 +656,9 @@ describe("Professional franchise registration", () => {
     expect(registration).toContain('aria-pressed="true" aria-label="Twin Hammers"');
     const overview = renderToStaticMarkup(<DraftNight session={restored} onExit={() => {}} onRegister={() => {}} />);
     expect(overview).toContain("Qualified!");
-    expect(overview).toContain("Resume Registration");
-    expect(overview).toContain("Qualification broadcast");
-    expect(overview).toContain("Continue");
+    expect(overview).toContain("Register this team!");
+    expect(overview).not.toMatch(/Qualification broadcast|Continue|Disband team|wins to qualify/);
+    expect(restored.presentQualification(restored.getSnapshot().series!)).toBe(false);
   });
 
   it("commits the exact immutable founding data and retires the series in one write, with retry and stale protection", () => {

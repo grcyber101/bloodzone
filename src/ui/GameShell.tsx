@@ -41,8 +41,7 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
   const [returning, setReturning] = useState(false);
   const [fixture, setFixture] = useState<ManagedArenaContext>();
 
-  const cue = useChannelAudio(screen === "main-menu" || (screen === "team-draft" && !fixture &&
-    series?.status !== "qualified"), playtest);
+  const cue = useChannelAudio(screen === "main-menu" || (screen === "team-draft" && (!fixture || !!coachSave.pendingCelebration)), playtest);
 
   useEffect(() => {
     if (screen !== "main-menu") return;
@@ -136,7 +135,10 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
             matchId: arena.matchId, initial: arena.battle, profile, playtest,
             checkpoint: (previous, next) => draft.commitBattle(arena, previous, next),
             onExit: returnToMenu, resultLabel: "Qualifying Result",
-            onResult: () => setFixture(undefined),
+            onResult: () => {
+              if (draft.getSnapshot().pendingCelebration) cue("arm");
+              setFixture(undefined);
+            },
           });
         }} />
     </>;

@@ -6,7 +6,7 @@ import { progressionStorageKey } from "../progressionStorageKey";
 import { Spaceport, Traffic } from "./Spaceport";
 import type { VocalCue } from "./vocalisations";
 
-export type ChannelCue = (sound: "switch" | "card" | "deploy" | "start" | "cut" | "recruit" | "draft-complete" | VocalCue, delay?: number) => void;
+export type ChannelCue = (sound: "switch" | "card" | "deploy" | "start" | "cut" | "recruit" | "draft-complete" | "qualified" | "arm" | VocalCue, delay?: number) => void;
 
 // One effects-only bus for the broadcast scenes. Never start arena ambience.
 export function useChannelAudio(enabled: boolean, playtest: boolean) {
@@ -32,7 +32,7 @@ export function useChannelAudio(enabled: boolean, playtest: boolean) {
       audio.configure(readAudioSettings(localStorage.getItem(progressionStorageKey(audioPreference, playtest))));
     } catch { return; }
     audio.unlock();
-    audio.play(sound, delay);
+    if (sound !== "arm") audio.play(sound, delay);
   }, [playtest]);
 }
 
@@ -84,11 +84,11 @@ export function Stadium({ menu = false, road = false, backstage }: {
   </div>;
 }
 
-export function ChannelTitle({ draft = false, road = false }: { draft?: boolean; road?: boolean }) {
+export function ChannelTitle({ draft = false, road = false, qualified = false }: { draft?: boolean; road?: boolean; qualified?: boolean }) {
   return <div className="channel-title">
     <h1>
       <img src={brandLogo} {...brandLogoSize} alt="BLOODZONE" fetchPriority="high" />
-      <span>{road || draft ? "Qualifying" : "Prime Time. No Mercy."}</span>
+      <span>{qualified ? "Qualified!" : road || draft ? "Qualifying" : "Prime Time. No Mercy."}</span>
     </h1>
     <span className="channel-bug" role="img" aria-label="BLOODZONE LIVE"><b>LIVE</b></span>
   </div>;

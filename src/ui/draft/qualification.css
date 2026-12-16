@@ -1,0 +1,52 @@
+.qualification-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  pointer-events: none;
+}
+.road-channel [data-show] .series-record {
+  border-color: #ffcb3a;
+  box-shadow: 3px 4px #080409, 0 0 12px #ffc42d55;
+}
+.road-channel [data-show] .arena-gate {
+  filter: brightness(1.13) saturate(1.12);
+}
+.road-channel [data-show] .series-stakes { color: #ffdb49; }
+.road-channel [data-show] .draft-series-buttons .complete-enter {
+  white-space: nowrap;
+  padding-inline: .45em;
+  line-height: 1em;
+}
+.road-channel [data-show] .complete-enter span { font-size: .88em; }
+.road-channel [data-show] .complete-enter span::before { flex-shrink: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-show="opening"] .series-lights [data-latest="true"] {
+    animation: tenth-lamp .85s ease-out both;
+  }
+  [data-show="opening"] .channel-title h1 span {
+    animation: qualification-title .52s .85s backwards;
+  }
+  .road-channel [data-show="opening"] .arena-gate {
+    animation: stadium-salute 4.4s ease-in-out both;
+  }
+  [data-show="opening"] .complete-enter:not(:active,:focus-visible) {
+    animation: signing-enter .5s 3.31s backwards;
+  }
+}
+@keyframes tenth-lamp {
+  from { opacity: .25; }
+  48% { scale: 1.06 1.45; box-shadow: 0 0 12px #fff885; background: ivory; }
+}
+@keyframes qualification-title {
+  from { scale: 1.6; opacity: 0; }
+  55% { scale: .92; }
+  77% { scale: 1.06; }
+}
+@keyframes stadium-salute {
+  0%, 100% { filter: brightness(1.13) saturate(1.12); }
+  17% { filter: brightness(.72); }
+  22%, 78% { filter: brightness(1.43) saturate(1.3) drop-shadow(0 0 10px #ffab3666); }
+  45% { filter: brightness(1.16) saturate(1.18); }
+}

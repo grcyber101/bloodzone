@@ -14,6 +14,7 @@ type StorageAccess = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 export type SeriesSave = {
   series: DraftSeries | null;
   pendingReview?: true;
+  pendingCelebration?: true;
   arena: SeriesArena | null;
   resultId: string | null;
   teams: readonly ProfessionalTeam[];
@@ -109,6 +110,8 @@ export function createDraftSeriesStorage(access: () => StorageAccess, playtest =
               } else return { kind: "ready", raw, save, arenaIssue: true, rosterIssues };
             } else if ("resultId" in value && typeof value.resultId === "string" && series.history.at(-1)?.id === value.resultId) {
               save.resultId = value.resultId;
+              if (series.status === "qualified" && !save.registration &&
+                  "pendingCelebration" in value && value.pendingCelebration === true) save.pendingCelebration = true;
             }
             return { kind: "ready", raw, save, rosterIssues };
           }

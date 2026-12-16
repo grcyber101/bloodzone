@@ -49,8 +49,8 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
     else publish({ ...emptySeriesSave, notice: loaded.kind });
   }
 
-  function save({ series, arena, resultId, teams, registration, collection, packs, rewards, signings, pendingReview }: SeriesSave, requireDurability = false) {
-    const next = { series, arena, resultId, teams, registration, collection, packs, rewards, signings, pendingReview };
+  function save({ series, arena, resultId, teams, registration, collection, packs, rewards, signings, pendingReview, pendingCelebration }: SeriesSave, requireDurability = false) {
+    const next = { series, arena, resultId, teams, registration, collection, packs, rewards, signings, pendingReview, pendingCelebration };
     const result = storage?.write(next, saved);
     if (result?.kind === "conflict") {
       restore(true);
@@ -130,13 +130,18 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       const next = recordSeriesResult(series, fixture.matchId, battle, now());
       if (!next) return false;
       const collection = next.status === "qualified" ? acquireCards(snapshot.collection, next.roster) : snapshot.collection;
-      return save({ ...snapshot, series: next, arena: null, resultId: fixture.matchId, collection }, true);
+      return save({ ...snapshot, series: next, arena: null, resultId: fixture.matchId, collection,
+        pendingCelebration: next.status === "qualified" ? true : undefined }, true);
+    },
+    presentQualification(shown: DraftSeries) {
+      return shown === snapshot.series && shown.status === "qualified" && !!snapshot.pendingCelebration &&
+        save({ ...snapshot, pendingCelebration: undefined }, true);
     },
     acknowledgeResult(resultId: string) {
-      return snapshot.resultId === resultId && save({ ...snapshot, resultId: null }, true);
+      return snapshot.resultId === resultId && save({ ...snapshot, resultId: null, pendingCelebration: undefined }, true);
     },
     saveRegistration(registration: RegistrationDraft) {
-      return !!storage && isRegistrationDraft(registration, snapshot.series) && save({ ...snapshot, registration }, true);
+      return !!storage && isRegistrationDraft(registration, snapshot.series) && save({ ...snapshot, registration, pendingCelebration: undefined }, true);
     },
     registerTeam(seriesId: string, identity: TeamIdentity) {
       if (!storage || snapshot.series?.id !== seriesId) return;
