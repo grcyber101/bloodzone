@@ -1492,7 +1492,7 @@ h3 {
   gap: 4px 10px;
 }
 .draft-series-buttons p { flex-basis: 100%; }
-.draft-series-overview button:where(:not([data-hand-index], .recruitment-bar > button, .arcade)) {
+.draft-series-overview button:where(:not(.draft-hand-zone button, .recruitment-bar > button, .arcade)) {
   padding: 3px 9px;
   color: #fff1e4;
   border: 1px solid #9d627a;

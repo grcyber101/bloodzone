@@ -69,7 +69,16 @@ A **roster** is one team's ten cards. The **collection** is the Coach's shared s
 
 The Qualifying journey is **Welcome to Qualifying → Recruitment → Draft Complete → Qualifying**.
 
-## CA.7D.4 — Qualifying
+## Permanent scene principles
+
+- **Spatial consistency.** Keep shared elements anchored across related screens. Changing a control’s state must leave its bounds and neighbours in place.
+- **Interaction consistency.** Give shared objects identical behaviour. Reuse the same card inspection implementation for enlargement, hold, skim, dismissal and keyboard access.
+- **Environmental authenticity.** Animate the world with independent practical lighting, atmospheric effects, particles and moving objects. Keep painted scenery still.
+- **Narrative pacing.** Reserve Max and Nikki for the welcome, ten victories and three defeats. Keep routine matches free of commentary stops and redundant confirmations.
+
+## CA.7D.4R — Qualifying
+
+Centre the wordmark and yellow title together. Keep the architecture still, with warm entrance light, occasional lamp variation, slow haze and passing craft. Omit sweeping beams and the separate crowd strip. Next Match saves the fixture and goes straight through the arena transition. Disband Team requires three deliberate presses in place.
 
 Frame the golden skull stadium with Menu at top left, the master logo and yellow Qualifying title in the centre and Disband Team at top right. Leave the entrance clear. Place one compact ink readout with green victory and pink defeat segments and remaining stakes above the shared yellow arcade action. Keep the ten-card fan stationary through the change from Draft Complete. Use the same hand container and hit targets across both scenes. Keep **Prime Time. No Mercy.** on the Main Menu.
 
@@ -139,7 +148,7 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7D.2 | Asset streaming and scene readiness | Formally accepted by the owner, 8/8 playtest checks passed |
 | CA.7D.3 | Draft Complete | Recruitment continuity accepted |
 | CA.7D.3R | Draft completion celebration | Owner formally accepted `84e85e5`, 5/5 manual checks passed |
-| CA.7D.4 | [Qualifying](ROAD_TO_PRIME_TIME.md) | Implemented for owner review |
+| CA.7D.4R | [Qualifying refinement](ROAD_TO_PRIME_TIME.md) | Implemented for owner review |
 | CA.7E.1 | [Arena Environment](../docs/ARENA_ATMOSPHERE.md) | Owner rejected the visual implementation at `bc2b622` |
 | CA.7E.1R | [Live Arena — Composition First](LIVE_ARENA.md) | Concept approved. Art at `ba541d6` declined. Further Live Arena art deferred by the owner until the remaining screens are complete. Preserve the functional venue and all references |
 | CA.7E.2R | Player, terrain and tactical visual refinement | Planned |

@@ -66,7 +66,7 @@ Choose **Play intro** in the Broadcast Studio preview. Tap the studio shot or th
 
 The skippable Qualifying introduction explains the three Standard Player picks, mixed offers and post-registration signing. There is no mid-draft desk break. [Draft Night scripts](../src/ui/draft/draftNightScript.ts) are fixed broadcast segments. Card offers and picks are handled separately by the draft engine. Studio commentary has no effect on either.
 
-Draft Series uses the same studio and dialogue view for optional **From the desk** segments. [Series scripts](../src/ui/draft/seriesBroadcast.ts) cover the opening fixture, first victory and defeat, match point, last chance, qualification and elimination. Coaches choose when to watch and can return to the record at any line. The standings graphic uses ten victory lamps and three defeat lamps, and outlines the lamp earned by the current result. The small entrance and result animations are static with reduced motion.
+Max and Nikki bookend Qualifying. Retain the welcome and existing optional [terminal scripts](../src/ui/draft/seriesBroadcast.ts) for qualification and elimination. Routine matches proceed without commentary. The standings graphic uses ten victory lamps and three defeat lamps, and outlines the lamp earned by the current result. The small entrance and result animations are static with reduced motion.
 
 The tenth victory carries a dedicated **Qualification broadcast**. Max and Nikki present the franchise's arrival before the Coach confirms its name, colours and insignia. Registration and the team gallery use the same chrome broadcast treatment and draft-room backdrop. Original team insignia are drawn as monochrome SVG paths in [FranchiseIdentity](../src/ui/teams/FranchiseIdentity.tsx).
 

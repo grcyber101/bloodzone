@@ -133,16 +133,10 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.series-broadcast[data-tone="prematch"] .series-broadcast-mast { animation: series-title-in .42s ease-out both; }
-@keyframes series-title-in {
-  from { opacity: .55; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
-}
 @keyframes series-lamp-in {
   from { filter: brightness(1.45); }
   to { filter: brightness(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .series-broadcast[data-tone="prematch"] .series-broadcast-mast,
   .series-lights [data-latest="true"] { animation: none; }
 }

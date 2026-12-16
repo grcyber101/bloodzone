@@ -40,11 +40,11 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
   const [preferredTeam, setPreferredTeam] = useState<string>();
   const [registeredId, setRegisteredId] = useState<string>();
   const [returning, setReturning] = useState(false);
-  const [fixture, setFixture] = useState<{ arena: ManagedArenaContext; preview: boolean }>();
+  const [fixture, setFixture] = useState<ManagedArenaContext>();
 
   const [arenaIntro, setArenaIntro] = useState(false);
   const finishIntro = useCallback(() => setArenaIntro(false), []);
-  const cue = useChannelAudio(screen === "main-menu" || (screen === "team-draft" && (!fixture || fixture.preview || arenaIntro) &&
+  const cue = useChannelAudio(screen === "main-menu" || (screen === "team-draft" && (!fixture || arenaIntro) &&
     series?.status !== "qualified"), playtest);
 
   useEffect(() => {
@@ -89,12 +89,12 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
   }
 
   function enterExhibition(match: ExhibitionMatch) {
-    setFixture({ preview: false, arena: {
+    setFixture({
       home: teams.find(team => team.id === match.teamId), competition: "Pro Match",
       matchId: match.id, initial: match.battle, profile: match.opponent.profile, playtest,
       checkpoint: (previous, next) => exhibition.checkpoint(match.id, previous, next),
       onExit: returnToMenu, resultLabel: "Match Result", onResult: () => setFixture(undefined),
-    } });
+    });
   }
 
   function returnToMenu() {
@@ -105,8 +105,8 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
     setReturning(true);
     setScreen("main-menu");
   }
-  if (fixture && !fixture.preview && arenaIntro) return <SceneGate name="intro" onExit={returnToMenu}><ArenaIntro onComplete={finishIntro} /></SceneGate>;
-  if (fixture && !fixture.preview) return <Arena key={fixture.arena.matchId} managed={fixture.arena} />;
+  if (fixture && arenaIntro) return <SceneGate name="intro" onExit={returnToMenu}><ArenaIntro onComplete={finishIntro} /></SceneGate>;
+  if (fixture) return <Arena key={fixture.matchId} managed={fixture} />;
   if (screen === "help" || screen === "settings") return <GameSupport screen={screen} playtest={playtest} onMenu={returnToMenu} />;
   if (screen === "packs") return <CardPacks packs={packs} notice={notice} arenaIssue={arenaIssue} session={draft}
     onMenu={returnToMenu} onCollection={() => setScreen("collection")}
@@ -131,23 +131,22 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
     return <>
       <DraftNight onCue={cue} session={draft} onExit={returnToMenu}
         onRegister={() => setScreen("registration")}
-        onEnterArena={fixture?.preview ? () => {
-          cue("switch");
-          void import("./App").catch(() => {});
-          setArenaIntro(!matchMedia("(prefers-reduced-motion: reduce)").matches);
-          setFixture((current) => current && { ...current, preview: false });
-        } : undefined}
         onNextMatch={() => {
           const match = draft.openMatch({ profile: Math.random, offers: Math.random, selections: Math.random });
           if (!match) return;
           const { arena, profile, resumed } = match;
-          setFixture((current) => current ?? { preview: !resumed, arena: {
+          if (!resumed) {
+            cue("switch");
+            void import("./App").catch(() => {});
+            setArenaIntro(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+          }
+          setFixture((current) => current ?? {
             competition: "Qualifying • Match " + String((series?.history.length ?? 0) + 1).padStart(2, "0"),
             matchId: arena.matchId, initial: arena.battle, profile, playtest,
             checkpoint: (previous, next) => draft.commitBattle(arena, previous, next),
             onExit: returnToMenu, resultLabel: "Qualifying Result",
             onResult: () => setFixture(undefined),
-          } });
+          });
         }} />
     </>;
   }

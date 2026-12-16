@@ -77,8 +77,7 @@ export function Stadium({ menu = false, road = false, backstage }: {
         <div className="bay-tower"><i /><i /><i /></div>
         <div className="bay-tower"><i /><i /><i /></div>
       </div>
-    </> : <>
-      {road && <Traffic />}
+    </> : road ? <Traffic /> : <>
       <div className="rig"><i /><i /></div>
       <div className="flood" /><div className="flood right" />
     </>}

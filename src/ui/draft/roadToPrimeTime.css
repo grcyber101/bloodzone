@@ -7,8 +7,6 @@
     url("/assets/ca7/menu/sky.webp") center top / 100% auto no-repeat, #100727;
 }
 .road-channel .spacecraft { top: 21% !important; width: 25%; }
-.road-channel .rig i { top: 45%; height: 54%; transform: rotate(-140deg); }
-.road-channel .flood { top: 39%; }
 
 .road-channel .draft-night.draft-series,
 .road-channel .draft-board { display: block; height: 100%; margin: 0; container-type: normal; }
@@ -19,13 +17,26 @@
   border: 0; background: none; box-shadow: none;
 }
 .road-mast.recruitment-bar {
-  grid-template-columns: 1fr min(52%,26cqh) 1fr;
+  grid-template-columns: 1fr min(48%,26cqh) 1fr;
   gap: 0; align-items: start; z-index: 1;
 }
 .road-mast .draft-mast { width: 100%; height: min(26cqw,14cqh); margin: 0; }
 .road-mast .channel-title { width: 100%; }
-.road-mast .channel-title h1 span { font-size: 18cqw; left: 7%; color: #ffdc22; text-shadow: 2px 3px #a22c05, 4px 5px #080408; }
-.road-mast > button:last-child { justify-self: end; padding-inline: 5px; font-size: clamp(14px,4cqw,19px); }
+.road-mast .channel-title h1 span {
+  font-size: 18cqw; left: 50%; translate: -50% 0; top: 31cqw;
+  color: #ffdc22; text-shadow: 2px 3px #a22c05, 4px 5px #080408;
+}
+.road-mast .disband-team {
+  justify-self: end; width: 88%; height: 44px; padding: 0 3px;
+  font-size: clamp(15px,4.6cqw,19px); text-wrap: balance;
+}
+.draft-screen .road-mast button.disband-team[data-step="1"] {
+  --ca-button-top: #ffda55; --ca-button-face: #e7930a; --ca-button-edge: #ffe983; color: #170a05;
+}
+.draft-screen .road-mast button.disband-team[data-step="2"] {
+  --ca-button-top: #e61536; --ca-button-face: #a00822; --ca-button-edge: #ff8277; color: ivory;
+}
+.road-channel .draft-hand-zone { z-index: 2; }
 .road-channel .series-entrance { position: relative; isolation: isolate; }
 .arena-gate {
   position: absolute; z-index: -1; bottom: -7%; left: 50%; translate: -50% 0;
@@ -34,19 +45,31 @@
   background: url("/assets/ca7/draft/palace.webp") center / 100% 100% no-repeat;
   mask-image: linear-gradient(black 84%,transparent);
 }
-.arena-gate i {
-  position: absolute; left: 17%; top: 24%; width: 30%; height: 72%;
-  background: linear-gradient(120deg,#fffed3,#ffcc3a77 26%,transparent 65%);
-  transform-origin: top left;
-  clip-path: polygon(0 0, 12% 0, 100% 100%, 30% 100%);
-  animation: gate-sweep 5.3s ease-in-out infinite alternate;
+.arena-gate::before, .arena-gate::after, .arena-gate i {
+  content: ""; position: absolute; mix-blend-mode: screen;
 }
-.arena-gate i + i { left: 83%; scale: -1 1; animation-duration: 6.7s; animation-delay: -4s; }
-@keyframes gate-sweep { from { rotate: -33deg; } to { rotate: 18deg; } }
+.arena-gate::before {
+  inset: 52% 29% 8%;
+  background: radial-gradient(ellipse, #ffdc82a8, #ff91212e 48%, transparent 70%);
+  animation: gate-warmth 8s ease-in-out infinite alternate;
+}
 .arena-gate::after {
-  content: ""; position: absolute; inset: 50% 27% 3%;
-  background: radial-gradient(ellipse, #fffcc5ad, #ff9b3033 49%, transparent 70%);
-  animation: lamp 3.2s ease-in-out alternate infinite;
+  inset: 65% 15% 6%;
+  background: radial-gradient(ellipse at 39% 56%, #ffe5a929, transparent 53%),
+              radial-gradient(ellipse at 68% 73%, #ffbc5824, transparent 42%);
+  animation: gate-haze 18s ease-in-out infinite alternate;
+}
+.arena-gate i {
+  width: 10%; height: 15%; top: 24%; left: 13%;
+  background: radial-gradient(#ffdc8b99, transparent 68%);
+  animation: gate-lamp 11s ease-in-out infinite;
+}
+.arena-gate i + i { left: 77%; animation-duration: 14s; animation-delay: -7s; }
+@keyframes gate-warmth { from { opacity: .52; } to { opacity: .94; } }
+@keyframes gate-lamp { 0%, 54%, 75%, 100% { opacity: .12; } 62% { opacity: .84; } }
+@keyframes gate-haze {
+  from { translate: -8% 3%; opacity: .4; }
+  to { translate: 9% -8%; opacity: .92; }
 }
 
 .road-channel .series-record {
@@ -88,44 +111,16 @@
 .road-channel .road-last { font: 400 4cqw/1 Shout,sans-serif; margin-top: 3px; }
 .road-last[data-result="victory"] strong { color: #bcff85; }
 .road-last[data-result="defeat"] strong { color: #ffa1c5; }
-.road-channel .draft-series-buttons, .road-channel [role="group"] {
+.road-channel .draft-series-buttons {
   position: relative; isolation: isolate;
   padding: 1.6cqh 3% 1cqh; gap: 4px;
 }
-.road-channel .draft-series-buttons::before {
-  content: ""; position: absolute; z-index: -1; pointer-events: none;
-  width: 100%; bottom: -6cqw; aspect-ratio: 3;
-  background: url("/assets/ca7/draft/fans.webp") center / contain no-repeat;
-  mask-image: linear-gradient(black 66%, transparent 99%);
-  animation: terraces 5.4s ease-in-out infinite;
-}
-@keyframes terraces {
-  0%, 32%, 74%, 100% { transform: translateY(0); }
-  42%, 59% { transform: translateY(-8%) rotate(-1deg); }
-  50% { transform: translateY(-3%); }
-}
-
 .road-channel .draft-series-buttons .complete-enter { width: 74%; margin: 0; font-size: clamp(22px,7.5cqw,36px); }
 .road-channel .draft-series-buttons:has(.series-secondary) .complete-enter { width: 59%; }
-.road-channel .series-secondary, .road-channel [role="group"] button { min-height: 44px; font: 400 4.4cqw/1 Shout,sans-serif; }
-.road-channel [role="group"], #draft-series-match-status { background: #14091ce8; }
-.draft-screen.channel.road-channel .draft-night .road-inspect {
-  position: absolute;
-  z-index: 6;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  background: #080515dd;
-  box-shadow: none;
-  padding: 0;
-  border: 0;
-}
-.road-inspect.held { pointer-events: none; }
-.road-inspect > span { width: min(72cqw, 52cqh); filter: drop-shadow(0 0 14px #db21a1a0); }
-.road-inspect img { display: block; width: 100%; height: auto; }
+.road-channel .series-secondary { min-height: 44px; font: 400 4.4cqw/1 Shout,sans-serif; }
+#draft-series-match-status { background: #14091ce8; }
 .road-channel .draft-board:has(.draft-desk) { display: grid; place-items: center; }
 
 @media (prefers-reduced-motion: reduce) {
-  .road-channel .draft-series-buttons::before, .arena-gate i, .arena-gate::after { animation: none; }
+  .arena-gate::before, .arena-gate i, .arena-gate::after { animation: none; }
 }

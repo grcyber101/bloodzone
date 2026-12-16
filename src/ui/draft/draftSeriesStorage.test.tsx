@@ -160,48 +160,39 @@ describe("Draft Series storage and navigation", () => {
     expect(next.arena.battle.resources.red.hand).toHaveLength(10);
   });
 
-  it("shows a prelude only for a newly prepared fixture and resumes the same saved board", () => {
+  it("resumes the saved board without a second match-entry prompt", () => {
     const saves = fixture();
     const session = saves.session();
     draftRoster(session);
     const fresh = session.openMatch(random)!;
     expect(fresh.resumed).toBe(false);
-    const prelude = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} onEnterArena={() => {}} />);
-    expect(prelude).toContain("Match 1");
-    expect(prelude).toContain("Enter Arena");
-    expect(prelude).not.toContain("Resume Match");
-    expect(prelude).not.toContain(JSON.stringify(fresh.profile));
     const restored = saves.session();
     const next = restored.openMatch(random)!;
     expect(next.resumed).toBe(true);
     expect(next.arena).toEqual(fresh.arena);
     const resume = renderToStaticMarkup(<DraftNight session={restored} onExit={() => {}} onNextMatch={() => {}} />);
     expect(resume).toContain("Resume Match");
-    expect(resume).not.toContain("Enter Arena");
+    expect(resume).not.toMatch(/Enter Arena|From the desk/);
+    expect(resume).not.toContain(JSON.stringify(fresh.profile));
   });
 
-  it("uses optional desk scripts for series milestones and highlights just the newest result lamp", () => {
+  it("reserves optional desk scripts for terminal results and highlights just the newest result lamp", () => {
     const session = fixture().session();
     draftRoster(session);
-    const view = () => {
-      const { series, resultId } = session.getSnapshot();
+    const readScript = () => {
+      const { series } = session.getSnapshot();
       if (!series || series.status === "drafting") throw new Error("Expected locked roster");
-      return { series, resultId };
-    };
-    const readScript = (preMatch = false) => {
-      const { series, resultId } = view();
-      return seriesCommentary(series, preMatch, resultId);
+      return seriesCommentary(series);
     };
     const render = () => renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} />);
-    expect(readScript(true)).toBe(seriesScripts.premiere);
+    expect(render()).not.toMatch(/Enter Arena|From the desk/);
     const firstVictory = finish(session, "blue");
-    expect(readScript()).toBe(seriesScripts.firstWin);
+    expect(render()).not.toContain("From the desk");
     expect(render()).toContain('data-tone="victory"');
     expect(render().match(/data-latest="true"/g)).toHaveLength(1);
     expect(session.acknowledgeResult(firstVictory)).toBe(true);
-    expect(readScript(true)).toBeUndefined();
     expect(readScript()).toBeUndefined();
-    for (const [index, script] of [seriesScripts.firstLoss, seriesScripts.lastChance, seriesScripts.eliminated].entries()) {
+    for (const [index, script] of [undefined, undefined, seriesScripts.eliminated].entries()) {
       const result = finish(session, "red");
       expect(readScript()).toBe(script);
       expect(render().match(/data-latest="true"/g)).toHaveLength(1);
@@ -284,7 +275,7 @@ describe("Draft Series storage and navigation", () => {
       if (match === 8) {
         const series = session.getSnapshot().series;
         if (series?.status !== "active") throw new Error("Expected an active series at match point");
-        expect(seriesCommentary(series, false, id)).toBe(seriesScripts.matchPoint);
+        expect(seriesCommentary(series)).toBeUndefined();
       }
       expect(session.acknowledgeResult(id)).toBe(true);
     }
@@ -298,7 +289,7 @@ describe("Draft Series storage and navigation", () => {
     expect(markup).toContain('data-tone="qualified"');
     const qualified = resumed.getSnapshot().series;
     if (qualified?.status !== "qualified") throw new Error("Expected qualified roster");
-    expect(seriesCommentary(qualified, false, null)).toBe(seriesScripts.qualified);
+    expect(seriesCommentary(qualified)).toBe(seriesScripts.qualified);
     expect(markup).not.toContain("Disband team");
     expect(markup).not.toContain("Next Match");
   });
