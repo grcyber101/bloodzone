@@ -197,6 +197,28 @@
   gap: 2.2cqw;
   margin: 0;
 }
+.draft-channel .draft-readout.draft-finished {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  color: var(--shock);
+  font-size: clamp(18px, 5.4cqw, 25px);
+}
+.draft-channel .complete-enter {
+  --cutout: polygon(0 23%, 6% 0, 95% 0, 100% 22%, 100% 79%, 94% 100%, 5% 100%, 0 77%);
+  position: relative;
+  isolation: isolate;
+  justify-self: center;
+  margin: 0 0 1cqh;
+  min-height: 44px;
+  padding: .38em 1em;
+  border: 0;
+  transform: skew(-9deg);
+  background: transparent;
+  color: #100706;
+  font: 400 clamp(19px, 6cqw, 30px)/1 Shout, sans-serif;
+  filter: drop-shadow(0 3px #af2419) drop-shadow(0 3px #100509);
+}
 .draft-channel .draft-board { margin: 1cqh 11%; }
 .draft-channel .draft-offers {
   width: min(100%, 65cqh);

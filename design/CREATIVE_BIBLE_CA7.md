@@ -71,7 +71,7 @@ The Qualifying journey is **Welcome to Qualifying → Recruitment → Draft Comp
 
 ## CA.7D.3 — Draft Complete
 
-Celebrate the locked roster at the stadium threshold. Frame the distant crowd and ringed sky with the recruitment facility’s heavy inked machinery, moving shafts of light and illuminated steam. Keep the official logo, headline and controls live. Give the ten cards two rows of five in selection order, with shared browsing and inspection. Menu leaves the review pending. Only **Enter the Bloodzone** takes the Coach to Road to Prime Time.
+Keep the recruitment bay, Menu and inspectable fanned hand in place after the tenth pick lands. Replace the pick strip with **Draft Complete!** and the roster counter with **Enter the Bloodzone**. Menu leaves the review pending. Only **Enter the Bloodzone** takes the Coach to Road to Prime Time.
 
 ## Recruitment and Player prestige
 
