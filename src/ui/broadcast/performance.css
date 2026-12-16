@@ -110,6 +110,25 @@
 .studio-replay > button { justify-self: center; font-size: 26px; }
 .studio-replay > img { width: 75%; }
 .studio-replay > a { color: ivory; }
+.studio-replay > p { max-width: 32ch; text-align: center; color: ivory; }
+.playhouse[data-encore="true"] .studio-beams {
+  background: radial-gradient(ellipse at 50% 14%, #ffb32555, transparent 64%);
+}
+.playhouse[data-encore="true"] .studio-set .studio-beams i + i {
+  background: linear-gradient(165deg, #fff6ca, #ffbf3280 38%, transparent 78%);
+}
+.channel .playhouse .studio-proceed {
+  position: absolute; z-index: 4; bottom: max(6%,env(safe-area-inset-bottom)); left: 14%; width: 72%;
+  min-height: 44px; padding: .32em; transform: skew(-8deg);
+  background: var(--ca-hatch), #ffdb23; color: #150813;
+  font: 400 clamp(24px,8cqw,42px)/1 Shout,sans-serif;
+  border: 3px solid #130611; box-shadow: -3px 4px #e62540, -6px 7px #100510;
+}
+.channel .playhouse .studio-proceed:active { translate: 0 3px; }
+.playhouse[data-encore="true"].channel-paused .studio-finale::before { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .playhouse[data-encore="true"] .studio-finale::before { animation: none; }
+}
 .playhouse:not([data-speaker]) .studio-set { bottom: 5%; }
 .playhouse[data-finale="true"] .studio-crew { transform: translateX(-110%); }
 .playhouse[data-finale="true"] .studio-beams i {

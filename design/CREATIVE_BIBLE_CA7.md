@@ -63,7 +63,7 @@ The four primary destinations, in order, are **Draft New Team** (or **Continue D
 
 **Foundations First** applies to new Qualifying campaigns and their AI opponents. Offer four distinct Standard Players on each of the first three picks, then four distinct non-Elites in the [approved mixed proportions](../docs/CORE_SET.md#team-draft-engine). Preserve the ten picks and direct selection. No Elite opening round or desk break. Legacy campaigns retain their original format and rewards.
 
-**Current implementation through CA.7F.1.** Each new qualification earns one Elite signing alongside the ten cards. After registration show **YOUR FIRST PROFESSIONAL SIGNING** with four inspectable Elite Players. The Coach confirms one for My Collection or returns later through My Teams. Only Edit Team changes the roster. Use shared cards and the existing inspection view.
+**Current implementation through CA.7F.2.** Each new qualification earns one Elite signing alongside the ten cards. After registration show **YOUR FIRST PROFESSIONAL SIGNING** with four inspectable Elite Players. The Coach confirms one for My Collection or returns later through My Teams. Only Edit Team changes the roster. Use shared cards and the existing inspection view.
 
 A **roster** is one team's ten cards. The **collection** is the Coach's shared supply. In My Teams, select a team and choose **Play Match** or **Edit Team**. Draft Night, Draft Series and Exhibition remain internal names only. Keep the main menu free of visible status captions. Preserve accessible descriptions and surface recovery actions inside the relevant destination.
 
@@ -76,11 +76,17 @@ The Qualifying journey is **Welcome to Qualifying → Recruitment → Draft Comp
 - **Environmental authenticity.** Animate the world with independent practical lighting, atmospheric effects, particles and moving objects. Keep painted scenery still.
 - **Narrative pacing.** Reserve Max and Nikki for the welcome, ten victories and three defeats. Keep routine matches free of commentary stops and redundant confirmations.
 
+## CA.7F.2 — Welcome to the Big Leagues
+
+The owner formally accepted CA.7F.1 Qualified! at `41ffb76` after 8/8 manual playtest checks. Preserve the continuous stadium fireworks and established composition.
+
+Reunite Max and Nikki on their original set. Keep both in shot as Max welcomes the returning Coach, Nikki punctures his boast and the pair introduce the trade and professional identity. Warm the existing lights to gold. Hold the finale for **MEET THE ELITES!** even after Skip. This episode stays in [performance diagnostics](../docs/BROADCAST_IDENTITY.md) until the permanent exchange is available.
+
 ## CA.7F.1 — Qualified!
 
 The owner formally accepted CA.7D.4R at `9467523` after 8/8 manual checks. Use that stadium as the approved visual and interaction reference. Evolve familiar places through practical lighting, performance, motion and contextual controls throughout professional registration. Keep the stadium, masthead, completed record, inspectable fan and touch targets in place. The tenth lamp cues the yellow **Qualified!** title, warm light, fireworks and a 4.4-second electronic fanfare. **Register this team!** remains available throughout. Keep the three-press Disband Team control at top right. Continue varied fireworks while the stadium is visible, including on return, without repeating the fanfare. Reduced motion keeps the sky still. No trophy or separate ceremony location.
 
-**Approved future flow, unimplemented.** Qualified! stadium → Max and Nikki’s studio congratulations → choose one of four Elites → permanently surrender one drafted card for the Elite → create team identity → register and enter My Teams. This supersedes the extra Elite reward design for future implementation. Award exactly the resulting ten cards, including the Elite. The outgoing copy is surrendered and no previously owned copies are affected. CA.7F.1 retains the current award and registration order.
+**Approved future flow, pending integration.** Qualified! stadium → Max and Nikki’s studio congratulations → choose one of four Elites → permanently surrender one drafted card for the Elite → create team identity → register and enter My Teams. This supersedes the extra Elite reward design for future implementation. Award exactly the resulting ten cards, including the Elite. The outgoing copy is surrendered and no previously owned copies are affected. CA.7F.2 retains the current award and registration order.
 
 ## CA.7D.4R — Qualifying
 
@@ -160,8 +166,8 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7E.2R | Player, terrain and tactical visual refinement | Planned |
 | CA.7E.3 | Combat Spectacle | Planned |
 | CA.7E.4 | Living Arena | Planned |
-| CA.7F.1 | Qualified! stadium celebration | Implemented for owner review |
-| CA.7F.2 | Congratulatory studio broadcast with Max and Nikki | Planned |
+| CA.7F.1 | Qualified! stadium celebration | Formally accepted at `41ffb76` after 8/8 owner checks |
+| CA.7F.2 | Congratulatory studio broadcast with Max and Nikki | Development preview for owner review |
 | CA.7F.3 | Elite signing and permanent roster trade | Planned |
 | CA.7F.4 | Professional team identity and registration | Planned |
 | CA.7F.5 | Elimination broadcast | Planned |

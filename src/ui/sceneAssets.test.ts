@@ -7,6 +7,18 @@ afterEach(() => {
 });
 
 describe("scene readiness", () => {
+  it("stages both presenters for the entire Big Leagues episode using the welcome manifest", async () => {
+    const { scenes } = await import("./sceneAssets");
+    const { script, curtainCall } = (await import("./broadcast/bigLeagues")).bigLeagues;
+    expect(script.map(beat => beat.speaker)).toEqual(["max", "nikki", "max", "nikki", "max", "nikki"]);
+    for (const shot of [...script, curtainCall]) {
+      for (const id of ["max", "nikki"] as const) {
+        expect(scenes.welcome).toContain(`ca7/studio/${id}-${shot[id].pose}.webp`);
+      }
+    }
+    expect(curtainCall.action).toBe("MEET THE ELITES!");
+  });
+
   it("prepares every illustrated recruitment layer before entry", async () => {
     const { scenes } = await import("./sceneAssets");
     const layers = ["tunnel", "steam", "kit-case", "light-shaft"];

@@ -12,7 +12,7 @@ type Mark = { pose: string; x: number; size: number; reverse?: boolean };
 type Shot = { zoom: number } & Partial<Record<PresenterId, Mark>>;
 type Beat = DialogueLine & Shot & { voice: VocalCue };
 export type PerformanceScript = readonly [Beat, ...Beat[]];
-export type Finale = Shot & { lead: string; headline: string };
+export type Finale = Shot & { lead: string; headline: string; action?: string };
 
 const art = import.meta.env.BASE_URL + "assets/ca7/studio/";
 const cast = ["max", "nikki"] as const;
@@ -31,18 +31,19 @@ function Performer({ id, mark, featured }: { id: PresenterId; mark?: Mark; featu
   </div>;
 }
 
-export function Performance({ script, curtainCall, cue, onComplete, onExit }: {
-  script: PerformanceScript; curtainCall: Finale; cue?: ChannelCue; onComplete: () => void; onExit?: () => void;
+export function Performance({ title = "Welcome to Qualifying", script, curtainCall, cue, onComplete, onExit }: {
+  title?: string; script: PerformanceScript; curtainCall: Finale; cue?: ChannelCue; onComplete: () => void; onExit?: () => void;
 }) {
   const { state, start, skip, advance } = useBroadcastDialogue();
   const [hidden, setHidden] = useState(scenePaused());
   const frame = state.status === "playing" ? state : undefined;
   const beat = frame && script[frame.index];
-  const finale = state.status === "finished" && state.outcome === "completed";
+  const finaleAction = curtainCall.action;
+  const finale = state.status === "finished" && (state.outcome === "completed" || !!finaleAction);
   const shot = finale ? curtainCall : beat;
   const finalLine = frame?.index === script.length - 1;
   const action = !frame || frame.visible !== frame.line.text ? "Reveal full line" :
-    finalLine ? "LETS GO!" : "Next line";
+    finalLine && !finaleAction ? "LETS GO!" : "Next line";
   const next = useRef<HTMLButtonElement>(null);
   const pressed = useRef(-Infinity);
   const done = useRef(false);
@@ -64,20 +65,26 @@ export function Performance({ script, curtainCall, cue, onComplete, onExit }: {
   useLayoutEffect(() => {
     if (state.status !== "idle") return;
     start(script, outcome => {
+      if (finaleAction) return;
       if (outcome === "skipped" || matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
     });
-  }, [script, start, state.status, finish]);
+  }, [script, start, state.status, finish, finaleAction]);
 
   useEffect(() => {
     if (!finale) return;
     cue?.("cut");
+    if (finaleAction) {
+      cue?.("deploy");
+      cue?.("start", .48);
+      return;
+    }
     cue?.("recruit");
     cue?.("deploy", .58);
     cue?.("switch", 1.84);
-  }, [finale, cue]);
+  }, [finale, cue, finaleAction]);
 
   useEffect(() => {
-    if (!finale) return;
+    if (!finale || finaleAction) return;
     // Preserve the duration of the studio sting before cutting directly to the bay.
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     if (motion.matches) return finish();
@@ -87,7 +94,7 @@ export function Performance({ script, curtainCall, cue, onComplete, onExit }: {
       timer();
       motion.removeEventListener("change", finish);
     };
-  }, [finale, finish]);
+  }, [finale, finish, finaleAction]);
 
   useEffect(() => {
     if (!beat) return;
@@ -97,7 +104,7 @@ export function Performance({ script, curtainCall, cue, onComplete, onExit }: {
   }, [cue, beat, frame?.index]);
 
   return <section className={"playhouse" + (hidden ? " channel-paused" : "")}
-    aria-label="Welcome to Qualifying" data-speaker={beat?.speaker} data-finale={finale}>
+    aria-label={title} data-encore={!!finaleAction} data-speaker={beat?.speaker} data-finale={finale}>
     <div className="studio-set" aria-hidden="true" style={{ "--zoom": shot?.zoom ?? .94 } as CSSProperties}>
       <div className="studio-vista" />
       <div className="studio-arch" />
@@ -108,7 +115,7 @@ export function Performance({ script, curtainCall, cue, onComplete, onExit }: {
     <header>
       {onExit && <button onClick={onExit} aria-label="Main menu">Menu</button>}
       <img src={brandLogo} alt="BLOODZONE" />
-      <button onClick={() => frame ? skip() : finish()} aria-label="Skip dialogue">Skip »</button>
+      {!(finale && finaleAction) && <button onClick={() => frame ? skip() : finish()} aria-label="Skip dialogue">Skip »</button>}
     </header>
     <p className="sr-only" role="status" aria-atomic="true">{beat && presenters[beat.speaker].name} {beat?.text}</p>
     {frame && beat && <button ref={next} className="studio-next" aria-label={action}
@@ -122,11 +129,14 @@ export function Performance({ script, curtainCall, cue, onComplete, onExit }: {
       <span key={frame.index} className="studio-caption" aria-hidden="true">
         <strong>{presenters[beat.speaker].name}</strong>
         <span className="studio-copy"><span>{beat.text}</span><span>{frame.visible}</span></span>
-        {frame.visible === frame.line.text && <small>{finalLine ? action : "Next ›"}</small>}
+        {frame.visible === frame.line.text && <small>{finalLine && !finaleAction ? action : "Next ›"}</small>}
       </span>
     </button>}
     {finale && <div className="studio-finale" role="status">
       <span>{curtainCall.lead}</span> <b>{curtainCall.headline}</b>
     </div>}
+    {finale && finaleAction && <button autoFocus className="studio-proceed"
+      onKeyDown={event => { if (event.repeat) event.preventDefault(); }}
+      onClick={finish}>{finaleAction}</button>}
   </section>;
 }

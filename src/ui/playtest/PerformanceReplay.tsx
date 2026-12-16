@@ -3,20 +3,27 @@ import { useState } from "react";
 import { brandLogo } from "../brand";
 import { useChannelAudio } from "../broadcast/Channel";
 import { Performance } from "../broadcast/Performance";
+import { bigLeagues } from "../broadcast/bigLeagues";
 import { draftNightScript } from "../draft/draftNightScript";
 
 export default function PerformanceReplay() {
-  const [playing, setPlaying] = useState(false);
+  const [screen, setScreen] = useState<"list" | "welcome" | "reunion" | "handoff">("list");
   const cue = useChannelAudio(true, false);
-  return <SceneGate name={playing ? "welcome" : "replay"} onExit={playing ? () => setPlaying(false) : () => location.assign(import.meta.env.BASE_URL)}>
+  const playing = screen === "welcome" || screen === "reunion";
+  const menu = () => location.assign(import.meta.env.BASE_URL);
+  return <SceneGate name={playing ? "welcome" : "replay"} onExit={playing ? () => setScreen("list") : menu}>
     <main className="channel studio-replay">
-    {playing ? <Performance script={draftNightScript.intro} curtainCall={draftNightScript.curtainCall}
-      cue={cue} onComplete={() => setPlaying(false)} /> :
-      <>
-        <img src={brandLogo} alt="BLOODZONE" />
-        <button autoFocus onClick={() => { cue("switch"); setPlaying(true); }}>Replay Welcome to Qualifying</button>
-        <a href={import.meta.env.BASE_URL}>Main menu</a>
-      </>}
-  </main>
+      {screen === "reunion" ? <Performance {...bigLeagues} cue={cue} onExit={menu}
+        onComplete={() => setScreen("handoff")} /> :
+        screen === "welcome" ? <Performance script={draftNightScript.intro} curtainCall={draftNightScript.curtainCall}
+          cue={cue} onComplete={() => setScreen("list")} /> :
+        <>
+          <img src={brandLogo} alt="BLOODZONE" />
+          {screen === "handoff" && <p role="status">Development preview complete. Elite signing will begin here in CA.7F.3.</p>}
+          <button autoFocus onClick={() => { cue("switch"); setScreen("welcome"); }}>Replay Welcome to Qualifying</button>
+          <button onClick={() => { cue("switch"); setScreen("reunion"); }}>{bigLeagues.title}</button>
+          <a href={import.meta.env.BASE_URL}>Main menu</a>
+        </>}
+    </main>
   </SceneGate>;
 }
