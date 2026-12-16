@@ -286,6 +286,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
               onKeyDown={event => { if (event.repeat) event.preventDefault(); }}
               onClick={() => { if (session.enterRoad(review)) { setCelebrating(false); onCue?.("switch"); } }}>
               <span>Enter the Bloodzone</span>
+              <i className="draft-sparkle" aria-hidden="true" />
             </button> : <div className="draft-dock">
               <p>Team roster <strong>{pickCount}/{CORE_DECK_SIZE}</strong></p>
             </div>}
