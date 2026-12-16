@@ -24,7 +24,7 @@ Use `?dev=progression` to playtest the normal game with development-only progres
 
 **Qualifying** starts with ten picks and continues through the qualifying matches. Continue Draft resumes recruitment or roster review. Continue Qualifying resumes matches, pending results and registration. Leaving the arena releases its resources and keeps the last committed checkpoint. For new campaigns the tenth victory opens **Qualified! → Register Team → Your First Professional Signing → My Teams**. Deferred signings are available under **My Teams → Claim Elite**. Legacy campaigns go directly from registration to My Teams. See [Qualifying lifecycle](DRAFT_SERIES.md).
 
-After **Next Match** saves the fixture, the shell plays the short skippable Live Arena intro and opens the arena. Reduced motion skips the intro. Resumed fixtures mount the arena directly. The shell returns from completed arena playback to the persisted result receipt. Only the series screen acknowledges that receipt, and optional studio dialogue leaves it intact.
+After **Next Match** saves the fixture, the shell mounts the arena directly. **Resume Match** uses the same path with the saved checkpoint. The shell returns from completed arena playback to the persisted result receipt. Only the series screen acknowledges that receipt, and optional studio dialogue leaves it intact.
 
 ## Opening broadcast
 

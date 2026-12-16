@@ -8,7 +8,7 @@ Draft Complete and Qualifying share the full-width portrait frame, draft-hand-zo
 
 The same hand and preview subtree serves recruitment, review and Qualifying. Disband Team → Really Disband? → Confirm uses one fixed control. Each press needs a 400 ms gap. Outside taps, focus changes, Escape and interruptions reset it.
 
-Next Match saves the fixture before the arena transition. Resume Match reuses its checkpoint. Keep pending results, draws, terminal commentary, qualification and registration routes intact. Use `?dev=progression` for isolated checks.
+Next Match saves the fixture and opens the battlefield directly. Resume Match reuses its checkpoint. Keep pending results, draws, terminal commentary, qualification and registration routes intact. Use `?dev=progression` for isolated checks.
 
 ## Historical artwork notes (superseded)
 

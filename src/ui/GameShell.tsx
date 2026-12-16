@@ -1,12 +1,11 @@
 import { deadline } from "./assetPool";
 import { FeedBoundary, SceneGate, Standby } from "./SceneReady";
 import { prepareScene } from "./sceneAssets";
-import { lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { createDraftNightSession } from "./draft/draftNightSession";
 import { createDraftSeriesStorage, draftSeriesStorageKey } from "./draft/draftSeriesStorage";
 import type { ManagedArenaContext } from "./App";
 import { ChannelTitle, Stadium, useChannelAudio } from "./broadcast/Channel";
-import { ArenaIntro } from "./broadcast/ArenaIntro";
 import { createExhibitionSession, exhibitionStorageKey } from "./exhibition/exhibitionSession";
 import { progressionStorageKey } from "./progressionStorageKey";
 import { homeContext } from "./menuContext";
@@ -42,9 +41,7 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
   const [returning, setReturning] = useState(false);
   const [fixture, setFixture] = useState<ManagedArenaContext>();
 
-  const [arenaIntro, setArenaIntro] = useState(false);
-  const finishIntro = useCallback(() => setArenaIntro(false), []);
-  const cue = useChannelAudio(screen === "main-menu" || (screen === "team-draft" && (!fixture || arenaIntro) &&
+  const cue = useChannelAudio(screen === "main-menu" || (screen === "team-draft" && !fixture &&
     series?.status !== "qualified"), playtest);
 
   useEffect(() => {
@@ -99,13 +96,11 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
 
   function returnToMenu() {
     setFixture(undefined);
-    setArenaIntro(false);
     setPreferredTeam(undefined);
     setRegisteredId(undefined);
     setReturning(true);
     setScreen("main-menu");
   }
-  if (fixture && arenaIntro) return <SceneGate name="intro" onExit={returnToMenu}><ArenaIntro onComplete={finishIntro} /></SceneGate>;
   if (fixture) return <Arena key={fixture.matchId} managed={fixture} />;
   if (screen === "help" || screen === "settings") return <GameSupport screen={screen} playtest={playtest} onMenu={returnToMenu} />;
   if (screen === "packs") return <CardPacks packs={packs} notice={notice} arenaIssue={arenaIssue} session={draft}
@@ -135,11 +130,7 @@ function GameModes({ openFixtures, blockRewardWrites = false }: { openFixtures?:
           const match = draft.openMatch({ profile: Math.random, offers: Math.random, selections: Math.random });
           if (!match) return;
           const { arena, profile, resumed } = match;
-          if (!resumed) {
-            cue("switch");
-            void import("./App").catch(() => {});
-            setArenaIntro(!matchMedia("(prefers-reduced-motion: reduce)").matches);
-          }
+          if (!resumed) cue("switch");
           setFixture((current) => current ?? {
             competition: "Qualifying • Match " + String((series?.history.length ?? 0) + 1).padStart(2, "0"),
             matchId: arena.matchId, initial: arena.battle, profile, playtest,

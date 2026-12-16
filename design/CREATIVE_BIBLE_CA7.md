@@ -78,7 +78,7 @@ The Qualifying journey is **Welcome to Qualifying → Recruitment → Draft Comp
 
 ## CA.7D.4R — Qualifying
 
-Centre the wordmark and yellow title together. Keep the architecture still, with warm entrance light, occasional lamp variation, slow haze and passing craft. Omit sweeping beams and the separate crowd strip. Next Match saves the fixture and goes straight through the arena transition. Disband Team requires three deliberate presses in place.
+Centre the wordmark and yellow title together. Keep the architecture still, with warm entrance light, occasional lamp variation, slow haze and passing craft. Omit sweeping beams and the separate crowd strip. Next Match saves the fixture and opens the battlefield directly without an interstitial. Disband Team requires three deliberate presses in place.
 
 Frame the golden skull stadium with Menu at top left, the master logo and yellow Qualifying title in the centre and Disband Team at top right. Leave the entrance clear. Place one compact ink readout with green victory and pink defeat segments and remaining stakes above the shared yellow arcade action. Keep the ten-card fan stationary through the change from Draft Complete. Use the same hand container and hit targets across both scenes. Keep **Prime Time. No Mercy.** on the Main Menu.
 

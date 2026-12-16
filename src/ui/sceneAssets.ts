@@ -31,7 +31,6 @@ export const scenes = {
   desk: ["ca7/draft/max.webp", "ca7/draft/nikki.webp"],
   ceremony: ["broadcast/broadcast-studio.webp"],
   lab: ["broadcast/broadcast-studio.webp", ...Object.values(presenters).map(({ file }) => "broadcast/" + file)],
-  intro: [logo, "branding/bowl.webp", "branding/road-arena.webp"],
   franchise: [franchise],
 };
 export type SceneName = keyof typeof scenes;
@@ -73,7 +72,6 @@ export async function predict(next: Prediction) {
     case "match":
     case "arena":
       return Promise.all([
-        next === "arena" && !matchMedia("(prefers-reduced-motion: reduce)").matches && prepareScene("intro", [], "low"),
         import("./App"), import("./pixi/scene").then(m => m.prepareArena()),
       ]);
     case "results":
