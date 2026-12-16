@@ -106,7 +106,7 @@
   [data-draft="celebrate"] .draft-victory { animation: signing-hit .26s .9s; }
   [data-draft="celebrate"] .draft-victory::before { animation: signing-burst .42s .64s backwards; }
   [data-draft="celebrate"] .draft-victory :is(span,strong) { animation: signing-type .32s .76s backwards; }
-  [data-draft="celebrate"] .draft-hand li::after {
+  :is([data-draft="celebrate"], [data-show="opening"]) .draft-hand li::after {
     content: "";
     position: absolute;
     inset: 1%;
@@ -116,6 +116,10 @@
     box-shadow: inset 0 0 6px 2px #ffdf65, 0 0 9px #ffcb29;
     mix-blend-mode: screen;
     animation: signing-gold .39s calc(1.38s + var(--pick) * .12s) both;
+  }
+  /* Follow the Qualified fanfare's brass run before the registration accent. */
+  [data-show="opening"] .draft-hand li::after {
+    animation-delay: calc(1.55s + var(--pick) * .145s);
   }
   [data-draft="celebrate"] .complete-enter:not(:focus-visible,:active) {
     animation: signing-enter .52s 2.57s backwards;
