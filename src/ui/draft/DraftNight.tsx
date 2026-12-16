@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CS
 import { CORE_DECK_SIZE, coreCardDefinition } from "../../engine/coreSet";
 import type { TeamDraftState } from "../../engine/teamDraft";
 import { Stadium, type ChannelCue } from "../broadcast/Channel";
+import { brandLogo, brandLogoSize } from "../brand";
 import "./draftChannel.css";
 import "./draftCelebration.css";
 import "./roadToPrimeTime.css";
@@ -250,9 +251,12 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onRegister }: 
             </div>}
           </header>}
           <div className="draft-board" aria-busy={!!transition || betweenPicks}>
-            {review ? <h2 className="draft-victory" ref={heading} tabIndex={-1}>
-              <span>Draft</span> <strong>Complete!</strong>
-            </h2> : overview ? (
+            {review ? <>
+              <img className="draft-victory-logo" src={brandLogo} {...brandLogoSize} alt="BLOODZONE" />
+              <h2 className="draft-victory" ref={heading} tabIndex={-1}>
+                <span>Draft</span> <strong>Complete!</strong>
+              </h2>
+            </> : overview ? (
               <DraftSeriesOverview key={overview.id} series={overview} onNextMatch={onNextMatch} arenaIssue={arenaIssue}
                 onRegister={onRegister} registrationStarted={!!registration} onExit={onExit} roster={road ? handZone : undefined}
                 resultId={resultId} onContinue={() => resultId && session.acknowledgeResult(resultId)} onNewDraft={session.start}
@@ -279,10 +283,10 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onRegister }: 
             {review ? <button type="button" className="arcade primary complete-enter"
               onKeyDown={event => { if (event.repeat) event.preventDefault(); }}
               onClick={() => { if (session.enterRoad(review)) { setCelebrating(false); onCue?.("switch"); } }}>
-              <span>Enter the Bloodzone</span>
+              <span>Begin Qualifying</span>
               <i className="draft-sparkle" aria-hidden="true" />
             </button> : <div className="draft-dock">
-              <p>Team roster <strong>{pickCount}/{CORE_DECK_SIZE}</strong></p>
+              <p>Team draft <strong>{pickCount}/{CORE_DECK_SIZE}</strong></p>
             </div>}
             {handZone}
           </>}

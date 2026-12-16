@@ -2,7 +2,7 @@
 
 Welcome to Qualifying → Recruitment → Draft Complete → Qualifying
 
-Enter the Bloodzone opens the stadium. Keep the internal road scene key for readiness and recovery. The former programme title and LIVE badge are retired. Menu and Disband Team flank the logo and yellow heading. Preserve the planetary sky, passing craft, winged palace with entrance glow, slow haze and local lamp variations. Keep the building still and omit the separate crowd strip. Keep the stadium clear above a single segmented record and the contextual arcade action.
+Begin Qualifying opens the stadium. Keep the internal road scene key for readiness and recovery. The former programme title and LIVE badge are retired. Menu and Disband Team flank the logo and yellow heading. Preserve the planetary sky, passing craft, winged palace with entrance glow, slow haze and local lamp variations. Keep the building still and omit the separate crowd strip. Keep the stadium clear above a single segmented record and the contextual arcade action.
 
 Draft Complete and Qualifying share the full-width portrait frame, draft-hand-zone container, hand placement, inspection handlers and ten ordered card instances. Keep padding off hand buttons. Compare each card and hit target at matching viewport sizes after settling.
 

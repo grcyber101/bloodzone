@@ -29,6 +29,7 @@ describe("Draft Night integration", () => {
     expect(markup).toContain('<h1 class="sr-only">Qualifying</h1>');
     expect(markup).toContain('aria-label="Main menu"');
     expect(markup).toContain('aria-label="Cards drafted"');
+    expect(markup).toContain("Team draft <strong>0/10</strong>");
     expect(markup).toContain('aria-label="Team roster"');
     expect(markup).toContain('data-cue="offer"');
     expect(markup.match(/class="bay-tower"/g)).toHaveLength(2);
@@ -115,7 +116,8 @@ describe("Draft Night integration", () => {
     expect(review).toContain('class="draft-hand"');
     expect(review).not.toContain("<progress");
     expect(review).not.toContain("draft-dock");
-    expect(review).toContain("Enter the Bloodzone");
+    expect(review).toContain('class="draft-victory-logo"');
+    expect(review).toContain("Begin Qualifying");
     expect(review.match(/data-hand-index=/g)).toHaveLength(10);
     expect(review).not.toContain("Next Match");
     expect(session.enterRoad(session.getSnapshot().series!)).toBe(true);

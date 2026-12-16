@@ -38,6 +38,13 @@
   margin: 0;
   background: none;
 }
+.draft-victory-logo {
+  position: absolute;
+  top: 4cqh;
+  width: min(68cqw, 68cqh);
+  height: auto;
+  pointer-events: none;
+}
 .draft-victory {
   position: relative;
   isolation: isolate;
