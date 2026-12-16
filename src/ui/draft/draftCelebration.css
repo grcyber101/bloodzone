@@ -4,7 +4,19 @@
 }
 .draft-channel .complete-enter {
   align-self: start;
+  top: -4cqh;
   font-size: clamp(20px, 6.6cqw, 32px);
+}
+/* Shrink the artwork only, keeping the full button available for touch. */
+.complete-enter::before, .complete-enter::after,
+.complete-enter > span, .complete-enter > .draft-sparkle {
+  scale: .75;
+}
+.complete-enter > span::after { inset: -12% -14%; }
+.draft-channel .complete-enter:enabled:active { transform: skew(-9deg); }
+.complete-enter:active::before, .complete-enter:active::after,
+.complete-enter:active > span, .complete-enter:active > .draft-sparkle {
+  translate: 0 3px;
 }
 .draft-sparkle {
   position: absolute;
