@@ -7,6 +7,18 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* One outer frame for every game scene. Inner content and dialogs can be narrower. */
+main:is(.channel, .draft-screen, .franchise-screen, .app.pixi-app) {
+  width: min(100%, clamp(320px, 50dvh, 620px));
+  margin-inline: auto;
+}
+@media (orientation: portrait) and (max-width: 480px) {
+  main:is(.channel, .draft-screen, .franchise-screen, .app.pixi-app) { width: 100%; }
+}
+/* Keep the centreline fixed when a longer screen needs a desktop scrollbar. */
+@media (min-width: 700px) and (pointer: fine) {
+  html { scrollbar-gutter: stable both-edges; }
+}
 .app.pixi-app {
   --pixi-gutter: max(4px, env(safe-area-inset-left), env(safe-area-inset-right));
   --broadcast-panel:
@@ -15,7 +27,6 @@
   --hazard-trim: repeating-linear-gradient(125deg, #f4446a 0 4px, #451527 4px 8px);
   height: 100vh;
   height: 100dvh;
-  max-width: 680px;
   padding: env(safe-area-inset-top) var(--pixi-gutter) env(safe-area-inset-bottom);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -1278,9 +1289,7 @@ h3 {
 .draft-screen {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  width: min(100%, 530px);
   height: 100dvh;
-  margin-inline: auto;
   overflow: clip;
   padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
   background-color: #100e13;

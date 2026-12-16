@@ -29,7 +29,6 @@
   overflow: clip;
   margin: auto;
   height: 100dvh;
-  width: min(100%, 62dvh, 620px);
   background: var(--ink);
 }
 .stadium, .stadium canvas, .rig, .channel::after {
@@ -177,7 +176,6 @@
 @keyframes roll { from { translate: 0 -85%; } to { translate: 0 95%; } }
 
 .main-menu.channel {
-  width: min(100%, max(360px, 68dvh), 620px);
   overflow-y: auto;
   background: #080618;
 }

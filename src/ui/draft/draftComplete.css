@@ -1,5 +1,4 @@
 .draft-screen.channel.complete-channel {
-  width: min(100%, 62dvh, 620px);
   grid-template-rows: 13% 16% 1fr auto minmax(14%, auto);
   background: #130b10;
 }

@@ -1,10 +1,5 @@
 .app.pixi-app {
-  max-width: min(680px, max(320px, 50dvh));
-  margin-inline: auto;
   --pixi-gutter: max(0px, env(safe-area-inset-left), env(safe-area-inset-right));
-}
-@media (orientation: portrait) and (max-width: 480px) {
-  .app.pixi-app { max-width: 100%; }
 }
 .app.pixi-app .match-header {
   height: auto;

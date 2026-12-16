@@ -53,6 +53,8 @@ One shared card system across hand, inspection, gallery, editor and arena. Full 
 
 ## Approved navigation and terminology
 
+**Shared portrait frame.** Keep the same centred stage across game screens. Use the shared [frame sizing](../src/ui/styles.css) for new scenes, including scrollable ones. On desktop the frame follows the arena’s 1:2 proportions within its width limits. Fill portrait phone widths through 480 CSS pixels. Keep the CRT interruption full-screen.
+
 For future screens, place **Menu or Back at the top left**, **contextual secondary controls at the top right** and **primary activity-specific actions at the bottom**. Use the studio Menu button as the shared reference for size, placement and touch target. Direct interactions such as tapping a recruitment card stay on the card itself.
 
 The four primary destinations, in order, are **Draft New Team** (or **Continue Draft**), **My Teams**, **My Collection** and **Card Packs**. Keep How to Play and Settings accessible. My Teams unlocks on registration. Preserve access to pending results and save recovery.

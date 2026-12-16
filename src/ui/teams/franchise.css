@@ -1,7 +1,5 @@
 .franchise-screen {
   min-height: 100dvh;
-  width: min(100%, 530px);
-  margin-inline: auto;
   padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
   color: #fff1e4;
   background: linear-gradient(90deg, #100b12aa, #110d13f0 11% 89%, #100b12aa),

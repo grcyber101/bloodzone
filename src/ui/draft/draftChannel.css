@@ -1,5 +1,4 @@
 .channel.draft-channel, .channel.road-channel {
-  width: min(100%, max(330px, 65dvh), 530px);
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
 .draft-channel .stadium {
