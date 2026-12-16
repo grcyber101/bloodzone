@@ -69,9 +69,11 @@ A **roster** is one team's ten cards. The **collection** is the Coach's shared s
 
 The Qualifying journey is **Welcome to Qualifying → Recruitment → Draft Complete → Road to Prime Time**.
 
-## CA.7D.3 — Draft Complete
+## CA.7D.3R — Draft completion celebration
 
-Keep the recruitment bay, Menu and inspectable fanned hand in place after the tenth pick lands. Replace the pick strip with **Draft Complete!** and the roster counter with **Enter the Bloodzone**. Menu leaves the review pending. Only **Enter the Bloodzone** takes the Coach to Road to Prime Time.
+The owner accepted recruitment continuity at `7510656`. Keep the recruitment bay, shared portrait frame, top-left Menu and inspectable hand. The tenth pick saves immediately. Only its landing starts the 3.3-second celebration. Dip the lights, cross both banks through vented steam and land the live **Draft Complete!** lettering on the first full brass chord at 0.9 seconds. Use the transparent [ink burst](../public/assets/ca7/draft/draftBurst.webp) behind the lettering. Sweep gold across the ten cards in pick order and accent **Enter the Bloodzone** on the final chord. Keep the button usable throughout.
+
+The [original synthesised sting](../src/ui/broadcast/draftFanfare.ts) uses the broadcast effects bus. Cut it on exit or interruption. Resumed drafts and reduced motion go straight to the central headline and ready hand. Menu leaves the review pending. Only **Enter the Bloodzone** takes the Coach to Road to Prime Time.
 
 ## Recruitment and Player prestige
 
@@ -131,7 +133,8 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7D | Qualifying draft and matches | Owner accepted recruitment at `be62158` for Stage 2. Match presentation remains separately reviewable |
 | CA.7D.1 | Character Performance System and Welcome to Qualifying | Formally accepted by the owner, 5/5 final playtest checks passed |
 | CA.7D.2 | Asset streaming and scene readiness | Formally accepted by the owner, 8/8 playtest checks passed |
-| CA.7D.3 | Draft Complete | Implemented for owner review |
+| CA.7D.3 | Draft Complete | Recruitment continuity accepted |
+| CA.7D.3R | Draft completion celebration | Implemented for owner review |
 | CA.7E.1 | [Arena Environment](../docs/ARENA_ATMOSPHERE.md) | Owner rejected the visual implementation at `bc2b622` |
 | CA.7E.1R | [Live Arena — Composition First](LIVE_ARENA.md) | Concept approved. Art at `ba541d6` declined. Further Live Arena art deferred by the owner until the remaining screens are complete. Preserve the functional venue and all references |
 | CA.7E.2R | Player, terrain and tactical visual refinement | Planned |

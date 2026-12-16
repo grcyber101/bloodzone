@@ -1,10 +1,11 @@
-import { observeVisibility, scenePaused } from "../sceneVisibility";
+import { observeVisibility, scenePaused, sceneTimeout } from "../sceneVisibility";
 import { usePrediction, useScene } from "../SceneReady";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
 import { CORE_DECK_SIZE, coreCardDefinition } from "../../engine/coreSet";
 import { FOUNDATION_PICKS, type TeamDraftState } from "../../engine/teamDraft";
 import { ChannelTitle, Stadium, type ChannelCue } from "../broadcast/Channel";
 import "./draftChannel.css";
+import "./draftCelebration.css";
 import "./roadToPrimeTime.css";
 import { Performance } from "../broadcast/Performance";
 import { cardPreviewPlacement, cardPreviewSize, handPlacement, sceneWidth, skimCardIndex } from "../pixi/layout";
@@ -26,6 +27,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
   const [inspected, setInspected] = useState<number | null>(null);
   const [held, setHeld] = useState(false);
   const [transition, setTransition] = useState<DraftPickTransition | null>(null);
+  const [celebrating, setCelebrating] = useState(false);
   const [lastPick, setLastPick] = useState<TeamDraftState>();
   const gesture = useRef<HandGesture>(null);
   const lastPointerPick = useRef(-Infinity);
@@ -63,10 +65,24 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
   }, [session]);
   const finishPick = useCallback(() => {
     setTransition(null);
-  }, []);
+    // Only the final card flight can trigger the show. Restored reviews start settled.
+    if (pendingReview && !scenePaused() && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      setCelebrating(true);
+  }, [pendingReview]);
+
   useEffect(() => {
-    if (review && draft === lastPick) onCue?.("start");
-  }, [review, draft, lastPick, onCue]);
+    if (!celebrating || !review) return;
+    const settle = () => setCelebrating(false);
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const stop = sceneTimeout(settle, 3300);
+    motion.addEventListener("change", settle);
+    onCue?.("draft-complete");
+    return () => {
+      stop();
+      motion.removeEventListener("change", settle);
+      onCue?.("cut");
+    };
+  }, [review, celebrating, onCue]);
 
   useEffect(() => {
     function cancelGesture() {
@@ -76,7 +92,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
       setHeld(false);
       setInspected(null);
     }
-    function onVisibility() { if (scenePaused()) cancelGesture(); }
+    function onVisibility() { if (scenePaused()) { cancelGesture(); setCelebrating(false); } }
     window.addEventListener("blur", cancelGesture);
     window.addEventListener("resize", cancelGesture);
     const unsubscribe = observeVisibility(onVisibility);
@@ -170,7 +186,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
         className={incoming ? "draft-hand-incoming" : index === inspected ? "draft-hand-active" : undefined}
         style={{ left: `${resting.x / sceneWidth * 100}%`,
           top: `calc(4px + ${(resting.y - handPlacement(0, 1).y) / sceneWidth * 100}cqw)`,
-          "--hand-angle": `${resting.rotation}rad` } as CSSProperties}>
+          "--pick": index, "--hand-angle": `${resting.rotation}rad` } as CSSProperties}>
         <button type="button" data-hand-index={index} aria-pressed={index === inspected}
           aria-label={`Inspect drafted pick ${position}, ${card.name}, ${draftCardType(card)}`}
           onClick={(event) => {
@@ -190,6 +206,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
 
   return (
     <main className={channel ? "draft-screen pixi-app channel draft-channel" : road ? "draft-screen pixi-app channel road-channel" : "draft-screen pixi-app"} aria-label={title}
+      data-draft={review ? celebrating ? "celebrate" : "ready" : undefined}
       style={channel || road ? undefined : { backgroundImage: `url(${import.meta.env.BASE_URL}assets/broadcast/draft-night.webp)` }}
       onKeyDown={(event) => {
         if (event.key !== "Escape" || inspected === null) return;
@@ -232,16 +249,16 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
         <section className={overview ? "draft-night draft-series" : "draft-night"} aria-label={overview ? "Qualifying matches" : review ? "Review your roster" : "Draft your roster"}>
           {!overview && <header className="recruitment-bar">
             <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
-            {review ? <div className="draft-readout draft-finished">
-              <h2 ref={heading} tabIndex={-1}>Draft Complete!</h2>
-            </div> : <div className="draft-readout">
+            {!review && <div className="draft-readout">
               <p className="draft-stage">{draft.rules !== "foundations" ? "Draft" : foundations ? "Standard Players" : "Mixed picks"}</p>
               <h2 ref={heading} tabIndex={-1}>{`Pick ${offer ? pickCount + 1 : pickCount} of ${CORE_DECK_SIZE}`}</h2>
               <progress aria-label="Cards drafted" value={pickCount} max={CORE_DECK_SIZE} />
             </div>}
           </header>}
           <div className="draft-board" aria-busy={!!transition || betweenPicks} inert={road && !!chosen && !held}>
-            {overview ? (
+            {review ? <h2 className="draft-victory" ref={heading} tabIndex={-1}>
+              <span>Draft</span> <strong>Complete!</strong>
+            </h2> : overview ? (
               <DraftSeriesOverview key={overview.id} series={overview} onNextMatch={onNextMatch} onEnterArena={onEnterArena} arenaIssue={arenaIssue}
                 onRegister={onRegister} registrationStarted={!!registration} roster={roadRoster || undefined}
                 resultId={resultId} onContinue={() => resultId && session.acknowledgeResult(resultId)} onNewDraft={session.start}
@@ -267,7 +284,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
           {!road && <>
             {review ? <button type="button" className="arcade primary complete-enter"
               onKeyDown={event => { if (event.repeat) event.preventDefault(); }}
-              onClick={() => { if (session.enterRoad(review)) onCue?.("switch"); }}>
+              onClick={() => { if (session.enterRoad(review)) { setCelebrating(false); onCue?.("switch"); } }}>
               <span>Enter the Bloodzone</span>
             </button> : <div className="draft-dock">
               <p>Team roster <strong>{pickCount}/{CORE_DECK_SIZE}</strong></p>

@@ -197,13 +197,7 @@
   gap: 2.2cqw;
   margin: 0;
 }
-.draft-channel .draft-readout.draft-finished {
-  display: grid;
-  grid-template-columns: 1fr;
-  justify-items: center;
-  color: var(--shock);
-  font-size: clamp(18px, 5.4cqw, 25px);
-}
+
 .draft-channel .complete-enter {
   --cutout: polygon(0 23%, 6% 0, 95% 0, 100% 22%, 100% 79%, 94% 100%, 5% 100%, 0 77%);
   position: relative;

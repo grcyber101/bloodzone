@@ -22,6 +22,24 @@ function testAudio(ambience = true) {
 }
 
 describe("match audio", () => {
+  it("caches the fixed-length completion cue and cuts it on interruption", () => {
+    const { audio, context, sources } = testAudio(false);
+    audio.unlock();
+    audio.play("draft-complete");
+    audio.clearEffects();
+    expect(sources[0].stop).toHaveBeenCalledOnce();
+    audio.play("draft-complete");
+    expect(context.createBuffer).toHaveBeenCalledOnce();
+    expect(context.createBuffer).toHaveBeenCalledWith(1, 72765, 22050);
+    audio.setHidden(true);
+    expect(sources[1].stop).toHaveBeenCalledOnce();
+    audio.setHidden(false);
+    audio.configure({ ...audioDefaults, muted: true });
+    audio.play("draft-complete");
+    expect(sources).toHaveLength(2);
+    audio.dispose();
+  });
+
   it("fills old or broken settings and clamps finite saved levels", () => {
     expect(readAudioSettings("broken")).toEqual(audioDefaults);
     expect(readAudioSettings('{"master":2,"effects":-1,"ambience":"loud","muted":true}')).toEqual({

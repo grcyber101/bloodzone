@@ -1,0 +1,113 @@
+/* The bay stays mounted. Both states share the same composition and hit targets. */
+.draft-channel[data-draft] .draft-board {
+  margin: 0;
+  background: none;
+}
+.draft-victory {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  margin: 0;
+  transform: translateY(-7%) rotate(-7deg);
+  outline: none;
+  font: 400 min(24cqw, 19cqh)/.84 Shout, sans-serif;
+  color: #fff6d8;
+  text-align: center;
+  letter-spacing: -.015em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: .105em #09050a;
+  text-shadow: .015em .05em #e73e17, .02em .085em #860c10, .04em .12em #080609;
+}
+.draft-victory::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -58% -9% -65%;
+  background: url("/assets/ca7/draft/draftBurst.webp") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.draft-victory span, .draft-victory strong {
+  display: block;
+  transform: skew(-6deg);
+}
+.draft-victory strong {
+  color: #ffec14;
+  font: inherit;
+  font-size: .84em;
+  -webkit-text-stroke-width: .1em;
+}
+[data-draft] .bay-steam {
+  opacity: .44;
+  left: -8%;
+  bottom: 26%;
+  width: 68%;
+}
+[data-draft] .bay-tower i { transform: rotate(calc(24deg + var(--ray) * 14deg)); }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-draft] .bay-tower i { animation: victory-lights 7s ease-in-out infinite alternate; }
+  [data-draft] .bay-steam { animation: victory-mist 6s ease-in-out infinite alternate; }
+  [data-draft="celebrate"] .bay-tower i { animation: signing-lights 3.3s ease-in-out; }
+  [data-draft="celebrate"] .bay-tower::before { animation: signing-spill 1.6s ease-in-out; }
+  [data-draft="celebrate"] .bay-rig::after { animation: signing-glow 1.6s ease-out; }
+  [data-draft="celebrate"] .bay-steam { animation: signing-vents 3.3s ease-out; }
+  [data-draft="celebrate"] .draft-victory { animation: signing-hit .26s .9s; }
+  [data-draft="celebrate"] .draft-victory::before { animation: signing-burst .42s .64s backwards; }
+  [data-draft="celebrate"] .draft-victory :is(span,strong) { animation: signing-type .32s .76s backwards; }
+  [data-draft="celebrate"] .draft-hand li::after {
+    content: "";
+    position: absolute;
+    inset: 1%;
+    pointer-events: none;
+    border-radius: 6%;
+    background: linear-gradient(110deg, transparent 32%, #ffb91988 45%, #fff7b2 50%, transparent 66%) 100% 0 / 330% 100%;
+    box-shadow: inset 0 0 6px 2px #ffdf65, 0 0 9px #ffcb29;
+    mix-blend-mode: screen;
+    animation: signing-gold .39s calc(1.38s + var(--pick) * .12s) both;
+  }
+  [data-draft="celebrate"] .complete-enter:not(:focus-visible,:active) {
+    animation: signing-enter .52s 2.57s backwards;
+  }
+}
+@keyframes victory-lights {
+  to { transform: rotate(calc(40deg + var(--ray) * 19deg)); }
+}
+@keyframes victory-mist { to { translate: 5% -18%; opacity: .25; } }
+@keyframes signing-lights {
+  0% { opacity: .65; }
+  9% { opacity: .1; transform: rotate(calc(1deg + var(--ray) * 12deg)); }
+  27% { opacity: 1; transform: rotate(calc(33deg + var(--ray) * 4deg)); }
+  53% { transform: rotate(calc(48deg + var(--ray) * 22deg)); }
+  86% { transform: rotate(calc(18deg + var(--ray) * 16deg)); }
+}
+@keyframes signing-spill { 18% { opacity: .08; } 60% { opacity: 1; } }
+@keyframes signing-glow { 0%, 23% { opacity: 0; } 56% { opacity: .8; } }
+@keyframes signing-vents {
+  0%, 10% { opacity: 0; translate: 0 28%; }
+  30% { opacity: .88; translate: 0 -12%; }
+  65% { opacity: .58; translate: 0 -36%; }
+}
+@keyframes signing-burst {
+  from { scale: .06; opacity: 0; }
+  62% { scale: 1.11; opacity: 1; }
+}
+@keyframes signing-type {
+  from { scale: 1.65; opacity: 0; }
+  46% { scale: .92; opacity: 1; }
+  75% { scale: 1.04; }
+}
+@keyframes signing-hit {
+  20% { translate: -2px 4px; }
+  45% { translate: 2px -2px; }
+  75% { translate: -1px 1px; }
+}
+@keyframes signing-gold {
+  from { opacity: 0; }
+  42% { opacity: .9; }
+  to { opacity: 0; background-position: 0 0; }
+}
+@keyframes signing-enter {
+  from { opacity: .73; scale: .91; }
+  40% { opacity: 1; scale: 1.08; }
+  75% { scale: .98; }
+}
