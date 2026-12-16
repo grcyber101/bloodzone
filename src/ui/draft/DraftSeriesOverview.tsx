@@ -93,7 +93,7 @@ export function DraftSeriesOverview({ series, onDisband, onNextMatch, arenaIssue
   const playing = useQualificationShow(series, session, onCue);
   const qualified = series.status === "qualified";
   const eliminated = series.status === "disbanded";
-  const title = qualified ? "Professional berth earned" : eliminated ? "Eliminated" : outcome ?? "Qualifying";
+  const title = qualified ? "Team has qualified" : eliminated ? "Eliminated" : outcome ?? "Qualifying";
   const needed = DRAFT_SERIES_TARGET.victories - series.victories;
   const latest = series.history.at(-1);
   const commentary = eliminated && seriesCommentary(series);
@@ -129,7 +129,7 @@ export function DraftSeriesOverview({ series, onDisband, onNextMatch, arenaIssue
           <RecordLights label="Defeats" count={series.defeats} limit={DRAFT_SERIES_TARGET.defeats} latest={result === "defeat"} kind="loss" />
           {series.draws > 0 && <div className="series-draws"><dt>Draws</dt><dd>{series.draws}</dd></div>}
         </dl>
-        <p className="series-stakes">{qualified ? "Professional berth earned" : eliminated ? "Team disbanded" :
+        <p className="series-stakes">{qualified ? title : eliminated ? "Team disbanded" :
           `${needed === 1 ? "1 win" : `${needed} wins`} to qualify${series.defeats === DRAFT_SERIES_TARGET.defeats - 1 ? " · One loss left" : ""}`}</p>
         {!qualified && latest && !result && <p className="road-last" data-result={latest.result}>Last match <strong>{latest.result}</strong></p>}
       </div>

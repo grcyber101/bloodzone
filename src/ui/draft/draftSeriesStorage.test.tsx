@@ -284,7 +284,7 @@ describe("Draft Series storage and navigation", () => {
     resumed.start();
     expect(resumed.getSnapshot().series).toMatchObject({ status: "qualified", victories: 10 });
     const markup = renderToStaticMarkup(<DraftNight session={resumed} onExit={() => {}} onRegister={() => {}} />);
-    expect(markup).toContain("Professional berth earned");
+    expect(markup).toContain('<p class="series-stakes">Team has qualified</p>');
     expect(markup).toContain("Register this team!");
     expect(markup).toContain("arena-gate");
     expect(markup.match(/data-hand-index=/g)).toHaveLength(10);
