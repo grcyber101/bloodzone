@@ -105,6 +105,11 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
     },
     disband(shown: DraftSeries) {
       if (snapshot.pendingReview || shown !== snapshot.series) return false;
+      // Retire the completed campaign without undoing its earned collection award.
+      if (shown.status === "qualified") {
+        return save({ ...snapshot, series: null, arena: null, resultId: null, registration: null,
+          pendingCelebration: undefined }, true);
+      }
       const next = disbandSeries(shown, now());
       return !!next && save({ ...snapshot, series: next, arena: null, resultId: null }, !!snapshot.arena || !!snapshot.arenaIssue);
     },

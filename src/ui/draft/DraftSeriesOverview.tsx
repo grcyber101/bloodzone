@@ -112,7 +112,7 @@ export function DraftSeriesOverview({ series, onDisband, onNextMatch, arenaIssue
       <header className="recruitment-bar road-mast">
         <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
         <div className="draft-mast"><ChannelTitle road qualified={qualified} /></div>
-        {!qualified && !result && !eliminated && <DisbandButton onDisband={onDisband} />}
+        {(qualified || (!result && !eliminated)) && <DisbandButton onDisband={onDisband} />}
       </header>
       <div className="series-entrance" aria-hidden="true">
         {qualified && <Fireworks playing={playing} />}

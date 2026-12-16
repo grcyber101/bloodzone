@@ -32,6 +32,8 @@ Completion atomically records the outcome, clears the arena checkpoint and saves
 
 **Qualified!** uses the same stadium. The tenth victory write also sets an optional version 8 `pendingCelebration` flag. Only a qualified record with its final receipt and no registration draft can restore the flag. At the first visible presentation a conflict-checked write clears just this flag before playback. A failed write leaves the show pending and displays the settled record. Reduced motion goes straight to the settled state. Old saves without the flag stay settled. Leaving during playback never changes the receipt or collection. **Register this team!** acknowledges any remaining receipt durably before opening or resuming registration. A failed acknowledgement keeps the Coach on the stadium screen for retry.
 
+The qualified stadium retains **Disband Team → Really Disband? → Confirm**. The final press retires the campaign, any unfinished registration and its receipt in one durable write. Earned cards, existing teams and prior signings remain. Declining registration creates no team or new Elite signing. The one-time fanfare is separate from continuous fireworks, which pause offscreen and stop with reduced motion.
+
 The proposed one-for-one Elite exchange belongs to CA.7F.3. The current ten-card award and separate post-registration signing still apply.
 
 ## Professional teams

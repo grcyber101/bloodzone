@@ -112,18 +112,10 @@ export function Fireworks({ playing }: { playing: boolean }) {
     if (!context) return;
     const ctx = context;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0, timer = 0;
+    let frame = 0;
     function stop() {
       cancelAnimationFrame(frame);
-      clearTimeout(timer);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
-    function schedule() {
-      timer = window.setTimeout(() => {
-        const side = Math.random() < .5 ? .17 : .83;
-        run([shell(.58, side + Math.random() * .1 - .05, .13 + Math.random() * .15, .1 + Math.random() * .045,
-          Math.random() < .7 ? gold : pink)]);
-      }, 5300 + Math.random() * 5700);
     }
     function run(bursts: ReturnType<typeof shell>[]) {
       const start = performance.now();
@@ -136,19 +128,34 @@ export function Fireworks({ playing }: { playing: boolean }) {
       ctx.globalCompositeOperation = "lighter";
       ctx.lineCap = "round";
       const w = canvas.width / ratio, h = canvas.height / ratio;
+      let nextLaunch = 0, lastPaint = -Infinity;
+      let left = Math.random() < .5;
+      const colours = [gold, ivory, pink, gold, ice];
       function paint(now: number) {
         const time = Math.max(0, now - start) / 1000;
+        frame = requestAnimationFrame(paint);
+        if (!playing) {
+          // Keep the sky active at a lower frame rate between the big salutes.
+          if (now - lastPaint < 32) return;
+          lastPaint = now;
+          while (bursts.length && time > bursts[0].at + 1.34) bursts.shift();
+          if (time >= nextLaunch) {
+            const x = (left ? .13 : .69) + Math.random() * .18;
+            bursts.push(shell(time + .58, x, .13 + Math.random() * .13, .14 + Math.random() * .07,
+              colours[Math.floor(Math.random() * colours.length)]));
+            left = !left;
+            nextLaunch = time + .65 + Math.random() * .68;
+          }
+        }
         ctx.clearRect(0, 0, w, h);
         for (const burst of bursts) draw(ctx, burst, time, w, h);
-        if (time < bursts[bursts.length - 1].at + 1.4) frame = requestAnimationFrame(paint);
-        else schedule();
       }
       frame = requestAnimationFrame(paint);
     }
     const sync = () => {
       stop();
       if (scenePaused() || motion.matches) return;
-      if (!playing) return schedule();
+      if (!playing) return run([]);
       run([shell(.85,.18,.21,.21,gold), shell(1.04,.84,.17,.17,ivory),
         shell(1.55,.73,.28,.22,pink), shell(2.08,.27,.13,.17,ice),
         shell(2.62,.89,.32,.14,gold), shell(2.98,.1,.28,.14,pink),

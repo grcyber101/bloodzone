@@ -293,7 +293,7 @@ describe("Draft Series storage and navigation", () => {
     const qualified = resumed.getSnapshot().series;
     if (qualified?.status !== "qualified") throw new Error("Expected qualified roster");
     expect(seriesCommentary(qualified)).toBe(seriesScripts.qualified);
-    expect(markup).not.toContain("Disband team");
+    expect(markup).toContain("Disband team");
     expect(markup).not.toContain("Next Match");
   });
 
@@ -613,6 +613,31 @@ describe("qualification collection awards", () => {
 });
 
 describe("Professional franchise registration", () => {
+  it.each(["qualified", "registration"] as const)("can decline %s without losing earned cards or granting a signing", (id) => {
+    const saved = fixture();
+    const qualified = buildProgressionFixture(id);
+    const existing = buildProgressionFixture("pendingSigning");
+    const collection = acquireCards(existing.collection, qualified.series!.roster!);
+    const { teams, signings } = existing;
+    saved.replace(JSON.stringify({ version: 8, ...qualified, teams, signings, collection }));
+    const session = saved.session();
+    const stale = saved.session();
+    const shown = session.getSnapshot().series!;
+    expect(shown.status).toBe("qualified");
+    saved.fail(true);
+    expect(session.disband(shown)).toBe(false);
+    expect(session.getSnapshot().series).toBe(shown);
+    saved.fail(false);
+    expect(session.disband(shown)).toBe(true);
+    expect(session.disband(shown)).toBe(false);
+    expect(stale.registerTeam(shown.id, identity)).toBeUndefined();
+    const resumed = saved.session();
+    expect(resumed.getSnapshot()).toMatchObject({ series: null, registration: null, resultId: null, teams, signings, collection });
+    expect(resumed.getSnapshot().pendingCelebration).toBeUndefined();
+    resumed.start();
+    expect(saved.session().getSnapshot()).toMatchObject({ series: { status: "drafting" }, teams, signings, collection });
+  });
+
   it("validates identities and only accepts a genuine completed qualification", () => {
     const saved = fixture();
     const session = saved.session();
@@ -657,7 +682,8 @@ describe("Professional franchise registration", () => {
     const overview = renderToStaticMarkup(<DraftNight session={restored} onExit={() => {}} onRegister={() => {}} />);
     expect(overview).toContain("Qualified!");
     expect(overview).toContain("Register this team!");
-    expect(overview).not.toMatch(/Qualification broadcast|Continue|Disband team|wins to qualify/);
+    expect(overview).toContain("Disband team");
+    expect(overview).not.toMatch(/Qualification broadcast|Continue|wins to qualify/);
     expect(restored.presentQualification(restored.getSnapshot().series!)).toBe(false);
   });
 
