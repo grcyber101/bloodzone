@@ -27,6 +27,7 @@ export const scenes = {
   welcome: [logo, studio, "ca7/studio/floor.webp", "ca7/studio/crew.webp", ...poses],
   recruitment: [logo, "ca7/draft/tunnel.webp", "ca7/draft/steam.webp",
     "ca7/draft/kit-case.webp", "ca7/draft/light-shaft.webp"],
+  complete: [logo, "ca7/draft/gateway.webp", "ca7/draft/steam.webp", "ca7/draft/light-shaft.webp"],
   road: [logo, sky, ship, "ca7/draft/palace.webp", "ca7/draft/fans.webp"],
   desk: ["ca7/draft/max.webp", "ca7/draft/nikki.webp"],
   ceremony: ["broadcast/broadcast-studio.webp"],
@@ -52,7 +53,7 @@ export async function prepareScene(name: SceneName, cards: readonly Id[] = [], p
 }
 
 // Optional work. No speculative roster generation, WebGL context or audio unlock.
-export type Prediction = "welcome" | "recruitment" | "offers" | "road" | "arena" | "results" | "pack" | "play" | "match";
+export type Prediction = "welcome" | "recruitment" | "offers" | "complete" | "road" | "arena" | "results" | "pack" | "play" | "match";
 export async function predict(next: Prediction) {
   switch (next) {
     case "welcome":

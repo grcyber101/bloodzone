@@ -172,7 +172,8 @@
 .road-channel .series-primary:enabled:is(:hover,:focus-visible) { filter: brightness(1.13); }
 .draft-screen.road-channel .series-broadcast .draft-series-buttons .series-secondary { text-decoration: none; font: 400 18px Shout, sans-serif; border: 0; box-shadow: none; color: white; text-shadow: 0 1px 4px #000; padding-inline: 12px; background: #100825b0; }
 .road-channel [role="group"] { align-self: end; padding: 5px; background: #14091ce8; }
-.draft-screen.channel.road-channel .draft-night .road-inspect {
+.draft-screen.channel.road-channel .draft-night .road-inspect,
+.draft-screen.channel.complete-channel > .road-inspect:is(button, div) {
   position: absolute;
   z-index: 6;
   inset: 0;

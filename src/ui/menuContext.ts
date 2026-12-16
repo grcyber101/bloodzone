@@ -10,6 +10,7 @@ export function homeContext(coach: ReturnType<DraftNightSession["getSnapshot"]>,
     : series?.status === "qualified" ? "Register your team"
     : coach.resultId ? "Result ready"
     : series?.currentMatch ? "Match ready to resume"
+    : coach.pendingReview ? "Draft complete · Review your roster"
     : series?.status === "drafting" ? `${series.draft.picks.length}/${CORE_DECK_SIZE} drafted`
     : series?.status === "active" ? `Qualifying · ${series.victories}W · ${series.defeats}L`
     : teams.length === 0 ? "Start here · Draft ten cards" : undefined;

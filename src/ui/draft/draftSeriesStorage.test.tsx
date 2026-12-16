@@ -49,6 +49,7 @@ function draftRoster(session: Session) {
     const shown = session.getDraft()!;
     session.pick(shown, shown.offer![0]);
   }
+  expect(session.enterRoad(session.getSnapshot().series!)).toBe(true);
 }
 
 function planOpening(session: Session, first: Player = "blue") {
@@ -105,6 +106,31 @@ describe("Draft Series storage and navigation", () => {
       expect(nextRandom).not.toHaveBeenCalled();
     }
     expect(JSON.parse(saved.raw()!).version).toBe(8);
+  });
+
+  it("persists review until a successful acknowledgement, keeping stale and older saves safe", () => {
+    const saved = fixture();
+    const first = saved.session();
+    first.start();
+    while (first.getDraft()!.offer) {
+      const shown = first.getDraft()!;
+      first.pick(shown, shown.offer![0]);
+    }
+    const resumed = saved.session();
+    const locked = resumed.getSnapshot().series!;
+    expect(resumed.getSnapshot().pendingReview).toBe(true);
+    expect(resumed.openMatch(random)).toBeUndefined();
+    saved.fail(true);
+    expect(resumed.enterRoad(locked)).toBe(false);
+    saved.fail(false);
+    expect(saved.session().getSnapshot().pendingReview).toBe(true);
+    expect(resumed.enterRoad(locked)).toBe(true);
+    expect(resumed.enterRoad(locked)).toBe(false);
+    expect(first.enterRoad(first.getSnapshot().series!)).toBe(false);
+    const restored = saved.session().getSnapshot();
+    expect(restored.pendingReview).toBeUndefined();
+    expect(restored.series).toEqual(locked);
+    expect(restored.series!.currentMatch).toBeNull();
   });
 
   it("resumes the overview from the locked save, including a prepared opponent and recorded results", () => {
@@ -470,6 +496,7 @@ describe("qualification collection awards", () => {
       const draft = session.getDraft()!;
       session.pick(draft, draft.offer![0]);
     }
+    expect(session.enterRoad(session.getSnapshot().series!)).toBe(true);
     for (let i = 0; i < 10; i++) session.acknowledgeResult(finish(session, "blue"));
     const qualified = saved.session().getSnapshot().series!;
     const elites = qualified.history[0].opponent.roster.slice(0, 2);

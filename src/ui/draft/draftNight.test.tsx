@@ -109,6 +109,11 @@ describe("Draft Night integration", () => {
     expect(roster.map(({ position }) => position)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(roster.map(({ card }) => card.id)).toEqual(complete.picks);
     expect(roster[2].card).toBe(roster[9].card);
+    const review = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} />);
+    expect(review).toContain("Enter the Bloodzone");
+    expect(review.match(/data-hand-index=/g)).toHaveLength(10);
+    expect(review).not.toContain("Next Match");
+    expect(session.enterRoad(session.getSnapshot().series!)).toBe(true);
     const markup = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} onNextMatch={() => {}} />);
     expect(markup).toContain("<span>Qualifying</span>");
     expect(markup).toContain("Qualifying matches");

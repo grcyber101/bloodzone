@@ -49,8 +49,8 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
     else publish({ ...emptySeriesSave, notice: loaded.kind });
   }
 
-  function save({ series, arena, resultId, teams, registration, collection, packs, rewards, signings }: SeriesSave, requireDurability = false) {
-    const next = { series, arena, resultId, teams, registration, collection, packs, rewards, signings };
+  function save({ series, arena, resultId, teams, registration, collection, packs, rewards, signings, pendingReview }: SeriesSave, requireDurability = false) {
+    const next = { series, arena, resultId, teams, registration, collection, packs, rewards, signings, pendingReview };
     const result = storage?.write(next, saved);
     if (result?.kind === "conflict") {
       restore(true);
@@ -96,16 +96,21 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       const { series } = snapshot;
       if (!series || series.draft !== shown) return;
       const next = selectSeriesCard(series, cardId, now(), random);
-      if (next && save({ ...snapshot, series: next })) return next.draft;
+      if (next && save({ ...snapshot, series: next, pendingReview: next.status === "active" ? true : undefined }))
+        return next.draft;
+    },
+    enterRoad(shown: DraftSeries) {
+      if (!snapshot.pendingReview || snapshot.series !== shown) return false;
+      return save({ ...snapshot, pendingReview: undefined }, true);
     },
     disband(shown: DraftSeries) {
-      if (shown !== snapshot.series) return false;
+      if (snapshot.pendingReview || shown !== snapshot.series) return false;
       const next = disbandSeries(shown, now());
       return !!next && save({ ...snapshot, series: next, arena: null, resultId: null }, !!snapshot.arena || !!snapshot.arenaIssue);
     },
     openMatch(random: Parameters<typeof prepareSeriesMatch>[3]) {
       const { series, arena, arenaIssue, resultId } = snapshot;
-      if (series?.status !== "active" || arenaIssue || resultId) return;
+      if (snapshot.pendingReview || series?.status !== "active" || arenaIssue || resultId) return;
       if (arena && series.currentMatch) return { arena, profile: series.currentMatch.opponent.profile, resumed: true };
       const prepared = series.currentMatch ? series : prepareSeriesMatch(series, id(), now(), random);
       if (prepared?.status !== "active" || !prepared.currentMatch) return;

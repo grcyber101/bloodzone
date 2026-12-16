@@ -65,6 +65,12 @@ Each new qualification earns one Elite signing alongside the ten cards. After re
 
 A **roster** is one team's ten cards. The **collection** is the Coach's shared supply. In My Teams, select a team and choose **Play Match** or **Edit Team**. Draft Night, Draft Series and Exhibition remain internal names only. Keep the main menu free of visible status captions. Preserve accessible descriptions and surface recovery actions inside the relevant destination.
 
+The Qualifying journey is **Welcome to Qualifying → Recruitment → Draft Complete → Road to Prime Time**.
+
+## CA.7D.3 — Draft Complete
+
+Celebrate the locked roster at the stadium threshold. Frame the distant crowd and ringed sky with the recruitment facility’s heavy inked machinery, moving shafts of light and illuminated steam. Keep the official logo, headline and controls live. Give the ten cards two rows of five in selection order, with shared browsing and inspection. Menu leaves the review pending. Only **Enter the Bloodzone** takes the Coach to Road to Prime Time.
+
 ## Recruitment and Player prestige
 
 Recruitment happens off the air in the industrial bowels of the stadium. A Coach can spot tomorrow's star among the hopefuls waiting by the service bays. Hide the searchlight banks behind battered equipment cases. Choreograph the amber and blue beams together like a red carpet premiere, opening into fans, crossing over the wet floor and gathering again. Keep the sightline to the distant athletes clear of passing craft and robots. Stay in the tunnel between picks.
@@ -123,8 +129,9 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7D | Qualifying draft and matches | Owner accepted recruitment at `be62158` for Stage 2. Match presentation remains separately reviewable |
 | CA.7D.1 | Character Performance System and Welcome to Qualifying | Formally accepted by the owner, 5/5 final playtest checks passed |
 | CA.7D.2 | Asset streaming and scene readiness | Formally accepted by the owner, 8/8 playtest checks passed |
+| CA.7D.3 | Draft Complete | Implemented for owner review |
 | CA.7E.1 | [Arena Environment](../docs/ARENA_ATMOSPHERE.md) | Owner rejected the visual implementation at `bc2b622` |
-| CA.7E.1R | [Live Arena — Composition First](LIVE_ARENA.md) | Concept approved. Art at `ba541d6` declined. Environment on hold. Match Header pending owner review |
+| CA.7E.1R | [Live Arena — Composition First](LIVE_ARENA.md) | Concept approved. Art at `ba541d6` declined. Further Live Arena art deferred by the owner until the remaining screens are complete. Preserve the functional venue and all references |
 | CA.7E.2R | Player, terrain and tactical visual refinement | Planned |
 | CA.7E.3 | Combat Spectacle | Planned |
 | CA.7E.4 | Living Arena | Planned |

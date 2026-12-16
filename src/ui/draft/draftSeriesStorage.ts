@@ -13,6 +13,7 @@ type StorageAccess = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 export type SeriesSave = {
   series: DraftSeries | null;
+  pendingReview?: true;
   arena: SeriesArena | null;
   resultId: string | null;
   teams: readonly ProfessionalTeam[];
@@ -45,6 +46,10 @@ export function createDraftSeriesStorage(access: () => StorageAccess, playtest =
             const { series } = value;
             if (series?.roster) Object.freeze(series.roster);
             const save: SeriesSave = { ...emptySeriesSave, series };
+            // Absent in older saves, including teams already on Road with zero matches.
+            if ("pendingReview" in value && value.pendingReview === true &&
+                series?.status === "active" && !series.currentMatch && !series.history.length)
+              save.pendingReview = true;
             if (value.version >= 3) {
               if (!("teams" in value) || !Array.isArray(value.teams) ||
                   !("registration" in value) || (value.registration !== null && !isRegistrationDraft(value.registration, series)))
