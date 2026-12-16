@@ -2,7 +2,7 @@ import { observeVisibility, scenePaused, sceneTimeout } from "../sceneVisibility
 import { usePrediction, useScene } from "../SceneReady";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
 import { CORE_DECK_SIZE, coreCardDefinition } from "../../engine/coreSet";
-import { FOUNDATION_PICKS, type TeamDraftState } from "../../engine/teamDraft";
+import type { TeamDraftState } from "../../engine/teamDraft";
 import { ChannelTitle, Stadium, type ChannelCue } from "../broadcast/Channel";
 import "./draftChannel.css";
 import "./draftCelebration.css";
@@ -37,7 +37,6 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
   const inspectedTrigger = useRef<HTMLButtonElement>(null);
   const incomingCard = useRef<HTMLLIElement>(null);
   const pickCount = draft?.picks.length ?? 0;
-  const foundations = draft?.rules === "foundations" && pickCount < FOUNDATION_PICKS;
   const roster = draft ? draftedRoster(draft) : [];
   const chosen = inspected === null ? undefined : roster[inspected];
   const preview = inspected === null ? undefined : cardPreviewPlacement(handPlacement(inspected, pickCount));
@@ -250,7 +249,6 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
           {!overview && <header className="recruitment-bar">
             <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
             {!review && <div className="draft-readout">
-              <p className="draft-stage">{draft.rules !== "foundations" ? "Draft" : foundations ? "Standard Players" : "Mixed picks"}</p>
               <h2 ref={heading} tabIndex={-1}>{`Pick ${offer ? pickCount + 1 : pickCount} of ${CORE_DECK_SIZE}`}</h2>
               <progress aria-label="Cards drafted" value={pickCount} max={CORE_DECK_SIZE} />
             </div>}

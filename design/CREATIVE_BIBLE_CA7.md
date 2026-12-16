@@ -59,7 +59,7 @@ For future screens, place **Menu or Back at the top left**, **contextual seconda
 
 The four primary destinations, in order, are **Draft New Team** (or **Continue Draft**), **My Teams**, **My Collection** and **Card Packs**. Keep How to Play and Settings accessible. My Teams unlocks on registration. Preserve access to pending results and save recovery.
 
-**Qualifying** covers both the ten-card draft and the matches that follow. Keep the Qualifying name accessible throughout. In recruitment the pick category and counter replace the visible masthead. Restore the visible heading on Road to Prime Time. Ten wins before three defeats earn **Qualified!** and permanent ownership of the ten cards. Draws are neutral. Continue Draft resumes unfinished progress, including registration.
+**Qualifying** covers both the ten-card draft and the matches that follow. Keep the Qualifying name accessible throughout. In recruitment show only the pick counter and progress bar beside Menu. Restore the visible heading on Road to Prime Time. Ten wins before three defeats earn **Qualified!** and permanent ownership of the ten cards. Draws are neutral. Continue Draft resumes unfinished progress, including registration.
 
 **Foundations First** applies to new Qualifying campaigns and their AI opponents. Offer four distinct Standard Players on each of the first three picks, then four distinct non-Elites in the [approved mixed proportions](../docs/CORE_SET.md#team-draft-engine). Preserve the ten picks and direct selection. No Elite opening round or desk break. Legacy campaigns retain their original format and rewards.
 

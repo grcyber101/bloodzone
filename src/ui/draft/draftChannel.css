@@ -175,8 +175,7 @@
   border: 2px solid #ff3872; box-shadow: 2px 3px #080409;
   transform: skew(-10deg); margin-inline: 4%; padding: 0 2%; min-height: max(31px,4.4cqh);
 }
-.draft-channel .draft-stage, .draft-channel .draft-dock strong { color: var(--shock); font: inherit; }
-.draft-channel .draft-stage { letter-spacing: 0; }
+.draft-channel .draft-dock strong { color: var(--shock); font: inherit; }
 .draft-channel .draft-readout h2 { font: inherit; font-size: 1.22em; letter-spacing: 0; }
 .draft-channel progress {
   width: 96%; height: 14px; appearance: none; background: #644861;
@@ -193,7 +192,7 @@
   margin: max(0px, 6px - env(safe-area-inset-top)) 3% 0;
 }
 .draft-channel .draft-readout {
-  grid-template-columns: auto auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 2.2cqw;
   margin: 0;
 }

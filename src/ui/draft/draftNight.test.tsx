@@ -30,7 +30,6 @@ describe("Draft Night integration", () => {
     expect(markup).toContain('aria-label="Main menu"');
     expect(markup).toContain('aria-label="Cards drafted"');
     expect(markup).toContain('aria-label="Team roster"');
-    expect(markup).toContain("Standard Players");
     expect(markup).toContain('data-cue="offer"');
     expect(markup.match(/class="bay-tower"/g)).toHaveLength(2);
     expect(markup).not.toMatch(/bay-drone|bay-head/);
@@ -47,7 +46,7 @@ describe("Draft Night integration", () => {
     for (let index = 0; index < 4; index++) {
       const markup = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} />);
       expect(markup).not.toMatch(/Max Sterling|Nikki Vice|bay-feed/);
-      expect(markup).toContain(index < 3 ? "Standard Players" : "Mixed picks");
+      expect(markup).not.toMatch(/Standard Players|Mixed picks/i);
       expect(markup.match(/class="draft-offer"/g)).toHaveLength(4);
       expect(markup).toContain(`Pick ${index + 1} of 10`);
       expect(markup).not.toContain("Elite");
