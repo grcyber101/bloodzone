@@ -60,14 +60,19 @@ it("keeps the same signal until all loading requests and landscape have cleared"
     showModal() { this.open = true; },
     close() { this.open = false; },
     toggleAttribute: vi.fn(),
+    setAttribute: vi.fn(),
+    querySelector: vi.fn(),
   };
   Object.assign(page, { querySelector: () => dialog });
   const first = requestStandby();
+  dialog.querySelector.mockReturnValue({});
   const second = requestStandby();
+  expect(dialog.setAttribute).toHaveBeenLastCalledWith("aria-labelledby", "signal-error");
   first();
   expect(dialog.open).toBe(true);
   rotate(true);
   second();
+  expect(dialog.setAttribute).toHaveBeenLastCalledWith("aria-labelledby", "signal-message");
   expect(dialog.open).toBe(true);
   rotate(false);
   requestStandby()();

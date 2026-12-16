@@ -1,5 +1,5 @@
 import { observeVisibility, scenePaused, sceneTimeout } from "../sceneVisibility";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { brandLogo } from "../brand";
 import type { ChannelCue } from "./Channel";
 import type { DialogueLine, PresenterId } from "./dialogue";
@@ -61,18 +61,12 @@ export function Performance({ script, curtainCall, cue, onComplete, onExit }: {
     };
   }, [cue]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (state.status !== "idle") return;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const sting = reduced ? undefined : sceneTimeout(() => cue?.("start"), 30);
-    const timer = sceneTimeout(() => start(script, outcome => {
+    start(script, outcome => {
       if (outcome === "skipped" || matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
-    }), reduced ? 0 : 710);
-    return () => {
-      sting?.();
-      timer();
-    };
-  }, [script, start, state.status, cue, finish]);
+    });
+  }, [script, start, state.status, finish]);
 
   useEffect(() => {
     if (!finale) return;
@@ -110,7 +104,6 @@ export function Performance({ script, curtainCall, cue, onComplete, onExit }: {
       <div className="studio-beams"><i /><i /></div>
       {cast.map(id => <Performer key={id} id={id} mark={shot?.[id]} featured={finale || id === beat?.speaker} />)}
       <img className="studio-crew" src={art + "crew.webp"} alt="" />
-      {!shot && <div className="studio-ident">Welcome to <b>Qualifying</b></div>}
     </div>
     <header>
       {onExit && <button onClick={onExit} aria-label="Main menu">Menu</button>}

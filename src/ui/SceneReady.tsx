@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { observeVisibility, scenePaused } from "./sceneVisibility";
 import { requestStandby } from "./BroadcastInterruption";
 import { Component, useLayoutEffect, useEffect, useState, type ReactNode } from "react";
@@ -8,17 +9,19 @@ export function Standby({ retry, onExit, onFallback, onText }: {
   retry?: () => void; onExit?: () => void; onFallback?: () => void; onText?: () => void;
 }) {
   const loading = !retry;
-  useLayoutEffect(() => loading ? requestStandby() : undefined, [loading]);
+  useLayoutEffect(requestStandby, [loading]);
   // Accessible fallback for a standalone shell. The native modal makes this inert in game.
   if (loading) return <span className="sr-only" role="status">Standby...</span>;
-  return <div className="feed-standby" role="alert">
-    <strong>SIGNAL LOST</strong>
+  const recovery = <div className="feed-standby" role="alert">
+    <strong id="signal-error">SIGNAL LOST</strong>
     <span>Unable to prepare the live feed</span>
     <button type="button" onClick={retry}>Retry</button>
     {onFallback && <button type="button" onClick={onFallback}>Use HTML renderer</button>}
     {onText && <button type="button" onClick={onText}>Use text cards</button>}
     {onExit && <button type="button" onClick={onExit}>Back</button>}
   </div>;
+  const signal = typeof document !== "undefined" && document.querySelector("#broadcast .signal-image");
+  return signal ? createPortal(recovery, signal) : recovery;
 }
 
 // Lazy JS failures require a fresh module graph (for example after a Pages release).

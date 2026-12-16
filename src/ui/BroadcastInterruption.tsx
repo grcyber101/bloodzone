@@ -5,6 +5,7 @@ import { landscape, observeVisibility, scenePaused } from "./sceneVisibility";
 let requests = 0;
 function syncSignal() {
   const signal = document.querySelector<HTMLDialogElement>("#broadcast")!;
+  signal.setAttribute("aria-labelledby", !landscape().matches && signal.querySelector(".feed-standby") ? "signal-error" : "signal-message");
   signal.toggleAttribute("data-hidden", document.hidden);
   if (requests || landscape().matches) {
     if (!signal.open) signal.showModal();
@@ -29,7 +30,7 @@ export function BroadcastInterruption() {
     let interrupted = false;
     function down(event: PointerEvent) {
       if (event.target instanceof Element) active.set(event.pointerId, event.target);
-      interrupted = signal.open || scenePaused();
+      interrupted = scenePaused() || (signal.open && !signal.contains(event.target as Node));
     }
     function end(event: PointerEvent) { active.delete(event.pointerId); }
     function click(event: MouseEvent) {

@@ -16,7 +16,7 @@ export const draftNightScript = {
       zoom: 1, max: { pose: "open", x: 22, size: 80 }, nikki: { pose: "show", x: 68, size: 81 } },
   ],
   curtainCall: {
-    lead: "Build your", headline: "Team!", zoom: 1.16,
+    lead: "Start your", headline: "Team Draft!", zoom: 1.16,
     max: { pose: "pitch", x: 25, size: 105 },
     nikki: { pose: "laugh", x: 76, size: 108 },
   },

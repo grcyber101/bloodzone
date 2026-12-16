@@ -46,16 +46,20 @@
   text-wrap: balance;
 }
 #signal-message span:last-child { display: none; }
+.signal-image:has(.feed-standby) #signal-message { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   #signal-message span:first-child { display: inline-block; animation: standby-fade 2.6s ease-in-out infinite; }
 }
 @media (orientation: landscape) and (pointer: coarse) and (hover: none) {
+  .signal-image:has(.feed-standby) #signal-message { display: block; }
+  .signal-image .feed-standby { display: none; }
   #signal-message span:first-child { display: none; }
   #signal-message span:last-child { display: block; }
   /* Covers nested top-layer dialogs too. Visibility preserves layout and animation time. */
   #root, #root *, #root *::backdrop { visibility: hidden !important; }
   #root *, #root *::before, #root *::after { animation-play-state: paused !important; }
 }
+.signal-roll, #broadcast::after { pointer-events: none; }
 .signal-roll {
   position: absolute;
   inset: 0 0 auto;
@@ -95,17 +99,10 @@
 }
 
 .feed-standby {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: .85rem;
-  isolation: isolate;
-  overflow: auto;
-  justify-content: safe center;
-  background: #100e1c;
   color: #fff0cb;
   font: bold 14px/1.2 system-ui, sans-serif;
   text-transform: uppercase;
@@ -113,6 +110,14 @@
   text-align: center;
 }
 
+.signal-image:has(.feed-standby) {
+  align-content: safe center;
+  overflow-y: auto;
+  padding: 20px;
+  touch-action: pan-y;
+}
+.signal-image:has(.feed-standby) img { width: min(72vw, 60vh, 460px); }
+#broadcast:has(.feed-standby) { touch-action: pan-y; }
 .feed-standby strong {
   font: italic 1000 clamp(28px, 10vw, 60px)/1 system-ui, sans-serif;
   color: #ffda28;

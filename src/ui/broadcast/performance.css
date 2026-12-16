@@ -69,15 +69,6 @@
   align-items: start;
 }
 .playhouse header img { grid-column: 2; width: min(56cqw,28cqh); }
-.studio-ident {
-  position: absolute; top: 40%; width: 100%; transform: rotate(-6deg);
-  text-align: center; font: 400 8cqw/1 Shout,sans-serif; text-shadow: 3px 4px #100315;
-  animation: slug .25s ease-out;
-}
-.studio-ident b {
-  display: block; font: inherit; font-size: 18cqw; color: var(--shock);
-  -webkit-text-stroke: 1px black; text-shadow: 2px 4px #ba1333,4px 8px #110510;
-}
 .playhouse header button:last-child { grid-column: 3; justify-self: end; }
 .channel .playhouse button.studio-next {
   position: absolute; inset: 0; width: 100%; z-index: 3;
@@ -136,7 +127,7 @@
 .studio-finale {
   position: absolute; z-index: 3; inset: 56% 0 auto;
   text-align: center; transform: rotate(-7deg) skew(-6deg);
-  font: 400 min(13cqw,8cqh)/.94 Shout,sans-serif;
+  font: 400 min(10cqw,7cqh)/.94 Shout,sans-serif;
   color: #fffbe3; pointer-events: none;
   text-shadow: 0 3px #0e0517, 3px 6px #0e0517;
 }
@@ -151,7 +142,7 @@
   animation: headline-hit .32s .22s both;
 }
 .studio-finale b {
-  font: inherit; font-size: 2.25em; letter-spacing: .02em;
+  font: inherit; font-size: 1.42em; letter-spacing: .02em;
   color: #ffe631; -webkit-text-stroke: 1px #130615;
   text-shadow: 0 4px #ff501a, 0 8px #bf1224, 4px 11px #080314;
   animation-delay: .54s;
