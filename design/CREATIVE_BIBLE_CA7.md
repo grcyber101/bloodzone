@@ -59,7 +59,7 @@ For future screens, place **Menu or Back at the top left**, **contextual seconda
 
 The four primary destinations, in order, are **Draft New Team** (or **Continue Draft**), **My Teams**, **My Collection** and **Card Packs**. Keep How to Play and Settings accessible. My Teams unlocks on registration. Preserve access to pending results and save recovery.
 
-**Qualifying** covers both the ten-card draft and the matches that follow. Keep the Qualifying name accessible throughout. In recruitment show only the pick counter and progress bar beside Menu. Restore the visible heading on Road to Prime Time. Ten wins before three defeats earn **Qualified!** and permanent ownership of the ten cards. Draws are neutral. Continue Draft resumes unfinished progress, including registration.
+**Qualifying** covers both the ten-card draft and the matches that follow. Keep the Qualifying name accessible throughout. In recruitment show only the pick counter and progress bar beside Menu. Restore the visible Qualifying heading at the stadium. Ten wins before three defeats earn **Qualified!** and permanent ownership of the ten cards. Draws are neutral. Continue Draft resumes unfinished progress, including registration.
 
 **Foundations First** applies to new Qualifying campaigns and their AI opponents. Offer four distinct Standard Players on each of the first three picks, then four distinct non-Elites in the [approved mixed proportions](../docs/CORE_SET.md#team-draft-engine). Preserve the ten picks and direct selection. No Elite opening round or desk break. Legacy campaigns retain their original format and rewards.
 
@@ -67,13 +67,17 @@ Each new qualification earns one Elite signing alongside the ten cards. After re
 
 A **roster** is one team's ten cards. The **collection** is the Coach's shared supply. In My Teams, select a team and choose **Play Match** or **Edit Team**. Draft Night, Draft Series and Exhibition remain internal names only. Keep the main menu free of visible status captions. Preserve accessible descriptions and surface recovery actions inside the relevant destination.
 
-The Qualifying journey is **Welcome to Qualifying → Recruitment → Draft Complete → Road to Prime Time**.
+The Qualifying journey is **Welcome to Qualifying → Recruitment → Draft Complete → Qualifying**.
+
+## CA.7D.4 — Qualifying
+
+Frame the golden skull stadium with Menu at top left, the master logo and yellow Qualifying title in the centre and Disband Team at top right. Leave the entrance clear. Place one compact ink readout with green victory and pink defeat segments and remaining stakes above the shared yellow arcade action. Keep the ten-card fan stationary through the change from Draft Complete. Use the same hand container and hit targets across both scenes. Keep **Prime Time. No Mercy.** on the Main Menu.
 
 ## CA.7D.3R — Draft completion celebration
 
 The owner accepted recruitment continuity at `7510656`. Keep the recruitment bay, shared portrait frame, top-left Menu and inspectable hand. The tenth pick saves immediately. Only its landing starts the 3.3-second celebration. Dip the lights, cross both banks through a single rising puff of steam that fades away and land the live **Draft Complete!** lettering on the first full brass chord at 0.9 seconds. Use the transparent [ink burst](../public/assets/ca7/draft/draftBurst.webp) behind the lettering. Sweep gold across the ten cards in pick order and accent **Enter the Bloodzone** on the final chord. Keep the button immediately beneath the burst and usable throughout. A gold sheen and two glints draw the eye after the sting. Keep them still with reduced motion.
 
-The [original synthesised sting](../src/ui/broadcast/draftFanfare.ts) uses the broadcast effects bus. Cut it on exit or interruption. Resumed drafts and reduced motion go straight to the central headline and ready hand. Menu leaves the review pending. Only **Enter the Bloodzone** takes the Coach to Road to Prime Time.
+The [original synthesised sting](../src/ui/broadcast/draftFanfare.ts) uses the broadcast effects bus. Cut it on exit or interruption. Resumed drafts and reduced motion go straight to the central headline and ready hand. Menu leaves the review pending. Only **Enter the Bloodzone** takes the Coach to the Qualifying stadium.
 
 ## Recruitment and Player prestige
 
@@ -88,7 +92,7 @@ The owner formally accepted Foundations First and the Elite qualification reward
 
 - Main Menu: asymmetric underground composition, large rotating character showcase left, navigation right, existing destinations, settings/help. No invented currency, levels or schedules.
 - Qualifying (draft): skippable studio welcome, then industrial backstage, four offers in 2×2, ten-pick progress, shared fanned inspectable hand, direct selection, selected card animates into hand. No permanent presenter heads, nameplates or redundant Draft button.
-- Qualifying (matches): arena exterior, Road to Prime Time, ten victory and three defeat indicators, shared inspectable fanned hand, Next Match and secondary Disband. Preserve existing qualification logic.
+- Qualifying (matches): arena exterior, ten victory and three defeat indicators, shared inspectable fanned hand, Next Match and secondary Disband. Preserve existing qualification logic.
 - Live Arena follows the owner-approved *Neon Bloodzone Arena Showdown* concept. Keep the 7×7 tactical board centred, with horizontal rows and shallow, symmetrical frontal perspective. The broadcast scoreboard, open-air spectator tiers, face-down fan, opponent strip, playing surface, Coach's action bar and clear hand bay form one venue. Preserve legible attributes, gestures and saved 8×12 geometry. Use sweeping tiers of small alien spectators, open sky, monumental architecture and a quiet hand bay. Keep the centre of the stands free of portrait screens. Establish the complete empty venue in a painting first. Derive production layers from its scale, lighting and material language. Runtime layers and live data remain independent.
 - [Match Header](LIVE_ARENA.md) follows the [owner-supplied scoreboard](references/ca7/match-header.png). Frame two central scores with large opposing emblems, two-line team names and cream Coach strips. Celebrate rival identities with bone lettering, team-tinted inks, a cosmic print, central logo, live scores and illustrated VS burst. Reserve the header for match information. The arena places Menu beside the Coach's Actions as a navigation exception. Reuse this component for future live registration previews, including unsaved name, colours and emblem.
 - Results: stay in live arena, animate final scoreboard, hand-inked Victory/Defeat (and existing Draw outcome), crowd, lighting, sound, relevant progression and continue. Brief/skippable. No character montage.
@@ -134,7 +138,8 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7D.1 | Character Performance System and Welcome to Qualifying | Formally accepted by the owner, 5/5 final playtest checks passed |
 | CA.7D.2 | Asset streaming and scene readiness | Formally accepted by the owner, 8/8 playtest checks passed |
 | CA.7D.3 | Draft Complete | Recruitment continuity accepted |
-| CA.7D.3R | Draft completion celebration | Implemented for owner review |
+| CA.7D.3R | Draft completion celebration | Owner formally accepted `84e85e5`, 5/5 manual checks passed |
+| CA.7D.4 | [Qualifying](ROAD_TO_PRIME_TIME.md) | Implemented for owner review |
 | CA.7E.1 | [Arena Environment](../docs/ARENA_ATMOSPHERE.md) | Owner rejected the visual implementation at `bc2b622` |
 | CA.7E.1R | [Live Arena — Composition First](LIVE_ARENA.md) | Concept approved. Art at `ba541d6` declined. Further Live Arena art deferred by the owner until the remaining screens are complete. Preserve the functional venue and all references |
 | CA.7E.2R | Player, terrain and tactical visual refinement | Planned |

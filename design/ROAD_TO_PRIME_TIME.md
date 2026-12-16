@@ -1,10 +1,14 @@
-# Road to Prime Time
+# Qualifying — CA.7D.4
 
-Draft Series airs as a BLOODZONE LIVE segment. The final drafted card joins the hand, then the shared station wipe cuts to Road to Prime Time. A saved series opens directly at its current record. Reduced motion shows the static composition and skips the entrance animation. Returning from the arena uses the same composition for the pending result, with the existing acknowledgement and optional presenter segment.
+Welcome to Qualifying → Recruitment → Draft Complete → Qualifying
 
-The standings use live win and defeat counts and individual lamps. The latest result remains visible after acknowledgement. The two rows show all ten draft picks in order, including duplicate cards. Tapping or using the keyboard enlarges the same Pixi-rendered card used on Draft Night. The arcade button follows the existing next match, enter arena, resume and result routes. Qualification, registration and the professional gallery retain their own treatments.
+Enter the Bloodzone opens the stadium. Keep the internal road scene key for readiness and recovery. The former programme title and LIVE badge are retired. Menu and Disband Team flank the logo and yellow heading. Preserve the planetary sky, passing craft, winged palace with sweeping lights and spectators. Keep the stadium clear above a single segmented record and the contextual arcade action.
 
-## Artwork
+Draft Complete and Qualifying share the full-width portrait frame, draft-hand-zone container, hand placement, inspection handlers and ten ordered card instances. Keep padding off hand buttons. Compare each card and hit target at matching viewport sizes after settling.
+
+Next Match, Enter Arena, Resume Match and Continue use existing session transitions. Keep pending results, draws, disband confirmation, optional commentary, qualification and registration routes intact. Use `?dev=progression` for isolated checks.
+
+## Historical artwork notes (superseded)
 
 Three independent WebP illustrations in `public/assets/branding/` total about 239 KiB. The Draft Series concept guided their production. No concept image is shipped as a screen.
 

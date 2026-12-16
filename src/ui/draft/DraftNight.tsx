@@ -3,7 +3,7 @@ import { usePrediction, useScene } from "../SceneReady";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
 import { CORE_DECK_SIZE, coreCardDefinition } from "../../engine/coreSet";
 import type { TeamDraftState } from "../../engine/teamDraft";
-import { ChannelTitle, Stadium, type ChannelCue } from "../broadcast/Channel";
+import { Stadium, type ChannelCue } from "../broadcast/Channel";
 import "./draftChannel.css";
 import "./draftCelebration.css";
 import "./roadToPrimeTime.css";
@@ -198,11 +198,6 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
     })}
   </ol>;
 
-  const roadRoster = road && <section className="road-roster" aria-label="Team roster">
-    <h3>Team roster</h3>
-    {hand}
-  </section>;
-
   return (
     <main className={channel ? "draft-screen pixi-app channel draft-channel" : road ? "draft-screen pixi-app channel road-channel" : "draft-screen pixi-app"} aria-label={title}
       data-draft={review ? celebrating ? "celebrate" : "ready" : undefined}
@@ -214,10 +209,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
       }}>
       {!performing && (channel || road) && <Stadium backstage={channel ? lighting : undefined} road={road} />}
       <div hidden={performing} inert={road && !!chosen}>
-        {channel ? <h1 className="sr-only">Qualifying</h1> : road ? <header className="draft-mast road-mast">
-          <ChannelTitle road />
-          <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
-        </header> : <header className="draft-header">
+        {channel ? <h1 className="sr-only">Qualifying</h1> : road ? null : <header className="draft-header">
           <span className="live-bug"><i aria-hidden="true" /> LIVE</span>
           <h1>{title}</h1>
           <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
@@ -245,7 +237,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
         <Performance script={draftNightScript.intro} curtainCall={draftNightScript.curtainCall}
           cue={onCue} onComplete={finishDesk} onExit={onExit} />
       ) : (
-        <section className={overview ? "draft-night draft-series" : "draft-night"} aria-label={overview ? "Qualifying matches" : review ? "Review your roster" : "Draft your roster"}>
+        <section className={overview ? "draft-night draft-series" : "draft-night"} aria-label={overview ? "Qualifying" : review ? "Review your roster" : "Draft your roster"}>
           {!overview && <header className="recruitment-bar">
             <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
             {!review && <div className="draft-readout">
@@ -258,7 +250,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onEnterArena, 
               <span>Draft</span> <strong>Complete!</strong>
             </h2> : overview ? (
               <DraftSeriesOverview key={overview.id} series={overview} onNextMatch={onNextMatch} onEnterArena={onEnterArena} arenaIssue={arenaIssue}
-                onRegister={onRegister} registrationStarted={!!registration} roster={roadRoster || undefined}
+                onRegister={onRegister} registrationStarted={!!registration} onExit={onExit} roster={road ? <div className="draft-hand-zone">{hand}</div> : undefined}
                 resultId={resultId} onContinue={() => resultId && session.acknowledgeResult(resultId)} onNewDraft={session.start}
                 onDisband={() => {
                   if (session.disband(overview)) onExit();

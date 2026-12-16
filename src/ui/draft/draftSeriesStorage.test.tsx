@@ -205,13 +205,13 @@ describe("Draft Series storage and navigation", () => {
       const result = finish(session, "red");
       expect(readScript()).toBe(script);
       expect(render().match(/data-latest="true"/g)).toHaveLength(1);
-      expect(render()).toContain('>Continue</button>');
-      expect(render()).not.toContain('>Draft New Team</button>');
+      expect(render()).toContain('>Continue</span>');
+      expect(render()).not.toContain('>Draft New Team</span>');
       if (index === 1) expect(render()).toContain("One loss left");
       expect(session.acknowledgeResult(result)).toBe(true);
     }
     expect(render()).toContain('data-tone="eliminated"');
-    expect(render()).toContain('>Draft New Team</button>');
+    expect(render()).toContain('>Draft New Team</span>');
   });
 
   it("blocks silent replacement of corrupt and newer saves", () => {

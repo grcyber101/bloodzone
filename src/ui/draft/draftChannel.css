@@ -139,17 +139,13 @@
   font-size: 19cqw; left: 8%; top: 30cqw; color: #fff7e2;
   text-shadow: 2px 2px #e31b66, 4px 4px #080411, -2px -1px #080411;
 }
-.draft-mast button, .draft-channel .draft-dock button, .draft-channel .dialogue-skip {
+.draft-channel .draft-dock button, .draft-channel .dialogue-skip {
   color: #fff6dc; font: 400 18px/1 Shout, sans-serif;
   background: var(--ca-hatch), #140c16; border: 2px solid #fff1cf;
   box-shadow: 2px 3px #08020e; transform: skew(-9deg);
   min-height: 44px; padding: 0 12px;
 }
-.draft-mast button {
-  position: absolute; bottom: 0; right: 3%; z-index: 2;
-  font-size: 16px; min-width: 48px; padding-inline: 6px;
-}
-.draft-mast button:active, .draft-dock button:active { translate: 0 3px; }
+.draft-dock button:active { translate: 0 3px; }
 .channel .draft-desk {
   align-self: center; align-content: safe center; width: min(95%,444px);
   padding: 10px; background: transparent;
@@ -197,7 +193,7 @@
   margin: 0;
 }
 
-.draft-channel .complete-enter {
+:is(.draft-channel, .road-channel) .complete-enter {
   --cutout: polygon(0 23%, 6% 0, 95% 0, 100% 22%, 100% 79%, 94% 100%, 5% 100%, 0 77%);
   position: relative;
   isolation: isolate;
@@ -229,7 +225,7 @@
   margin: 0 0 .6cqh; min-height: clamp(26px, 3.7cqh, 36px);
   padding-inline: 4cqw;
 }
-.draft-channel .draft-hand-zone {
+:is(.draft-channel, .road-channel) .draft-hand-zone {
   width: min(100%, 48cqh); justify-self: center;
   background: linear-gradient(transparent,#08030e88);
 }

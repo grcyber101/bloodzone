@@ -13,7 +13,7 @@
   scale: .75;
 }
 .complete-enter > span::after { inset: -12% -14%; }
-.draft-channel .complete-enter:enabled:active { transform: skew(-9deg); }
+:is(.draft-channel, .road-channel) .complete-enter:enabled:active { transform: skew(-9deg); }
 .complete-enter:active::before, .complete-enter:active::after,
 .complete-enter:active > span, .complete-enter:active > .draft-sparkle {
   translate: 0 3px;

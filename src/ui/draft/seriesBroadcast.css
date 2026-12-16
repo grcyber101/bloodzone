@@ -37,6 +37,7 @@
   background: repeating-linear-gradient(0deg, #ffffff05 0 1px, transparent 1px 4px),
     linear-gradient(#35101b, #190b11 34%, #10090e);
 }
+.series-broadcast[data-tone="qualified"] .series-record { display: contents; }
 .series-broadcast-mast {
   padding: 4px 4px 6px;
   border-bottom: 1px solid var(--signal-edge);
