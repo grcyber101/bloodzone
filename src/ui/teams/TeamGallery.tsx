@@ -1,5 +1,6 @@
 import { useScene, usePrediction } from "../SceneReady";
 import { useState } from "react";
+import type { ChannelCue } from "../broadcast/Channel";
 import { Recruitment } from "./Recruitment";
 import { DisbandButton } from "../draft/DraftSeriesOverview";
 import type { DraftNightSession } from "../draft/draftNightSession";
@@ -11,8 +12,8 @@ import { DraftCardFace, draftCardType } from "../draft/DraftCard";
 import { FranchiseFrame, FranchisePlate } from "./FranchiseIdentity";
 import "./franchise.css";
 
-export function TeamGallery({ session, preferredTeamId, registeredId, onMenu, onExhibition, matchTeam }: {
-  session: DraftNightSession; preferredTeamId?: string; registeredId?: string; matchTeam?: string;
+export function TeamGallery({ cue, session, preferredTeamId, registeredId, onMenu, onExhibition, matchTeam }: {
+  cue?: ChannelCue; session: DraftNightSession; preferredTeamId?: string; registeredId?: string; matchTeam?: string;
   onExhibition?: (teamId: string) => void; onMenu: () => void;
 }) {
   const { teams, clubs, campaignSlot, series, notice } = session.getSnapshot();
@@ -26,8 +27,8 @@ export function TeamGallery({ session, preferredTeamId, registeredId, onMenu, on
   const { art, standby } = useScene("franchise", team?.roster, onMenu);
   usePrediction(standby || recruiting ? undefined : "play");
   if (standby) return standby;
-  if (recruiting && club?.offer && team) return <Recruitment key={team.id} session={session} roster={team.roster}
-    offer={club.offer} onMenu={onMenu} onDone={() => setRecruiting(false)} onBack={() => setRecruiting(false)} />;
+  if (recruiting && club && team) return <Recruitment cue={cue} key={team.id} session={session} roster={team.roster}
+    offer={club.offer ?? undefined} onMenu={onMenu} onDone={() => { setRecruiting(false); return true; }} onBack={() => setRecruiting(false)} />;
   return <FranchiseFrame title="My Teams" onMenu={onMenu}>
     {message && <p role="status">{message}</p>}
     {notice && <p role="alert">Check your saved teams before continuing. Return to Menu to reload.</p>}
@@ -45,13 +46,13 @@ export function TeamGallery({ session, preferredTeamId, registeredId, onMenu, on
       <FranchisePlate identity={team} established={team.id === registeredId}
         tagline={team.id === registeredId ? "Franchise established" : "Professional franchise"} />
       {onExhibition && <button type="button" className="franchise-primary" onClick={() => onExhibition(team.id)}>Play Match</button>}
-      <p>Core Packs · {club.unopened["core-pack"] ?? 0} · {club.rewards.progress}/3 wins</p>
+      <p>Core Trade Packs · {club.unopened["core-pack"] ?? 0} · {club.rewards.progress}/3 wins</p>
       {locked ? <p>Finish or abandon this match and resolve any result before trading or disbanding.</p> :
         <>
           <button disabled={!club.offer && !club.unopened["core-pack"]} onClick={() => {
-            if (club.offer || session.openPack(club)) { setMessage(""); setRecruiting(true); }
-            else setMessage("Cannot open pack. Check storage, match status and four eligible cards.");
-          }}>{club.offer ? "Resume recruitment" : "Open Core Pack"}</button>
+            if (club.offer || session.openPack(club)) { cue?.("arm"); setMessage(""); setRecruiting(true); }
+            else setMessage("Cannot open Trade Pack. Check storage, match status and four eligible cards.");
+          }}>{club.offer ? "Resume Trade Offers" : "Open Core Trade Pack"}</button>
           <DisbandButton key={team.id} onDisband={() => {
             if (session.disbandTeam(team)) { setMessage("Team disbanded."); if (teams.length === 1 && !series) onMenu(); }
             else setMessage("Could not disband. Resolve any match or save issue first.");
@@ -67,7 +68,7 @@ export function TeamGallery({ session, preferredTeamId, registeredId, onMenu, on
         </dl>
       </section>
       <section className="franchise-founding" aria-labelledby="roster-title">
-        <h2 id="roster-title">Active Roster</h2>
+        <h2 id="roster-title">Team Roster</h2>
         <ol className="franchise-roster">
           {team.roster.map((id, index) => {
             const slot = coreCardDefinition(id)!;

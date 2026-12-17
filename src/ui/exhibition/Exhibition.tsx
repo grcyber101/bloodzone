@@ -70,13 +70,13 @@ export function Exhibition({ session, match, notice, teams, rosterIssues, getPla
     {(blockedRoster || changedRoster) && <p role="status">Review this team’s active roster in My Teams before starting a new match.</p>}
     <div className="exhibition-options">
       <p className="exhibition-notice">
-        Core Pack progress {rewards.progress}/{EXHIBITION_REWARD.victoriesPerPack} · {remaining} {remaining === 1 ? "victory" : "victories"} to go
+        Core Trade Pack progress {rewards.progress}/{EXHIBITION_REWARD.victoriesPerPack} · {remaining} {remaining === 1 ? "victory" : "victories"} to go
       </p>
       {unreadable ? <button type="button" onClick={() => setConfirming(true)}>Clear unreadable match save</button>
         : match && winner ? <>
           <h2>{exhibitionResult(winner)}</h2>
           {reward ? <p className="exhibition-notice" role="status">
-            +1 reward progress{reward.packsEarned > 0 && <> · {reward.packsEarned} Core Pack{reward.packsEarned === 1 ? "" : "s"} earned</>}
+            +1 reward progress{reward.packsEarned > 0 && <> · {reward.packsEarned} Core Trade Pack{reward.packsEarned === 1 ? "" : "s"} earned</>}
           </p> : !pendingReward && <p className="exhibition-notice">No reward progress earned.</p>}
           {pendingReward && <>
             <p className="exhibition-notice" role="alert">{retryFailed ? "Reward still pending. Check your team save and retry." :
@@ -85,7 +85,7 @@ export function Exhibition({ session, match, notice, teams, rosterIssues, getPla
           </>}
           {!!reward?.packsEarned && onPacks && <button type="button" onClick={() => {
             if (session.close(match.id, true)) onPacks();
-          }}>View team packs</button>}
+          }}>View Trade Packs</button>}
           <button type="button" disabled={pendingReward || !ownsTeam || blockedRoster} onClick={() => play(match.teamId, match.id)}>Play Again</button>
           {onTeams && <button type="button" disabled={pendingReward} onClick={() => {
             if (session.close(match.id, true)) onTeams();

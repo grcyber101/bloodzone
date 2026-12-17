@@ -22,7 +22,7 @@ Use `?dev=progression` to playtest the normal game with development-only progres
 - [Qualifying](../src/ui/draft/DraftNight.tsx) owns its temporary dialogue, gestures, animation and card rendering. The [draft session](../src/ui/draft/draftNightSession.ts) connects the authoritative Team Draft and Draft Series engines to local persistence. Presentation resources are released when the screen closes.
 - [The arena](../src/ui/App.tsx) owns combat interaction, AI, playback and audio. The shell mounts it with the saved fixture and opponent profile for a qualifying match. The development entry mounts the same arena with Match Lab and test controls. The competitive context offers presentation, accessibility and audio settings and saves before playback.
 
-**Qualifying** reserves a slot at draft start. Draft Complete leads into the stadium campaign. On the tenth victory use **Register this team! → mandatory Elite trade → identity → My Teams**. Resume registration from its durable step. The congratulatory studio remains diagnostic until CA.7F.3.
+**Qualifying** reserves a slot at draft start. Draft Complete leads into the stadium campaign. On the tenth victory use **Register this team! → studio → mandatory Elite trade → roster review → identity → My Teams**. Resume registration from its durable step.
 
 After **Next Match** saves the fixture, the shell mounts the arena directly. **Resume Match** uses the same path with the saved checkpoint. The shell returns from completed arena playback to the persisted result receipt. Only the series screen acknowledges that receipt. On the qualified stadium the registration action acknowledges it. The celebration itself never does.
 

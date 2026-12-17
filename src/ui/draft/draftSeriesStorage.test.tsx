@@ -501,7 +501,17 @@ describe("qualification and historical awards", () => {
     expect(restored.acknowledgeResult(arena.matchId)).toBe(true);
     expect(restored.registerTeam(qualified.id, identity)).toBeUndefined();
     const choice = { incoming: offer.cards[0], position: 3 };
+    expect(restored.confirmTrade(qualified.id, offer, choice)).toBe(false);
+    expect(saved.session().getSnapshot().registrationStep).toBe("broadcast");
+    saved.fail(true);
+    expect(restored.advanceRegistration(offer, "broadcast")).toBe(false);
+    saved.fail(false);
+    expect(restored.advanceRegistration(offer, "broadcast")).toBe(true);
+    expect(restored.advanceRegistration(offer, "broadcast")).toBe(false);
+    expect(saved.session().getSnapshot().signing).toEqual(offer);
     expect(restored.confirmTrade(qualified.id, offer, choice)).toBe(true);
+    expect(saved.session().getSnapshot().registrationStep).toBe("review");
+    expect(restored.advanceRegistration(restored.getSnapshot().signing!, "review")).toBe(true);
     expect(restored.confirmTrade(qualified.id, offer, choice)).toBe(false);
     const team = restored.registerTeam(qualified.id, identity)!;
     expect(team.foundingRoster).toEqual(qualified.roster);

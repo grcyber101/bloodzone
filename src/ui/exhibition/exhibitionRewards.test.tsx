@@ -193,8 +193,8 @@ describe("Exhibition reward accounting", () => {
       const page = renderToStaticMarkup(<Exhibition session={dev.exhibition} match={match} rewards={state.clubs[0].rewards}
         rewardEligible teams={save.teams} getPlayableTeam={() => save.teams[0]} onEnter={() => {}}
         onMenu={() => {}} onPacks={() => {}} notice={undefined} />);
-      expect(page).toContain("Core Pack earned");
-      expect(page).toContain("View team packs");
+      expect(page).toContain("Core Trade Pack earned");
+      expect(page).toContain("View Trade Packs");
     }
   });
 

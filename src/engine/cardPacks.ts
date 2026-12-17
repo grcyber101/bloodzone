@@ -8,7 +8,7 @@ type PackDefinition = Readonly<{
 }>;
 
 export const CARD_PACKS = [
-  { id: "core-pack", name: "Core Pack", size: 4, pool: CORE_SET.map(({ id }) => id) },
+  { id: "core-pack", name: "Core Trade Pack", size: 4, pool: CORE_SET.map(({ id }) => id) },
 ] as const satisfies readonly PackDefinition[];
 
 export type PackId = typeof CARD_PACKS[number]["id"];

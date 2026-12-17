@@ -32,7 +32,7 @@ function Performer({ id, mark, featured }: { id: PresenterId; mark?: Mark; featu
 }
 
 export function Performance({ title = "Welcome to Qualifying", script, curtainCall, cue, onComplete, onExit }: {
-  title?: string; script: PerformanceScript; curtainCall: Finale; cue?: ChannelCue; onComplete: () => void; onExit?: () => void;
+  title?: string; script: PerformanceScript; curtainCall: Finale; cue?: ChannelCue; onComplete: () => void | boolean; onExit?: () => void;
 }) {
   const { state, start, skip, advance } = useBroadcastDialogue();
   const [hidden, setHidden] = useState(scenePaused());
@@ -50,7 +50,7 @@ export function Performance({ title = "Welcome to Qualifying", script, curtainCa
   const finish = useCallback(() => {
     if (done.current) return;
     done.current = true;
-    onComplete();
+    if (onComplete() === false) done.current = false;
   }, [onComplete]);
 
   useEffect(() => {

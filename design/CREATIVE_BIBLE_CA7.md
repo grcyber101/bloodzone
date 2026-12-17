@@ -63,6 +63,8 @@ The main menu offers **Draft New Team** (or **Continue Draft**, **Continue Quali
 
 **Foundations First** applies to new Qualifying campaigns and their AI opponents. Offer four distinct Standard Players on each of the first three picks, then four distinct non-Elites in the [approved mixed proportions](../docs/CORE_SET.md#team-draft-engine). Preserve the ten picks and direct selection. No Elite opening round or desk break. Original two-Elite drafts retain their format and proceed to identity.
 
+The owner formally accepted TP.1 Team-centric Progression at `f641c13668523b6db152d716a354fb0bdd22cd3e` on 17 December 2026 after all 12/12 checks passed.
+
 **[TP.1 — Team-centric Progression](../docs/TEAM_PROGRESSION.md)** supersedes shared collections, free editing, global packs and post-registration Elite rewards. Coaches establish, manage and evolve persistent teams. Reserve one of three slots from the first draft action. A team carries its own history, roster, reward progress, packs and offers.
 
 A **roster** is one team's ten cards. Every change is a confirmed, permanent one-for-one exchange. Keep the main menu free of visible status captions and surface recovery inside the relevant destination.
@@ -82,13 +84,15 @@ The owner formally accepted CA.7F.2 at `3b5fa83` after 8/8 manual playtest check
 
 The owner formally accepted CA.7F.1 Qualified! at `41ffb76` after 8/8 manual playtest checks. Preserve the continuous stadium fireworks and established composition.
 
-Reunite Max and Nikki on their original set. Keep both in shot as Max welcomes the returning Coach, Nikki punctures his boast and the pair introduce the trade and professional identity. Warm the existing lights to gold. Hold the finale for **MEET THE ELITES!** even after Skip. This episode stays in [performance diagnostics](../docs/BROADCAST_IDENTITY.md) until CA.7F.3.
+Reunite Max and Nikki on their original set. Keep both in shot as Max welcomes the returning Coach, Nikki punctures his boast and the pair introduce the trade and professional identity. Warm the existing lights to gold. Hold the finale for **MEET THE ELITES!** even after Skip. Retain [independent replay](../docs/BROADCAST_IDENTITY.md) alongside live registration.
 
 ## CA.7F.1 — Qualified!
 
 The owner formally accepted CA.7D.4R at `9467523` after 8/8 manual checks. Use that stadium as the approved visual and interaction reference. Evolve familiar places through practical lighting, performance, motion and contextual controls throughout professional registration. Keep the stadium, masthead, completed record, inspectable fan and touch targets in place. The tenth lamp cues the yellow **Qualified!** title, warm light, fireworks and a 4.4-second electronic fanfare. **Register this team!** remains available throughout. Keep the three-press Disband Team control at top right. Continue varied fireworks while the stadium is visible, including on return, without repeating the fanfare. Reduced motion keeps the sky still. No trophy or separate ceremony location.
 
-**Professional journey.** Qualified! stadium → studio congratulations (live integration deferred to CA.7F.3) → choose one of four Elites → permanently surrender one drafted card → create team identity → register in the original slot and enter My Teams. TP.1 uses a functional signing screen.
+**Professional journey.** Qualified! stadium → studio congratulations → choose one of four Elites → permanently surrender one drafted card → create team identity → register in the original slot and enter My Teams. Review the updated fan before creating the identity.
+
+**CA.7F.3 — Universal Trade Experience.** Stage mandatory Elite and optional Core Trade Pack recruitment in the same backstage location. Inspect four Trade Offers, then put incoming left and outgoing right above the Team Roster. Keep decisions quiet and readable. Confirm Trade sends the outgoing card away and lands the incoming card at that exact position after the save succeeds. Reserve warm ivory light, gold and the signing fanfare for Elite arrivals. Refuse Trade requires confirmation and applies only to optional offers.
 
 ## CA.7D.4R — Qualifying
 
@@ -121,7 +125,7 @@ The owner formally accepted Foundations First and the Elite qualification reward
 - Results (deferred with Live Arena until remaining screens are complete): stay in live arena, animate final scoreboard, hand-inked Victory/Defeat (and existing Draw outcome), crowd, lighting, sound, relevant progression and continue. Brief/skippable. No character montage.
 - Qualification: celebrate in the approved stadium and use the permanent hand and registration action described above.
 - My Teams: team selector, identity banner, qualifying record, Play Match, active roster 2×5 shared cards, team packs and disbandment.
-- Play Match: selected team identity, suspended match recovery, Core Pack progress, Easy/Normal/Hard, Enter Arena, industrial entrance. No character montage.
+- Play Match: selected team identity, suspended match recovery, Core Trade Pack progress, Easy/Normal/Hard, Enter Arena, industrial entrance. No character montage.
 - Team packs belong in My Teams. Present four persistent offers and one optional trade. Rejection spends the pack.
 
 ## Motion and environment
@@ -168,12 +172,12 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7E.4 | Living Arena | Planned |
 | CA.7F.1 | Qualified! stadium celebration | Formally accepted at `41ffb76` after 8/8 owner checks |
 | CA.7F.2 | Congratulatory studio broadcast with Max and Nikki | Formally accepted at `3b5fa83` after 8/8 owner checks |
-| TP.1 | Team-centric Progression foundations | Implemented for owner review |
-| CA.7F.3 | Live broadcast hand-off and Elite signing presentation | Planned |
+| TP.1 | Team-centric Progression foundations | Accepted 12/12 |
+| CA.7F.3 | Universal Trade Experience and live studio hand-off | Implemented for owner review |
 | CA.7F.4 | Professional team identity and registration | Planned |
 | CA.7F.5 | Elimination broadcast | Planned |
 | CA.7G | My Teams, Play Match and team recruitment | Planned |
-| CA.7H | Card Packs and opening | Planned |
+| CA.7H | Physical Trade Pack opening | Planned |
 | CA.7I | Audio and music | Planned |
 | CA.7J | Cohesion, performance and regression checks | Planned |
 

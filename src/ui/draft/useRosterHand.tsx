@@ -1,0 +1,150 @@
+import { useEffect, useRef, useState, type ComponentProps, type CSSProperties, type PointerEvent, type RefObject } from "react";
+import { observeVisibility, scenePaused } from "../sceneVisibility";
+import type { ChannelCue } from "../broadcast/Channel";
+import type { draftedRoster } from "./draftNightSession";
+import { cardPreviewPlacement, cardPreviewSize, handPlacement, sceneWidth, skimCardIndex } from "../pixi/layout";
+import { DraftCardFace, DraftCardReadout, draftCardType } from "./DraftCard";
+
+type HandGesture = { pointerId: number; x: number; y: number; index: number; inspecting: boolean; dragging: boolean; timer: number };
+type Drop = { target: RefObject<HTMLElement | null>; select: (index: number) => void; inspect: (index: number) => void; selected?: number; legal: (index: number) => boolean };
+
+export function overSlot(element: HTMLElement | null, x: number, y: number) {
+  if (!element) return false;
+  const box = element.getBoundingClientRect();
+  return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+}
+
+export function useRosterHand(roster: ReturnType<typeof draftedRoster>, art: ComponentProps<typeof DraftCardFace>["art"],
+  onCue?: ChannelCue, incomingCard?: RefObject<HTMLLIElement | null>, drop?: Drop, landing?: number) {
+  const gesture = useRef<HandGesture>(null);
+  const [drag, setDrag] = useState<{ x: number; y: number; index: number; over: boolean }>();
+  const pickCount = roster.length;
+  const [inspected, setInspected] = useState<number | null>(null);
+  const [held, setHeld] = useState(false);
+  const chosen = inspected === null ? undefined : roster[inspected];
+  const preview = inspected === null ? undefined : cardPreviewPlacement(handPlacement(inspected, pickCount));
+  useEffect(() => {
+    function cancelGesture() {
+      if (!gesture.current) return;
+      window.clearTimeout(gesture.current.timer);
+      gesture.current = null;
+      setDrag(undefined);
+      setHeld(false);
+      setInspected(null);
+    }
+    function onVisibility() { if (scenePaused()) { cancelGesture(); } }
+    window.addEventListener("blur", cancelGesture);
+    window.addEventListener("resize", cancelGesture);
+    const unsubscribe = observeVisibility(onVisibility);
+    return () => {
+      window.clearTimeout(gesture.current?.timer);
+      window.removeEventListener("blur", cancelGesture);
+      window.removeEventListener("resize", cancelGesture);
+      unsubscribe();
+    };
+  }, []);
+
+  function pressHand(event: PointerEvent<HTMLElement>) {
+    if (event.button !== 0 || !event.isPrimary || gesture.current || !(event.target instanceof Element)) return;
+    const button = event.target.closest<HTMLButtonElement>("[data-hand-index]");
+    if (!button) return;
+    const index = Number(button.dataset.handIndex);
+    const next: HandGesture = {
+      pointerId: event.pointerId, x: event.clientX, y: event.clientY, dragging: false, index, inspecting: false,
+      timer: window.setTimeout(() => {
+        if (gesture.current !== next) return;
+        next.inspecting = true;
+        setHeld(true);
+        setInspected(index);
+      }, 180),
+    };
+    gesture.current = next;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function skimHand(event: PointerEvent<HTMLElement>) {
+    const active = gesture.current;
+    if (!active || active.pointerId !== event.pointerId) return;
+    const dx = Math.abs(event.clientX - active.x);
+    const lift = active.y - event.clientY;
+    // Horizontal skimming stays inspection until the pointer lifts above the fan.
+    if (drop && (active.dragging || (lift > 20 && lift > dx) ||
+        (active.inspecting && event.clientY < event.currentTarget.getBoundingClientRect().top - 10))) {
+      window.clearTimeout(active.timer);
+      if (!active.dragging) active.index = inspected ?? active.index;
+      active.dragging = true;
+      setHeld(false);
+      setInspected(null);
+      setDrag({ x: event.clientX, y: event.clientY, index: active.index,
+        over: overSlot(drop.target.current, event.clientX, event.clientY) && drop.legal(active.index) });
+      return;
+    }
+    if (!active.inspecting && dx < 8) return;
+    window.clearTimeout(active.timer);
+    active.inspecting = true;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    setHeld(true);
+    setInspected(skimCardIndex((event.clientX - bounds.left) * sceneWidth / bounds.width, pickCount));
+  }
+
+  function releaseHand(event: PointerEvent<HTMLElement>, cancelled = false) {
+    const active = gesture.current;
+    if (!active || active.pointerId !== event.pointerId) return;
+    window.clearTimeout(active.timer);
+    gesture.current = null;
+    setHeld(false);
+    if (active.dragging) {
+      setDrag(undefined);
+      if (!cancelled && !scenePaused() && drop && overSlot(drop.target.current, event.clientX, event.clientY))
+        drop.select(active.index);
+      return;
+    }
+    if (active.inspecting || cancelled) setInspected(null);
+    else {
+      onCue?.("card");
+      if (drop) return drop.inspect(active.index);
+      setInspected(previous => previous === active.index ? null : active.index);
+    }
+  }
+
+  const hand = <ol className="draft-hand" aria-label="Team roster"
+    onPointerDown={pressHand} onPointerMove={skimHand} onPointerUp={releaseHand}
+    onContextMenu={(event) => event.preventDefault()}
+    onPointerCancel={(event) => releaseHand(event, true)}
+    onLostPointerCapture={(event) => releaseHand(event, true)}>
+    {roster.map(({ card, position }, index) => {
+      const resting = handPlacement(index, pickCount);
+      const incoming = !!incomingCard && position === pickCount;
+      return <li key={position} data-landing={landing === index || undefined} data-proposed={drop?.selected === index || undefined} data-dragging={drag?.index === index || undefined} ref={incoming ? incomingCard : undefined}
+        className={incoming ? "draft-hand-incoming" : index === inspected ? "draft-hand-active" : undefined}
+        style={{ left: `${resting.x / sceneWidth * 100}%`,
+          top: `calc(4px + ${(resting.y - handPlacement(0, 1).y) / sceneWidth * 100}cqw)`,
+          "--pick": index, "--hand-angle": `${resting.rotation}rad` } as CSSProperties}>
+        <button type="button" data-hand-index={index} aria-pressed={index === inspected}
+          aria-label={`Inspect drafted pick ${position}, ${card.name}, ${draftCardType(card)}`}
+          onClick={(event) => {
+            if (event.detail === 0 && drop) drop.inspect(index);
+            else if (event.detail === 0) setInspected((previous) => previous === index ? null : index);
+          }}>
+          <DraftCardFace card={card} art={art} />
+        </button>
+      </li>;
+    })}
+  </ol>;
+
+  const handZone = <div className="draft-hand-zone">
+    {hand}
+    {chosen && preview && <div className={held ? "draft-peek draft-peek-held" : "draft-peek"}
+      style={{ left: `${preview.x / sceneWidth * 100}%`,
+        "--preview-width": `${preview.scale * cardPreviewSize.width / sceneWidth * 100}cqw` } as CSSProperties}>
+      {held ? <DraftCardFace card={chosen.card} art={art} /> :
+        <button type="button" onClick={() => setInspected(null)} aria-label={`Close ${chosen.card.name} preview`}
+          aria-describedby="draft-card-readout">
+          <DraftCardFace card={chosen.card} art={art} />
+        </button>}
+      <DraftCardReadout card={chosen.card} />
+    </div>}
+  </div>;
+
+  return { handZone, gesture, inspected, setInspected, drag };
+}

@@ -32,7 +32,7 @@ Completion atomically records the outcome, clears the arena checkpoint and saves
 
 The qualified stadium retains **Disband Team → Really Disband? → Confirm**. The final press retires the campaign, any unfinished registration and its receipt in one durable write. Release the slot and discard any pending signing. Other teams are unaffected. Declining registration creates no team or new Elite signing. The one-time fanfare is separate from continuous fireworks, which pause offscreen and stop with reduced motion.
 
-CA.7F.3 will integrate the studio and final signing presentation.
+See [Universal Trade Experience](TEAM_PROGRESSION.md) for the live studio hand-off, signing and review checkpoints.
 
 ## Professional teams
 

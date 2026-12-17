@@ -1,4 +1,4 @@
-import { newClub, professionalRoster, recruit, reserved, trade, vacant, type Club, type Opportunity, type Trade } from "../../engine/teamProgress";
+import { newClub, professionalRoster, recruit, reserved, trade, vacant, type Club, type Opportunity, type SigningStage, type Trade } from "../../engine/teamProgress";
 import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import { beginSeriesDraft, createSeriesBattle, disbandSeries, prepareSeriesMatch, recordSeriesResult, selectSeriesCard, type DraftSeries } from "../../engine/draftSeries";
 import { applyExhibitionOutcome, rewardForMatch } from "../../engine/exhibitionRewards";
@@ -126,7 +126,7 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       if (shown !== snapshot.series) return false;
       if (shown.status === "qualified" || shown.status === "drafting") {
         return save({ ...snapshot, series: null, arena: null, resultId: null, registration: null,
-          campaignSlot: undefined, signing: undefined, pendingCelebration: undefined }, true);
+          campaignSlot: undefined, signing: undefined, registrationStep: undefined, pendingCelebration: undefined }, true);
       }
       const next = disbandSeries(shown, now());
       return !!next && save({ ...snapshot, series: next, arena: null, resultId: null, campaignSlot: undefined, pendingReview: undefined }, true);
@@ -155,6 +155,7 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       const signing = next.status !== "qualified" ? undefined : next.draft.rules !== "foundations" ? "legacy" :
         offers(next.id, next.roster, "elite");
       const committed = save({ ...snapshot, series: next, arena: null, resultId: fixture.matchId, signing,
+        registrationStep: typeof signing === "object" ? "broadcast" : undefined,
         campaignSlot: reserved(next) ? snapshot.campaignSlot : undefined,
         pendingCelebration: next.status === "qualified" ? true : undefined }, true);
       if (committed) pending.delete(next.id);
@@ -171,9 +172,13 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       if (!storage || shown !== snapshot.series || shown.status !== "qualified" || snapshot.resultId) return false;
       if (snapshot.signing !== "pending") return !!snapshot.signing;
       const signing = offers(shown.id, shown.roster, "elite");
-      if (!signing || !save({ ...snapshot, signing }, true)) return false;
+      if (!signing || !save({ ...snapshot, signing, registrationStep: "broadcast" }, true)) return false;
       pending.delete(shown.id);
       return true;
+    },
+    advanceRegistration(shown: SigningStage, step: "broadcast" | "review") {
+      return !!storage && snapshot.registrationStep === step && snapshot.signing === shown &&
+        !snapshot.resultId && save({ ...snapshot, registrationStep: undefined }, true);
     },
     saveRegistration(registration: RegistrationDraft) {
       return !!storage && !!snapshot.series && !!professionalRoster(snapshot.series, snapshot.signing) &&
@@ -187,7 +192,7 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       if (!founder || !roster) return;
       const team = immutableProfessionalTeam({ ...founder, roster });
       if (save({ ...snapshot, series: null, resultId: null, registration: null, pendingCelebration: undefined,
-        campaignSlot: undefined, signing: undefined, teams: Object.freeze([...teams, team]),
+        campaignSlot: undefined, signing: undefined, registrationStep: undefined, teams: Object.freeze([...teams, team]),
         clubs: [...snapshot.clubs, newClub(team.id, campaignSlot)] }, true)) return team;
     },
     durableExhibitionReward(matchId: string) {
@@ -226,9 +231,9 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       const { series, teams, clubs } = snapshot;
       if (!storage || snapshot.arenaIssue || !shown || shown.owner !== owner) return false;
       if (shown.source === "elite") {
-        if (series?.status !== "qualified" || series.id !== owner || snapshot.signing !== shown || snapshot.resultId ||
+        if (series?.status !== "qualified" || series.id !== owner || snapshot.signing !== shown || snapshot.registrationStep || snapshot.resultId ||
             !trade(owner, series.roster, shown, choice)) return false;
-        return save({ ...snapshot, signing: Object.freeze({ position: choice.position, incoming: choice.incoming }) }, true);
+        return save({ ...snapshot, registrationStep: "review", signing: Object.freeze({ position: choice.position, incoming: choice.incoming }) }, true);
       }
       const team = teams.find(t => t.id === owner);
       const club = clubs.find(c => c.teamId === owner);

@@ -8,11 +8,12 @@ import "./progressionLab.css";
 const fixtureOptions = Object.entries(progressionFixtures);
 const developmentStorage = () => createDraftSeriesStorage(() => globalThis.localStorage, true);
 
-export function ProgressionLab({ renderGame }: { renderGame: (openFixtures: () => void, blockRewardWrites: boolean) => ReactNode }) {
+export function ProgressionLab({ renderGame }: { renderGame: (openFixtures: () => void, blockRewardWrites: boolean, preview?: ProgressionFixture) => ReactNode }) {
   const [storage] = useState(developmentStorage);
   const [stored, setStored] = useState(storage.read);
   const [choosing, setChoosing] = useState(stored.kind !== "ready" || stored.raw === null);
   const [selected, setSelected] = useState<ProgressionFixture>("fresh");
+  const [preview, setPreview] = useState<ProgressionFixture>();
   const [confirming, setConfirming] = useState<ProgressionFixture>();
   const [blockRewardWrites, setBlockRewardWrites] = useState(false);
   const [error, setError] = useState<string>();
@@ -55,6 +56,7 @@ export function ProgressionLab({ renderGame }: { renderGame: (openFixtures: () =
     }
     setConfirming(undefined);
     setError(undefined);
+    setPreview(fixture);
     setChoosing(false);
   }
 
@@ -82,6 +84,6 @@ export function ProgressionLab({ renderGame }: { renderGame: (openFixtures: () =
           <button type="button" onClick={() => setConfirming("fresh")}>Reset development save</button>
         </div>
       </>}
-    </main> : renderGame(openFixtures, blockRewardWrites)}
+    </main> : renderGame(openFixtures, blockRewardWrites, preview)}
   </>;
 }

@@ -28,6 +28,9 @@ export const progressionFixtures = {
   fresh: { label: "Fresh Coach" },
   legacyDraft: { label: "Legacy draft · one pick", picks: 1, legacy: true },
   legacyQualified: { label: "Legacy qualification · two original Elites", picks: 10, wins: 10, legacy: true },
+  tradeFailure: { label: "Elite trade · first confirmation fails", picks: 10, wins: 10, signing: true },
+  tradeTable: { label: "Trade Table · duplicate roster positions", picks: 10, wins: 10, signing: true },
+  signed: { label: "Signed! · completed roster", picks: 10, wins: 10, signing: true },
   pendingSigning: { label: "Mandatory Elite trade", picks: 10, wins: 10, signing: true },
   partial: { label: "Partial draft · 4 of 10 picks", picks: 4 },
   opening: { label: "Qualifying · 0 wins, 0 losses", picks: CORE_DECK_SIZE },
@@ -38,10 +41,10 @@ export const progressionFixtures = {
   registration: { label: "Qualified! · registration in progress", picks: CORE_DECK_SIZE, wins: DRAFT_SERIES_TARGET.victories, registration: true },
   oneTeam: { label: "One professional team", teams: 1 },
   full: { label: "All three professional slots", teams: 3 },
-  singlePack: { label: "One unopened Core Pack", teams: 1, unopenedPacks: 1 },
-  severalPacks: { label: "Multiple unopened Core Packs", teams: 1, unopenedPacks: 3 },
-  teamsAndPacks: { label: "Professional teams + unopened Core Packs", teams: 2, unopenedPacks: 2 },
-  pendingPackReceipt: { label: "Unresolved Core offers", teams: 1, unopenedPacks: 2, openedPack: true },
+  singlePack: { label: "One unopened Core Trade Pack", teams: 1, unopenedPacks: 1 },
+  severalPacks: { label: "Multiple unopened Core Trade Packs", teams: 1, unopenedPacks: 3 },
+  teamsAndPacks: { label: "Professional teams + unopened Core Trade Packs", teams: 2, unopenedPacks: 2 },
+  pendingPackReceipt: { label: "Resume Core Trade Pack offers", teams: 1, unopenedPacks: 2, openedPack: true },
   rewardZero: { label: "Match rewards · zero progress", teams: 1, exhibitionRewards: "zero" },
   rewardNear: { label: "Match rewards · one victory to go", teams: 1, exhibitionRewards: "near" },
   rewardPending: { label: "Match victory awaiting reward", teams: 1, exhibitionRewards: "pending" },
@@ -103,7 +106,7 @@ export function buildProgressionFixture(id: ProgressionFixture): SeriesSave {
   let signing: SigningStage | undefined;
   if (series?.status === "qualified") {
     const offer = recruit(series.id, series.roster, "elite", fixtureRandom(777));
-    signing = recipe.legacy ? "legacy" : recipe.registration ? { position: 0, incoming: offer!.cards[0] } : offer;
+    signing = recipe.legacy ? "legacy" : (recipe.registration || id === "signed") ? { position: 0, incoming: offer!.cards[0] } : offer;
   }
   let rewards = emptyExhibitionRewards;
   if (recipe.exhibitionRewards && recipe.exhibitionRewards !== "zero") {
@@ -120,7 +123,8 @@ export function buildProgressionFixture(id: ProgressionFixture): SeriesSave {
   }
   return {
     ...emptySeriesSave, series, teams, clubs, ...(signing && { signing }), ...(series && { campaignSlot: teams.length + 1 }),
-    ...(id === "qualified" && { pendingCelebration: true }),
+    ...(id === "qualified" && { pendingCelebration: true, registrationStep: "broadcast" }),
+    ...(id === "signed" && { registrationStep: "review" }),
     resultId: series?.status === "qualified" && !recipe.signing && !recipe.registration ? series.history.at(-1)!.id : null,
     registration: recipe.registration && series
       ? { seriesId: series.id, identity: { name: "Night", primary: "violet", secondary: "ivory", emblemId: "bolt" } } : null,

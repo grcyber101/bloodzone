@@ -1,6 +1,6 @@
-// Both broadcast cues use the same original synth brass and percussion voices.
+// Broadcast cues use the same original synth brass and percussion voices.
 export const qualificationDuration = 4400;
-export function broadcastFanfare(context: AudioContext, cue: "draft-complete" | "qualified") {
+export function broadcastFanfare(context: AudioContext, cue: "draft-complete" | "signed" | "qualified") {
   const rate = 22050;
   const buffer = context.createBuffer(1, Math.round(rate * (cue === "qualified" ? qualificationDuration / 1000 : 3.3)), rate);
   const wave = buffer.getChannelData(0);
@@ -35,7 +35,17 @@ export function broadcastFanfare(context: AudioContext, cue: "draft-complete" | 
     }
   }
 
-  if (cue === "qualified") {
+  if (cue === "signed") {
+    // Rising brass call, then a broad chord as the card lands in the fan.
+    [0, .12, .24].forEach(at => drum(at, .27, true));
+    [7, 14, 19, 23, 26, 30].forEach((note, i) => brass(.31 + .155 * i, note, .22, .17));
+    for (const [at, root, length] of [[1.25, 12, .42], [1.72, 14, .26], [2.04, 19, .94]]) {
+      drum(at, .62);
+      brass(at, root - 12, length, .17);
+      for (const offset of [0, 4, 7, 12]) brass(at, root + offset, length, .097);
+    }
+    brass(2.24, 35, .54, .07);
+  } else if (cue === "qualified") {
     // Snare roll, dominant pickup, then the stadium opens on a D major downbeat.
     [0, .2, .4, .5, .6, .68, .76].forEach((at, i) => drum(at, .09 + i * .028, true));
     [0, 7, 12, 16].forEach((note, i) => brass(i * .2, note, .19, .19));

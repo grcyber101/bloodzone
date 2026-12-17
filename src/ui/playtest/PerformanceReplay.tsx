@@ -19,7 +19,7 @@ export default function PerformanceReplay() {
           cue={cue} onComplete={() => setScreen("list")} /> :
         <>
           <img src={brandLogo} alt="BLOODZONE" />
-          {screen === "handoff" && <p role="status">Development preview complete. Elite signing will begin here in CA.7F.3.</p>}
+          {screen === "handoff" && <p role="status">Development preview complete. Use progression fixtures to test Elite signing.</p>}
           <button autoFocus onClick={() => { cue("switch"); setScreen("welcome"); }}>Replay Welcome to Qualifying</button>
           <button onClick={() => { cue("switch"); setScreen("reunion"); }}>{bigLeagues.title}</button>
           <a href={import.meta.env.BASE_URL}>Main menu</a>

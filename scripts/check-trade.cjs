@@ -1,0 +1,116 @@
+// Optional Chromium integration check. Uses an isolated browser and development fixtures only.
+const { chromium } = require("playwright-core");
+const assert = require("node:assert/strict");
+
+async function check(browser) {
+  const page = await browser.newPage({ viewport: { width: 360, height: 640 }, hasTouch: true,
+    isMobile: true, reducedMotion: "reduce" });
+  page.setDefaultTimeout(12000);
+  const touch = await page.context().newCDPSession(page);
+  const hit = name => page.getByRole("button", { name: new RegExp(name, "i") }).first().tap();
+  const save = () => page.evaluate(() => JSON.parse(localStorage.getItem("bloodzone.dev.progression.draft-series")));
+  const table = page.locator(".trade-target");
+  const confirm = page.locator(".trade-actions .complete-enter");
+  async function fixture(id) {
+    await page.goto("http://127.0.0.1:5173/?dev=progression");
+    if (await save()) await hit("Progression Fixtures");
+    await page.locator("select").first().selectOption(id);
+    await hit("Load fixture");
+    await hit("Replace development");
+  }
+  async function incoming(index) {
+    await page.locator(".trade-showcase button").nth(index).tap();
+    await hit("Select incoming");
+    await table.waitFor();
+  }
+  async function drag(index, result) {
+    const start = await page.evaluate(index => {
+      const box = document.querySelector(".draft-hand").getBoundingClientRect();
+      for (let y = box.y + 35; y < box.bottom; y += 6)
+        for (let x = box.x + 5; x < box.right; x += 3)
+          if (document.elementFromPoint(x,y)?.closest("[data-hand-index]")?.dataset.handIndex === String(index))
+            return { x: x + 3, y };
+    }, index);
+    assert(start);
+    const box = await table.boundingBox();
+    const send = (type, point) => touch.send("Input.dispatchTouchEvent", { type, touchPoints: point ? [point] : [] });
+    await send("touchStart", start);
+    await send("touchMove", { x: start.x, y: start.y - 65 });
+    await page.locator(".trade-drag").waitFor();
+    await send("touchMove", { x: result === "outside" ? 4 : box.x + 35, y: box.y + 50 });
+    if (result !== "outside") await page.locator('[data-over="true"]').waitFor();
+    await send(result === "cancel" ? "touchCancel" : "touchEnd");
+    await page.locator(".trade-drag").waitFor({state:"hidden"});
+  }
+  await fixture("qualified");
+  await hit("Continue Registration");
+  await hit("Register this team");
+  await hit("Skip dialogue");
+  const first = await save();
+  await page.reload();
+  await hit("Continue Registration");
+  await hit("Skip dialogue");
+  await hit("Meet the Elites");
+  await incoming(0);
+  await hit("Offers");
+  await incoming(1);
+  assert.deepEqual((await save()).signing, first.signing);
+  await page.locator('[data-hand-index="3"]').focus();
+  await page.keyboard.press("Enter");
+  await hit("Select outgoing");
+  assert(await confirm.isEnabled());
+  await table.tap();
+  for (const result of ["outside", "cancel"]) {
+    await drag(3, result);
+    assert(await confirm.isDisabled());
+  }
+  await drag(8, "inside");
+  assert.equal(first.series.roster[3], first.series.roster[8]);
+  assert.deepEqual((await save()).series.roster, first.series.roster);
+  await confirm.tap();
+  await page.locator('[data-phase="review"]').waitFor();
+  assert.deepEqual((await save()).signing, {position:8, incoming:first.signing.cards[1]});
+  await page.reload();
+  await hit("Continue Registration");
+  await hit("Create Team Identity");
+  await page.locator("input[name=teamName]").waitFor();
+
+  await fixture("tradeFailure");
+  await hit("Continue Registration");
+  await incoming(0);
+  await drag(3, "inside");
+  const original = await save();
+  await confirm.tap();
+  await page.locator(".trade-actions [role=alert]").waitFor();
+  assert.deepEqual(await save(), original);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await confirm.tap();
+  await page.locator('[data-phase="impact"]').waitFor();
+  await page.reload();
+  await hit("Continue Registration");
+  await page.locator('[data-phase="review"]').waitFor();
+
+  await fixture("severalPacks");
+  await hit("My Teams");
+  await hit("Open Core Trade Pack");
+  await incoming(0);
+  await drag(3, "inside");
+  const pack = (await save()).clubs[0].offer;
+  await confirm.tap();
+  await hit("Return to Team");
+  assert.equal((await save()).teams[0].roster[3], pack.cards[0]);
+  await hit("Open Core Trade Pack");
+  await hit("Refuse Trade");
+  await page.waitForTimeout(420);
+  await hit("Confirm refusal");
+  await page.locator(".franchise-plate").waitFor();
+  const final = await save();
+  assert.equal(final.clubs[0].offer, null);
+  assert.equal(final.clubs[0].unopened["core-pack"], 1);
+  assert.equal(await page.evaluate(() => localStorage.getItem("bloodzone.draft-series")), null);
+  console.log("Trade browser checks passed");
+}
+
+chromium.launch({executablePath: process.env.CHROME_PATH}).then(async browser => {
+  try { await check(browser); } finally { await browser.close(); }
+}).catch(error => { console.error(error); process.exitCode = 1; });

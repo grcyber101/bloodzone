@@ -24,6 +24,7 @@ export type SeriesSave = {
   clubs: readonly Club[];
   campaignSlot?: number;
   signing?: SigningStage;
+  registrationStep?: "broadcast" | "review";
   // Read-only pre-TP.1 resources. Never used to authorise a trade.
   archive?: string;
   signings: readonly Signing[];
@@ -58,6 +59,10 @@ function validProgress(save: SeriesSave) {
   if (reserved(series)) {
     if (!slots.some(n => n === campaignSlot) || clubs.some(c => c.slot === campaignSlot)) return false;
   } else if (campaignSlot !== undefined) return false;
+  if (save.registrationStep !== undefined) {
+    if (!signing || typeof signing !== "object") return false;
+    if (save.registrationStep !== ("cards" in signing ? "broadcast" : "review")) return false;
+  }
   if (series?.status !== "qualified") return signing === undefined;
   if (series.draft.rules !== "foundations") return signing === "legacy";
   return signing === "pending" || !!signing && typeof signing === "object" &&
@@ -136,6 +141,7 @@ export function createDraftSeriesStorage(access: () => StorageAccess, playtest =
               save.clubs = record.clubs;
               save.campaignSlot = record.campaignSlot;
               save.signing = record.signing;
+              save.registrationStep = record.registrationStep;
               save.archive = record.archive;
               if (!validProgress(save) || (save.archive !== undefined && typeof save.archive !== "string"))
                 return { kind: "corrupt", raw };
@@ -169,6 +175,9 @@ export function createDraftSeriesStorage(access: () => StorageAccess, playtest =
               } else return { kind: "ready", raw, save, arenaIssue: true };
             } else if ("resultId" in value && typeof value.resultId === "string" && series.history.at(-1)?.id === value.resultId) {
               save.resultId = value.resultId;
+              // A TP.1 receipt still awaiting acknowledgement has never entered signing.
+              if (typeof save.signing === "object" && "cards" in save.signing && !save.registration)
+                save.registrationStep = "broadcast";
               if (series.status === "qualified" && !save.registration &&
                   "pendingCelebration" in value && value.pendingCelebration === true) save.pendingCelebration = true;
             }
