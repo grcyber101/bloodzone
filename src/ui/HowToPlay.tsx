@@ -36,10 +36,10 @@ export function HowToPlay({ pixi = true }: { pixi?: boolean }) {
     </section>
     <section>
       <h3>Qualifying and My Teams</h3>
-      <p>Choose Draft New Team to start Qualifying. Build a temporary roster of {CORE_DECK_SIZE} cards, one pick from four at a time. New drafts start with three Standard Players, then mix Standard Players, Arena and Special Cards. Review your roster at Draft Complete, then choose Begin Qualifying to see your Qualifying record. Use Continue Draft during recruitment and roster review, then Continue Qualifying for matches and registration. Win {DRAFT_SERIES_TARGET.victories} matches before {DRAFT_SERIES_TARGET.defeats} defeats to qualify and permanently earn those cards. Draws count toward neither threshold.</p>
-      <p>New drafts keep Elites out of Qualifying. After registration, sign one of four Elites for My Collection. Return to My Teams to claim later. Use Edit Team to put the signing on your roster. Older drafts keep their original Elite picks and rewards.</p>
-      <p>Register your team, then select it in My Teams. Choose Play Match to set the difficulty or resume a saved match. Every {EXHIBITION_REWARD.victoriesPerPack} wins with registered teams earn a Core Pack. Open it in Card Packs.</p>
-      <p>Browse all your cards in My Collection. To change one roster, choose My Teams, select a team and choose Edit Team. Adding a card to a team does not spend it.</p>
+      <p>Choose Draft New Team to start Qualifying. Build a temporary roster of {CORE_DECK_SIZE} cards, one pick from four at a time. New drafts start with three Standard Players, then mix Standard Players, Arena and Special Cards. Review your roster at Draft Complete, then choose Begin Qualifying to see your Qualifying record. Use Continue Draft during recruitment and roster review, then Continue Qualifying for matches and Continue Registration after qualification. Win {DRAFT_SERIES_TARGET.victories} matches before {DRAFT_SERIES_TARGET.defeats} defeats to qualify. Draws count toward neither threshold.</p>
+      <p>You have three team slots and can develop one new team at a time. Register This Team opens a mandatory permanent trade. Sign one of four Elites for one roster card, then create your identity. Original two-Elite campaigns go straight to identity.</p>
+      <p>Choose My Teams, then Play Match to start or resume a saved match. Every {EXHIBITION_REWARD.victoriesPerPack} victories by the same team earn a Core Pack. Opening spends the pack. Trade one card for one of four offers or reject all four without a refund. Offers wait for you between matches.</p>
+      <p>Keep ten cards including at least one Player and at most one copy of each Elite. Surrendered cards are lost. Disbanding frees a slot and permanently removes that team, its packs and offers.</p>
     </section>
   </div>;
 }

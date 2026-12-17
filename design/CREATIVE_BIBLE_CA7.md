@@ -57,15 +57,15 @@ One shared card system across hand, inspection, gallery, editor and arena. Full 
 
 For future screens, place **Menu or Back at the top left**, **contextual secondary controls at the top right** and **primary activity-specific actions at the bottom**. Use the studio Menu button as the shared reference for size, placement and touch target. Direct interactions such as tapping a recruitment card stay on the card itself.
 
-The four primary destinations, in order, are **Draft New Team** (or **Continue Draft** / **Continue Qualifying**), **My Teams**, **My Collection** and **Card Packs**. Keep How to Play and Settings accessible. My Teams unlocks on registration. Preserve access to pending results and save recovery.
+The main menu offers **Draft New Team** (or **Continue Draft**, **Continue Qualifying**, **Continue Registration**) and **My Teams**. Keep How to Play and Settings accessible. Preserve pending results and save recovery. Three professional teams disable new drafts.
 
-**Qualifying** covers both the ten-card draft and the matches that follow. Keep the Qualifying name accessible throughout. In recruitment show only the pick counter and progress bar beside Menu. Restore the visible Qualifying heading at the stadium. Ten wins before three defeats earn **Qualified!** and permanent ownership of the ten cards. Draws are neutral. Continue Draft resumes recruitment and Draft Complete. After Begin Qualifying, use Continue Qualifying through registration.
+**Qualifying** covers both the ten-card draft and the matches that follow. Keep the Qualifying name accessible throughout. In recruitment show only the pick counter and progress bar beside Menu. Restore the visible Qualifying heading at the stadium. Ten wins before three defeats earn **Qualified!** and a mandatory Elite trade. Draws are neutral. Continue Draft resumes recruitment and Draft Complete. After Begin Qualifying, use Continue Qualifying for matches and Continue Registration after the tenth win.
 
-**Foundations First** applies to new Qualifying campaigns and their AI opponents. Offer four distinct Standard Players on each of the first three picks, then four distinct non-Elites in the [approved mixed proportions](../docs/CORE_SET.md#team-draft-engine). Preserve the ten picks and direct selection. No Elite opening round or desk break. Legacy campaigns retain their original format and rewards.
+**Foundations First** applies to new Qualifying campaigns and their AI opponents. Offer four distinct Standard Players on each of the first three picks, then four distinct non-Elites in the [approved mixed proportions](../docs/CORE_SET.md#team-draft-engine). Preserve the ten picks and direct selection. No Elite opening round or desk break. Original two-Elite drafts retain their format and proceed to identity.
 
-**Current implementation through CA.7F.2.** Each new qualification earns one Elite signing alongside the ten cards. After registration show **YOUR FIRST PROFESSIONAL SIGNING** with four inspectable Elite Players. The Coach confirms one for My Collection or returns later through My Teams. Only Edit Team changes the roster. Use shared cards and the existing inspection view.
+**[TP.1 — Team-centric Progression](../docs/TEAM_PROGRESSION.md)** supersedes shared collections, free editing, global packs and post-registration Elite rewards. Coaches establish, manage and evolve persistent teams. Reserve one of three slots from the first draft action. A team carries its own history, roster, reward progress, packs and offers.
 
-A **roster** is one team's ten cards. The **collection** is the Coach's shared supply. In My Teams, select a team and choose **Play Match** or **Edit Team**. Draft Night, Draft Series and Exhibition remain internal names only. Keep the main menu free of visible status captions. Preserve accessible descriptions and surface recovery actions inside the relevant destination.
+A **roster** is one team's ten cards. Every change is a confirmed, permanent one-for-one exchange. Keep the main menu free of visible status captions and surface recovery inside the relevant destination.
 
 The Qualifying journey is **Welcome to Qualifying → Recruitment → Draft Complete → Qualifying**.
 
@@ -78,15 +78,17 @@ The Qualifying journey is **Welcome to Qualifying → Recruitment → Draft Comp
 
 ## CA.7F.2 — Welcome to the Big Leagues
 
+The owner formally accepted CA.7F.2 at `3b5fa83` after 8/8 manual playtest checks.
+
 The owner formally accepted CA.7F.1 Qualified! at `41ffb76` after 8/8 manual playtest checks. Preserve the continuous stadium fireworks and established composition.
 
-Reunite Max and Nikki on their original set. Keep both in shot as Max welcomes the returning Coach, Nikki punctures his boast and the pair introduce the trade and professional identity. Warm the existing lights to gold. Hold the finale for **MEET THE ELITES!** even after Skip. This episode stays in [performance diagnostics](../docs/BROADCAST_IDENTITY.md) until the permanent exchange is available.
+Reunite Max and Nikki on their original set. Keep both in shot as Max welcomes the returning Coach, Nikki punctures his boast and the pair introduce the trade and professional identity. Warm the existing lights to gold. Hold the finale for **MEET THE ELITES!** even after Skip. This episode stays in [performance diagnostics](../docs/BROADCAST_IDENTITY.md) until CA.7F.3.
 
 ## CA.7F.1 — Qualified!
 
 The owner formally accepted CA.7D.4R at `9467523` after 8/8 manual checks. Use that stadium as the approved visual and interaction reference. Evolve familiar places through practical lighting, performance, motion and contextual controls throughout professional registration. Keep the stadium, masthead, completed record, inspectable fan and touch targets in place. The tenth lamp cues the yellow **Qualified!** title, warm light, fireworks and a 4.4-second electronic fanfare. **Register this team!** remains available throughout. Keep the three-press Disband Team control at top right. Continue varied fireworks while the stadium is visible, including on return, without repeating the fanfare. Reduced motion keeps the sky still. No trophy or separate ceremony location.
 
-**Approved future flow, pending integration.** Qualified! stadium → Max and Nikki’s studio congratulations → choose one of four Elites → permanently surrender one drafted card for the Elite → create team identity → register and enter My Teams. This supersedes the extra Elite reward design for future implementation. Award exactly the resulting ten cards, including the Elite. The outgoing copy is surrendered and no previously owned copies are affected. CA.7F.2 retains the current award and registration order.
+**Professional journey.** Qualified! stadium → studio congratulations (live integration deferred to CA.7F.3) → choose one of four Elites → permanently surrender one drafted card → create team identity → register in the original slot and enter My Teams. TP.1 uses a functional signing screen.
 
 ## CA.7D.4R — Qualifying
 
@@ -118,11 +120,9 @@ The owner formally accepted Foundations First and the Elite qualification reward
 - [Match Header](LIVE_ARENA.md) follows the [owner-supplied scoreboard](references/ca7/match-header.png). Frame two central scores with large opposing emblems, two-line team names and cream Coach strips. Celebrate rival identities with bone lettering, team-tinted inks, a cosmic print, central logo, live scores and illustrated VS burst. Reserve the header for match information. The arena places Menu beside the Coach's Actions as a navigation exception. Reuse this component for future live registration previews, including unsaved name, colours and emblem.
 - Results (deferred with Live Arena until remaining screens are complete): stay in live arena, animate final scoreboard, hand-inked Victory/Defeat (and existing Draw outcome), crowd, lighting, sound, relevant progression and continue. Brief/skippable. No character montage.
 - Qualification: celebrate in the approved stadium and use the permanent hand and registration action described above.
-- My Teams: team selector, identity banner, qualifying record, Play Match, active roster 2×5 shared cards, Edit Team and existing navigation.
+- My Teams: team selector, identity banner, qualifying record, Play Match, active roster 2×5 shared cards, team packs and disbandment.
 - Play Match: selected team identity, suspended match recovery, Core Pack progress, Easy/Normal/Hard, Enter Arena, industrial entrance. No character montage.
-- My Collection: two-column scrollable card gallery, compact ownership badges, actual counts and filters, My Teams shortcut. No redundant panels or invented pagination.
-- Team Editor: identity banner, 2×5 roster, scrollable owned gallery, filters, available/used quantities, validation, persistent Cancel/Save. Preserve ownership and legality rules.
-- Card Packs: independent crimped foil pack, actual unopened count and five cards per pack, Open Pack/My Collection, dev-only Test Pack. Tactile tear, individual reveals, stronger Elite flourish, reveal all, inspectable cards. Preserve durable reward/opening logic.
+- Team packs belong in My Teams. Present four persistent offers and one optional trade. Rejection spends the pack.
 
 ## Motion and environment
 
@@ -131,14 +131,14 @@ The owner formally accepted Foundations First and the Elite qualification reward
 Stage each major location in physical depth. Establish distance through perspective, scale, overlap and shadow. Give independently moving layers a reason to move and a light source that belongs in the painting. A passing medical drone disappears behind a nearer figure while its beam travels across the wet floor. Anchor glints to eyes, instruments and practical lamps. Keep the frozen composition convincing under reduced motion, pause hidden scenes and include every illustrated layer in scene readiness.
 Design each environment around the actual playable layout. Check the space occupied by cards, controls and full hands on short and tall phones before placing faces, landmarks or sightlines. Keep detail in the exposed spaces and separate important figures from the scenery when they need to move with the layout. Verify the composition in play with empty and full rosters.
 
-Independent layers: distant environment, architecture, moving objects, foreground atmosphere, interactive interface. Passing spacecraft, machinery, reactive crowds, advertisements, alien humour and occasional irregular events. No full-screen AI mockups as runtime graphics; no particles over static artwork as the sole animation strategy. Main menu character and environment move independently. Draft backstage machinery; series arriving crowds; arena reactive spectators; match entrance mechanical doors; collection/editor restrained. Quiet moments give spectacle impact.
+Independent layers: distant environment, architecture, moving objects, foreground atmosphere, interactive interface. Passing spacecraft, machinery, reactive crowds, advertisements, alien humour and occasional irregular events. No full-screen AI mockups as runtime graphics; no particles over static artwork as the sole animation strategy. Main menu character and environment move independently. Draft backstage machinery; series arriving crowds; arena reactive spectators; match entrance mechanical doors; team management restrained. Quiet moments give spectacle impact.
 
 Comic action: anticipation, attack, impact, resolution; recoil, projectile, ink burst, readable damage and state changes. Tactile cards, mechanical buttons, panel wipes, ink strokes and halftone transitions. Starting timing targets (ms): press 80–120, inspect 120–180, movement/tile 80–100, attack 350–550, ability 400–800, KO 500–700, transition 250–400; result 1–2s, qualification 3–5s skippable. Tune on mobile; no gameplay delay or state changes caused by effects. Preserve fast playback and reduced motion.
 
 ## Audio and music
 Mechanical, electronic, organic, occult and comedic sonic families. Consistent card shuffle/lift/deploy/foil tear/Elite reveal; eventual character-specific sounds. Reactive crowd and occasional announcements, not intrusive loops. Independent volume controls and fully playable muted. Retain audio architecture, replace placeholders deliberately.
 
-Electronic first: electro, EBM, industrial techno, acid, electro-funk, dark ambient and experimental electronica. Hardware-inspired analogue/FM synthesis, drum machines, distortion, modulation and unusual sampling. Rock/metal not a primary influence. Original signature motif across arrangements. Main menu signature; draft sleazy electro-funk; series anticipation; arena industrial rhythm; victory/defeat stings; qualification fanfare; collection relaxed groove; packs suspense. Optional adaptive stems, not a mandatory complex engine. Use original or appropriately licensed audio.
+Electronic first: electro, EBM, industrial techno, acid, electro-funk, dark ambient and experimental electronica. Hardware-inspired analogue/FM synthesis, drum machines, distortion, modulation and unusual sampling. Rock/metal not a primary influence. Original signature motif across arrangements. Main menu signature; draft sleazy electro-funk; series anticipation; arena industrial rhythm; victory/defeat stings; qualification fanfare; team management relaxed groove; packs suspense. Optional adaptive stems, not a mandatory complex engine. Use original or appropriately licensed audio.
 
 ## Production and acceptance
 Follow the [scene readiness contract](../docs/ASSET_STREAMING.md). Essential layers, lettering and card faces must be ready together before the entrance begins. Keep optional effects and sound independent. Hold the existing composition where practical or use the broadcast standby treatment. Never use partially loaded character plates as an entrance.
@@ -167,11 +167,12 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7E.3 | Combat Spectacle | Planned |
 | CA.7E.4 | Living Arena | Planned |
 | CA.7F.1 | Qualified! stadium celebration | Formally accepted at `41ffb76` after 8/8 owner checks |
-| CA.7F.2 | Congratulatory studio broadcast with Max and Nikki | Development preview for owner review |
-| CA.7F.3 | Elite signing and permanent roster trade | Planned |
+| CA.7F.2 | Congratulatory studio broadcast with Max and Nikki | Formally accepted at `3b5fa83` after 8/8 owner checks |
+| TP.1 | Team-centric Progression foundations | Implemented for owner review |
+| CA.7F.3 | Live broadcast hand-off and Elite signing presentation | Planned |
 | CA.7F.4 | Professional team identity and registration | Planned |
 | CA.7F.5 | Elimination broadcast | Planned |
-| CA.7G | My Teams, Play Match, My Collection and Team Editor | Planned |
+| CA.7G | My Teams, Play Match and team recruitment | Planned |
 | CA.7H | Card Packs and opening | Planned |
 | CA.7I | Audio and music | Planned |
 | CA.7J | Cohesion, performance and regression checks | Planned |

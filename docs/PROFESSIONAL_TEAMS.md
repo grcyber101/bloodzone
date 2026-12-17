@@ -1,5 +1,7 @@
 # Professional Team Management
 
+> Historical reference. [Team-centric Progression](TEAM_PROGRESSION.md) supersedes the global inventory, ownership, editing and reward rules below. Use My Teams for permanent trades and team-specific progress.
+
 A registered team keeps its identity, professional status and founding Draft Series record. The ten cards it qualified with are stored as `foundingRoster`. The editable `roster` is the team's active deck. Replacing the active cards is free and does not affect qualification.
 
 Open **My Teams → Edit Team**. Remove cards to make room and add owned cards from the filtered list. The editor shows available and used quantities and opens the shared card inspector. A saved roster needs ten cards, at least one Player, sufficient owned copies and at most one copy of each Elite. Multiple teams can use the same owned copies. Cancel or Menu prompts before discarding an edited roster. Unsaved edits stay in the open editor.

@@ -18,12 +18,14 @@ import { draftNightScript } from "./draftNightScript";
 
 type HandGesture = { pointerId: number; x: number; index: number; inspecting: boolean; timer: number };
 
-export function DraftNight({ onCue, session, onExit, onNextMatch, onRegister }: {
+export function DraftNight({ welcome = false, onCue, session, onExit, onNextMatch, onRegister }: {
+  welcome?: boolean;
   onCue?: ChannelCue;
   session: DraftNightSession; onExit: () => void; onNextMatch?: () => void; onRegister?: () => void;
 }) {
   const { series, notice, arenaIssue, resultId, pendingReview } = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
-  const draft = series?.status === "disbanded" && series.reason === "voluntary" ? null : series?.draft ?? null;
+  const [intro, setIntro] = useState(welcome);
+  const draft = intro || series?.status === "disbanded" && series.reason === "voluntary" ? null : series?.draft ?? null;
   const [confirmReset, setConfirmReset] = useState(false);
   const [inspected, setInspected] = useState<number | null>(null);
   const [held, setHeld] = useState(false);
@@ -59,6 +61,7 @@ export function DraftNight({ onCue, session, onExit, onNextMatch, onRegister }: 
   usePrediction(waiting || blocked ? undefined : performing ? "recruitment" :
     road && series?.status === "active" ? "arena" : pendingReview || (offer && pickCount >= 8) ? "road" : offer ? "offers" : undefined);
   const finishDesk = useCallback(() => {
+    setIntro(false);
     session.start();
   }, [session]);
   const finishPick = useCallback(() => {

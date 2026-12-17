@@ -2,6 +2,10 @@
 
 This library records approved game design. Phase 1 establishes engine foundations for these rules. See [Mechanics implementation](MECHANICS_IMPLEMENTATION.md) for the current implementation and open technical decisions.
 
+## Team-centric Progression (TP.1)
+
+Reserve one of three slots at draft start. Ten wins before three losses qualify a team. Draws are neutral. New qualifiers must exchange one roster card for one of four eligible Elites before registration. Each team's third professional win earns it a Core Pack. Opening spends one pack for four distinct offers. Confirm one permanent exchange or reject all without refund. Preserve ten cards, at least one Player and at most one of each named Elite. Other copies are unrestricted. Match rosters remain locked. See [save and trade rules](TEAM_PROGRESSION.md).
+
 ## Universal design principles
 
 - Combat and ability resolution are deterministic.

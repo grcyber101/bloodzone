@@ -1,5 +1,7 @@
 # Play Match
 
+> Historical reference. [Team-centric Progression](TEAM_PROGRESSION.md) supersedes the global inventory, ownership, editing and reward rules below. Use My Teams for permanent trades and team-specific progress.
+
 Open **My Teams**, select a registered team, choose **Play Match** and select Easy, Normal or Hard. Exhibition remains the internal name for this match slot. The match snapshots the team’s current active ten-card roster. A suspended match keeps its original snapshot after the team is edited. The AI drafts an opponent through the existing Team Draft engine.
 
 Easy samples drafting and tactical intelligence independently from 10–40, Normal from 30–70 and Hard from 60–100. Playing style still uses the shared random selection. Standard arena rules and resources apply.

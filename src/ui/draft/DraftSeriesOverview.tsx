@@ -35,7 +35,7 @@ function SeriesDesk({ script, onClose, portraits }: { portraits: boolean; script
   </section>;
 }
 
-function DisbandButton({ onDisband }: { onDisband: () => void }) {
+export function DisbandButton({ onDisband }: { onDisband: () => void }) {
   const [step, setStep] = useState(0);
   const button = useRef<HTMLButtonElement>(null);
   const previous = useRef(-Infinity);
@@ -143,7 +143,7 @@ export function DraftSeriesOverview({ series, onDisband, onNextMatch, arenaIssue
                 aria-describedby={arenaIssue ? "draft-series-match-status" : undefined}>
                 <span>{series.currentMatch ? "Resume Match" : "Next Match"}</span>
               </button>}
-        {arenaIssue && <p id="draft-series-match-status" role="status">The saved match cannot be restored. Disbanding ends Qualifying and keeps your teams and collection.</p>}
+        {arenaIssue && <p id="draft-series-match-status" role="status">The saved match cannot be restored. Disbanding ends Qualifying and keeps your professional teams.</p>}
         {commentary && <button className="series-secondary" type="button" onClick={() => setDesk(true)}>From the desk</button>}
       </div>
       {roster}

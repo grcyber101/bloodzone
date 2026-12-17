@@ -1,165 +1,127 @@
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { acquireCards } from "../../engine/cardCollection";
-import { cardDefinition } from "../../engine/cardDefinitions";
-import { commitSetup, playCard } from "../../engine/cards";
-import { isExhibitionMatch, isExhibitionTeam } from "../../engine/exhibition";
-import { restoreProfessionalTeam } from "../../engine/professionalTeam";
 import { createDraftNightSession } from "../draft/draftNightSession";
-import { createDraftSeriesStorage } from "../draft/draftSeriesStorage";
-import { createExhibitionSession } from "../exhibition/exhibitionSession";
+import { createDraftSeriesStorage, emptySeriesSave } from "../draft/draftSeriesStorage";
 import { buildProgressionFixture } from "../playtest/progressionFixtures";
-import { TeamEditor } from "./TeamEditor";
-
-const key = "bloodzone.draft-series";
-const exhibitionKey = "bloodzone.exhibition";
-const rng = () => .35;
-const fixture = buildProgressionFixture("teamEditing");
-const replacements = Array<"core-001">(10).fill("core-001");
+import { eliteOffer } from "../../engine/teamDraft";
 
 function harness() {
-  const raw = new Map<string, string>();
-  let blocked = false;
-  let match = 0;
-  const access = () => ({
-    getItem: (key: string) => raw.get(key) ?? null,
-    setItem: (key: string, value: string) => {
-      if (blocked) throw new Error("storage unavailable");
-      raw.set(key, value);
-    },
-    removeItem: (key: string) => { raw.delete(key); },
-  });
-  const storage = createDraftSeriesStorage(access);
-  const initial = buildProgressionFixture("teamsAndSeries");
-  const packs = buildProgressionFixture("pendingPackReceipt");
-  const collection = acquireCards(fixture.collection, [...replacements, ...packs.packs.receipt!.cards]);
-  expect(storage.write({ ...initial, collection, packs: packs.packs }, null).kind).toBe("saved");
-  const session = () => createDraftNightSession(rng, storage);
-  const exhibition = () => {
-    const rewardCoach = session();
-    return createExhibitionSession(access, false, { profile: rng, offers: rng, selections: rng }, () => `match-${++match}`,
-      { record: rewardCoach.recordExhibitionReward, recorded: (id) => !!rewardCoach.durableExhibitionReward(id) });
-  }
-
-  return { raw, session, exhibition, block: (value: boolean) => { blocked = value; } };
+  const data = new Map<string,string>();
+  const storage = createDraftSeriesStorage(() => ({
+    getItem: key => data.get(key) ?? null,
+    setItem: (key, value) => { data.set(key,value); },
+    removeItem: key => { data.delete(key); },
+  }));
+  const open = () => createDraftNightSession(() => 0, storage);
+  const seed = (value:unknown) => data.set("bloodzone.draft-series", JSON.stringify(value));
+  return {storage,open,seed};
 }
 
-describe("professional roster management", () => {
-  it("migrates versions without an active/founding split and keeps their identities", () => {
-    const { raw, session } = harness();
-    const save = JSON.parse(raw.get(key)!);
-    save.version = 5;
-    for (const team of save.teams) delete team.foundingRoster;
-    raw.set(key, JSON.stringify(save));
-    const loaded = session().getSnapshot();
-    expect(loaded.teams).toEqual(fixture.teams);
-    expect(loaded.teams[0].roster).toEqual(loaded.teams[0].foundingRoster);
-    expect(loaded.packs).toEqual(save.packs);
-    expect(loaded.collection).toEqual(save.collection);
+describe("professional team slots", () => {
+  it("reserves just one slot, releases a partial draft and prevents fourth occupancy", () => {
+    const {open,storage} = harness();
+    const a=open();
+    expect(a.getSnapshot().clubs).toHaveLength(0);
+    a.start();
+    const first = a.getSnapshot();
+    expect(first.campaignSlot).toBe(1);
+    a.start();
+    expect(a.getSnapshot()).toBe(first);
+    expect(open().getSnapshot().campaignSlot).toBe(1);
+    expect(a.disband(first.series!)).toBe(true);
+    const full=buildProgressionFixture("full");
+    expect(storage.write({...full,series:first.series,campaignSlot:1},null).kind).toBe("invalid");
+    expect(storage.write(full,null).kind).toBe("saved");
+    const b=open();
+    b.start();
+    expect(b.getSnapshot().series).toBeNull();
+    expect(b.disbandTeam(b.getSnapshot().teams[1])).toBe(true);
+    b.start();
+    expect(open().getSnapshot().campaignSlot).toBe(2);
+    expect(open().getSnapshot().clubs.map(c=>c.slot)).toEqual([1,3]);
   });
 
-  it("preserves founding history after every active card changes, with shared quantities across teams", () => {
-    const { session } = harness();
-    const coach = session();
-    const original = coach.getSnapshot();
-    for (const team of original.teams) expect(coach.updateTeamRoster(team, replacements)).toBe(true);
-    const restored = session().getSnapshot();
-    expect(restored.teams.map(({ roster }) => roster)).toEqual([replacements, replacements]);
-    expect(restored.teams.map(({ foundingRoster }) => foundingRoster)).toEqual(original.teams.map(({ foundingRoster }) => foundingRoster));
-    expect(restored.teams.map(({ roster: _roster, ...data }) => data)).toEqual(original.teams.map(({ roster: _roster, ...data }) => data));
-    expect(restored.collection).toEqual(original.collection);
-    expect(restored.series).toEqual(original.series);
-    expect(restored.packs).toEqual(original.packs);
+  it("promotes the reserved entity only after trading and permits the same Elite on two teams", () => {
+    const {open,storage}=harness();
+    const initial=buildProgressionFixture("pendingSigning");
+    const existing=buildProgressionFixture("oneTeam");
+    const offer=initial.signing!;
+    if (typeof offer !== "object" || !("cards" in offer)) throw Error();
+    const team=existing.teams[0];
+    const other={...team,roster:[offer.cards[0],...team.roster.slice(1)]};
+    expect(storage.write({...initial,teams:[other],clubs:existing.clubs,campaignSlot:2},null).kind).toBe("saved");
+    const a=open(), stale=open(), id=initial.series!.id;
+    const shown=a.getSnapshot().signing as typeof offer;
+    expect(a.registerTeam(id,team)).toBeUndefined();
+    expect(a.rejectPack(id,shown)).toBe(false);
+    expect(a.confirmTrade(id,shown,{position:1,incoming:"core-001"})).toBe(false);
+    expect(a.confirmTrade(id,shown,{position:1,incoming:shown.cards[0]})).toBe(true);
+    expect(stale.confirmTrade(id,stale.getSnapshot().signing as typeof offer,{position:2,incoming:shown.cards[1]})).toBe(false);
+    const registered=open().registerTeam(id,team)!;
+    expect(registered.id).toBe(id);
+    expect(registered.roster[1]).toBe(other.roster[0]);
+    expect(registered.foundingRoster).toEqual(initial.series!.roster);
+    expect(open().getSnapshot().clubs.map(c=>c.slot)).toEqual([1,2]);
+    expect(open().getSnapshot().signings).toEqual([]);
   });
 
-  it("rejects invalid, unowned, duplicate Elite and insufficient-card proposals", () => {
-    const { session, raw } = harness();
-    const save = JSON.parse(raw.get(key)!);
-    delete save.collection["core-006"];
-    raw.set(key, JSON.stringify(save));
-    const coach = session();
-    const [team] = coach.getSnapshot().teams;
-    const before = raw.get(key);
-    for (const ids of [
-      replacements.slice(1), [...replacements, "core-001"], Array(10).fill("core-021"),
-      [...replacements.slice(1), "missing"], [...replacements.slice(2), "core-011", "core-011"],
-      [...replacements.slice(8), ...Array(8).fill("core-028")], [...replacements.slice(1), "core-006"],
-    ]) expect(coach.updateTeamRoster(team, ids)).toBe(false);
-    expect(raw.get(key)).toBe(before);
+  it("archives a v8 collection, receipt, packs and signing without allocating them or reissuing them", () => {
+    const {seed,open}=harness();
+    const {teams}=buildProgressionFixture("severalTeams");
+    const legacy={collection:{"core-001":5},packs:{unopened:{"core-pack":3},receipt:{packId:"core-pack",cards:Array(5).fill("core-001")}},
+      signings:[{teamId:teams[0].id,offer:eliteOffer(()=>0)}]};
+    const old={version:8,...emptySeriesSave,...legacy,teams};
+    for (const signings of [[...legacy.signings,...legacy.signings],[{...legacy.signings[0],teamId:"absent"}],
+      [{...legacy.signings[0],offer:Array(4).fill("core-011")}]]){
+      seed({...old,signings});
+      expect(open().getSnapshot().notice).toBe("corrupt");
+    }
+    seed(old);
+    const a=open();
+    expect(a.getSnapshot().teams).toEqual(teams);
+    a.start();
+    expect(open().getSnapshot().clubs.every(c=>!c.offer&&!c.unopened["core-pack"])).toBe(true);
+    expect(open().getSnapshot()).toMatchObject(legacy);
+    const b=open();
+    b.disbandTeam(b.getSnapshot().teams[0]);
+    expect(open().getSnapshot()).toMatchObject(legacy);
   });
 
-  it("keeps the old roster on failed writes and rejects stale edits", () => {
-    const env = harness();
-    const coach = env.session();
-    const stale = env.session();
-    const [team] = coach.getSnapshot().teams;
-    const raw = env.raw.get(key);
-    env.block(true);
-    expect(coach.updateTeamRoster(team, replacements)).toBe(false);
-    expect(env.raw.get(key)).toBe(raw);
-    expect(coach.getSnapshot().teams[0]).toBe(team);
-    env.block(false);
-    expect(coach.updateTeamRoster(team, replacements)).toBe(true);
-    expect(stale.updateTeamRoster(stale.getSnapshot().teams[0], team.roster)).toBe(false);
-    expect(stale.getSnapshot()).toMatchObject({ notice: "changed", teams: [{ roster: replacements }, coach.getSnapshot().teams[1]] });
-    expect(coach.updateTeamRoster(team, team.roster)).toBe(false);
+  it("migrates a partly named v8 qualifier and persists its four offers before editing resumes", () => {
+    const { seed, open } = harness();
+    const original = buildProgressionFixture("registration");
+    seed({ ...original, version: 8 });
+    const a = open();
+    expect(a.getSnapshot().signing).toBe("pending");
+    expect(a.beginSigning(a.getSnapshot().series!)).toBe(true);
+    expect(open().getSnapshot().signing).toEqual(a.getSnapshot().signing);
+    expect(open().getSnapshot().registration).toEqual(original.registration);
+    expect(a.registerTeam(original.series!.id, original.registration!.identity)).toBeUndefined();
   });
 
-  it("retains a roster with an ownership mismatch and allows a legal replacement", () => {
-    const { raw, session } = harness();
-    const save = JSON.parse(raw.get(key)!);
-    save.teams[0].roster = Array(10).fill("core-006");
-    raw.set(key, JSON.stringify(save));
-    const coach = session();
-    const [team] = coach.getSnapshot().teams;
-    expect(coach.getSnapshot().rosterIssues).toEqual([team.id]);
-    expect(team.roster).toEqual(Array(10).fill("core-006"));
-    expect(coach.updateTeamRoster(team, replacements)).toBe(true);
-    expect(session().getSnapshot().rosterIssues).toBeUndefined();
-    expect(restoreProfessionalTeam({ ...team, foundingRoster: replacements }, false)).toBeUndefined();
+  it("refuses duplicate slots and invalid active rosters on write and foreign offers on restore", () => {
+    const {storage,seed,open} = harness();
+    const initial = buildProgressionFixture("teamEditing");
+    const [a,b] = initial.clubs;
+    expect(storage.write({...initial, clubs:[a,{...b,slot:a.slot}]}, null).kind).toBe("invalid");
+    expect(storage.write({...initial, teams:initial.teams.map(t=>({...t,roster:[]}))}, null).kind).toBe("invalid");
+    expect(storage.write(initial,null).kind).toBe("saved");
+    const saved = storage.read();
+    if (saved.kind !== "ready") throw Error();
+    seed({...JSON.parse(saved.raw!),clubs:[a,{...b,offer:a.offer}]});
+    expect(open().getSnapshot().notice).toBe("corrupt");
   });
 
-  it("resumes the original Exhibition checkpoint and starts a rematch with the edited roster", () => {
-    const { raw, session, exhibition } = harness();
-    const coach = session();
-    const [team] = coach.getSnapshot().teams;
-    const arena = exhibition();
-    const match = arena.start(team, "Normal")!;
-    const card = match.battle.resources.blue.hand[0];
-    const planned = playCard(match.battle, { cardId: card.id, target: { x: 0, y: match.battle.height - 1 } }).state;
-    expect(arena.checkpoint(match.id, match.battle, planned)).toBe(true);
-    const untouched = raw.get(exhibitionKey);
-    expect(coach.updateTeamRoster(team, replacements)).toBe(true);
-    expect(raw.get(exhibitionKey)).toBe(untouched);
-    const restored = exhibition();
-    const suspended = restored.getSnapshot().match!;
-    const [current] = session().getSnapshot().teams;
-    expect(suspended).toEqual({ ...match, battle: planned });
-    expect(isExhibitionTeam(suspended, current)).toBe(true);
-    expect(isExhibitionTeam(suspended, fixture.teams[1])).toBe(false);
-    let battle = commitSetup(suspended.battle, () => "blue").state;
-    const enemy = battle.resources.red.hand.find((slot) => cardDefinition(slot).effect.type === "deploy")!;
-    battle = playCard(battle, { cardId: enemy.id, target: { x: 0, y: 0 } }).state;
-    battle = commitSetup(battle, () => "blue").state;
-    const won = { ...battle, phase: "complete" as const, winner: "blue" as const,
-      units: battle.units.filter(({ player }) => player === "blue") };
-    expect(restored.checkpoint(match.id, suspended.battle, won)).toBe(true);
-    const replay = restored.replay(match.id, current)!;
-    expect(replay.roster).toEqual(replacements);
-    expect(replay.id).not.toBe(match.id);
-    expect(isExhibitionMatch(replay)).toBe(true);
-    expect(exhibition().getSnapshot().match).toEqual(replay);
-    expect(restored.close(replay.id, false)).toBe(true);
-    expect(restored.start(current, "Easy")?.roster).toEqual(replacements);
-  });
-
-  it("renders a disabled save with the roster unchanged and shows owned counts", () => {
-    const team = fixture.teams[0];
-    const page = renderToStaticMarkup(<TeamEditor team={team} collection={fixture.collection}
-      onSave={() => false} onCancel={() => {}} onMenu={() => {}} />);
-    expect(page).toContain("10/10");
-    expect(page).toContain("Available owned cards");
-    expect(page).toContain('disabled="">Save Team');
-    expect(page).toContain('aria-label="Inspect owned VIPER"');
+  it("restores pre-editor v5 rosters and keeps the full overflow original until explicit resolution", () => {
+    const {seed,open}=harness();
+    const {teams}=buildProgressionFixture("full");
+    const old={version:5,...emptySeriesSave,teams:teams.map(t=>({...t,roster:t.foundingRoster,foundingRoster:undefined})),
+      series:buildProgressionFixture("partial").series};
+    seed(old);
+    const a=open();
+    expect(a.getSnapshot().teams[0].foundingRoster).toEqual(teams[0].foundingRoster);
+    expect(a.resolveOverflow([teams[0].id])).toBe(false);
+    expect(a.resolveOverflow([teams[0].id,teams[2].id])).toBe(true);
+    expect(open().getSnapshot().archive).toBe(JSON.stringify(old));
+    expect(open().getSnapshot().campaignSlot).toBe(3);
   });
 });

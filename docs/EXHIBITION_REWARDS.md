@@ -1,5 +1,7 @@
 # Play Match rewards
 
+> Historical reference. [Team-centric Progression](TEAM_PROGRESSION.md) supersedes the global inventory, ownership, editing and reward rules below. Use My Teams for permanent trades and team-specific progress.
+
 A completed Exhibition victory adds one point to the Coach's shared Core Pack progress. Each three points automatically award one Core Pack and leave any remaining progress in place. Wins can come from any professional team or difficulty. Defeats, draws and abandoned matches leave progress unchanged. The threshold is provisional and configured in `src/engine/exhibitionRewards.ts`.
 
 ## Save recovery

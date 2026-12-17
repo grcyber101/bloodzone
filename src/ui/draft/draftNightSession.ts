@@ -1,13 +1,12 @@
-import { acquireCards } from "../../engine/cardCollection";
-import { awardUnopenedPacks, drawPack, openOwnedPack, unopenedQuantity, type PackId, type PackReceipt, type PackState } from "../../engine/cardPacks";
+import { newClub, professionalRoster, recruit, reserved, trade, vacant, type Club, type Opportunity, type Trade } from "../../engine/teamProgress";
 import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import { beginSeriesDraft, createSeriesBattle, disbandSeries, prepareSeriesMatch, recordSeriesResult, selectSeriesCard, type DraftSeries } from "../../engine/draftSeries";
 import { applyExhibitionOutcome, rewardForMatch } from "../../engine/exhibitionRewards";
-import { establishProfessionalTeam, isRegistrationDraft, unownedProfessionalRosters, updateProfessionalRoster, type ProfessionalTeam, type RegistrationDraft, type TeamIdentity } from "../../engine/professionalTeam";
+import { establishProfessionalTeam, isRegistrationDraft, immutableProfessionalTeam, type ProfessionalTeam, type RegistrationDraft, type TeamIdentity } from "../../engine/professionalTeam";
 import { isCurrentFixture, isSeriesBattle, type SeriesFixture } from "../../engine/seriesBattle";
-import { eliteOffer, type TeamDraftState } from "../../engine/teamDraft";
+import { type TeamDraftState } from "../../engine/teamDraft";
 import type { Battle } from "../../engine/types";
-import { emptySeriesSave, type DraftSeriesStorage, type SeriesSave, type Signing } from "./draftSeriesStorage";
+import { emptySeriesSave, type DraftSeriesStorage, type SeriesSave } from "./draftSeriesStorage";
 
 export type DraftCardId = CoreCard["id"];
 
@@ -16,7 +15,7 @@ export function draftedRoster(draft: TeamDraftState) {
 }
 
 type Notice = "unavailable" | "corrupt" | "incompatible" | "changed";
-type Snapshot = SeriesSave & { notice?: Notice; arenaIssue?: true; rosterIssues?: readonly string[] };
+type Snapshot = SeriesSave & { notice?: Notice; arenaIssue?: true };
 
 function seriesId() {
   return Array.from(crypto.getRandomValues(new Uint32Array(4)), (part) => part.toString(16).padStart(8, "0")).join("");
@@ -26,7 +25,7 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
   let snapshot: Snapshot = emptySeriesSave;
   let saved: string | null = null;
   let unsaved = false;
-  let pendingOpening: PackReceipt | undefined;
+  const pending = new Map<string, Opportunity>();
   const listeners = new Set<() => void>();
 
   function publish(next: Snapshot) {
@@ -42,16 +41,17 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
         publish({ ...snapshot, notice: "unavailable" });
       return;
     }
-    if (loaded.raw !== saved) pendingOpening = undefined;
+    if (loaded.raw !== saved) pending.clear();
     saved = loaded.raw;
     unsaved = false;
-    if (loaded.kind === "ready") publish({ ...loaded.save, arenaIssue: loaded.arenaIssue, rosterIssues: loaded.rosterIssues, notice: changed ? "changed" : undefined });
+    if (loaded.kind === "ready") publish({ ...loaded.save, arenaIssue: loaded.arenaIssue, notice: changed ? "changed" : undefined });
     else publish({ ...emptySeriesSave, notice: loaded.kind });
   }
 
-  function save({ series, arena, resultId, teams, registration, collection, packs, rewards, signings, pendingReview, pendingCelebration }: SeriesSave, requireDurability = false) {
-    const next = { series, arena, resultId, teams, registration, collection, packs, rewards, signings, pendingReview, pendingCelebration };
+  function save(value: Snapshot, requireDurability = false) {
+    const { notice: _notice, arenaIssue: _issue, ...next } = value;
     const result = storage?.write(next, saved);
+    if (result?.kind === "invalid") return false;
     if (result?.kind === "conflict") {
       restore(true);
       return false;
@@ -62,14 +62,31 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
     }
     if (result?.kind === "saved") saved = result.raw;
     unsaved = result?.kind === "unavailable";
-    const issues = unownedProfessionalRosters(next.teams, next.collection);
-    publish({ ...next, rosterIssues: issues.length ? issues : undefined, notice: unsaved ? "unavailable" : undefined });
+    publish({ ...next, notice: unsaved ? "unavailable" : undefined });
     return true;
   }
 
-  function canWritePacks(shown: PackState) {
-    return !!storage && shown === snapshot.packs && !snapshot.arenaIssue &&
-      snapshot.notice !== "corrupt" && snapshot.notice !== "incompatible";
+  function betweenMatches(teamId: string) {
+    const current = storage?.match();
+    return !!current && !current.notice && current.match?.teamId !== teamId && !snapshot.arenaIssue;
+  }
+
+  function updateClub(club: Club, teams = snapshot.teams) {
+    const clubs = snapshot.clubs.map(item => item.teamId === club.teamId ? Object.freeze(club) : item);
+    return save({ ...snapshot, clubs, teams }, true);
+  }
+
+  function receipt(state: SeriesSave, matchId: string) {
+    return rewardForMatch(state.rewards, matchId) ??
+      state.clubs.flatMap(c => c.rewards.processed).find(r => r.matchId === matchId);
+  }
+
+  function offers(owner: string, roster: readonly DraftCardId[], source: Opportunity["source"]) {
+    const cached = pending.get(owner);
+    if (cached?.source === source) return cached;
+    const offer = recruit(owner, roster, source, packRandom);
+    if (offer) pending.set(owner, offer);
+    return offer;
   }
 
   restore();
@@ -88,9 +105,11 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
     start() {
       if (snapshot.notice === "corrupt" || snapshot.notice === "incompatible" ||
           (snapshot.series && snapshot.series.status !== "disbanded")) return;
+      const campaignSlot = vacant(snapshot.clubs);
+      if (!campaignSlot) return;
       const series = beginSeriesDraft(snapshot.series, id(), now(), random);
-      if (series && !snapshot.teams.some((team) => team.foundingSeriesId === series.id))
-        save({ ...emptySeriesSave, signings: snapshot.signings, teams: snapshot.teams, collection: snapshot.collection, packs: snapshot.packs, rewards: snapshot.rewards, series });
+      if (series && !snapshot.teams.some((team) => team.foundingSeriesId === series.id || team.id === series.id))
+        save({ ...snapshot, series, campaignSlot, arena: null, resultId: null });
     },
     pick(shown: TeamDraftState, cardId: DraftCardId) {
       const { series } = snapshot;
@@ -104,14 +123,13 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       return save({ ...snapshot, pendingReview: undefined }, true);
     },
     disband(shown: DraftSeries) {
-      if (snapshot.pendingReview || shown !== snapshot.series) return false;
-      // Retire the completed campaign without undoing its earned collection award.
-      if (shown.status === "qualified") {
+      if (shown !== snapshot.series) return false;
+      if (shown.status === "qualified" || shown.status === "drafting") {
         return save({ ...snapshot, series: null, arena: null, resultId: null, registration: null,
-          pendingCelebration: undefined }, true);
+          campaignSlot: undefined, signing: undefined, pendingCelebration: undefined }, true);
       }
       const next = disbandSeries(shown, now());
-      return !!next && save({ ...snapshot, series: next, arena: null, resultId: null }, !!snapshot.arena || !!snapshot.arenaIssue);
+      return !!next && save({ ...snapshot, series: next, arena: null, resultId: null, campaignSlot: undefined, pendingReview: undefined }, true);
     },
     openMatch(random: Parameters<typeof prepareSeriesMatch>[3]) {
       const { series, arena, arenaIssue, resultId } = snapshot;
@@ -134,9 +152,13 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       }, true);
       const next = recordSeriesResult(series, fixture.matchId, battle, now());
       if (!next) return false;
-      const collection = next.status === "qualified" ? acquireCards(snapshot.collection, next.roster) : snapshot.collection;
-      return save({ ...snapshot, series: next, arena: null, resultId: fixture.matchId, collection,
+      const signing = next.status !== "qualified" ? undefined : next.draft.rules !== "foundations" ? "legacy" :
+        offers(next.id, next.roster, "elite");
+      const committed = save({ ...snapshot, series: next, arena: null, resultId: fixture.matchId, signing,
+        campaignSlot: reserved(next) ? snapshot.campaignSlot : undefined,
         pendingCelebration: next.status === "qualified" ? true : undefined }, true);
+      if (committed) pending.delete(next.id);
+      return committed;
     },
     presentQualification(shown: DraftSeries) {
       return shown === snapshot.series && shown.status === "qualified" && !!snapshot.pendingCelebration &&
@@ -145,63 +167,93 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
     acknowledgeResult(resultId: string) {
       return snapshot.resultId === resultId && save({ ...snapshot, resultId: null, pendingCelebration: undefined }, true);
     },
+    beginSigning(shown: DraftSeries) {
+      if (!storage || shown !== snapshot.series || shown.status !== "qualified" || snapshot.resultId) return false;
+      if (snapshot.signing !== "pending") return !!snapshot.signing;
+      const signing = offers(shown.id, shown.roster, "elite");
+      if (!signing || !save({ ...snapshot, signing }, true)) return false;
+      pending.delete(shown.id);
+      return true;
+    },
     saveRegistration(registration: RegistrationDraft) {
-      return !!storage && isRegistrationDraft(registration, snapshot.series) && save({ ...snapshot, registration, pendingCelebration: undefined }, true);
+      return !!storage && !!snapshot.series && !!professionalRoster(snapshot.series, snapshot.signing) &&
+        isRegistrationDraft(registration, snapshot.series) && save({ ...snapshot, registration, pendingCelebration: undefined }, true);
     },
     registerTeam(seriesId: string, identity: TeamIdentity) {
-      if (!storage || snapshot.series?.id !== seriesId) return;
-      const team = establishProfessionalTeam(snapshot.series, identity, snapshot.teams, id(), now());
-      if (!team) return;
-      // A qualified Foundations draft is the durable entitlement until this write.
-      const signings = snapshot.series.draft.rules === "foundations"
-        ? Object.freeze([...snapshot.signings, Object.freeze({ teamId: team.id, offer: eliteOffer(random) })])
-        : snapshot.signings;
-      if (save({ ...emptySeriesSave, signings, teams: Object.freeze([...snapshot.teams, team]), collection: snapshot.collection, packs: snapshot.packs, rewards: snapshot.rewards }, true)) return team;
-    },
-    claimSigning(shown: Signing, choice: DraftCardId) {
-      if (!storage || snapshot.arenaIssue || !snapshot.signings.includes(shown) || !shown.offer.includes(choice)) return false;
-      const collection = acquireCards(snapshot.collection, [choice]);
-      return save({ ...snapshot, collection, signings: snapshot.signings.filter(entry => entry !== shown) }, true);
+      const { series, campaignSlot, teams, signing } = snapshot;
+      if (!storage || series?.id !== seriesId || !campaignSlot || teams.length >= 3) return;
+      const roster = professionalRoster(series, signing);
+      const founder = establishProfessionalTeam(series, identity, teams, seriesId, now());
+      if (!founder || !roster) return;
+      const team = immutableProfessionalTeam({ ...founder, roster });
+      if (save({ ...snapshot, series: null, resultId: null, registration: null, pendingCelebration: undefined,
+        campaignSlot: undefined, signing: undefined, teams: Object.freeze([...teams, team]),
+        clubs: [...snapshot.clubs, newClub(team.id, campaignSlot)] }, true)) return team;
     },
     durableExhibitionReward(matchId: string) {
       const current = storage?.read();
-      if (current?.kind === "ready") return rewardForMatch(current.save.rewards, matchId);
+      if (current?.kind === "ready") return receipt(current.save, matchId);
     },
     recordExhibitionReward(matchId: string, outcome: Pick<Battle, "phase" | "winner">) {
-      if (!storage) return false;
-      // Use the latest Coach record and leave a damaged arena untouched.
-      const current = storage.read();
-      if (current.kind !== "ready" || current.arenaIssue) return false;
+      const current = storage?.read();
+      const checkpoint = storage?.match();
+      const match = checkpoint?.match;
+      if (current?.kind !== "ready" || current.arenaIssue || !checkpoint?.rewardEligible || match?.id !== matchId ||
+          outcome.phase !== "complete" || outcome.winner !== "blue") return false;
       if (current.raw !== saved) restore(true);
       if (current.raw !== saved || snapshot.arenaIssue) return false;
-      const result = applyExhibitionOutcome(snapshot.rewards, snapshot.packs.unopened, matchId, outcome);
-      if (!result) return false;
-      if (result.rewards === snapshot.rewards) return true;
-      return save({ ...snapshot, rewards: result.rewards, packs: { ...snapshot.packs, unopened: result.unopened } }, true);
+      const club = snapshot.clubs.find(c => c.teamId === match.teamId);
+      if (!club) return false;
+      if (receipt(snapshot, matchId)) return true;
+      const result = applyExhibitionOutcome(club.rewards, club.unopened, matchId, match.battle);
+      return !!result && updateClub({ ...club, rewards: result.rewards, unopened: result.unopened });
     },
-    updateTeamRoster(shown: ProfessionalTeam, roster: readonly string[]) {
-      if (!storage || snapshot.arenaIssue || !snapshot.teams.includes(shown)) return false;
-      const updated = updateProfessionalRoster(shown, roster, snapshot.collection);
-      return !!updated && save({ ...snapshot, teams: Object.freeze(snapshot.teams.map((team) => team === shown ? updated : team)) }, true);
-    },
-    awardPacks(shown: PackState, packId: PackId, quantity = 1) {
-      if (!canWritePacks(shown)) return false;
-      const unopened = awardUnopenedPacks(shown.unopened, packId, quantity);
-      return !!unopened && save({ ...snapshot, packs: { ...shown, unopened } }, true);
-    },
-    openPack(shown: PackState, packId: PackId, acknowledged: PackReceipt | null = null) {
-      if (!canWritePacks(shown) || shown.receipt !== acknowledged || !unopenedQuantity(shown.unopened, packId)) return false;
-      if (pendingOpening && pendingOpening.packId !== packId) return false;
-      const draw = pendingOpening ?? drawPack(packId, packRandom);
-      pendingOpening = draw;
-      const packs = openOwnedPack(shown, draw, acknowledged)!;
-      const collection = acquireCards(snapshot.collection, draw.cards);
-      if (!save({ ...snapshot, packs, collection }, true)) return false;
-      pendingOpening = undefined;
+    openPack(shown: Club) {
+      if (!snapshot.clubs.includes(shown) || shown.offer || !betweenMatches(shown.teamId)) return false;
+      const count = shown.unopened["core-pack"];
+      const team = snapshot.teams.find(t => t.id === shown.teamId);
+      if (!team || !count) return false;
+      const offer = offers(team.id, team.roster, "core-pack");
+      if (!offer) return false;
+      const unopened = { ...shown.unopened };
+      if (count === 1) delete unopened["core-pack"];
+      else unopened["core-pack"] = count - 1;
+      if (!updateClub({ ...shown, offer, unopened: Object.freeze(unopened) })) return false;
+      pending.delete(team.id);
       return true;
     },
-    acknowledgePack(shown: PackState) {
-      return canWritePacks(shown) && !!shown.receipt && save({ ...snapshot, packs: { ...shown, receipt: null } }, true);
+    confirmTrade(owner: string, shown: Opportunity, choice: Trade) {
+      const { series, teams, clubs } = snapshot;
+      if (!storage || snapshot.arenaIssue || !shown || shown.owner !== owner) return false;
+      if (shown.source === "elite") {
+        if (series?.status !== "qualified" || series.id !== owner || snapshot.signing !== shown || snapshot.resultId ||
+            !trade(owner, series.roster, shown, choice)) return false;
+        return save({ ...snapshot, signing: Object.freeze({ position: choice.position, incoming: choice.incoming }) }, true);
+      }
+      const team = teams.find(t => t.id === owner);
+      const club = clubs.find(c => c.teamId === owner);
+      if (!team || club?.offer !== shown || !betweenMatches(owner)) return false;
+      const roster = trade(owner, team.roster, shown, choice);
+      return !!roster && updateClub({ ...club, offer: null }, teams.map(t => t === team ? immutableProfessionalTeam({ ...team, roster }) : t));
+    },
+    rejectPack(owner: string, shown: Opportunity) {
+      const club = snapshot.clubs.find(c => c.teamId === owner);
+      return !!club && club.offer === shown && betweenMatches(owner) && updateClub({ ...club, offer: null });
+    },
+    disbandTeam(shown: ProfessionalTeam) {
+      if (!snapshot.teams.includes(shown) || !betweenMatches(shown.id)) return false;
+      return save({ ...snapshot, teams: snapshot.teams.filter(t => t !== shown),
+        clubs: snapshot.clubs.filter(c => c.teamId !== shown.id) }, true);
+    },
+    resolveOverflow(keep: readonly string[]) {
+      const { teams, series } = snapshot;
+      const capacity = reserved(series) ? 2 : 3;
+      const selected = teams.filter(t => keep.includes(t.id));
+      const current = storage?.match();
+      if (!saved || !current || current.notice || snapshot.arenaIssue || teams.length <= capacity ||
+          selected.length !== capacity || current.match && !keep.includes(current.match.teamId)) return false;
+      return save({ ...snapshot, archive: saved, teams: selected, clubs: selected.map((t, i) => newClub(t.id, i + 1)),
+        campaignSlot: reserved(series) ? 3 : undefined }, true);
     },
     resetCorruptSave() {
       return snapshot.notice === "corrupt" && save(emptySeriesSave);

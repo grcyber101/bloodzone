@@ -62,7 +62,7 @@ export function ProgressionLab({ renderGame }: { renderGame: (openFixtures: () =
     <div className="progression-dev-label">DEV PLAYTEST</div>
     {choosing ? <main className="progression-lab" aria-labelledby="progression-title">
       <header><span>Developer tools</span><h1 id="progression-title">Progression Fixtures</h1></header>
-      <p>Load a starting point for the real game. This save is isolated from regular play. Match reward fixtures also replace the development match slot.</p>
+      <p>Load a starting point for the real game. This save is isolated from regular play. All fixtures also replace the development match slot.</p>
       <label>Starting point
         <select value={selected} disabled={!!confirming} onChange={(event) => setSelected(event.target.value as ProgressionFixture)}>
           {fixtureOptions.map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}

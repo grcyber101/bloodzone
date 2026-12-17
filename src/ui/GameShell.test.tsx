@@ -11,8 +11,8 @@ describe("game entry", () => {
       expect(page).toContain('aria-label="BLOODZONE main menu"');
       expect(page).toContain('<span>Draft New Team</span>');
       expect(page).not.toContain("Exhibition");
-      expect(page).toContain("<span>My Collection</span>");
-      expect(page).toContain("<span>Card Packs</span>");
+      expect(page).not.toContain("<span>My Collection</span>");
+      expect(page).not.toContain("<span>Card Packs</span>");
       expect(page).toContain('disabled="" aria-describedby="teams-context"><span>My Teams</span>');
       expect(page).toContain(">How to Play</button>");
       expect(page).toContain(">Settings</button>");

@@ -79,13 +79,13 @@ export function Exhibition({ session, match, notice, teams, rosterIssues, getPla
             +1 reward progress{reward.packsEarned > 0 && <> · {reward.packsEarned} Core Pack{reward.packsEarned === 1 ? "" : "s"} earned</>}
           </p> : !pendingReward && <p className="exhibition-notice">No reward progress earned.</p>}
           {pendingReward && <>
-            <p className="exhibition-notice" role="alert">{retryFailed ? "Reward still pending. Check your Coach save and retry." :
-              "Victory saved. Reward progress is pending. Retry to add it to your Coach save."}</p>
+            <p className="exhibition-notice" role="alert">{retryFailed ? "Reward still pending. Check your team save and retry." :
+              "Victory saved. Reward progress is pending. Retry to add it to your team save."}</p>
             <button type="button" onClick={() => setRetryFailed(!session.processReward())}>Retry Reward</button>
           </>}
           {!!reward?.packsEarned && onPacks && <button type="button" onClick={() => {
             if (session.close(match.id, true)) onPacks();
-          }}>View Card Packs</button>}
+          }}>View team packs</button>}
           <button type="button" disabled={pendingReward || !ownsTeam || blockedRoster} onClick={() => play(match.teamId, match.id)}>Play Again</button>
           {onTeams && <button type="button" disabled={pendingReward} onClick={() => {
             if (session.close(match.id, true)) onTeams();

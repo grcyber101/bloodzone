@@ -38,7 +38,8 @@ describe("Progression fixtures", () => {
     ["fresh", null, 0, 0, 0, 0],
     ["legacyDraft", "drafting", 1, 0, 0, 0],
     ["legacyQualified", "qualified", 10, 10, 0, 0],
-    ["pendingSigning", null, 0, 0, 0, 1],
+    ["pendingSigning", "qualified", 10, 10, 0, 0],
+    ["full", null, 0, 0, 0, 3],
     ["partial", "drafting", 4, 0, 0, 0],
     ["opening", "active", 10, 0, 0, 0],
     ["lastChance", "active", 10, 0, 2, 0],
@@ -131,6 +132,7 @@ describe("Progression fixtures", () => {
     expect(after.openMatch(random)).toBeUndefined();
     expect(after.acknowledgeResult(arena.matchId)).toBe(true);
     if (status === "disbanded") {
+      expect(after.getSnapshot().campaignSlot).toBeUndefined();
       after.start();
       expect(session().getSnapshot()).toMatchObject({ series: { status: "drafting" }, teams: buildProgressionFixture(id).teams });
     }

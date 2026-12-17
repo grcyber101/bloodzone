@@ -1,5 +1,7 @@
 # Card Packs
 
+> Historical reference. [Team-centric Progression](TEAM_PROGRESSION.md) supersedes the global inventory, ownership, editing and reward rules below. Use My Teams for permanent trades and team-specific progress.
+
 Open **Card Packs** from the main menu. The Core Pack draws five cards independently and uniformly from the active Core Set, with replacement. Duplicate copies, including Elites, add to the shared collection. Pack size and distribution are provisional.
 
 New Coaches and older saves start with no unopened packs. [Wins with registered teams](EXHIBITION_REWARDS.md) award Core Packs. In `?dev=progression`, choose Fresh Coach for empty inventory, One unopened Core Pack, Multiple unopened Core Packs, Professional teams with unopened Core Packs, or Unacknowledged Core Pack. **Add Test Pack** on the empty or inventory screen awards one pack within the isolated playtest save.

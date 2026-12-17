@@ -194,3 +194,10 @@
   font: 400 1.25rem/1.1 Shout, sans-serif;
   color: #170f0b; background: var(--ca-yellow); border: 2px solid var(--ca-bone);
 }
+
+
+.franchise-body .disband-team { min-height: 44px; }
+.franchise-body .disband-team[data-step="1"] { color: #ffb21a; }
+.franchise-body .disband-team[data-step="2"] { background: #a81724; }
+.franchise-body :is(.franchise-roster,.signing-offers) [aria-pressed="true"] { outline: 2px solid var(--ca-yellow); }
+.franchise-body .franchise-roster strong:only-child { grid-column: 1 / -1; }
