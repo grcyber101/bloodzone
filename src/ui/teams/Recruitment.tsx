@@ -245,7 +245,7 @@ export function Recruitment(props: Props) {
             if (position !== undefined) { setError(""); replace(undefined); }
             else stage.current?.querySelector<HTMLButtonElement>("[data-hand-index]")?.focus();
           }}>
-          {position === undefined ? <span>↑<br/>Drag here<br/>or tap a card<br/>in your hand</span> :
+          {position === undefined ? <span aria-hidden="true">↑</span> :
             <DraftCardFace key={position} card={coreCardDefinition(roster[position])!} art={art} />}
         </button>
       </section>
