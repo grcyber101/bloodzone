@@ -240,3 +240,10 @@
   75% { transform: translateY(.6%) scale(1.01); }
 }
 .channel-paused:is(.draft-channel,.road-channel) *::before { animation-play-state: paused; }
+
+.draft-screen .recruitment-bar button.disband-team[data-step="1"] {
+  --ca-button-top: #ffda55; --ca-button-face: #e7930a; --ca-button-edge: #ffe983; color: #170a05;
+}
+.draft-screen .recruitment-bar button.disband-team[data-step="2"] {
+  --ca-button-top: #e61536; --ca-button-face: #a00822; --ca-button-edge: #ff8277; color: ivory;
+}

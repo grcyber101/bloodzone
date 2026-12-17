@@ -6,6 +6,7 @@ import { scenePaused, sceneTimeout } from "../sceneVisibility";
 import { Stadium, type ChannelCue } from "../broadcast/Channel";
 import { CardInspectionDialog } from "../draft/CardInspectionDialog";
 import { DraftCardFace } from "../draft/DraftCard";
+import { ConfirmAction } from "../draft/DraftSeriesOverview";
 import { useRosterHand } from "../draft/useRosterHand";
 import type { DraftNightSession } from "../draft/draftNightSession";
 import { brandLogo } from "../brand";
@@ -31,8 +32,6 @@ export function Recruitment(props: Props) {
   const [incoming, choose] = useState<Id | undefined>(props.initialTable ? offer?.cards[0] : undefined);
   const [position, replace] = useState<number>();
   const [inspected, inspect] = useState<Inspection>();
-  const refusedAt = useRef(0);
-  const [refusing, refuse] = useState(false);
   const [error, setError] = useState("");
   const target = useRef<HTMLButtonElement>(null);
   const flight = useRef<HTMLDivElement>(null);
@@ -111,21 +110,26 @@ export function Recruitment(props: Props) {
     onKeyDown={event => {
       if (event.key !== "Escape" || inspected) return;
       if (peek !== null) setInspected(null);
-      else if (refusing) refuse(false);
       else if (!completed && !drag) back();
     }}>
     <Stadium backstage={impact ? "complete" : phase === "offers" ? "offer" : "idle"} />
     <header className="recruitment-bar">
       <button onClick={onMenu}>Menu</button>
-      {!completed && <button onClick={back}>{table ? "Offers" : "Back"}</button>}
+      {table && <button onClick={back}>Offers</button>}
+      {phase === "offers" && offer?.source === "core-pack" && <ConfirmAction
+        labels={["Decline Transfer", "Really decline?", "Confirm"]}
+        onConfirm={() => {
+          if (session.rejectPack(offer.owner, offer)) onBack();
+          else setError("Could not save. Check your team and retry.");
+        }} />}
     </header>
-    {!completed && <h1>{heading}</h1>}
-    {phase === "offers" && offer && <div className="trade-showcase">
+    {table && <h1>{heading}</h1>}
+    {phase === "offers" && offer && <div className="draft-board trade-showcase">
       <div className="draft-offers" aria-label="Trade Offers">
         {offer.cards.map(id => {
           const card = coreCardDefinition(id)!;
           return <button className="draft-offer" aria-label={`Inspect ${card.name}`} key={id}
-            onClick={() => { refuse(false); cue?.("card"); inspect({ id }); }}>
+            onClick={() => { cue?.("card"); inspect({ id }); }}>
             <DraftCardFace card={card} art={art} />
           </button>;
         })}
@@ -158,17 +162,13 @@ export function Recruitment(props: Props) {
       <img src={brandLogo} alt="BLOODZONE" />
       <h1 className="draft-victory">{elite ? <strong>Signed!</strong> : <><span>Trade</span><strong>Complete!</strong></>}</h1>
     </div>}
-    <div className="trade-actions">
+    {phase === "offers" ? <div className="draft-dock">
+      {error ? <p role="alert">{error}</p> : <>
+        <p>Team roster <strong>{roster.length}/10</strong></p>
+        {!elite && <p className="trade-warning">Discard all four offers · No refund</p>}
+      </>}
+    </div> : <div className="trade-actions">
       {error && <p role="alert">{error}</p>}
-      {phase === "offers" && (elite ? <p>Inspect an Elite to start your trade</p> : refusing ? <>
-        <p>Discard all four offers? No pack refund.</p>
-        <div><button onClick={() => refuse(false)}>Cancel</button>
-          <button onClick={() => {
-            if (performance.now() - refusedAt.current < 350) return;
-            if (offer && session.rejectPack(offer.owner, offer)) onBack();
-            else setError("Could not save refusal. Check your team and retry.");
-          }}>Confirm refusal</button></div>
-      </> : <button onClick={() => { refusedAt.current = performance.now(); refuse(true); }}>Refuse Trade</button>)}
       {table && <>
         {!error && <p role="status">{choice ? legal ?
           `#${choice.position + 1} ${coreCardDefinition(roster[choice.position])!.name} will leave permanently. Tap outgoing to remove.` :
@@ -179,8 +179,8 @@ export function Recruitment(props: Props) {
       {review && <button className="arcade primary complete-enter" onClick={() => {
         if (!onDone()) setError("Could not save. Please retry.");
       }}><span>{elite ? "Create Team Identity!" : "Return to Team"}</span><i className="draft-sparkle" /></button>}
-    </div>
-    {phase !== "offers" && <div className="trade-fan" inert={impact}>{handZone}</div>}
+    </div>}
+    <div className="trade-fan" inert={impact}>{handZone}</div>
     {drag && <div className="trade-drag" aria-hidden="true" style={{left:drag.x,top:drag.y}}>
       <DraftCardFace card={cards[drag.index].card} art={art} /></div>}
     {inspected && <CardInspectionDialog card={coreCardDefinition(inspected.id)!} art={art} onClose={() => inspect(undefined)}>

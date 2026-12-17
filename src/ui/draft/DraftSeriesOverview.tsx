@@ -36,6 +36,12 @@ function SeriesDesk({ script, onClose, portraits }: { portraits: boolean; script
 }
 
 export function DisbandButton({ onDisband }: { onDisband: () => void }) {
+  return <ConfirmAction labels={["Disband team", "Really disband?", "Confirm"]} onConfirm={onDisband} />;
+}
+
+export function ConfirmAction({ labels, onConfirm }: {
+  labels: readonly [string, string, string]; onConfirm: () => void;
+}) {
   const [step, setStep] = useState(0);
   const button = useRef<HTMLButtonElement>(null);
   const previous = useRef(-Infinity);
@@ -60,7 +66,7 @@ export function DisbandButton({ onDisband }: { onDisband: () => void }) {
   return <button type="button" ref={button} className="disband-team" data-step={step}
     aria-live="polite" aria-atomic="true"
     onKeyDown={event => {
-      if (event.key === "Escape") setStep(0);
+      if (event.key === "Escape" && step) { event.stopPropagation(); setStep(0); }
       if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
     }}
     onClick={() => {
@@ -72,10 +78,10 @@ export function DisbandButton({ onDisband }: { onDisband: () => void }) {
       if (step < 2) setStep(step + 1);
       else {
         setStep(0);
-        onDisband();
+        onConfirm();
       }
     }}>
-    {["Disband team", "Really disband?", "Confirm"][step]}
+    {labels[step]}
   </button>;
 }
 

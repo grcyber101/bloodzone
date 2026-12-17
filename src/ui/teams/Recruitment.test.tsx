@@ -16,8 +16,10 @@ describe("universal Trade Offers", () => {
       session={createDraftNightSession(Math.random)} offer={offer} roster={roster} initialTable={initialTable}
       onDone={() => true} onBack={() => {}} onMenu={() => {}} />);
     const offers = render();
-    expect(offers.match(/aria-label="Inspect /g)).toHaveLength(4);
-    expect(offers.includes("Refuse Trade")).toBe(offer.source === "core-pack");
+    expect(offers.match(/class="draft-offer"/g)).toHaveLength(4);
+    expect(offers.includes("Decline Transfer")).toBe(offer.source === "core-pack");
+    expect(offers).not.toContain("<h1");
+    expect(offers.match(/data-hand-index=/g)).toHaveLength(10);
     const table = render(true);
     expect(table.match(/data-hand-index=/g)).toHaveLength(10);
     expect(table).toMatch(/disabled="">\s*<span>Confirm Trade/);
