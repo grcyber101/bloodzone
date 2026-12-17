@@ -92,7 +92,7 @@ The owner formally accepted CA.7D.4R at `9467523` after 8/8 manual checks. Use t
 
 **Professional journey.** Qualified! stadium → studio congratulations → choose one of four Elites → permanently surrender one drafted card → create team identity → register in the original slot and enter My Teams. Review the updated fan before creating the identity.
 
-**CA.7F.3 — Universal Trade Experience.** Stage mandatory Elite and optional Core Trade Pack recruitment in the same backstage location. Show the four Trade Offers in the draft grid above the inspectable Team Roster fan without a separate headline. Inspect a card, then put incoming left and outgoing right above the Team Roster. Keep decisions quiet and readable. Confirm Trade sends the outgoing card away and lands the incoming card at that exact position after the save succeeds. Reserve warm ivory light, gold and the signing fanfare for Elite arrivals. Decline Transfer requires confirmation and applies only to optional offers.
+**CA.7F.3 — Universal Trade Experience.** Stage mandatory Elite and optional Core Trade Pack recruitment in the same backstage location. Show the four Trade Offers in the draft grid above the inspectable Team Roster fan without a separate headline. Use a gold-outlined Choose an Elite prompt for signing. Hold to inspect and tap to deal the offer into Incoming on the left. Place Outgoing on the right. Keep decisions quiet and readable. Confirm Trade sends the outgoing card away and lands the incoming card at that exact position after the save succeeds. Reserve warm ivory light, gold and the signing fanfare for Elite arrivals. Decline Transfer requires confirmation and applies only to optional offers.
 
 ## CA.7D.4R — Qualifying
 

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import { trade, type Opportunity } from "../../engine/teamProgress";
 import { useScene } from "../SceneReady";
-import { scenePaused, sceneTimeout } from "../sceneVisibility";
+import { observeVisibility, scenePaused, sceneTimeout } from "../sceneVisibility";
 import { Stadium, type ChannelCue } from "../broadcast/Channel";
 import { CardInspectionDialog } from "../draft/CardInspectionDialog";
 import { DraftCardFace } from "../draft/DraftCard";
@@ -16,7 +16,7 @@ import "./franchise.css";
 import "./trade.css";
 
 type Id = CoreCard["id"];
-type Inspection = { id: Id; position?: number; readOnly?: boolean };
+type Inspection = { id: Id; position?: number };
 type Props = {
   offer?: Opportunity; roster: readonly Id[]; session: DraftNightSession; cue?: ChannelCue;
   onMenu: () => void; onDone: () => boolean; onBack: () => void; initialTable?: boolean;
@@ -32,6 +32,10 @@ export function Recruitment(props: Props) {
   const [incoming, choose] = useState<Id | undefined>(props.initialTable ? offer?.cards[0] : undefined);
   const [position, replace] = useState<number>();
   const [inspected, inspect] = useState<Inspection>();
+  const [held, hold] = useState<Id>();
+  const press = useRef<{ pointer: number; timer: number; x: number; y: number } | null>(null);
+  const allowTap = useRef(false);
+  const origin = useRef<DOMRect | null>(null);
   const [error, setError] = useState("");
   const target = useRef<HTMLButtonElement>(null);
   const flight = useRef<HTMLDivElement>(null);
@@ -81,6 +85,36 @@ export function Recruitment(props: Props) {
 
   useEffect(() => () => cue?.("cut"), [cue]);
 
+  function cancelOffer() {
+    window.clearTimeout(press.current?.timer);
+    press.current = null;
+    allowTap.current = false;
+    hold(undefined);
+  }
+
+  useEffect(() => {
+    const unsubscribe = observeVisibility(cancelOffer);
+    window.addEventListener("blur", cancelOffer);
+    window.addEventListener("resize", cancelOffer);
+    return () => {
+      unsubscribe();
+      window.clearTimeout(press.current?.timer);
+      window.removeEventListener("blur", cancelOffer);
+      window.removeEventListener("resize", cancelOffer);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const slot = flight.current;
+    const from = origin.current;
+    if (!table || !slot || !from) return;
+    const to = slot.getBoundingClientRect();
+    slot.style.setProperty("--offer-x", from.left - to.left + (from.width - to.width)/2 + "px");
+    slot.style.setProperty("--offer-y", from.top - to.top + (from.height - to.height)/2 + "px");
+    slot.style.setProperty("--offer-scale", String(from.width / to.width));
+    slot.dataset.dealt = "true";
+  }, [table]);
+
   function confirm() {
     if (!table || !choice || !offer || !legal || scenePaused()) return;
     if (!session.confirmTrade(offer.owner, offer, choice)) {
@@ -94,6 +128,7 @@ export function Recruitment(props: Props) {
 
   function back() {
     if (!table) return onBack();
+    origin.current = null;
     choose(undefined);
     replace(undefined);
     setError("");
@@ -109,7 +144,8 @@ export function Recruitment(props: Props) {
     className="draft-screen pixi-app channel draft-channel trade-scene" data-phase={phase} data-gold={elite}
     onKeyDown={event => {
       if (event.key !== "Escape" || inspected) return;
-      if (peek !== null) setInspected(null);
+      if (press.current) cancelOffer();
+      else if (peek !== null) setInspected(null);
       else if (!completed && !drag) back();
     }}>
     <Stadium backstage={impact ? "complete" : phase === "offers" ? "offer" : "idle"} />
@@ -128,19 +164,59 @@ export function Recruitment(props: Props) {
       <div className="draft-offers" aria-label="Trade Offers">
         {offer.cards.map(id => {
           const card = coreCardDefinition(id)!;
-          return <button className="draft-offer" aria-label={`Inspect ${card.name}`} key={id}
-            onClick={() => { cue?.("card"); inspect({ id }); }}>
+          return <button className="draft-offer" aria-label={`Choose ${card.name}`} key={id}
+            aria-description="Hold or press I to inspect. Release to dismiss."
+            onContextMenu={event => event.preventDefault()}
+            onKeyDown={event => {
+              if (event.repeat) event.preventDefault();
+              else if (event.key.toLowerCase() === "i") inspect({ id });
+            }}
+            onPointerDown={event => {
+              if (!event.isPrimary || event.button !== 0 || press.current) return;
+              event.currentTarget.setPointerCapture(event.pointerId);
+              allowTap.current = true;
+              press.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY,
+                timer: window.setTimeout(() => {
+                  allowTap.current = false;
+                  hold(id);
+                }, 180) };
+            }}
+            onPointerMove={event => {
+              const down = press.current;
+              if (down?.pointer === event.pointerId && allowTap.current &&
+                  Math.hypot(event.clientX - down.x, event.clientY - down.y) > 12) cancelOffer();
+            }}
+            onPointerUp={event => {
+              if (event.pointerId !== press.current?.pointer) return;
+              window.clearTimeout(press.current.timer);
+              press.current = null;
+              hold(undefined);
+            }}
+            onPointerCancel={cancelOffer}
+            onLostPointerCapture={event => { if (press.current?.pointer === event.pointerId) cancelOffer(); }}
+            onClick={event => {
+              if ((event.detail && !allowTap.current) || scenePaused()) return;
+              allowTap.current = false;
+              origin.current = event.currentTarget.getBoundingClientRect();
+              setInspected(null);
+              choose(id);
+              setPhase("table");
+              cue?.("card");
+            }}>
             <DraftCardFace card={card} art={art} />
           </button>;
         })}
       </div>
+    </div>}
+    {held && <div className="trade-hold" aria-hidden="true">
+      <DraftCardFace card={coreCardDefinition(held)!} art={art} />
     </div>}
     {(table || impact) && incoming && <div className="trade-pair">
       <section>
         <h2>Incoming</h2>
         <div ref={flight} className="trade-arrival">
           <button className="draft-offer" disabled={impact} aria-label="Inspect incoming card"
-            onClick={() => inspect({ id: incoming, readOnly: true })}>
+            onClick={() => inspect({ id: incoming })}>
             <DraftCardFace card={coreCardDefinition(incoming)!} art={art} />
           </button>
         </div>
@@ -163,9 +239,9 @@ export function Recruitment(props: Props) {
       <h1 className="draft-victory">{elite ? <strong>Signed!</strong> : <><span>Trade</span><strong>Complete!</strong></>}</h1>
     </div>}
     {phase === "offers" ? <div className="draft-dock">
-      {error ? <p role="alert">{error}</p> : <>
+      {error ? <p role="alert">{error}</p> : elite ? <p>CHOOSE AN ELITE</p> : <>
         <p>Team roster <strong>{roster.length}/10</strong></p>
-        {!elite && <p className="trade-warning">Discard all four offers · No refund</p>}
+        <p className="trade-warning">Discard all four offers · No refund</p>
       </>}
     </div> : <div className="trade-actions">
       {error && <p role="alert">{error}</p>}
@@ -184,12 +260,11 @@ export function Recruitment(props: Props) {
     {drag && <div className="trade-drag" aria-hidden="true" style={{left:drag.x,top:drag.y}}>
       <DraftCardFace card={cards[drag.index].card} art={art} /></div>}
     {inspected && <CardInspectionDialog card={coreCardDefinition(inspected.id)!} art={art} onClose={() => inspect(undefined)}>
-      {!inspected.readOnly && <button className="franchise-primary" onClick={() => {
-        if (inspected.position !== undefined) replace(inspected.position);
-        else { choose(inspected.id); setPhase("table"); }
+      {inspected.position !== undefined && <button className="franchise-primary" onClick={() => {
+        replace(inspected.position);
         cue?.("card");
         inspect(undefined);
-      }}>{inspected.position === undefined ? "Select incoming" : "Select outgoing"}</button>}
+      }}>Select outgoing</button>}
     </CardInspectionDialog>}
   </main>;
 }

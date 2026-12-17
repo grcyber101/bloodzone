@@ -18,6 +18,7 @@ describe("universal Trade Offers", () => {
     const offers = render();
     expect(offers.match(/class="draft-offer"/g)).toHaveLength(4);
     expect(offers.includes("Decline Transfer")).toBe(offer.source === "core-pack");
+    expect(offers.includes("CHOOSE AN ELITE")).toBe(offer.source === "elite");
     expect(offers).not.toContain("<h1");
     expect(offers.match(/data-hand-index=/g)).toHaveLength(10);
     const table = render(true);

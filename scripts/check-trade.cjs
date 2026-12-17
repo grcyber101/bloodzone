@@ -20,7 +20,7 @@ async function check(browser) {
   }
   async function incoming(index) {
     await page.locator(".trade-showcase button").nth(index).tap();
-    await hit("Select incoming");
+
     await table.waitFor();
   }
   async function drag(index, result) {
@@ -67,6 +67,12 @@ async function check(browser) {
   await page.keyboard.press("Enter");
   await page.locator(".draft-peek").waitFor();
   await page.keyboard.press("Escape");
+  const card = await page.locator(".trade-showcase button").first().boundingBox();
+  await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: card.x+30, y: card.y+40 }] });
+  await page.locator(".trade-hold").waitFor();
+  await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await page.locator(".trade-hold").waitFor({ state: "hidden" });
+  await page.locator(".trade-showcase").waitFor();
   await incoming(0);
   await hit("Offers");
   await incoming(1);
