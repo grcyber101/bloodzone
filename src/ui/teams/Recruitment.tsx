@@ -43,7 +43,8 @@ export function Recruitment(props: Props) {
   const [held, hold] = useState<Id>();
   const press = useRef<{ pointer: number; timer: number; x: number; y: number } | null>(null);
   const allowTap = useRef(false);
-  const fromHand = useRef(false);
+  const fromHand = useRef<{ rect: DOMRect; width: number; angle: string } | null>(null);
+  const returning = useRef<{ index: number; rect: DOMRect } | null>(null);
   const origin = useRef<DOMRect | null>(null);
   const [error, setError] = useState("");
   const target = useRef<HTMLButtonElement>(null);
@@ -61,12 +62,7 @@ export function Recruitment(props: Props) {
     target, selected: position,
     legal: index => !!(offer && incoming && trade(offer.owner, roster, offer, { incoming, position: index })),
     inspect: index => inspect(roster[index]),
-    select: (index, dragged) => {
-      fromHand.current = !dragged;
-      setError("");
-      replace(index);
-      cue?.("card");
-    },
+    select: selectOutgoing,
   } : undefined, impact ? position : undefined);
 
   useEffect(() => {
@@ -125,11 +121,48 @@ export function Recruitment(props: Props) {
     dealCard(slot, from);
   }, [table]);
 
+  function handCard(index: number) {
+    return stage.current?.querySelector<HTMLElement>(`[data-hand-index="${index}"]`)?.parentElement;
+  }
+
+  function selectOutgoing(index?: number, dragged = false) {
+    const card = index === undefined || dragged ? null : handCard(index);
+    fromHand.current = card ? {
+      rect: card.getBoundingClientRect(), width: card.offsetWidth, angle: card.style.getPropertyValue("--hand-angle"),
+    } : null;
+    const outgoing = target.current?.querySelector<HTMLElement>(".draft-card-face");
+    returning.current = outgoing && position !== undefined
+      ? { index: position, rect: outgoing.getBoundingClientRect() } : null;
+    if (card?.contains(document.activeElement)) target.current?.focus({ preventScroll: true });
+    setError("");
+    replace(index);
+    cue?.("card");
+  }
+
   useLayoutEffect(() => {
-    if (!table || position === undefined || !fromHand.current) return;
-    const card = stage.current?.querySelector<HTMLElement>(`[data-hand-index="${position}"]`)?.parentElement;
+    if (!table) return;
+    const from = fromHand.current;
     const face = target.current?.querySelector<HTMLElement>(".draft-card-face");
-    if (card && face) dealCard(face, card.getBoundingClientRect(), card.offsetWidth, card.style.getPropertyValue("--hand-angle"));
+    if (from && face) dealCard(face, from.rect, from.width, from.angle);
+    fromHand.current = null;
+
+    const previous = returning.current;
+    returning.current = null;
+    if (!previous || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const card = handCard(previous.index);
+    if (!card) return;
+    const to = card.getBoundingClientRect();
+    const rect = previous.rect;
+    card.style.setProperty("--return-x", rect.left - to.left + (rect.width - to.width)/2 + "px");
+    card.style.setProperty("--return-y", rect.top - to.top + (rect.height - to.height)/2 + "px");
+    card.style.setProperty("--return-scale", String(rect.width / card.offsetWidth));
+    card.dataset.returning = "true";
+    const clear = () => { delete card.dataset.returning; };
+    card.addEventListener("animationend", clear, { once: true });
+    return () => {
+      card.removeEventListener("animationend", clear);
+      clear();
+    };
   }, [table, position]);
 
   function confirm() {
@@ -231,10 +264,9 @@ export function Recruitment(props: Props) {
       <section>
         <h2>Incoming</h2>
         <div ref={flight} className="trade-arrival">
-          <button className="draft-offer" disabled={impact} aria-label="Inspect incoming card"
-            onClick={() => inspect(incoming)}>
+          <div className="draft-offer" role="img" aria-label={coreCardDefinition(incoming)!.name}>
             <DraftCardFace card={coreCardDefinition(incoming)!} art={art} />
-          </button>
+          </div>
         </div>
       </section>
       <section>
@@ -242,7 +274,7 @@ export function Recruitment(props: Props) {
         <button ref={target} className="draft-offer trade-target" data-over={drag?.over}
           disabled={impact} aria-label={position === undefined ? "Select a card from your hand" : "Remove outgoing card"}
           onClick={() => {
-            if (position !== undefined) { setError(""); replace(undefined); }
+            if (position !== undefined) selectOutgoing();
             else stage.current?.querySelector<HTMLButtonElement>("[data-hand-index]")?.focus();
           }}>
           {position === undefined ? <span aria-hidden="true">↑</span> :
@@ -261,9 +293,9 @@ export function Recruitment(props: Props) {
       </>}
     </div> : <div className="trade-actions">
       {error && <p role="alert">{error}</p>}
-      {table && <>
-        {!error && choice && !legal && <p role="status">Keep at least one Player on your team.</p>}
-        <ConfirmAction key={position ?? "empty"} className="arcade primary complete-enter"
+      {table && choice && <>
+        {!error && !legal && <p role="status">Keep at least one Player on your team.</p>}
+        <ConfirmAction key={position} className="arcade primary complete-enter"
           labels={[<span>Trade</span>, <span>Confirm</span>]} disabled={!legal || !!drag} onConfirm={confirm} />
       </>}
       {review && <button className="arcade primary complete-enter" onClick={() => {

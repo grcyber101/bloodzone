@@ -18,11 +18,13 @@ export function useRosterHand(roster: ReturnType<typeof draftedRoster>, art: Com
   onCue?: ChannelCue, incomingCard?: RefObject<HTMLLIElement | null>, drop?: Drop, landing?: number) {
   const gesture = useRef<HandGesture>(null);
   const [drag, setDrag] = useState<{ x: number; y: number; index: number; over: boolean }>();
-  const pickCount = roster.length;
+  // Fan positions can close up around an outgoing card. Keep all gestures keyed to original roster indices.
+  const visible = roster.map((_, index) => index).filter(index => index !== drop?.selected);
+  const pickCount = visible.length;
   const [inspected, setInspected] = useState<number | null>(null);
   const [held, setHeld] = useState(false);
   const chosen = inspected === null ? undefined : roster[inspected];
-  const preview = inspected === null ? undefined : cardPreviewPlacement(handPlacement(inspected, pickCount));
+  const preview = inspected === null ? undefined : cardPreviewPlacement(handPlacement(visible.indexOf(inspected), pickCount));
   useEffect(() => {
     function cancelGesture() {
       if (!gesture.current) return;
@@ -84,7 +86,7 @@ export function useRosterHand(roster: ReturnType<typeof draftedRoster>, art: Com
     active.inspecting = true;
     const bounds = event.currentTarget.getBoundingClientRect();
     setHeld(true);
-    setInspected(skimCardIndex((event.clientX - bounds.left) * sceneWidth / bounds.width, pickCount));
+    setInspected(visible[skimCardIndex((event.clientX - bounds.left) * sceneWidth / bounds.width, pickCount)]);
   }
 
   function releaseHand(event: PointerEvent<HTMLElement>, cancelled = false) {
@@ -112,15 +114,16 @@ export function useRosterHand(roster: ReturnType<typeof draftedRoster>, art: Com
     onContextMenu={(event) => event.preventDefault()}
     onPointerCancel={(event) => releaseHand(event, true)}
     onLostPointerCapture={(event) => releaseHand(event, true)}>
-    {roster.map(({ card, position }, index) => {
-      const resting = handPlacement(index, pickCount);
+    {visible.map((index, slot) => {
+      const { card, position } = roster[index];
+      const resting = handPlacement(slot, pickCount);
       const incoming = !!incomingCard && position === pickCount;
-      return <li key={position} data-landing={landing === index || undefined} data-proposed={drop?.selected === index || undefined} data-dragging={drag?.index === index || undefined} ref={incoming ? incomingCard : undefined}
+      return <li key={position} data-landing={landing === index || undefined} data-dragging={drag?.index === index || undefined} ref={incoming ? incomingCard : undefined}
         className={incoming ? "draft-hand-incoming" : index === inspected ? "draft-hand-active" : undefined}
         style={{ left: `${resting.x / sceneWidth * 100}%`,
           top: `calc(4px + ${(resting.y - handPlacement(0, 1).y) / sceneWidth * 100}cqw)`,
           "--pick": index, "--hand-angle": `${resting.rotation}rad` } as CSSProperties}>
-        <button type="button" data-hand-index={index} aria-pressed={drop ? index === drop.selected : index === inspected}
+        <button type="button" data-hand-index={index} aria-pressed={drop ? undefined : index === inspected}
           aria-description={drop ? "Hold or press I to inspect" : undefined}
           onKeyDown={event => { if (drop && !event.repeat && event.key.toLowerCase() === "i") drop.inspect(index); }}
           aria-label={`${drop ? "Choose outgoing" : "Inspect drafted pick"} ${position}, ${card.name}, ${draftCardType(card)}`}

@@ -23,8 +23,8 @@ describe("universal Trade Offers", () => {
     expect(offers.match(/data-hand-index=/g)).toHaveLength(10);
     const table = render(true);
     expect(table.match(/data-hand-index=/g)).toHaveLength(10);
-    expect(table).toMatch(/disabled=""[^>]*>\s*<span>Trade/);
-    expect(table).toContain("Inspect incoming card");
+    expect(table).not.toContain("<span>Trade</span>");
+    expect(table).not.toContain("Inspect incoming card");
     expect(roster).toEqual(initial);
   });
 

@@ -89,6 +89,9 @@ async function check(browser) {
   await incoming(0);
   await hit("^Back$");
   await incoming(1);
+  await page.locator(".trade-arrival").tap();
+  assert.equal(await page.locator("dialog[open]").count(), 0);
+  assert.equal(await confirm.count(), 0);
   assert.deepEqual((await save()).signing, first.signing);
   await page.locator('[data-hand-index="3"]').focus();
   await page.keyboard.press("Enter");
@@ -100,22 +103,33 @@ async function check(browser) {
   await page.locator(".draft-peek").waitFor();
   await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await page.locator(".draft-peek").waitFor({state:"hidden"});
-  assert(await confirm.isDisabled());
+  assert.equal(await confirm.count(), 0);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.touchscreen.tap(point.x, point.y);
   await page.locator(".trade-target [data-dealt]").waitFor();
   await page.locator(".trade-target [data-dealt]").evaluate(face =>
     Promise.all(face.getAnimations().map(animation => animation.finished)));
-  assert.equal(await page.locator('[data-hand-index="8"]').getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator('[data-hand-index="8"]').count(), 0);
+  assert.equal(await page.locator(".trade-fan li").count(), 9);
   await confirm.dblclick();
   assert.equal(await confirm.textContent(), "Confirm");
   await page.locator("h2").first().click();
   assert.equal(await confirm.textContent(), "Trade");
-  await page.emulateMedia({ reducedMotion: "reduce" });
   await table.click();
+  const returned = page.locator('[data-hand-index="8"]');
+  await returned.waitFor();
+  assert(await returned.evaluate(async button => {
+    const animation = button.parentElement.getAnimations().find(a => a.animationName === "trade-return");
+    if (!animation) return false;
+    await animation.finished;
+    return true;
+  }));
+  assert.equal(await page.locator(".trade-fan li").count(), 10);
+  assert.equal(await confirm.count(), 0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
   for (const result of ["outside", "cancel"]) {
     await drag(3, result);
-    assert(await confirm.isDisabled());
+    assert.equal(await confirm.count(), 0);
   }
   await drag(8, "inside");
   assert.equal(first.series.roster[3], first.series.roster[8]);
@@ -154,7 +168,7 @@ async function check(browser) {
   await page.getByRole("button", {name: /Return to Team/i}).click();
   await page.locator(".franchise-plate").waitFor();
   assert.equal((await save()).teams[0].roster[3], pack.cards[0]);
-  await hit("Open Core Trade Pack");
+  await page.getByRole("button", {name: /Open Core Trade Pack/i}).click();
   await hit("Decline Transfer");
   await page.locator(".trade-warning").waitFor();
   await hit("Really decline");
