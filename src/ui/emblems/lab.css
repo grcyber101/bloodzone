@@ -55,3 +55,25 @@
 .emblem-lab footer .franchise-primary { flex: 2; }
 .emblem-lab summary { padding: 14px 0; cursor: pointer; }
 .emblem-lab pre { font: 14px/1.45 monospace; user-select: text; }
+
+.emblem-lab nav.lab-grounds {
+  position: sticky; top: env(safe-area-inset-top); background: #170e18; z-index: 2; padding: 4px 0;
+}
+.emblem-lab nav.lab-grounds button[aria-pressed=true] {
+  background: var(--ca-hatch), #ffcd21; color: var(--ca-ink);
+}
+.lab-gallery p { text-align: center; margin: 10px 0; }
+.lab-gallery h2 {
+  color: var(--ca-yellow); font: 400 24px Shout,sans-serif;
+  margin: 14px 0 4px; border-bottom: 2px solid var(--ca-red);
+}
+.lab-gallery .proofs { display: grid; gap: 5px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.lab-gallery[data-mode="Line-up"] .proofs { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.emblem-lab .proofs button {
+  display: flex; flex-direction: column; align-items: center;
+  font-size: clamp(15px,4.6cqw,22px); padding: 4px 3px 9px; gap: 5px;
+  background: #17131e; border-color: #493540;
+}
+.lab-gallery canvas { width: 100%; aspect-ratio: 1; }
+.lab-gallery canvas:not([data-ready]) { background: var(--ca-hatch); }
+.emblem-lab .proofs button:active { border-color: var(--ca-yellow); }

@@ -94,7 +94,7 @@ The owner formally accepted CA.7D.4R at `9467523` after 8/8 manual checks. Use t
 
 The owner accepted CA.7F.3 Universal Trade Experience at `7682588` and is satisfied with the Elite signing experience for now. No individual checklist tally was reported. CA.7F.4A.1 artistic direction is approved.
 
-**[CA.7F.4A — Emblem Lab](../docs/EMBLEM_LAB.md).** Procedural in composition. Artistic in construction. Treat a professional franchise mark as an illustrated sporting identity. Preserve a powerful silhouette, cut ivory highlights, black brush contours, controlled hatching and two distinct team inks. Fit a curated insignia to a foundation with optional interior print and supporting decoration. Check the silhouette at 32px and the inkwork at 256px. The [original sheets](references/ca7/emblems/) still need to be supplied. Prototype artwork awaits owner review before expansion or registration integration.
+**[CA.7F.4A — Emblem Lab](../docs/EMBLEM_LAB.md).** Procedural in composition. Artistic in construction. Treat a professional franchise mark as an illustrated sporting identity. Preserve a powerful silhouette, cut ivory highlights, black brush contours, controlled hatching and two distinct team inks. Fit a curated insignia to a foundation with optional interior print and supporting decoration. Check the silhouette at 32px and the inkwork at 256px. The owner formally accepted CA.7F.4A at `4e1df9d2c3be12498df5df2450f4fe2e5750efb4` on 17 December 2026 after 10/10 owner checks passed. The thirteen original illustrations, composition system and dynamic recolouring are approved. Use the approved production plates as the primary reference for CA.7F.4A.2.
 
 **CA.7F.3 — Universal Trade Experience.** Stage mandatory Elite and optional Core Trade Pack recruitment in the same backstage location. Show the four Trade Offers in the draft grid above the inspectable Team Roster fan without a separate headline. Use a gold-outlined Choose an Elite prompt for signing. Hold to inspect and tap to deal the offer into Incoming on the left. Tap or drag a card from the fan into Outgoing on the right. Hold to inspect without selecting. Keep decisions quiet and readable. Use Trade then Confirm on the same button. Confirmation sends the outgoing card away and lands the incoming card at that exact position after the save succeeds. Reserve warm ivory light, gold and the signing fanfare for Elite arrivals. Decline Transfer requires confirmation and applies only to optional offers.
 
@@ -178,8 +178,9 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7F.2 | Congratulatory studio broadcast with Max and Nikki | Formally accepted at `3b5fa83` after 8/8 owner checks |
 | TP.1 | Team-centric Progression foundations | Accepted 12/12 |
 | CA.7F.3 | Universal Trade Experience and live studio hand-off | Accepted at `7682588` |
-| CA.7F.4A | Emblem Lab and artistic prototype | Isolated review gate |
-| CA.7F.4 | Professional team identity and registration | Planned |
+| CA.7F.4A | Emblem Lab and artistic prototype | Accepted 10/10 |
+| CA.7F.4A.2 | Full 52-illustration library and development galleries | Awaiting owner review |
+| CA.7F.4B | Professional team identity and registration | Planned after approval |
 | CA.7F.5 | Elimination broadcast | Planned |
 | CA.7G | My Teams, Play Match and team recruitment | Planned |
 | CA.7H | Physical Trade Pack opening | Planned |

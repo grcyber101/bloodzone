@@ -3,15 +3,18 @@ import { brandLogo } from "../brand";
 import { Standby } from "../SceneReady";
 import { layers, palette, randomEmblem, reference, type Layer } from "./emblem";
 import { createEmblemRenderer } from "./renderEmblem";
+import { ProofGallery } from "./ProofGallery";
 import "./lab.css";
 
 const categories = Object.keys(layers) as Layer[];
 const sizes = [256, 128, 64, 32];
+const views = ["Build", "Layers", "Line-up"] as const;
 const colours = Object.keys(palette) as (keyof typeof palette)[];
 
 export default function EmblemLab() {
   const [render] = useState(createEmblemRenderer);
   const [config, change] = useState(reference);
+  const [view, setView] = useState<typeof views[number]>("Build");
   const [ground, setGround] = useState("Broadcast");
   const [failed, fail] = useState(false);
   const [attempt, retry] = useState(0);
@@ -19,6 +22,7 @@ export default function EmblemLab() {
   const root = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    if (view !== "Build") return;
     let active = true;
     const previews = categories.map(key => render(config, 144, key));
     Promise.all([render(config), ...previews]).then(([emblem, ...components]) => {
@@ -34,9 +38,13 @@ export default function EmblemLab() {
       if (active) show(true);
     }).catch(() => { if (active) fail(true); });
     return () => { active = false; };
-  }, [config, render, attempt]);
+  }, [config, render, attempt, view]);
 
   const exit = () => location.assign(import.meta.env.BASE_URL);
+  function open(next: typeof view) {
+    setView(next);
+    window.scrollTo(0, 0);
+  }
   return <main className="franchise-screen emblem-lab" ref={root}>
     {(!ready || failed) && <Standby onExit={exit} retry={failed ? () => { fail(false); retry(n => n+1); } : undefined} />}
     <header>
@@ -44,6 +52,14 @@ export default function EmblemLab() {
       <img src={brandLogo} alt="Bloodzone" />
       <h1>Emblem Lab</h1>
     </header>
+    <nav className="lab-grounds" aria-label="Emblem views">
+      {views.map(name => <button key={name} aria-pressed={view === name} onClick={() => open(name)}>{name}</button>)}
+    </nav>
+    {view !== "Build" ? <ProofGallery key={view + attempt} mode={view} render={render} fail={fail}
+      choose={(next, layer) => {
+        change(layer ? { ...config, [layer]: next[layer] } : next);
+        open("Build");
+      }} /> : <>
     <section aria-label="Display sizes" data-ground={ground}>
       {sizes.map(size => <figure key={size}>
         <canvas width={size*2} height={size*2} style={{ width: size }} aria-label={size + " pixel emblem"} />
@@ -75,5 +91,6 @@ export default function EmblemLab() {
       <button onClick={() => change(reference)}>Reset</button>
     </footer>
     <details><summary>Configuration</summary><pre>{JSON.stringify(config, null, 2)}</pre></details>
+    </>}
   </main>;
 }
