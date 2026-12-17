@@ -262,11 +262,9 @@ export function Recruitment(props: Props) {
     </div> : <div className="trade-actions">
       {error && <p role="alert">{error}</p>}
       {table && <>
-        {!error && choice && <p role="status">{legal ?
-          `#${choice.position + 1} ${coreCardDefinition(roster[choice.position])!.name} will leave permanently. Tap outgoing to remove.` :
-          "Keep at least one Player on your team."}</p>}
-        <button className="arcade primary complete-enter" disabled={!legal || !!drag} onClick={confirm}>
-          <span>Confirm Trade</span></button>
+        {!error && choice && !legal && <p role="status">Keep at least one Player on your team.</p>}
+        <ConfirmAction key={position ?? "empty"} className="arcade primary complete-enter"
+          labels={[<span>Trade</span>, <span>Confirm</span>]} disabled={!legal || !!drag} onConfirm={confirm} />
       </>}
       {review && <button className="arcade primary complete-enter" onClick={() => {
         if (!onDone()) setError("Could not save. Please retry.");

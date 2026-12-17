@@ -23,7 +23,7 @@ describe("universal Trade Offers", () => {
     expect(offers.match(/data-hand-index=/g)).toHaveLength(10);
     const table = render(true);
     expect(table.match(/data-hand-index=/g)).toHaveLength(10);
-    expect(table).toMatch(/disabled="">\s*<span>Confirm Trade/);
+    expect(table).toMatch(/disabled=""[^>]*>\s*<span>Trade/);
     expect(table).toContain("Inspect incoming card");
     expect(roster).toEqual(initial);
   });
@@ -36,6 +36,6 @@ describe("universal Trade Offers", () => {
     expect(markup).toContain('data-phase="review"');
     expect(markup).toContain("Create Team Identity!");
     expect(markup.match(/data-hand-index=/g)).toHaveLength(10);
-    expect(markup).not.toContain("Confirm Trade");
+    expect(markup).not.toContain("<span>Trade</span>");
   });
 });

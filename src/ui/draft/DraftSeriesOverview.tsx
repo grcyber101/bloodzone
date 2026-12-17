@@ -39,8 +39,9 @@ export function DisbandButton({ onDisband }: { onDisband: () => void }) {
   return <ConfirmAction labels={["Disband team", "Really disband?", "Confirm"]} onConfirm={onDisband} />;
 }
 
-export function ConfirmAction({ labels, onConfirm }: {
-  labels: readonly [string, string, string]; onConfirm: () => void;
+export function ConfirmAction({ labels, onConfirm, className = "disband-team", disabled }: {
+  labels: readonly [ReactNode, ReactNode, ReactNode?]; onConfirm: () => void;
+  className?: string; disabled?: boolean;
 }) {
   const [step, setStep] = useState(0);
   const button = useRef<HTMLButtonElement>(null);
@@ -63,7 +64,7 @@ export function ConfirmAction({ labels, onConfirm }: {
     };
   }, [step]);
 
-  return <button type="button" ref={button} className="disband-team" data-step={step}
+  return <button type="button" ref={button} className={className} data-step={step} disabled={disabled}
     aria-live="polite" aria-atomic="true"
     onKeyDown={event => {
       if (event.key === "Escape" && step) { event.stopPropagation(); setStep(0); }
@@ -75,7 +76,7 @@ export function ConfirmAction({ labels, onConfirm }: {
       const elapsed = now - previous.current;
       previous.current = now;
       if (step && elapsed < 400) return;
-      if (step < 2) setStep(step + 1);
+      if (step < labels.length - 1) setStep(step + 1);
       else {
         setStep(0);
         onConfirm();

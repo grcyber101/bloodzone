@@ -11,6 +11,15 @@ async function check(browser) {
   const save = () => page.evaluate(() => JSON.parse(localStorage.getItem("bloodzone.dev.progression.draft-series")));
   const table = page.locator(".trade-target");
   const confirm = page.locator(".trade-actions .complete-enter");
+  async function commitTrade() {
+    const before = await save();
+    assert.equal(await confirm.textContent(), "Trade");
+    await confirm.click();
+    assert.equal(await confirm.textContent(), "Confirm");
+    assert.deepEqual(await save(), before);
+    await page.waitForTimeout(450);
+    await confirm.click();
+  }
   async function fixture(id) {
     await page.goto("http://127.0.0.1:5173/?dev=progression");
     if (await save()) await hit("Progression Fixtures");
@@ -97,7 +106,11 @@ async function check(browser) {
   await page.locator(".trade-target [data-dealt]").waitFor();
   await page.locator(".trade-target [data-dealt]").evaluate(face =>
     Promise.all(face.getAnimations().map(animation => animation.finished)));
-  assert.match(await page.locator(".trade-actions").innerText(), /#9/i);
+  assert.equal(await page.locator('[data-hand-index="8"]').getAttribute("aria-pressed"), "true");
+  await confirm.dblclick();
+  assert.equal(await confirm.textContent(), "Confirm");
+  await page.locator("h2").first().click();
+  assert.equal(await confirm.textContent(), "Trade");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await table.click();
   for (const result of ["outside", "cancel"]) {
@@ -108,7 +121,7 @@ async function check(browser) {
   assert.equal(first.series.roster[3], first.series.roster[8]);
   assert.deepEqual((await save()).series.roster, first.series.roster);
   assert(await confirm.isEnabled());
-  await confirm.click();
+  await commitTrade();
   await page.locator('[data-phase="review"]').waitFor();
   assert.deepEqual((await save()).signing, {position:8, incoming:first.signing.cards[1]});
   await page.reload();
@@ -121,11 +134,11 @@ async function check(browser) {
   await incoming(0);
   await drag(3, "inside");
   const original = await save();
-  await confirm.click();
+  await commitTrade();
   await page.locator(".trade-actions [role=alert]").waitFor();
   assert.deepEqual(await save(), original);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await confirm.click();
+  await commitTrade();
   await page.locator('[data-phase="impact"]').waitFor();
   await page.reload();
   await hit("Continue Registration");
@@ -137,8 +150,9 @@ async function check(browser) {
   await incoming(0);
   await drag(3, "inside");
   const pack = (await save()).clubs[0].offer;
-  await confirm.click();
-  await hit("Return to Team");
+  await commitTrade();
+  await page.getByRole("button", {name: /Return to Team/i}).click();
+  await page.locator(".franchise-plate").waitFor();
   assert.equal((await save()).teams[0].roster[3], pack.cards[0]);
   await hit("Open Core Trade Pack");
   await hit("Decline Transfer");
