@@ -16,7 +16,15 @@ import "./franchise.css";
 import "./trade.css";
 
 type Id = CoreCard["id"];
-type Inspection = { id: Id; position?: number };
+function dealCard(slot: HTMLElement, from: DOMRect, width = from.width, tilt = "0rad") {
+  const to = slot.getBoundingClientRect();
+  slot.style.setProperty("--offer-x", from.left - to.left + (from.width - to.width)/2 + "px");
+  slot.style.setProperty("--offer-y", from.top - to.top + (from.height - to.height)/2 + "px");
+  slot.style.setProperty("--offer-scale", String(width / to.width));
+  slot.style.setProperty("--offer-tilt", tilt);
+  slot.dataset.dealt = "true";
+}
+
 type Props = {
   offer?: Opportunity; roster: readonly Id[]; session: DraftNightSession; cue?: ChannelCue;
   onMenu: () => void; onDone: () => boolean; onBack: () => void; initialTable?: boolean;
@@ -31,10 +39,11 @@ export function Recruitment(props: Props) {
   const [phase, setPhase] = useState(!offer ? "review" : props.initialTable ? "table" : "offers");
   const [incoming, choose] = useState<Id | undefined>(props.initialTable ? offer?.cards[0] : undefined);
   const [position, replace] = useState<number>();
-  const [inspected, inspect] = useState<Inspection>();
+  const [inspected, inspect] = useState<Id>();
   const [held, hold] = useState<Id>();
   const press = useRef<{ pointer: number; timer: number; x: number; y: number } | null>(null);
   const allowTap = useRef(false);
+  const fromHand = useRef(false);
   const origin = useRef<DOMRect | null>(null);
   const [error, setError] = useState("");
   const target = useRef<HTMLButtonElement>(null);
@@ -51,8 +60,13 @@ export function Recruitment(props: Props) {
   const { handZone, drag, inspected: peek, setInspected } = useRosterHand(cards, art, cue, undefined, table ? {
     target, selected: position,
     legal: index => !!(offer && incoming && trade(offer.owner, roster, offer, { incoming, position: index })),
-    inspect: index => inspect({ id: roster[index], position: index }),
-    select: index => { replace(index); cue?.("card"); },
+    inspect: index => inspect(roster[index]),
+    select: (index, dragged) => {
+      fromHand.current = !dragged;
+      setError("");
+      replace(index);
+      cue?.("card");
+    },
   } : undefined, impact ? position : undefined);
 
   useEffect(() => {
@@ -108,12 +122,15 @@ export function Recruitment(props: Props) {
     const slot = flight.current;
     const from = origin.current;
     if (!table || !slot || !from) return;
-    const to = slot.getBoundingClientRect();
-    slot.style.setProperty("--offer-x", from.left - to.left + (from.width - to.width)/2 + "px");
-    slot.style.setProperty("--offer-y", from.top - to.top + (from.height - to.height)/2 + "px");
-    slot.style.setProperty("--offer-scale", String(from.width / to.width));
-    slot.dataset.dealt = "true";
+    dealCard(slot, from);
   }, [table]);
+
+  useLayoutEffect(() => {
+    if (!table || position === undefined || !fromHand.current) return;
+    const card = stage.current?.querySelector<HTMLElement>(`[data-hand-index="${position}"]`)?.parentElement;
+    const face = target.current?.querySelector<HTMLElement>(".draft-card-face");
+    if (card && face) dealCard(face, card.getBoundingClientRect(), card.offsetWidth, card.style.getPropertyValue("--hand-angle"));
+  }, [table, position]);
 
   function confirm() {
     if (!table || !choice || !offer || !legal || scenePaused()) return;
@@ -151,7 +168,7 @@ export function Recruitment(props: Props) {
     <Stadium backstage={impact ? "complete" : phase === "offers" ? "offer" : "idle"} />
     <header className="recruitment-bar">
       <button onClick={onMenu}>Menu</button>
-      {table && <button onClick={back}>Offers</button>}
+      {table && <button onClick={back}>Back</button>}
       {phase === "offers" && offer?.source === "core-pack" && <ConfirmAction
         labels={["Decline Transfer", "Really decline?", "Confirm"]}
         onConfirm={() => {
@@ -159,7 +176,6 @@ export function Recruitment(props: Props) {
           else setError("Could not save. Check your team and retry.");
         }} />}
     </header>
-    {table && <h1>{heading}</h1>}
     {phase === "offers" && offer && <div className="draft-board trade-showcase">
       <div className="draft-offers" aria-label="Trade Offers">
         {offer.cards.map(id => {
@@ -169,7 +185,7 @@ export function Recruitment(props: Props) {
             onContextMenu={event => event.preventDefault()}
             onKeyDown={event => {
               if (event.repeat) event.preventDefault();
-              else if (event.key.toLowerCase() === "i") inspect({ id });
+              else if (event.key.toLowerCase() === "i") inspect(id);
             }}
             onPointerDown={event => {
               if (!event.isPrimary || event.button !== 0 || press.current) return;
@@ -216,7 +232,7 @@ export function Recruitment(props: Props) {
         <h2>Incoming</h2>
         <div ref={flight} className="trade-arrival">
           <button className="draft-offer" disabled={impact} aria-label="Inspect incoming card"
-            onClick={() => inspect({ id: incoming })}>
+            onClick={() => inspect(incoming)}>
             <DraftCardFace card={coreCardDefinition(incoming)!} art={art} />
           </button>
         </div>
@@ -230,7 +246,7 @@ export function Recruitment(props: Props) {
             else stage.current?.querySelector<HTMLButtonElement>("[data-hand-index]")?.focus();
           }}>
           {position === undefined ? <span>↑<br/>Drag here<br/>or tap a card<br/>in your hand</span> :
-            <DraftCardFace card={coreCardDefinition(roster[position])!} art={art} />}
+            <DraftCardFace key={position} card={coreCardDefinition(roster[position])!} art={art} />}
         </button>
       </section>
     </div>}
@@ -246,9 +262,9 @@ export function Recruitment(props: Props) {
     </div> : <div className="trade-actions">
       {error && <p role="alert">{error}</p>}
       {table && <>
-        {!error && <p role="status">{choice ? legal ?
+        {!error && choice && <p role="status">{legal ?
           `#${choice.position + 1} ${coreCardDefinition(roster[choice.position])!.name} will leave permanently. Tap outgoing to remove.` :
-          "Keep at least one Player on your team." : "Choose a card from your team roster"}</p>}
+          "Keep at least one Player on your team."}</p>}
         <button className="arcade primary complete-enter" disabled={!legal || !!drag} onClick={confirm}>
           <span>Confirm Trade</span></button>
       </>}
@@ -259,12 +275,6 @@ export function Recruitment(props: Props) {
     <div className="trade-fan" inert={impact}>{handZone}</div>
     {drag && <div className="trade-drag" aria-hidden="true" style={{left:drag.x,top:drag.y}}>
       <DraftCardFace card={cards[drag.index].card} art={art} /></div>}
-    {inspected && <CardInspectionDialog card={coreCardDefinition(inspected.id)!} art={art} onClose={() => inspect(undefined)}>
-      {inspected.position !== undefined && <button className="franchise-primary" onClick={() => {
-        replace(inspected.position);
-        cue?.("card");
-        inspect(undefined);
-      }}>Select outgoing</button>}
-    </CardInspectionDialog>}
+    {inspected && <CardInspectionDialog card={coreCardDefinition(inspected)!} art={art} onClose={() => inspect(undefined)} />}
   </main>;
 }

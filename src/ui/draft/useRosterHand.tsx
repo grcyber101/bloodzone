@@ -6,7 +6,7 @@ import { cardPreviewPlacement, cardPreviewSize, handPlacement, sceneWidth, skimC
 import { DraftCardFace, DraftCardReadout, draftCardType } from "./DraftCard";
 
 type HandGesture = { pointerId: number; x: number; y: number; index: number; inspecting: boolean; dragging: boolean; timer: number };
-type Drop = { target: RefObject<HTMLElement | null>; select: (index: number) => void; inspect: (index: number) => void; selected?: number; legal: (index: number) => boolean };
+type Drop = { target: RefObject<HTMLElement | null>; select: (index: number, dragged?: boolean) => void; inspect: (index: number) => void; selected?: number; legal: (index: number) => boolean };
 
 export function overSlot(element: HTMLElement | null, x: number, y: number) {
   if (!element) return false;
@@ -96,13 +96,13 @@ export function useRosterHand(roster: ReturnType<typeof draftedRoster>, art: Com
     if (active.dragging) {
       setDrag(undefined);
       if (!cancelled && !scenePaused() && drop && overSlot(drop.target.current, event.clientX, event.clientY))
-        drop.select(active.index);
+        drop.select(active.index, true);
       return;
     }
-    if (active.inspecting || cancelled) setInspected(null);
+    if (active.inspecting || cancelled || scenePaused() || (drop && Math.abs(event.clientY - active.y) > 12)) setInspected(null);
     else {
+      if (drop) return drop.select(active.index);
       onCue?.("card");
-      if (drop) return drop.inspect(active.index);
       setInspected(previous => previous === active.index ? null : active.index);
     }
   }
@@ -120,10 +120,12 @@ export function useRosterHand(roster: ReturnType<typeof draftedRoster>, art: Com
         style={{ left: `${resting.x / sceneWidth * 100}%`,
           top: `calc(4px + ${(resting.y - handPlacement(0, 1).y) / sceneWidth * 100}cqw)`,
           "--pick": index, "--hand-angle": `${resting.rotation}rad` } as CSSProperties}>
-        <button type="button" data-hand-index={index} aria-pressed={index === inspected}
-          aria-label={`Inspect drafted pick ${position}, ${card.name}, ${draftCardType(card)}`}
+        <button type="button" data-hand-index={index} aria-pressed={drop ? index === drop.selected : index === inspected}
+          aria-description={drop ? "Hold or press I to inspect" : undefined}
+          onKeyDown={event => { if (drop && !event.repeat && event.key.toLowerCase() === "i") drop.inspect(index); }}
+          aria-label={`${drop ? "Choose outgoing" : "Inspect drafted pick"} ${position}, ${card.name}, ${draftCardType(card)}`}
           onClick={(event) => {
-            if (event.detail === 0 && drop) drop.inspect(index);
+            if (event.detail === 0 && drop) drop.select(index);
             else if (event.detail === 0) setInspected((previous) => previous === index ? null : index);
           }}>
           <DraftCardFace card={card} art={art} />

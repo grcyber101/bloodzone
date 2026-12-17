@@ -23,7 +23,7 @@ async function check(browser) {
 
     await table.waitFor();
   }
-  async function drag(index, result) {
+  async function handPoint(index) {
     const start = await page.evaluate(index => {
       const box = document.querySelector(".draft-hand").getBoundingClientRect();
       for (let y = box.y + 35; y < box.bottom; y += 6)
@@ -32,6 +32,10 @@ async function check(browser) {
             return { x: x + 3, y };
     }, index);
     assert(start);
+    return start;
+  }
+  async function drag(index, result) {
+    const start = await handPoint(index);
     const box = await table.boundingBox();
     const send = (type, point) => touch.send("Input.dispatchTouchEvent", { type, touchPoints: point ? [point] : [] });
     await send("touchStart", start);
@@ -74,14 +78,28 @@ async function check(browser) {
   await page.locator(".trade-hold").waitFor({ state: "hidden" });
   await page.locator(".trade-showcase").waitFor();
   await incoming(0);
-  await hit("Offers");
+  await hit("^Back$");
   await incoming(1);
   assert.deepEqual((await save()).signing, first.signing);
   await page.locator('[data-hand-index="3"]').focus();
   await page.keyboard.press("Enter");
-  await hit("Select outgoing");
+  await page.locator(".trade-target [data-dealt]").waitFor();
   assert(await confirm.isEnabled());
   await table.tap();
+  const point = await handPoint(8);
+  await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+  await page.locator(".draft-peek").waitFor();
+  await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await page.locator(".draft-peek").waitFor({state:"hidden"});
+  assert(await confirm.isDisabled());
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.touchscreen.tap(point.x, point.y);
+  await page.locator(".trade-target [data-dealt]").waitFor();
+  await page.locator(".trade-target [data-dealt]").evaluate(face =>
+    Promise.all(face.getAnimations().map(animation => animation.finished)));
+  assert.match(await page.locator(".trade-actions").innerText(), /#9/i);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await table.click();
   for (const result of ["outside", "cancel"]) {
     await drag(3, result);
     assert(await confirm.isDisabled());

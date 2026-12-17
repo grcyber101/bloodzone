@@ -9,12 +9,7 @@
 }
 .trade-scene .recruitment-bar { grid-row: 1; z-index: 4; }
 .trade-scene .recruitment-bar > button + button { justify-self: end; }
-.trade-scene > h1 {
-  grid-row: 2; align-self: center; margin: 0; transform: skew(-6deg) rotate(-4deg);
-  font: 400 min(12.4cqw,7.4cqh)/.95 Shout,sans-serif;
-  paint-order: stroke fill; -webkit-text-stroke: .12em #0d060c;
-  color: #ffea35; text-shadow: 0 .08em #ef3d1e, .04em .15em #100615;
-}
+.trade-scene[data-phase="table"], .trade-scene[data-phase="impact"] { grid-template-rows: auto 0 minmax(0,1fr) 16cqh auto; }
 .trade-showcase, .trade-pair { grid-row: 3; grid-column: 1; }
 .trade-scene .recruitment-bar .disband-team {
   width: clamp(146px, 44cqw, 200px); height: 44px; padding: 0 4px;
@@ -54,6 +49,9 @@
 .trade-actions .complete-enter { top: 0; width: min(84cqw,55cqh); margin: 0; font-size: min(7cqw,4cqh); }
 .trade-actions .complete-enter > *, .trade-actions .complete-enter::before, .trade-actions .complete-enter::after { scale: 1; }
 .trade-actions .complete-enter:disabled { filter: grayscale(1) brightness(.68); }
+.trade-scene[data-phase="table"] .trade-actions { align-self: end; margin-bottom: 1.5cqh; }
+/* The touch's trailing click must not hit the travelling face and clear the slot. */
+.trade-target .draft-card-face { pointer-events: none; }
 .trade-scene .trade-fan { grid-area: 5 / 1; display: grid; position: relative; z-index: 2; }
 .trade-fan li[data-proposed] { filter: drop-shadow(0 -5px 3px #ffda21); translate: 0 -7px; }
 .trade-fan li[data-dragging] { opacity: .5; }
@@ -107,16 +105,17 @@
   display: grid; place-items: center; background: #0e061682;
 }
 .trade-hold > * { width: min(70cqw, 49cqh); filter: drop-shadow(0 6px 12px black); }
+.trade-scene[data-phase="table"] .trade-target:has(.draft-card-face) { background: transparent; z-index: 3; position: relative; }
 .trade-arrival .draft-offer { animation: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .trade-scene[data-phase="table"] .trade-arrival[data-dealt] {
+  .trade-scene[data-phase="table"] [data-dealt] {
     animation: trade-deal .32s cubic-bezier(.2,.72,.24,1) backwards;
     position: relative; z-index: 2;
   }
   .trade-hold > * { animation: trade-inspect .14s ease-out; }
 }
 @keyframes trade-deal {
-  from { transform: translate(var(--offer-x),var(--offer-y)) scale(var(--offer-scale)); }
+  from { transform: translate(var(--offer-x),var(--offer-y)) rotate(var(--offer-tilt)) scale(var(--offer-scale)); }
   75% { transform: translateY(-4px) scale(1.045); }
   to { transform: none; }
 }
