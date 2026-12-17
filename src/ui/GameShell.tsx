@@ -51,7 +51,6 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
   const { series, teams, registration, signing, clubs, campaignSlot } = coachSave;
   const context = homeContext(coachSave, exhibitionSave);
   const [preferredTeam, setPreferredTeam] = useState<string>();
-  const [registrationError, setRegistrationError] = useState(false);
   const [welcome, setWelcome] = useState(false);
   const matchOwner = exhibitionSave.match?.teamId ?? preferredTeam;
   const [registeredId, setRegisteredId] = useState<string>();
@@ -116,7 +115,6 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
     setPreferredTeam(undefined);
     setRegisteredId(undefined);
     setWelcome(false);
-    setRegistrationError(false);
     setReturning(true);
     setScreen("main-menu");
   }
@@ -138,13 +136,7 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
     const step = coachSave.registrationStep;
     if (step === "broadcast") return <SceneGate name="welcome" next="recruitment" onExit={returnToMenu}>
       <main className="channel studio-replay">
-        <Performance {...bigLeagues} cue={cue} onExit={returnToMenu} onComplete={() => {
-          const saved = draft.advanceRegistration(signing, "broadcast");
-          setRegistrationError(!saved);
-          return saved;
-        }} />
-        {registrationError && <p role="alert" style={{ position: "absolute", bottom: "17%", background: "#140914" }}>
-          Could not save. Retry Meet the Elites or return to Menu.</p>}
+        <Performance {...bigLeagues} cue={cue} onExit={returnToMenu} onComplete={() => draft.advanceRegistration(signing, "broadcast")} />
       </main>
     </SceneGate>;
     const offer = typeof signing === "object" && "cards" in signing ? signing : undefined;

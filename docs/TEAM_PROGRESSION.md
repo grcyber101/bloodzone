@@ -8,7 +8,7 @@ Three numbered slots exist per local Coach. Vacancies are implicit. One campaign
 
 The existing Coach key now writes v9. The campaign owns its slot and stable ID. For new promotions the ID becomes the professional team ID. Each professional record retains immutable founding history and original roster separately from its ten active cards. A matching club record holds the slot, unopened inventory, processed victory receipts, reward counter and optional outstanding offer.
 
-The tenth win stores four distinct Elite offers with the result. Acknowledge the result and choose Register This Team! to enter Welcome to the Big Leagues. A confirmed exchange stores only the incoming Elite and outgoing position until identity registration promotes the resulting roster in the same slot. No extra signing follows.
+The tenth win stores four distinct Elite offers with the result. Acknowledge the result and choose Register This Team! to enter Reveal the Elites!. A confirmed exchange stores only the incoming Elite and outgoing position until identity registration promotes the resulting roster in the same slot. No extra signing follows.
 
 Every three professional wins by one team earn one Core Trade Pack. Opening spends one and creates four distinct Core Set offers excluding roster Elites. An insufficient pool leaves the inventory intact. Refuse Trade discards all four after confirmation without refund. Both signing and pack recruitment use [teamProgress](../src/engine/teamProgress.ts) and the Core roster validator. Selections are local until explicit confirmation. Only the current offer object and owner can commit. The other nine positions stay unchanged.
 
@@ -18,7 +18,7 @@ The [session](../src/ui/draft/draftNightSession.ts) checks the durable match che
 
 [Recruitment](../src/ui/teams/Recruitment.tsx) takes the owning roster and saved opportunity. The studio and My Teams both enter Trade Offers with the same four saved choices. Future physical Trade Pack opening can hand off here too. Inspect an offer to choose it. Drag a Team Roster card up into Outgoing or choose it through inspection. Release outside to cancel. The Trade Table keeps both indices local. Confirm Trade validates and saves before the celebration. The completed fan links to Create Team Identity! or Return to Team.
 
-The optional v9 registrationStep marks broadcast before the finale and review after the signed exchange. Meet the Elites! durably clears broadcast. An open offer then resumes at selection. Create Team Identity! clears review. Existing signed saves without a marker resume identity. Dialogue, tentative choices and animation clocks are transient. Interrupted professional celebrations leave the updated team in My Teams. A failed confirmation keeps the unresolved opportunity for retry.
+The optional v9 registrationStep marks broadcast before the finale and review after the signed exchange. The automatic hand-off durably clears broadcast. An open offer then resumes at selection. Create Team Identity! clears review. Existing signed saves without a marker resume identity. Dialogue, tentative choices and animation clocks are transient. Interrupted professional celebrations leave the updated team in My Teams. A failed confirmation keeps the unresolved opportunity for retry.
 
 ## Migration and decisions for owner review
 

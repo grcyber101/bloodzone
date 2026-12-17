@@ -41,16 +41,27 @@ async function check(browser) {
     if (result !== "outside") await page.locator('[data-over="true"]').waitFor();
     await send(result === "cancel" ? "touchCancel" : "touchEnd");
     await page.locator(".trade-drag").waitFor({state:"hidden"});
+    // Let Chromium finish the synthetic touch gesture before sending a separate tap.
+    await page.waitForTimeout(450);
   }
   await fixture("qualified");
   await hit("Continue Registration");
   await hit("Register this team");
-  await hit("Skip dialogue");
+  await page.locator(".studio-next").waitFor();
   const first = await save();
   await page.reload();
   await hit("Continue Registration");
-  await hit("Skip dialogue");
-  await hit("Meet the Elites");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (let i = 0; i < 6; i++) {
+    await hit("Next line");
+  }
+  await page.locator(".studio-finale").waitFor();
+  assert.match(await page.locator(".studio-finale").textContent(), /Reveal the Elites!/i);
+  assert.equal(await page.locator(".studio-proceed").count(), 0);
+  await page.locator(".trade-showcase").waitFor();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await hit("Continue Registration");
   await incoming(0);
   await hit("Offers");
   await incoming(1);
@@ -67,6 +78,7 @@ async function check(browser) {
   await drag(8, "inside");
   assert.equal(first.series.roster[3], first.series.roster[8]);
   assert.deepEqual((await save()).series.roster, first.series.roster);
+  assert(await confirm.isEnabled());
   await confirm.tap();
   await page.locator('[data-phase="review"]').waitFor();
   assert.deepEqual((await save()).signing, {position:8, incoming:first.signing.cards[1]});
