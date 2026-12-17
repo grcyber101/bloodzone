@@ -19,6 +19,7 @@ const Recruitment = lazy(() => deadline(import("./teams/Recruitment").then(({ Re
 const ResolveSlots = lazy(() => deadline(import("./teams/ResolveSlots")));
 const Exhibition = lazy(() => deadline(import("./exhibition/Exhibition").then(({ Exhibition }) => ({ default: Exhibition }))));
 const Arena = lazy(() => deadline(import("./App")));
+const EmblemLab = lazy(() => deadline(import("./emblems/EmblemLab")));
 const PerformanceReplay = lazy(() => deadline(import("./playtest/PerformanceReplay")));
 const GameSupport = lazy(() => deadline(import("./GameSupport").then(({ GameSupport }) => ({ default: GameSupport }))));
 const loadDraft = () => import("./draft/DraftNight").then(({ DraftNight }) => ({ default: DraftNight }));
@@ -206,7 +207,7 @@ export function GameShell({ search }: { search: string }) {
   const development = new URLSearchParams(search).get("dev");
   return (
     <FeedBoundary><Suspense fallback={<Standby />}>
-      {development === "performance" ? <PerformanceReplay /> : development === "1" ? <Arena /> : development === "progression"
+      {development === "emblems" ? <EmblemLab /> : development === "performance" ? <PerformanceReplay /> : development === "1" ? <Arena /> : development === "progression"
         ? <ProgressionLab renderGame={(openFixtures, blockRewardWrites, preview) => <GameModes preview={preview} openFixtures={openFixtures} blockRewardWrites={blockRewardWrites} />} /> : <GameModes />}
     </Suspense></FeedBoundary>
   );

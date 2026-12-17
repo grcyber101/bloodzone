@@ -1,3 +1,5 @@
+[CA.7F.4A.1 emblem art direction and reference status](emblems/README.md)
+
 # Owner-supplied Match Header
 
 [match-header.png](match-header.png) is the approved visual target for the header only. Names, scores and identities are illustrative.

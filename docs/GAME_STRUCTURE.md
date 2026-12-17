@@ -10,6 +10,8 @@ The [CA.7 Creative Bible](../design/CREATIVE_BIBLE_CA7.md) governs Stage 2 prese
 
 The default URL opens **Draft New Team** (or **Continue Draft**, **Continue Qualifying**, **Continue Registration**) and **My Teams**, with Settings and How to Play. My Teams shows occupied slots and supports recovery. Three registered teams disable starting a draft.
 
+Use `?dev=emblems` for the isolated [Emblem Lab](EMBLEM_LAB.md). It bypasses Coach progression and team storage.
+
 Use `?dev=1` to boot directly into the arena prototype and its existing Game menu. Match Lab, test decks, hot-seat play and the Broadcast Studio preview are available there. Use `?dev=1&renderer=html` for the maintenance fallback. Existing local-only diagnostics retain their local build requirements.
 
 New matches use the standard 7×7 board. Qualifying and Play Match resume existing 8×12 checkpoints at their original size. In the PixiJS Match Lab, select **Arena dimensions** and restart to experiment with 8×12, 7×10, 6×9 or 5×7. [Battlefield visual language](../design/BATTLEFIELD_VISUAL_LANGUAGE.md)
