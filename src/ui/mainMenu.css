@@ -274,6 +274,7 @@
 .arcade:enabled:is(:hover,:focus-visible) { filter: brightness(1.2) drop-shadow(0 0 4px #fff); }
 .arcade:enabled:active { transform: translateY(3px) skew(-12deg) rotate(-4deg) scale(.95); }
 .main-menu-support {
+  min-width: 0;
   display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
   margin: 1cqh 0 0 -90%;
 }
@@ -283,6 +284,19 @@
   transform: skew(-9deg); box-shadow: 3px 3px black;
 }
 .main-menu-support button:active { translate: 0 3px; }
+.main-menu-support .studio-switch {
+  flex-basis: 13em; margin-inline: 10%; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 .5em 0 .8em; gap: .5em; white-space: nowrap;
+}
+.studio-switch span {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 3.3em; padding: 3px; color: ivory; background: #48263c;
+  border: 1px solid #b69cae;
+}
+.studio-switch span::before { content: ""; width: 1.12em; height: 1.12em; background: currentColor; }
+.studio-switch[aria-checked=true] span {
+  flex-direction: row-reverse; background: #ffdb00; border-color: #fff196; color: #110a18;
+}
 @media (max-height: 710px) {
   .main-menu-modes { margin-top: max(0px, 30cqh - 37cqw); gap: 5px; }
   .spacecraft { width: 32%; }

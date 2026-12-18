@@ -30,6 +30,11 @@ const ProgressionLab = lazy(() => deadline(import("./playtest/ProgressionLab").t
 function GameModes({ openFixtures, blockRewardWrites = false, preview }: { preview?: string; openFixtures?: () => void; blockRewardWrites?: boolean }) {
   const [screen, setScreen] = useState<"main-menu" | "team-draft" | "registration" | "teams" | "exhibition" | "help" | "settings">(openFixtures && preview === "registrationSuccess" ? "registration" : "main-menu");
   const playtest = !!openFixtures;
+  const studioKey = progressionStorageKey("bloodzone.studio-broadcasts", playtest);
+  const [studio, setStudio] = useState(() => {
+    try { return localStorage.getItem(studioKey) !== "off"; } catch { return true; }
+  });
+  const firstScene = studio ? "welcome" : "recruitment";
   const [draft] = useState(() => {
     const storage = createDraftSeriesStorage(() => globalThis.localStorage, playtest);
     if (playtest && (preview === "tradeFailure" || preview === "registrationFailure")) {
@@ -110,6 +115,17 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
     });
   }
 
+  function enterRegistration() {
+    const current = draft.getSnapshot();
+    if (!studio && current.registrationStep === "broadcast" && current.signing &&
+        !draft.advanceRegistration(current.signing, "broadcast")) {
+      // Keep the stadium's recovery controls available if the checkpoint failed.
+      setScreen("team-draft");
+      return;
+    }
+    setScreen("registration");
+  }
+
   function returnToMenu() {
     setFixture(undefined);
     setPreferredTeam(undefined);
@@ -155,7 +171,7 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
   if (screen === "team-draft" || screen === "registration") {
     return <>
       <DraftNight welcome={welcome} onCue={cue} session={draft} onExit={returnToMenu}
-        onRegister={() => { if (series && draft.beginSigning(series)) { cue("arm"); setWelcome(false); setScreen("registration"); } }}
+        onRegister={() => { if (series && draft.beginSigning(series)) { cue("arm"); setWelcome(false); enterRegistration(); } }}
         onNextMatch={() => {
           const match = draft.openMatch({ profile: Math.random, offers: Math.random, selections: Math.random });
           if (!match) return;
@@ -175,28 +191,34 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
     </>;
   }
 
-  return <SceneGate name="menu" next={!series || (series.status === "disbanded" && series.reason === "voluntary") ? "welcome" : undefined}>
+  return <SceneGate name="menu" next={!series || (series.status === "disbanded" && series.reason === "voluntary") ? firstScene : undefined}>
     <main className="main-menu channel" aria-label="BLOODZONE main menu">
       <Stadium menu />
       <ChannelTitle />
       <nav className="main-menu-modes" aria-label="Game modes">
         <button type="button" className="arcade primary" disabled={context.full} autoFocus={returning} aria-describedby={context.draft ? "draft-context" : undefined} onClick={() => {
           cue("switch");
-          if (!series) void prepareScene("welcome").catch(() => {});
+          if (!series) void prepareScene(firstScene).catch(() => {});
           draft.open();
           const current = draft.getSnapshot();
           if (!current.series || current.series.status === "disbanded" && !current.resultId) {
             draft.start();
-            setWelcome(draft.getSnapshot().series?.status === "drafting");
+            setWelcome(studio && draft.getSnapshot().series?.status === "drafting");
           }
-          setScreen(current.series?.status === "qualified" && !current.resultId && current.signing !== "pending"
-            ? "registration" : "team-draft");
+          if (current.series?.status === "qualified" && !current.resultId && current.signing !== "pending") enterRegistration();
+          else setScreen("team-draft");
         }}><span className={context.draftLabel.length > 16 ? "qualifying-label" : undefined}>{context.draftLabel}</span></button>
         {context.draft && <small id="draft-context" hidden>{context.draft}</small>}
         <button type="button" className="arcade franchises" disabled={!context.exhibitionAvailable && !campaignSlot && !hasArchive(coachSave)}
           aria-describedby="teams-context" onClick={showTeams}><span>My Teams</span></button>
         <small id="teams-context" hidden>{context.exhibition ?? context.teams}</small>
         <div className="main-menu-support">
+          <button type="button" className="studio-switch" role="switch" aria-checked={studio} onClick={() => {
+            setStudio(!studio);
+            try { localStorage.setItem(studioKey, studio ? "off" : "on"); } catch { /* Session preference still applies. */ }
+          }}>
+            Studio broadcasts <span aria-hidden="true">{studio ? "On" : "Off"}</span>
+          </button>
           <button type="button" onClick={() => setScreen("help")}>How to Play</button>
           <button type="button" onClick={() => setScreen("settings")}>Settings</button>
           {openFixtures && <button type="button" onClick={openFixtures}>Progression Fixtures</button>}

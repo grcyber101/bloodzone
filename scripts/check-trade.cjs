@@ -247,6 +247,17 @@ async function check(browser) {
   const final = await save();
   assert.equal(final.clubs[0].offer, null);
   assert.equal(final.clubs[0].unopened["core-pack"], 1);
+  await fixture("qualified");
+  const studio = page.getByRole("switch", { name: "Studio broadcasts" });
+  assert.equal(await studio.getAttribute("aria-checked"), "true");
+  await studio.tap();
+  await page.reload();
+  assert.equal(await studio.getAttribute("aria-checked"), "false");
+  await hit("Continue Registration");
+  await hit("Register this team");
+  await page.locator(".trade-showcase").waitFor();
+  assert.equal((await save()).registrationStep, undefined);
+  assert.equal(await page.evaluate(() => localStorage.getItem("bloodzone.studio-broadcasts")), null);
   assert.equal(await page.evaluate(() => localStorage.getItem("bloodzone.draft-series")), null);
   console.log("Trade browser checks passed");
 }
