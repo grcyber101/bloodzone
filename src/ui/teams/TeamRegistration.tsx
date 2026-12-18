@@ -81,7 +81,7 @@ export function TeamRegistration({ seriesId, saved, onSave, onRegister, onRegist
       <div className="identity-layout">
         {established && <h1 ref={title} tabIndex={-1}>Team Registered!</h1>}
         <div className="identity-print">
-          <EmblemImage value={value} renderer={renderer} size={established ? 600 : 768} fitInk={!established} onReady={setReady} />
+          <EmblemImage value={value} renderer={renderer} size={768} fitInk onReady={setReady} />
         </div>
         {established ? <>
           <h2 dir="auto">{name}</h2>
@@ -90,6 +90,7 @@ export function TeamRegistration({ seriesId, saved, onSave, onRegister, onRegist
           <div className="identity-name">
             <input name="teamName" value={name} autoComplete="off" placeholder="Team name" dir="auto"
               aria-label="Team name" aria-invalid={invalid} aria-describedby="name-count" enterKeyHint="done"
+              aria-description={invalid ? `Use 1–${TEAM_NAME_LIMIT} printable characters` : undefined}
               onFocus={e => e.currentTarget.scrollIntoView({ block: "nearest" })}
               onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur(); }}
               onChange={e => edit({ ...draft, name: e.target.value })} />
@@ -124,7 +125,7 @@ export function TeamRegistration({ seriesId, saved, onSave, onRegister, onRegist
             </div>
           </>}
           <div className="identity-note" role="status">
-            {invalid ? "Use 1–20 printable characters" : failed === "draft" ?
+            {failed === "draft" ?
               <button onClick={() => edit(draft)}>Unsaved · Retry or reopen from Menu</button> : failed === "commit" ?
               "Registration not saved · Retry or reopen from Menu" :
               saved && saved.identity.emblemId !== "custom" ? "Choose your new permanent logo and colours" :

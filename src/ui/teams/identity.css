@@ -5,14 +5,6 @@
   color: var(--ca-bone); font: 400 18px/1 Shout,sans-serif;
   background: radial-gradient(ellipse closest-side, #0603109c, transparent);
 }
-.identity-layout {
-  width: 94%; margin: auto; display: flex; flex-direction: column; align-items: stretch;
-  justify-content: center; gap: clamp(3px, .8cqh, 9px); min-height: 100%; padding-block: 4px;
-}
-.identity-print {
-  width: clamp(96px,min(39cqh,58cqw),280px); align-self: center; position: relative; aspect-ratio: 1;
-  filter: drop-shadow(0 4px 3px #000);
-}
 .identity-print canvas, .mark-strip canvas { display: block; }
 .identity-print button { position: absolute; inset: 30% 0; }
 
@@ -21,16 +13,20 @@
   background: radial-gradient(ellipse 47% 39% at 50% 25%, #050411b8, transparent),
     linear-gradient(transparent 28%, #0d0514b8 75%, transparent);
 }
-.identity-stage[data-registered=false] .identity-layout {
+.identity-layout {
+  width: 94%; margin: auto; position: relative;
+  --logo: minmax(122px,1fr);
+  --name: clamp(39px,7.8cqh,58px);
+  --tabs: clamp(36px,7cqh,52px);
   --tiles: clamp(58px, min(18cqw,12cqh), 90px);
   --caption: clamp(32px,6cqh,44px);
+  --action: clamp(44px,9cqh,68px);
   display: grid; grid-template-columns: minmax(0,1fr);
-  grid-template-rows: minmax(122px,1fr) clamp(39px,7.8cqh,58px) clamp(36px,7cqh,52px)
-    var(--tiles) var(--caption) auto clamp(44px,9cqh,68px);
+  grid-template-rows: var(--logo) var(--name) var(--tabs) var(--tiles) var(--caption) 0 var(--action);
   height: 100%; gap: clamp(2px,.65cqh,7px); padding: 0 0 7px;
 }
-.identity-stage[data-registered=false] .identity-print {
-  display: grid; place-items: center; width: 100%; height: 100%; min-height: 0; aspect-ratio: auto;
+.identity-print {
+  position: relative; display: grid; place-items: center; width: 100%; height: 100%; min-height: 0;
   grid-template: minmax(0,1fr) / minmax(0,1fr);
   padding: 1.5cqh 4% 1.2cqh;
   filter: drop-shadow(0 5px 1px #0c0414) drop-shadow(0 0 12px #050411b0);
@@ -105,7 +101,11 @@
 .ink-row button[aria-pressed=true]::after { content: "✓"; color: white; text-shadow: 1px 1px 2px black; }
 .identity-stage .ink-row button:disabled { opacity: .45; }
 .ink-row button:disabled::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg,transparent 45%,black 46% 54%,transparent 55%); }
-.identity-note { font-size: clamp(14px,4cqw,20px); text-shadow: 1px 2px 1px black, -1px -1px 1px black; }
+.identity-note {
+  position: absolute; inset: 0 0 auto; z-index: 1; background: #0b0513ed;
+  font-size: clamp(14px,4cqw,20px); line-height: 1.4;
+}
+.identity-layout .arcade.primary { grid-row: -2; justify-self: center; }
 .identity-stage[data-registered=false] .arcade.primary { justify-self: center; height: 100%; min-height: 44px; }
 .identity-stage .arcade.primary {
   --cutout: polygon(0 23%, 6% 0, 95% 0, 100% 22%, 100% 79%, 94% 100%, 5% 100%, 0 77%);
@@ -117,8 +117,12 @@
   background: radial-gradient(ellipse at 25% 46%,color-mix(in srgb,var(--ink-a) 62%,transparent),transparent 56%),
     radial-gradient(ellipse at 75% 46%,color-mix(in srgb,var(--ink-b) 62%,transparent),transparent 56%);
 }
-.identity-stage[data-registered=true] .identity-layout { gap: 3cqh; }
-.identity-stage[data-registered=true] .identity-print { width: min(72cqw,50cqh); }
+/* Reorder the editor tracks without changing the space available to the logo. */
+.identity-stage[data-registered=true] .identity-layout {
+  grid-template-rows: var(--tiles) var(--logo) var(--name) var(--tabs) var(--caption) 0 var(--action);
+  align-items: center;
+}
+.identity-stage h2 { grid-row: 3 / 6; }
 .identity-stage h1, .identity-stage h2 {
   margin: 0; color: #ffdb25; font: 400 min(11cqw,10cqh)/1 Shout,sans-serif;
   text-shadow: 3px 4px #0a0409, 4px 6px #bb1436; transform: rotate(-4deg);

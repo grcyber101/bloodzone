@@ -308,7 +308,7 @@ export function Recruitment(props: Props) {
         if (!onDone?.()) setError("Could not save. Please retry.");
       }}><span>Return to Team</span><i className="draft-sparkle" /></button>}
     </div>}
-    <div className="trade-fan" inert={impact}>{handZone}</div>
+    <div className="trade-fan" inert={impact} data-show={props.registration?.established ? "opening" : undefined}>{handZone}</div>
     {drag && <div className="trade-drag" aria-hidden="true" style={{left:drag.x,top:drag.y}}>
       <DraftCardFace card={cards[drag.index].card} art={art} /></div>}
     {inspected && <CardInspectionDialog card={coreCardDefinition(inspected)!} art={art} onClose={() => inspect(undefined)} />}
