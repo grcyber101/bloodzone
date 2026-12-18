@@ -76,7 +76,7 @@ export function TeamRegistration({ seriesId, saved, onSave, onRegister, onRegist
     }}>
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true">
         <path d="M2 6h4c5 0 7 12 12 12h4m-4-4 4 4-4 4M2 18h4c2 0 3-2 4-3.5M14 9c1-2 2-3 4-3h4m-4-4 4 4-4 4" />
-      </svg>Randomise Emblem
+      </svg><span>Randomise Emblem</span>
     </button>}
     <section className="identity-stage" data-registered={!!established}
       style={{ "--ink-a": palette[primary], "--ink-b": palette[secondary] } as CSSProperties}>

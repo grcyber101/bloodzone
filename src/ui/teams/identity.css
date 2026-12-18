@@ -43,11 +43,12 @@
 }
 .trade-scene button.shuffle-mark {
   position: absolute; z-index: 5; top: max(6px,env(safe-area-inset-top)); right: 3%;
-  display: flex; align-items: center; gap: 7px; padding: 0 10px; min-height: 44px;
-  transform: skew(-7deg); font: 400 clamp(16px,4.7cqw,22px)/1 Shout,sans-serif;
+  display: flex; align-items: center; gap: 4px; padding: 0 5px; min-height: 44px;
+  transform: skew(-7deg); font: 400 clamp(13px,3.9cqw,17px)/1 Shout,sans-serif;
   color: var(--ca-bone); --ca-button-edge: var(--ca-bone);
 }
-.shuffle-mark svg { color: #ffcb19; }
+.shuffle-mark svg { color: #ffcb19; width: 4.8cqw; }
+.shuffle-mark span { width: 4.4em; white-space: normal; }
 .identity-name {
   display: flex; position: relative; align-items: center; justify-content: center;
   margin: 0 1.5% 2px; isolation: isolate; transform: skew(-7deg);

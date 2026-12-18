@@ -191,7 +191,8 @@ export function Recruitment(props: Props) {
   if (!completed && props.offer !== offer) return <main className="channel studio-replay">
     <p role="alert">Saved progress changed. Reopen your team to continue.</p><button onClick={onMenu}>Menu</button>
   </main>;
-  const heading = review && elite ? "Team Registration" : completed ? (elite ? "Signed!" : "Trade Complete!") : table ? "Trade Table" : elite ? "Meet the Elites!" : "Trade Offers";
+  const title = elite && !props.registration?.established ? (review ? "TEAM BRAND" : "SIGN AN ELITE") : undefined;
+  const heading = title ?? (elite ? "Team Registered!" : completed ? "Trade Complete!" : table ? "Trade Table" : "Trade Offers");
   return <main ref={stage} tabIndex={-1} aria-label={heading}
     className="draft-screen pixi-app channel draft-channel trade-scene" data-phase={phase} data-gold={elite}
     onKeyDown={event => {
@@ -203,6 +204,7 @@ export function Recruitment(props: Props) {
     <Stadium backstage={impact ? "complete" : phase === "offers" ? "offer" : "idle"} />
     <header className="recruitment-bar">
       <button onClick={onMenu}>Menu</button>
+      {title && <h1 className="registration-title">{title}</h1>}
       {table && <button onClick={back}>Back</button>}
       {phase === "offers" && offer?.source === "core-pack" && <ConfirmAction
         labels={["Decline Transfer", "Really decline?", "Confirm"]}

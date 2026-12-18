@@ -19,7 +19,7 @@ describe("universal Trade Offers", () => {
     expect(offers.match(/class="draft-offer"/g)).toHaveLength(4);
     expect(offers.includes("Decline Transfer")).toBe(offer.source === "core-pack");
     expect(offers.includes("CHOOSE AN ELITE")).toBe(offer.source === "elite");
-    expect(offers).not.toContain("<h1");
+    expect(offers.includes("SIGN AN ELITE")).toBe(offer.source === "elite");
     expect(offers.match(/data-hand-index=/g)).toHaveLength(10);
     const table = render(true);
     expect(table.match(/data-hand-index=/g)).toHaveLength(10);
@@ -35,6 +35,7 @@ describe("universal Trade Offers", () => {
       registration={{seriesId: save.series!.id, saved: null, onRegistered: () => {}}} onBack={() => {}} onMenu={() => {}} />);
     expect(markup).toContain('data-phase="review"');
     expect(markup).not.toContain("Create Team Identity!");
+    expect(markup).toContain("TEAM BRAND");
     expect(markup).toContain("Randomise Emblem");
     expect(markup).toContain("Register Team");
     expect(markup.match(/data-hand-index=/g)).toHaveLength(10);
