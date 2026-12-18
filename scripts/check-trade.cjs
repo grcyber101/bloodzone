@@ -160,7 +160,7 @@ async function check(browser) {
   await hit("primary gold");
   assert(await page.getByLabel("secondary gold").isDisabled());
   await hit("secondary cobalt");
-  await hit("Randomise Emblem");
+  await hit("Randomise Logo");
   const edited = await save();
   assert.equal(edited.registration.identity.primary, "gold");
   assert.equal(edited.registration.identity.secondary, "cobalt");

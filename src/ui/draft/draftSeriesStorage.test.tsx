@@ -632,7 +632,7 @@ describe("Professional franchise registration", () => {
     const registration = renderToStaticMarkup(<TeamRegistration seriesId={old.series.id} saved={work}
       onSave={restored.saveRegistration} onRegister={restored.registerTeam} onRegistered={() => {}} />);
     expect(registration).toContain('value="Iron"');
-    expect(registration).toContain('Choose your new permanent emblem and colours');
+    expect(registration).toContain('Choose your new permanent logo and colours');
     const overview = renderToStaticMarkup(<DraftNight session={restored} onExit={() => {}} onRegister={() => {}} />);
     expect(overview).toContain("Qualified!");
     expect(overview).toContain("Register this team!");

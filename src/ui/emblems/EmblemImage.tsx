@@ -66,6 +66,6 @@ export function EmblemImage({ value, size, renderer, layer, onReady, fitInk }: {
   return <>
     <canvas ref={ref} width={size} height={size} aria-hidden="true" style={{width:"100%", height:"100%", objectFit:"contain"}} />
     {failed && layer && <span>!</span>}
-    {failed && !layer && <button type="button" onClick={() => { fail(false); retry(n => n+1); }}>Retry emblem</button>}
+    {failed && !layer && <button type="button" onClick={() => { fail(false); retry(n => n+1); }}>Retry logo</button>}
   </>;
 }

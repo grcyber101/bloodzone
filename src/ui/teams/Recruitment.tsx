@@ -292,8 +292,8 @@ export function Recruitment(props: Props) {
       <img src={brandLogo} alt="BLOODZONE" />
       <h1 className="draft-victory"><span>Trade</span><strong>Complete!</strong></h1>
     </div>}
-    {phase === "offers" ? <div className="draft-dock">
-      {error ? <p role="alert">{error}</p> : elite ? <p>CHOOSE AN ELITE</p> : <>
+    {phase === "offers" ? (!elite || error) && <div className="draft-dock">
+      {error ? <p role="alert">{error}</p> : <>
         <p>Team roster <strong>{roster.length}/10</strong></p>
         <p className="trade-warning">Discard all four offers · No refund</p>
       </>}
