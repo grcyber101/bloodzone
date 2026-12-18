@@ -152,6 +152,11 @@ async function check(browser) {
   const chosen = (await save()).registration.identity;
   assert.equal(chosen.background, "none");
   assert.equal(chosen.decoration, "none");
+  await hit("^Next component$");
+  assert.equal((await save()).registration.identity.insignia, "skull");
+  await hit("^Previous component$");
+  assert.equal((await save()).registration.identity.insignia, chosen.insignia);
+  await hit("^Colours$");
   await hit("primary gold");
   assert(await page.getByLabel("secondary gold").isDisabled());
   await hit("secondary cobalt");
@@ -228,7 +233,7 @@ async function check(browser) {
   await page.locator(".franchise-plate").waitFor();
   assert.equal((await save()).teams[0].roster[3], pack.cards[0]);
   await page.getByRole("button", {name: /Open Core Trade Pack/i}).click();
-  await hit("Decline Transfer");
+  await page.getByRole("button", {name: /Decline Transfer/i}).press("Enter");
   await page.locator(".trade-warning").waitFor();
   await hit("Really decline");
   await page.locator(".trade-fan").tap();

@@ -23,6 +23,7 @@ export function TeamRegistration({ seriesId, saved, onSave, onRegister, onRegist
   const identity = established ?? draft;
   const { name, primary, secondary } = identity;
   const [category, select] = useState<Layer>("insignia");
+  const [inks, showInks] = useState(false);
   const [failed, setFailed] = useState<"draft" | "commit">();
   const [ready, setReady] = useState(false);
   const committed = useRef(false);
@@ -32,11 +33,13 @@ export function TeamRegistration({ seriesId, saved, onSave, onRegister, onRegist
   const invalid = !!name && !teamName(name);
   const selected = identity[category];
 
+  const options = Object.entries(layers[category]);
+  const index = options.findIndex(([id]) => id === selected);
   useEffect(() => {
     const row = strip.current;
     const item = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (row && item) row.scrollLeft = item.offsetLeft - (row.clientWidth - item.offsetWidth)/2;
-  }, [category, selected]);
+  }, [category, selected, inks]);
   useEffect(() => {
     if (established) title.current?.focus({ preventScroll: true });
   }, [established]);
@@ -50,6 +53,12 @@ export function TeamRegistration({ seriesId, saved, onSave, onRegister, onRegist
     setFailed(onSave({ seriesId, identity: persist }) ? undefined : "draft");
   }
 
+  function choose(id: string) {
+    if (id === selected) return;
+    cue?.("card");
+    edit({ ...draft, [category]: id });
+  }
+
   function confirm() {
     if (committed.current || !ready || !teamName(name) || failed === "draft") return;
     const team = onRegister(seriesId, draft);
@@ -60,58 +69,73 @@ export function TeamRegistration({ seriesId, saved, onSave, onRegister, onRegist
   }
 
   const value = emblemOf(identity);
-  return <section className="identity-stage" data-registered={!!established}
-    style={{ "--ink-a": palette[primary], "--ink-b": palette[secondary] } as CSSProperties}>
-    <div className="identity-layout">
-      {established && <h1 ref={title} tabIndex={-1}>Team Registered!</h1>}
-      <div className="identity-print">
-        <EmblemImage value={value} renderer={renderer} size={600} onReady={setReady} />
+  return <>
+    {!established && <button className="shuffle-mark" onClick={() => {
+      cue?.("card");
+      edit({ ...randomEmblem(), primary, secondary, emblemId: "custom", name });
+    }}>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true">
+        <path d="M2 6h4c5 0 7 12 12 12h4m-4-4 4 4-4 4M2 18h4c2 0 3-2 4-3.5M14 9c1-2 2-3 4-3h4m-4-4 4 4-4 4" />
+      </svg>Randomise Emblem
+    </button>}
+    <section className="identity-stage" data-registered={!!established}
+      style={{ "--ink-a": palette[primary], "--ink-b": palette[secondary] } as CSSProperties}>
+      <div className="identity-layout">
+        {established && <h1 ref={title} tabIndex={-1}>Team Registered!</h1>}
+        <div className="identity-print">
+          <EmblemImage value={value} renderer={renderer} size={established ? 600 : 768} fitInk={!established} onReady={setReady} />
+        </div>
+        {established ? <>
+          <h2 dir="auto">{name}</h2>
+          <button className="arcade primary" onClick={onContinue}><span>Continue</span><i className="draft-sparkle" /></button>
+        </> : <>
+          <div className="identity-name">
+            <input name="teamName" value={name} autoComplete="off" placeholder="Enter team name" dir="auto"
+              aria-label="Team name" aria-invalid={invalid} aria-describedby="name-count" enterKeyHint="done"
+              onFocus={e => e.currentTarget.scrollIntoView({ block: "nearest" })}
+              onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur(); }}
+              onChange={e => edit({ ...draft, name: e.target.value })} />
+            <small id="name-count">{length}/{TEAM_NAME_LIMIT}</small>
+          </div>
+          <div className="mark-tabs">
+            {categories.map(layer => <button key={layer} aria-pressed={!inks && category === layer}
+              onClick={() => { select(layer); showInks(false); }}>{layer}</button>)}
+            <button aria-pressed={inks} onClick={() => showInks(true)}>Colours</button>
+          </div>
+          {inks ? <div className="ink-tray">
+            {(["primary","secondary"] as const).map(key => <div key={key} className="ink-row" role="group" aria-label={key}>
+              <span>{key}</span>
+              {colours.map(colour => <button key={colour} aria-label={key + " " + colour} title={colour}
+                style={{ background: palette[colour] }} aria-pressed={identity[key] === colour}
+                disabled={identity[key === "primary" ? "secondary" : "primary"] === colour}
+                onClick={() => edit({ ...draft, [key]: colour })} />)}
+            </div>)}
+          </div> : <>
+            <div className="mark-strip" ref={strip} key={category} role="group" aria-label={category + " choices"}>
+              {options.map(([id, label]) =>
+                <button key={id} aria-label={label} title={label} aria-pressed={selected === id}
+                  onClick={() => choose(id)}>
+                  {id === "none" ? "None" : <EmblemImage size={144} layer={category} renderer={renderer}
+                    value={{ ...value, [category]: id }} />}
+                </button>)}
+            </div>
+            <div className="mark-caption">
+              <button aria-label="Previous component" onClick={() => choose(options[(index+options.length-1)%options.length][0])}>‹</button>
+              <span aria-live="polite">{options[index][1]} <small>{index+1}/{options.length}</small></span>
+              <button aria-label="Next component" onClick={() => choose(options[(index+1)%options.length][0])}>›</button>
+            </div>
+          </>}
+          <div className="identity-note" role="status">
+            {invalid ? "Use 1–20 printable characters" : failed === "draft" ?
+              <button onClick={() => edit(draft)}>Unsaved · Retry or reopen from Menu</button> : failed === "commit" ?
+              "Registration not saved · Retry or reopen from Menu" :
+              saved && saved.identity.emblemId !== "custom" ? "Choose your new permanent emblem and colours" :
+              "Name, colours and emblem are permanent"}
+          </div>
+          <ConfirmAction className="arcade primary" labels={[<span>Register Team</span>, <span>Confirm Registration</span>]}
+            disabled={!ready || !teamName(name) || failed === "draft"} onConfirm={confirm} />
+        </>}
       </div>
-      {established ? <>
-        <h2 dir="auto">{name}</h2>
-        <button className="arcade primary" onClick={onContinue}><span>Continue</span><i className="draft-sparkle" /></button>
-      </> : <>
-        <div className="identity-name">
-          <input name="teamName" value={name} autoComplete="off" placeholder="Team name" dir="auto"
-            aria-label="Team name" aria-invalid={invalid} aria-describedby="name-count" enterKeyHint="done"
-            onFocus={e => e.currentTarget.scrollIntoView({ block: "nearest" })}
-            onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur(); }}
-            onChange={e => edit({ ...draft, name: e.target.value })} />
-          <small id="name-count">{length}/{TEAM_NAME_LIMIT}</small>
-        </div>
-        {(["primary","secondary"] as const).map(key => <div key={key} className="ink-row" role="group" aria-label={key}>
-          <span>{key}</span>
-          {colours.map(colour => <button key={colour} aria-label={key + " " + colour} title={colour}
-            style={{ background: palette[colour] }} aria-pressed={identity[key] === colour}
-            disabled={identity[key === "primary" ? "secondary" : "primary"] === colour}
-            onClick={() => edit({ ...draft, [key]: colour })} />)}
-        </div>)}
-        <div className="mark-tabs">
-          {categories.map(layer => <button key={layer} aria-pressed={category === layer}
-            onClick={() => select(layer)}>{layer}</button>)}
-        </div>
-        <div className="mark-strip" ref={strip} key={category} role="group" aria-label={category + " choices"}>
-          {Object.entries(layers[category]).map(([id, label]) =>
-            <button key={id} aria-label={label} title={label} aria-pressed={selected === id}
-              onClick={() => edit({ ...draft, [category]: id })}>
-              {id === "none" ? "None" : <EmblemImage size={144} layer={category} renderer={renderer}
-                value={{ ...value, [category]: id }} />}
-            </button>)}
-        </div>
-        <div className="mark-caption">
-          <span>{Object.entries(layers[category]).find(([id]) => id === selected)?.[1]}</span>
-          <button onClick={() => edit({ ...randomEmblem(), primary, secondary, emblemId: "custom", name })}>Randomise Emblem</button>
-        </div>
-        <div className="identity-note" role="status">
-          {invalid ? "Use 1–20 printable characters" : failed === "draft" ?
-            <button onClick={() => edit(draft)}>Unsaved · Retry or reopen from Menu</button> : failed === "commit" ?
-            "Registration not saved · Retry or reopen from Menu" :
-            saved && saved.identity.emblemId !== "custom" ? "Choose your new permanent emblem and colours" :
-            "Name, colours and emblem are permanent"}
-        </div>
-        <ConfirmAction className="arcade primary" labels={[<span>Register Team</span>, <span>Confirm Registration</span>]}
-          disabled={!ready || !teamName(name) || failed === "draft"} onConfirm={confirm} />
-      </>}
-    </div>
-  </section>;
+    </section>
+  </>;
 }
