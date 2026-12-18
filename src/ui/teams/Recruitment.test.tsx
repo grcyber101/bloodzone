@@ -38,6 +38,8 @@ describe("universal Trade Offers", () => {
     expect(markup).not.toContain("Create Team Identity!");
     expect(markup).toContain("TEAM BRAND");
     expect(markup).toContain("Randomise Logo");
+    expect(markup).toContain('placeholder="Team name"');
+    expect(markup).not.toContain("Name, colours and logo are permanent");
     expect(markup).toContain("Register Team");
     expect(markup.match(/data-hand-index=/g)).toHaveLength(10);
     expect(markup).not.toContain("<span>Trade</span>");

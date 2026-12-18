@@ -43,11 +43,10 @@
 }
 .trade-scene button.shuffle-mark {
   position: absolute; z-index: 5; top: max(6px,env(safe-area-inset-top)); right: 3%;
-  display: flex; align-items: center; gap: 4px; padding: 0 5px; min-height: 44px;
+  display: flex; align-items: center; padding: 0 6px; min-height: 44px;
   transform: skew(-7deg); font: 400 clamp(13px,3.9cqw,17px)/1 Shout,sans-serif;
   color: var(--ca-bone); --ca-button-edge: var(--ca-bone);
 }
-.shuffle-mark svg { color: #ffcb19; width: 4.8cqw; }
 .shuffle-mark span { width: 4.4em; white-space: normal; }
 .identity-name {
   display: flex; position: relative; align-items: center; justify-content: center;
@@ -64,11 +63,12 @@
   text-align: center; user-select: text;
 }
 .identity-name input::placeholder { color: #e5d8c4; }
-.identity-name:focus-within { background: #ffcd21; }
+.identity-name:focus-within { background: white; box-shadow: 0 0 0 1px white, 2px 3px #0b0513; }
+.identity-stage .identity-name input:focus-visible { outline: none; }
 .identity-name:has([aria-invalid=true]) { background: #ff4b48; }
-.identity-name small { display: none; color: #ffdc51; font-size: 4cqw; }
+.identity-name small { display: none; position: absolute; right: 7%; color: var(--ca-bone); font-size: 3.6cqw; pointer-events: none; }
 .identity-name:focus-within small, .identity-name:has([aria-invalid=true]) small { display: block; }
-.identity-name:focus-within input, .identity-name:has([aria-invalid=true]) input { width: 72%; }
+.identity-name:focus-within input, .identity-name:has([aria-invalid=true]) input { width: 63%; }
 .identity-stage button:not(.arcade) {
   margin: 0; padding: 0; min-width: 0; font: inherit; color: inherit; border: 2px solid #080511;
   background: #150b19f2; min-height: 32px;
@@ -113,7 +113,6 @@
   font: 400 6.4cqw/1 Shout,sans-serif; padding: 0; border: none; background: transparent; color: #130712;
   align-self: center; width: 82%; min-height: 46px; height: min(9cqh,72px); }
 .identity-stage .arcade.primary:disabled { color: #413a35; filter: grayscale(.8) brightness(.75); }
-.identity-stage .arcade.primary[data-step="1"] { filter: hue-rotate(-36deg); }
 .identity-stage[data-registered=true] {
   background: radial-gradient(ellipse at 25% 46%,color-mix(in srgb,var(--ink-a) 62%,transparent),transparent 56%),
     radial-gradient(ellipse at 75% 46%,color-mix(in srgb,var(--ink-b) 62%,transparent),transparent 56%);
@@ -126,9 +125,8 @@
 }
 .identity-stage h2 { font-size: min(9cqw,8cqh); color: #fff4d8; overflow-wrap: anywhere; white-space: pre-wrap; transform: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .mark-strip button, .mark-tabs button, .ink-row button, .shuffle-mark svg { transition: transform .13s ease-out; }
+  .mark-strip button, .mark-tabs button, .ink-row button { transition: transform .13s ease-out; }
   .mark-strip button:active, .mark-tabs button:active, .ink-row button:active { transform: scale(.91); }
-  .shuffle-mark:active svg { transform: rotate(24deg); }
   .identity-stage[data-registered=true] .identity-print { animation: franchise-impact .68s cubic-bezier(.15,.9,.3,1.3) both; }
   .identity-stage h1 { animation: franchise-impact .36s .24s both; }
   .identity-stage h2 { animation: franchise-impact .38s .48s both; }

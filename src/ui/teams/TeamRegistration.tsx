@@ -74,9 +74,7 @@ export function TeamRegistration({ seriesId, saved, onSave, onRegister, onRegist
       cue?.("card");
       edit({ ...randomEmblem(), primary, secondary, emblemId: "custom", name });
     }}>
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true">
-        <path d="M2 6h4c5 0 7 12 12 12h4m-4-4 4 4-4 4M2 18h4c2 0 3-2 4-3.5M14 9c1-2 2-3 4-3h4m-4-4 4 4-4 4" />
-      </svg><span>Randomise Logo</span>
+      <span>Randomise Logo</span>
     </button>}
     <section className="identity-stage" data-registered={!!established}
       style={{ "--ink-a": palette[primary], "--ink-b": palette[secondary] } as CSSProperties}>
@@ -90,7 +88,7 @@ export function TeamRegistration({ seriesId, saved, onSave, onRegister, onRegist
           <button className="arcade primary" onClick={onContinue}><span>Continue</span><i className="draft-sparkle" /></button>
         </> : <>
           <div className="identity-name">
-            <input name="teamName" value={name} autoComplete="off" placeholder="Enter team name" dir="auto"
+            <input name="teamName" value={name} autoComplete="off" placeholder="Team name" dir="auto"
               aria-label="Team name" aria-invalid={invalid} aria-describedby="name-count" enterKeyHint="done"
               onFocus={e => e.currentTarget.scrollIntoView({ block: "nearest" })}
               onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur(); }}
@@ -130,7 +128,7 @@ export function TeamRegistration({ seriesId, saved, onSave, onRegister, onRegist
               <button onClick={() => edit(draft)}>Unsaved · Retry or reopen from Menu</button> : failed === "commit" ?
               "Registration not saved · Retry or reopen from Menu" :
               saved && saved.identity.emblemId !== "custom" ? "Choose your new permanent logo and colours" :
-              "Name, colours and logo are permanent"}
+              null}
           </div>
           <ConfirmAction className="arcade primary" labels={[<span>Register Team</span>, <span>Confirm Registration</span>]}
             disabled={!ready || !teamName(name) || failed === "draft"} onConfirm={confirm} />
