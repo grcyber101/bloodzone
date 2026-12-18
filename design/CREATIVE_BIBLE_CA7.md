@@ -78,13 +78,13 @@ The Qualifying journey is **Welcome to Qualifying → Recruitment → Draft Comp
 - **Environmental authenticity.** Animate the world with independent practical lighting, atmospheric effects, particles and moving objects. Keep painted scenery still.
 - **Narrative pacing.** Reserve Max and Nikki for the welcome, ten victories and three defeats. Keep routine matches free of commentary stops and redundant confirmations.
 
-## CA.7F.2 — Reveal the Elites!
+## CA.7F.2 — Make It Official!
 
 The owner formally accepted CA.7F.2 at `3b5fa83` after 8/8 manual playtest checks.
 
 The owner formally accepted CA.7F.1 Qualified! at `41ffb76` after 8/8 manual playtest checks. Preserve the continuous stadium fireworks and established composition.
 
-Reunite Max and Nikki on their original set. Keep both in shot as Max welcomes the returning Coach, Nikki punctures his boast and the pair introduce the trade and professional identity. Warm the existing lights to gold. Flash **REVEAL THE ELITES!** and cut automatically to the four offers. Skip goes directly to the offers. Retain [independent replay](../docs/BROADCAST_IDENTITY.md) alongside live registration.
+Reunite Max and Nikki on their original set. Keep both in shot as Max welcomes the returning Coach, Nikki punctures his boast and the pair introduce the trade and professional identity. Warm the existing lights to gold. Flash **MAKE IT OFFICIAL!** and cut automatically to the four offers. Skip goes directly to the offers. Retain [independent replay](../docs/BROADCAST_IDENTITY.md) alongside live registration.
 
 ## CA.7F.1 — Qualified!
 

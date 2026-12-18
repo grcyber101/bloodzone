@@ -16,7 +16,7 @@ describe("scene readiness", () => {
         expect(scenes.welcome).toContain(`ca7/studio/${id}-${shot[id].pose}.webp`);
       }
     }
-    expect(curtainCall).toMatchObject({ lead: "Reveal the", headline: "Elites!", encore: true });
+    expect(curtainCall).toMatchObject({ lead: "Make It", headline: "Official!", encore: true });
   });
 
   it("prepares every illustrated recruitment layer before entry", async () => {

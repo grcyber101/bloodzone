@@ -8,7 +8,7 @@ Three numbered slots exist per local Coach. Vacancies are implicit. One campaign
 
 The existing Coach key now writes v9. The campaign owns its slot and stable ID. For new promotions the ID becomes the professional team ID. Each professional record retains immutable founding history and original roster separately from its ten active cards. A matching club record holds the slot, unopened inventory, processed victory receipts, reward counter and optional outstanding offer.
 
-The tenth win stores four distinct Elite offers with the result. Acknowledge the result and choose Register This Team! to enter Reveal the Elites!. A confirmed exchange stores only the incoming Elite and outgoing position until identity registration promotes the resulting roster in the same slot. No extra signing follows.
+The tenth win stores four distinct Elite offers with the result. Acknowledge the result and choose Register This Team! to enter Make It Official!. A confirmed exchange stores only the incoming Elite and outgoing position until identity registration promotes the resulting roster in the same slot. No extra signing follows.
 
 Every three professional wins by one team earn one Core Trade Pack. Opening spends one and creates four distinct Core Set offers excluding roster Elites. An insufficient pool leaves the inventory intact. Decline Transfer → Really decline? → Confirm discards all four without refund. Only optional packs allow this. Both signing and pack recruitment use [teamProgress](../src/engine/teamProgress.ts) and the Core roster validator. Selections are local until explicit confirmation. Only the current offer object and owner can commit. The other nine positions stay unchanged.
 

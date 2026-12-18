@@ -67,7 +67,7 @@ async function check(browser) {
     await hit("Next line");
   }
   await page.locator(".studio-finale").waitFor();
-  assert.match(await page.locator(".studio-finale").textContent(), /Reveal the Elites!/i);
+  assert.match(await page.locator(".studio-finale").textContent(), /Make It Official!/i);
   assert.equal(await page.locator(".studio-proceed").count(), 0);
   await page.locator(".trade-showcase").waitFor();
   await page.emulateMedia({ reducedMotion: "reduce" });
