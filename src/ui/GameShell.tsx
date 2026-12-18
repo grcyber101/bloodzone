@@ -137,7 +137,7 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
   if (screen === "registration" && established?.emblemId === "custom") {
     return <Recruitment key={established.id} cue={cue} session={draft} roster={established.roster}
       onMenu={returnToMenu} onBack={returnToMenu} registration={{ seriesId: established.id,
-        saved: null, established, onContinue: () => setScreen("teams"), onRegistered: registered }} />;
+        saved: null, established, onContinue: returnToMenu, onRegistered: registered }} />;
   }
   if (screen === "registration" && series?.status === "qualified" && signing && signing !== "pending" && !coachSave.resultId) {
     const step = coachSave.registrationStep;

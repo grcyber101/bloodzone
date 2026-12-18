@@ -189,6 +189,7 @@ async function check(browser) {
   assert.deepEqual(result.teams[0].roster, expected);
   assert.deepEqual(result.teams[0].foundingRoster, edited.series.roster);
   await hit("^Continue$");
+  await hit("My Teams");
   await page.locator(".franchise-plate canvas").waitFor();
   await page.reload();
   await hit("My Teams");
