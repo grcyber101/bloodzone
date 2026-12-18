@@ -1,7 +1,7 @@
 import type { Finale, PerformanceScript } from "./Performance";
 
 export const bigLeagues = {
-  title: "Make It Official!",
+  title: "Register Your Team",
   script: [
     { speaker: "max", voice: "max-welcome",
       text: "Coach! You're back! Ten victories and a ticket to the big leagues. I knew there was something special about you!",
@@ -23,7 +23,7 @@ export const bigLeagues = {
       zoom: 1, max: { pose: "open", x: 21, size: 77 }, nikki: { pose: "laugh", x: 69, size: 91 } },
   ],
   curtainCall: {
-    lead: "Make It", headline: "Official!", encore: true, zoom: 1.13,
+    lead: "Register", headline: "Your Team", encore: true, zoom: 1.13,
     max: { pose: "pitch", x: 25, size: 105 }, nikki: { pose: "show", x: 73, size: 99, reverse: true },
   },
 } as const satisfies { title: string; script: PerformanceScript; curtainCall: Finale };
