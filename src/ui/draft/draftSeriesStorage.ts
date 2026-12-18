@@ -18,6 +18,7 @@ export type SeriesSave = {
   series: DraftSeries | null;
   pendingReview?: true;
   pendingCelebration?: true;
+  pendingElimination?: true;
   arena: SeriesArena | null;
   resultId: string | null;
   teams: readonly ProfessionalTeam[];
@@ -175,6 +176,8 @@ export function createDraftSeriesStorage(access: () => StorageAccess, playtest =
               } else return { kind: "ready", raw, save, arenaIssue: true };
             } else if ("resultId" in value && typeof value.resultId === "string" && series.history.at(-1)?.id === value.resultId) {
               save.resultId = value.resultId;
+              if (series.status === "disbanded" && series.reason === "defeats" &&
+                  "pendingElimination" in value && value.pendingElimination === true) save.pendingElimination = true;
               // A TP.1 receipt still awaiting acknowledgement has never entered signing.
               if (typeof save.signing === "object" && "cards" in save.signing && !save.registration)
                 save.registrationStep = "broadcast";

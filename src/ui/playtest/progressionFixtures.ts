@@ -8,7 +8,10 @@ import { finishCombat } from "../../engine/effects";
 import { createExhibitionMatch } from "../../engine/exhibition";
 import { EXHIBITION_REWARD, applyExhibitionOutcome, emptyExhibitionRewards } from "../../engine/exhibitionRewards";
 import { CORE_DECK_SIZE } from "../../engine/coreSet";
-import { emptySeriesSave, type SeriesSave } from "../draft/draftSeriesStorage";
+import { playAISetup } from "../../engine/ai";
+import { resolveAction } from "../../engine/resolve";
+import { createDraftNightSession } from "../draft/draftNightSession";
+import { createDraftSeriesStorage, emptySeriesSave, type SeriesSave } from "../draft/draftSeriesStorage";
 
 type Recipe = {
   legacy?: boolean;
@@ -43,6 +46,11 @@ export const progressionFixtures = {
   lastChance: { label: "Qualifying · 0 wins, 2 losses", picks: CORE_DECK_SIZE, losses: 2 },
   midway: { label: "Qualifying · 5 wins, 1 loss", picks: CORE_DECK_SIZE, wins: 5, losses: 1 },
   matchPoint: { label: "Qualifying · 9 wins, 2 losses", picks: CORE_DECK_SIZE, wins: 9, losses: 2 },
+  thirdDefeat: { label: "Third defeat · commit final arena result" },
+  eliminated: { label: "Eliminated! · stadium and farewell", picks: 10, wins: 6, losses: 3 },
+  interruptedElimination: { label: "Eliminated! · after the sting", picks: 10, wins: 8, losses: 3 },
+  eliminatedWithTeams: { label: "Eliminated! · two professional teams", picks: 10, wins: 4, losses: 3, teams: 2 },
+  farewell: { label: "Studio · elimination farewell" },
   qualified: { label: "Qualified! · celebration preview", picks: CORE_DECK_SIZE, wins: DRAFT_SERIES_TARGET.victories, losses: 2 },
   registration: { label: "Qualified! · registration in progress", picks: CORE_DECK_SIZE, wins: DRAFT_SERIES_TARGET.victories, registration: true },
   oneTeam: { label: "One professional team", teams: 1 },
@@ -89,12 +97,41 @@ function fixtureSeries(id: string, seed: number, picks: number, wins = 0, losses
     const matchId = `${id}-match-${index + 1}`;
     const preparedAt = epoch + CORE_DECK_SIZE + 2 * index + 1;
     series = recordSeriesResult(prepareSeriesMatch(series, matchId, preparedAt, { profile, offers, selections })!,
-      matchId, { phase: "complete", winner: index < losses ? "red" : "blue" }, preparedAt + 1)!;
+      matchId, { phase: "complete", winner: (losses === DRAFT_SERIES_TARGET.defeats ? index >= wins : index < losses) ? "red" : "blue" }, preparedAt + 1)!;
   }
   return series;
 }
 
+// Exercise the same terminal checkpoint as the arena, in memory before fixture replacement.
+// Only the final removal of the Coach's Players is staged, as in the arena regression tests.
+function thirdDefeat(): SeriesSave {
+  const data = new Map<string, string>();
+  const storage = createDraftSeriesStorage(() => ({
+    getItem: key => data.get(key) ?? null,
+    setItem: (key, value) => { data.set(key, value); },
+    removeItem: key => { data.delete(key); },
+  }), true);
+  storage.write(buildProgressionFixture("lastChance"), null);
+  const session = createDraftNightSession(fixtureRandom(100), storage, () => epoch + 100, () => "third-defeat");
+  const { arena, profile } = session.openMatch({ profile: fixtureRandom(101), offers: fixtureRandom(102), selections: fixtureRandom(103) })!;
+  const initial = arena.battle;
+  const placed = resolveAction(initial, { type: "play-card", cardId: initial.resources.blue.hand[0].id,
+    target: { x: 3, y: initial.height - 1 } }).state;
+  const locked = resolveAction(placed, { type: "commit-setup" }).state;
+  const revealed = playAISetup(locked, () => "blue", profile).state;
+  const result = finishCombat({ ...revealed, units: revealed.units.filter(unit => unit.player === "red") });
+  let previous = initial;
+  for (const next of [placed, locked, revealed, result]) {
+    if (!session.commitBattle(arena, previous, next)) throw Error("Invalid third defeat checkpoint");
+    previous = next;
+  }
+  const restored = storage.read();
+  if (restored.kind !== "ready" || !restored.save.pendingElimination) throw Error("Missing elimination receipt");
+  return restored.save;
+}
+
 export function buildProgressionFixture(id: ProgressionFixture): SeriesSave {
+  if (id === "thirdDefeat") return thirdDefeat();
   const recipe: Recipe = progressionFixtures[id];
   const custom = { ...reference, emblemId: "custom", name: "Void Leopards", insignia: "cat", foundation: "hex",
     primary: "gold", secondary: "violet" } as const;
@@ -132,10 +169,11 @@ export function buildProgressionFixture(id: ProgressionFixture): SeriesSave {
     }
   }
   return {
-    ...emptySeriesSave, series, teams, clubs, ...(signing && { signing }), ...(series && { campaignSlot: teams.length + 1 }),
+    ...emptySeriesSave, series, teams, clubs, ...(signing && { signing }), ...(series && series.status !== "disbanded" && { campaignSlot: teams.length + 1 }),
+    ...(series?.status === "disbanded" && id !== "interruptedElimination" && { pendingElimination: true }),
     ...(id === "qualified" && { pendingCelebration: true, registrationStep: "broadcast" }),
     ...(id === "signed" && { registrationStep: "review" }),
-    resultId: series?.status === "qualified" && !recipe.signing && !recipe.registration ? series.history.at(-1)!.id : null,
+    resultId: series?.status === "disbanded" || (series?.status === "qualified" && !recipe.signing && !recipe.registration) ? series.history.at(-1)!.id : null,
     registration: recipe.registration && series
       ? { seriesId: series.id, identity: id !== "registration" ? { ...custom, name: id === "partialIdentity" ? "Void" : custom.name } : { name: "Night", primary: "violet", secondary: "ivory", emblemId: "bolt" } } : null,
   };

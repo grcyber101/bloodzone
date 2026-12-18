@@ -4,7 +4,7 @@
 
 ## Lifecycle
 
-[Draft Series](../src/engine/draftSeries.ts) owns the lifecycle and validates the draft, locked roster, timestamps, counters, match identities and ordered history. Draft picks use the Team Draft engine. There is no roster-edit transition. A qualified roster remains in the overview, and a disbanded record remains until the Coach starts a new draft.
+[Draft Series](../src/engine/draftSeries.ts) owns the lifecycle and validates the draft, locked roster, timestamps, counters, match identities and ordered history. Draft picks use the Team Draft engine. There is no roster-edit transition. A qualified roster remains in the overview, and voluntary disbandment leaves a record until the next draft. Defeat three retains the roster only for final review.
 
 `prepareSeriesMatch` creates one pending fixture with its own ID and an AI opponent drafted using the Coach's current victory band. Coaches keep the same complete roster for every match. `createSeriesBattle` creates a fresh battle with the Coach as Cyan, the opponent as Magenta and no effects from a previous fixture. `recordSeriesResult` accepts a completed battle's result only for the matching pending fixture. It clears that fixture, appends exactly one history entry and checks the qualification and defeat thresholds. A replayed result cannot advance the record.
 
@@ -26,7 +26,7 @@ Corrupt series records require explicit replacement. An incompatible version is 
 
 The arena checkpoints resolved human commands, whole AI turns and the opening reveal before playback starts. It keeps gestures, animation frames and unconfirmed tactical plans in memory. The engine selects the first Coach at reveal, and the checkpoint preserves that choice. Reloading during playback opens the committed board. An AI turn runs again only if the restored checkpoint still requires one. Each write checks the series and match IDs and the expected prior board. New matches use 7×7. Existing 8×12 checkpoints keep their original geometry until the match ends.
 
-Completion atomically records the outcome, clears the arena checkpoint and saves the result's history ID. **Qualifying Result** leaves the live arena for the same receipt view that a reload opens. Ordinary results retain **Continue** and the latest lamp. Draws have their own tally. The elimination result precedes the option to start a new draft.
+Completion atomically records the outcome, clears the arena checkpoint and saves the result's history ID. **Qualifying Result** leaves the live arena for the same receipt view that a reload opens. Ordinary results retain **Continue** and the latest lamp. Draws have their own tally. The elimination receipt offers one final roster review.
 
 **Qualified!** uses the same stadium. The tenth victory write also sets an optional `pendingCelebration` flag. Only a qualified record with its final receipt and no registration draft can restore the flag. At the first visible presentation a conflict-checked write clears just this flag before playback. A failed write leaves the show pending and displays the settled record. Reduced motion goes straight to the settled state. Old saves without the flag stay settled. Leaving during playback never changes the receipt or roster. **Register this team!** acknowledges any remaining receipt durably before opening or resuming registration. A failed acknowledgement keeps the Coach on the stadium screen for retry.
 
@@ -39,3 +39,21 @@ See [Universal Trade Experience](TEAM_PROGRESSION.md) for the live studio hand-o
 [The professional team model](../src/engine/professionalTeam.ts) validates the qualified series and copies the locked roster, founding record and full match history into immutable founding data. The [active roster evolves through trades](TEAM_PROGRESSION.md). Each record has a unique ID, founding series ID, registration timestamp, name, two palette colours and a [permanent custom emblem](TEAM_PROGRESSION.md). Names take 1–20 printable Unicode code points after trimming. Colours must be distinct. Previously registered teams retain their original names, SVGs and palette. Team names can repeat across independently qualified franchises.
 
 Registration progress belongs to one qualifying series and saves as the Coach edits their identity. A failed write keeps the form available to retry. Final confirmation appends the team and retires the qualifying series, receipt and registration draft in one local write. Stale writes check the stored envelope, and a founding series can establish only one team. The main menu gallery reads the saved teams. Starting or disbanding a later Draft Series preserves them.
+
+## Elimination
+
+CA.7F.5 releases the slot and saves the final result ID with the disbanded series in one write. Its original roster supplies the stadium hand. The optional v9 `pendingElimination` flag is read only with the matching defeat receipt. The first visible stadium clears it durably before starting the 2.64-second sting. A failed write leaves the cue pending. Older receipts and repeat visits show the settled record. Reduced motion keeps the title and lighting still. Mute suppresses the sting.
+
+Continue clears the receipt and series before entering the farewell. Menu dismisses directly. A failed acknowledgement keeps the receipt available for retry. With studio broadcasts off, Continue returns to Menu. The farewell holds no progression state. Skip, Menu, refresh or the automatic finale end it without replaying a result or spending a slot.
+
+**Max** “Well, Coach... that's three defeats. And in BLOODZONE, three strikes means you're OUT!”
+
+**Nikki** “Look on the bright side, Max. Some of them are still alive.”
+
+**Max** “That's show business, baby! But there's always room for another team in the BLOODZONE.”
+
+**Nikki** “Better luck next time, Coach. We'll be watching.”
+
+**NEXT VICTIM, PLEASE!**
+
+In [Progression Lab](https://grcyber101.github.io/bloodzone/?dev=progression) select **Third defeat** to exercise the real match checkpoint and terminal write in memory with a staged final loss. **Eliminated!** fixtures cover the full stadium, interrupted presentation and two existing teams. **Studio · elimination farewell** opens the performance independently. Direct links with `&fixture=thirdDefeat`, `eliminated`, `interruptedElimination`, `eliminatedWithTeams` or `farewell` preselect the fixture and still require confirmation. Run `node scripts/check-elimination.cjs` with local Vite and Playwright Core for the isolated browser checks.

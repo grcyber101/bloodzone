@@ -11,8 +11,10 @@ const developmentStorage = () => createDraftSeriesStorage(() => globalThis.local
 export function ProgressionLab({ renderGame }: { renderGame: (openFixtures: () => void, blockRewardWrites: boolean, preview?: ProgressionFixture) => ReactNode }) {
   const [storage] = useState(developmentStorage);
   const [stored, setStored] = useState(storage.read);
-  const [choosing, setChoosing] = useState(stored.kind !== "ready" || stored.raw === null);
-  const [selected, setSelected] = useState<ProgressionFixture>("fresh");
+  const requested = new URLSearchParams(location.search).get("fixture");
+  const preset = fixtureOptions.find(([id]) => id === requested)?.[0] as ProgressionFixture | undefined;
+  const [choosing, setChoosing] = useState(!!preset || stored.kind !== "ready" || stored.raw === null);
+  const [selected, setSelected] = useState<ProgressionFixture>(preset ?? "fresh");
   const [preview, setPreview] = useState<ProgressionFixture>();
   const [confirming, setConfirming] = useState<ProgressionFixture>();
   const [blockRewardWrites, setBlockRewardWrites] = useState(false);
@@ -56,6 +58,11 @@ export function ProgressionLab({ renderGame }: { renderGame: (openFixtures: () =
     }
     setConfirming(undefined);
     setError(undefined);
+    if (preset) {
+      const url = new URL(location.href);
+      url.searchParams.delete("fixture");
+      history.replaceState(history.state, "", url);
+    }
     setPreview(fixture);
     setChoosing(false);
   }

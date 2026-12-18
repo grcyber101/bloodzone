@@ -26,7 +26,7 @@ Use `?dev=progression` to playtest the normal game with development-only progres
 
 **Qualifying** reserves a slot at draft start. Draft Complete leads into the stadium campaign. On the tenth victory use **Register this team! → studio → mandatory Elite trade → identity → Team Registered! → Main Menu**. Resume registration from its durable step.
 
-After **Next Match** saves the fixture, the shell mounts the arena directly. **Resume Match** uses the same path with the saved checkpoint. The shell returns from completed arena playback to the persisted result receipt. Only the series screen acknowledges that receipt. On the qualified stadium the registration action acknowledges it. The celebration itself never does.
+After **Next Match** saves the fixture, the shell mounts the arena directly. **Resume Match** uses the same path with the saved checkpoint. The shell returns from completed arena playback to the persisted result receipt. Only the series screen acknowledges that receipt. On the qualified stadium the registration action acknowledges it. The celebration itself never does. After defeat three, Continue dismisses the final receipt and opens the optional studio farewell. Menu dismisses it directly. Neither the stadium nor farewell reserves a team slot.
 
 ## Opening broadcast
 

@@ -12,7 +12,7 @@ type Mark = { pose: string; x: number; size: number; reverse?: boolean };
 type Shot = { zoom: number } & Partial<Record<PresenterId, Mark>>;
 type Beat = DialogueLine & Shot & { voice: VocalCue };
 export type PerformanceScript = readonly [Beat, ...Beat[]];
-export type Finale = Shot & { lead: string; headline: string; encore?: boolean };
+export type Finale = Shot & { lead: string; headline: string; encore?: boolean; stillDuration?: number };
 
 const art = import.meta.env.BASE_URL + "assets/ca7/studio/";
 const cast = ["max", "nikki"] as const;
@@ -90,14 +90,14 @@ export function Performance({ title = "Welcome to Qualifying", script, curtainCa
     if (!finale || failed) return;
     // Preserve the duration of the studio sting before cutting directly to the bay.
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    if (motion.matches) return finish();
+    if (motion.matches) return curtainCall.stillDuration ? sceneTimeout(finish, curtainCall.stillDuration) : finish();
     const timer = sceneTimeout(finish, 2130);
     motion.addEventListener("change", finish);
     return () => {
       timer();
       motion.removeEventListener("change", finish);
     };
-  }, [finale, finish, failed]);
+  }, [finale, finish, failed, curtainCall.stillDuration]);
 
   useEffect(() => {
     if (!beat) return;

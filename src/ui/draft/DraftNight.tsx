@@ -17,10 +17,10 @@ import { draftedRoster, type DraftCardId, type DraftNightSession } from "./draft
 import { draftNightScript } from "./draftNightScript";
 
 
-export function DraftNight({ welcome = false, onCue, session, onExit, onNextMatch, onRegister }: {
+export function DraftNight({ welcome = false, onCue, session, onExit, onNextMatch, onRegister, onFarewell }: {
   welcome?: boolean;
   onCue?: ChannelCue;
-  session: DraftNightSession; onExit: () => void; onNextMatch?: () => void; onRegister?: () => void;
+  session: DraftNightSession; onExit: () => void; onNextMatch?: () => void; onRegister?: () => void; onFarewell?: () => void;
 }) {
   const { series, notice, arenaIssue, resultId, pendingReview } = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
   const [intro, setIntro] = useState(welcome);
@@ -159,8 +159,17 @@ export function DraftNight({ welcome = false, onCue, session, onExit, onNextMatc
               <DraftSeriesOverview key={overview.id} series={overview} onNextMatch={onNextMatch} arenaIssue={arenaIssue}
                 onRegister={onRegister && (() => {
                   if (!resultId || session.acknowledgeResult(resultId)) onRegister();
-                })} session={session} onCue={onCue} onExit={onExit} roster={handZone}
-                resultId={resultId} onContinue={() => resultId && session.acknowledgeResult(resultId)} onNewDraft={session.start}
+                })} session={session} onCue={onCue} onExit={() => {
+                  if (overview.status === "disbanded" && resultId) session.acknowledgeResult(resultId);
+                  onExit();
+                }} roster={handZone}
+                resultId={resultId} onContinue={() => {
+                  if (!resultId || !session.acknowledgeResult(resultId)) {
+                    if (session.getSnapshot().notice === "changed") onExit();
+                    return;
+                  }
+                  if (overview.status === "disbanded") (onFarewell ?? onExit)();
+                }}
                 onDisband={() => {
                   if (session.disband(overview)) onExit();
                 }} />

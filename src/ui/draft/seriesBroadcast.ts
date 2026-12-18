@@ -1,13 +1,11 @@
 import type { DraftSeries } from "../../engine/draftSeries";
+import { farewell } from "../broadcast/farewell";
 import type { DialogueSequence } from "../broadcast/dialogue";
 
 export type LockedSeries = Exclude<DraftSeries, { status: "drafting" }>;
 
 export const seriesScripts = {
-  eliminated: [
-    { speaker: "max", text: "That's a wrap, Coach. Our sponsors thank you for keeping the cameras busy." },
-    { speaker: "nikki", text: "Three defeats. Back to the draft desk when you're ready. Your seat's still warm." },
-  ],
+  eliminated: farewell.script,
   qualified: [
     { speaker: "max", text: "Ten wins, Coach! Hold that shot. You're looking at the birth of a professional franchise." },
     { speaker: "nikki", text: "Cards get collected. Teams get earned. You earned this one in the arena." },

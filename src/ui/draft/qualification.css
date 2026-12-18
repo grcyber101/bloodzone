@@ -50,3 +50,29 @@
   22%, 78% { filter: brightness(1.43) saturate(1.3) drop-shadow(0 0 10px #ffab3666); }
   45% { filter: brightness(1.16) saturate(1.18); }
 }
+
+/* The same stadium after the final defeat. Leave the record and hand at full contrast. */
+.road-channel [data-tone="eliminated"] .channel-title h1 span {
+  color: #ff3837; text-shadow: 1px 2px #630519, 2px 4px #110510, 4px 5px #110510;
+  -webkit-text-stroke: .055em #100612; paint-order: stroke fill;
+}
+[data-tone="eliminated"] .arena-gate { filter: brightness(.78) saturate(.68); }
+[data-tone="eliminated"] .arena-gate::before,
+[data-tone="eliminated"] .arena-gate i { animation: none; opacity: .08; }
+.road-channel [data-tone="eliminated"] .series-record-track[data-kind="loss"] { --lamp: #ff4343; }
+.road-channel [data-tone="eliminated"] .series-record { border-color: #ed3b36; }
+.road-channel [data-tone="eliminated"] .series-stakes { color: #ff9884; }
+[data-tone="eliminated"] .series-lights [data-latest="true"] { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-blackout] .arena-gate { animation: stadium-close 2.5s ease-in-out both; }
+  [data-blackout] .arena-gate::before { animation: entrance-out 1.8s .27s both; }
+  [data-blackout] .series-lights [data-latest="true"] { animation: final-loss .8s both; }
+  [data-blackout] .road-mast .channel-title h1 span { animation: final-whistle .36s 1.08s backwards; }
+}
+@keyframes stadium-close { from { filter: brightness(1.06) saturate(1.08); } }
+@keyframes entrance-out { from { opacity: 1; } }
+@keyframes final-loss {
+  from { opacity: .22; }
+  36% { background: #fff4da; box-shadow: 0 0 12px #ff3426; }
+}
+@keyframes final-whistle { from { scale: 1.36; opacity: 0; } }

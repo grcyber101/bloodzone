@@ -90,6 +90,10 @@ Reunite Max and Nikki on their original set. Keep both in shot as Max welcomes t
 
 The owner formally accepted CA.7D.4R at `9467523` after 8/8 manual checks. Use that stadium as the approved visual and interaction reference. Evolve familiar places through practical lighting, performance, motion and contextual controls throughout professional registration. Keep the stadium, masthead, completed record, inspectable fan and touch targets in place. The tenth lamp cues the yellow **Qualified!** title, warm light, fireworks and a 4.4-second electronic fanfare. **Register this team!** remains available throughout. Keep the three-press Disband Team control at top right. Continue varied fireworks while the stadium is visible, including on return, without repeating the fanfare. Reduced motion keeps the sky still. No trophy or separate ceremony location.
 
+**CA.7F.5 — Eliminated!** On the third defeat, light the last red lamp, bring down the entrance lights and hit the red masthead on the descending brass cue. Leave the final record and inspectable team in view. No victory effects. Continue takes the Coach to the familiar studio when broadcasts are enabled. Max moves from mock shock to selling the next spectacle. Nikki delivers the punchline straight. Keep both in shot. End on **NEXT VICTIM, PLEASE!** and cut to Menu. See the [approved script and receipt contract](../docs/DRAFT_SERIES.md#elimination).
+
+The owner accepted CA.7F.4B for now at `3e91a33ce9dedbf1c2aa694cd8ef326fa17f0955`.
+
 **Professional journey.** Qualified! stadium → studio congratulations → choose one of four Elites → permanently surrender one drafted card → create team identity → register in the original slot. CA.7F.4B keeps the recruitment bay, Menu and inspectable fan in place. A short signing accent leads directly into TEAM BRAND. Call the franchise mark a logo in Coach-facing controls and guidance. Celebrate only the persisted franchise with the custom crest, team-coloured lights, permanent name and a brass fanfare. Continue returns to the main menu. The new team is available in My Teams. See [identity rules](../docs/TEAM_PROGRESSION.md).
 
 The owner accepted CA.7F.3 Universal Trade Experience at `7682588` and is satisfied with the Elite signing experience for now. No individual checklist tally was reported. CA.7F.4A.1 artistic direction is approved.
@@ -180,8 +184,8 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7F.3 | Universal Trade Experience and live studio hand-off | Accepted at `7682588` |
 | CA.7F.4A | Emblem Lab and artistic prototype | Accepted 10/10 |
 | CA.7F.4A.2 | Full 52-illustration library and development galleries | Accepted 10/10 |
-| CA.7F.4B | Professional team identity and registration | Awaiting owner review |
-| CA.7F.5 | Elimination broadcast | Planned |
+| CA.7F.4B | Professional team identity and registration | Accepted for now |
+| CA.7F.5 | Elimination broadcast | Owner review |
 | CA.7G | My Teams, Play Match and team recruitment | Planned |
 | CA.7H | Physical Trade Pack opening | Planned |
 | CA.7I | Audio and music | Planned |

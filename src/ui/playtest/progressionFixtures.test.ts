@@ -45,6 +45,11 @@ describe("Progression fixtures", () => {
     ["lastChance", "active", 10, 0, 2, 0],
     ["midway", "active", 10, 5, 1, 0],
     ["matchPoint", "active", 10, 9, 2, 0],
+    ["thirdDefeat", "disbanded", 10, 0, 3, 0],
+    ["eliminated", "disbanded", 10, 6, 3, 0],
+    ["eliminatedWithTeams", "disbanded", 10, 4, 3, 2],
+    ["interruptedElimination", "disbanded", 10, 8, 3, 0],
+    ["farewell", null, 0, 0, 0, 0],
     ["qualified", "qualified", 10, 10, 2, 0],
     ["registration", "qualified", 10, 10, 0, 0],
     ["oneTeam", null, 0, 0, 0, 1],
@@ -69,6 +74,22 @@ describe("Progression fixtures", () => {
       expect(restored.teams.every(isProfessionalTeam)).toBe(true);
     },
   );
+
+  it("requires a durable one-shot sting claim and protects other teams from stale dismissal", () => {
+    const { seed, session, access } = stores();
+    seed("eliminatedWithTeams");
+    const first = session(), stale = session();
+    const { series, resultId, teams, clubs } = first.getSnapshot();
+    access.setItem.mockImplementationOnce(() => { throw Error("storage full"); });
+    expect(first.presentElimination(series!)).toBe(false);
+    expect(first.getSnapshot().pendingElimination).toBe(true);
+    expect(first.presentElimination(series!)).toBe(true);
+    expect(stale.presentElimination(stale.getSnapshot().series!)).toBe(false);
+    expect(first.acknowledgeResult(resultId!)).toBe(true);
+    first.start();
+    expect(stale.acknowledgeResult(resultId!)).toBe(false);
+    expect(session().getSnapshot()).toMatchObject({ teams, clubs, campaignSlot: 3, series: { status: "drafting" } });
+  });
 
   it("locks the custom identity, original slot and signed position only after a durable registration", () => {
     const { seed, session, access } = stores();
@@ -172,7 +193,16 @@ describe("Progression fixtures", () => {
     expect(after.getSnapshot()).toMatchObject({ arena: null, resultId: arena.matchId, series: { status } });
     expect(after.getSnapshot().teams).toHaveLength(teams);
     expect(after.openMatch(random)).toBeUndefined();
+    if (status === "disbanded") {
+      expect(after.getSnapshot().campaignSlot).toBeUndefined();
+      expect(after.presentElimination(after.getSnapshot().series!)).toBe(true);
+      const reopened = session();
+      expect(reopened.presentElimination(reopened.getSnapshot().series!)).toBe(false);
+      expect(reopened.getSnapshot().series?.roster).toEqual(start.getSnapshot().series?.roster);
+      expect(reopened.getSnapshot().clubs).toEqual(buildProgressionFixture(id).clubs);
+    }
     expect(after.acknowledgeResult(arena.matchId)).toBe(true);
+    expect(after.acknowledgeResult(arena.matchId)).toBe(false);
     if (status === "disbanded") {
       expect(after.getSnapshot().campaignSlot).toBeUndefined();
       after.start();

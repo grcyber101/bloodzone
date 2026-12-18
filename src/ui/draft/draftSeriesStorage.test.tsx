@@ -201,10 +201,15 @@ describe("Draft Series storage and navigation", () => {
       expect(render()).toContain('>Continue</span>');
       expect(render()).not.toContain('>Draft New Team</span>');
       if (index === 1) expect(render()).toContain("One loss left");
+      if (index === 2) {
+        expect(render()).toContain('data-tone="eliminated"');
+        expect(render()).toContain("Eliminated!");
+        expect(render()).not.toMatch(/From the desk|Disband team|qualification-sky/);
+        expect(render().match(/data-hand-index=/g)).toHaveLength(10);
+      }
       expect(session.acknowledgeResult(result)).toBe(true);
     }
-    expect(render()).toContain('data-tone="eliminated"');
-    expect(render()).toContain('>Draft New Team</span>');
+    expect(session.getSnapshot().series).toBeNull();
   });
 
   it("blocks silent replacement of corrupt and newer saves", () => {
@@ -477,7 +482,7 @@ describe("qualification and historical awards", () => {
     expect(saved.session().getSnapshot().collection).toEqual({});
     draftRoster(session);
     for (let loss = 0; loss < 3; loss++) session.acknowledgeResult(finish(session, "red"));
-    expect(saved.session().getSnapshot()).toMatchObject({ series: { reason: "defeats" }, collection: {}, signings: [] });
+    expect(saved.session().getSnapshot()).toMatchObject({ series: null, collection: {}, signings: [] });
   });
 
   it("writes the tenth win and mandatory offer together, without global ownership", () => {

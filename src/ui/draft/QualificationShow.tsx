@@ -1,23 +1,26 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChannelCue } from "../broadcast/Channel";
-import { qualificationDuration } from "../broadcast/draftFanfare";
+import { eliminationDuration, qualificationDuration } from "../broadcast/draftFanfare";
 import { observeVisibility, scenePaused } from "../sceneVisibility";
 import type { DraftNightSession } from "./draftNightSession";
 import type { LockedSeries } from "./seriesBroadcast";
 import "./qualification.css";
 
-export function useQualificationShow(series: LockedSeries, session: DraftNightSession, cue?: ChannelCue) {
+export function useStadiumShow(series: LockedSeries, session: DraftNightSession, cue?: ChannelCue) {
+  const eliminated = series.status === "disbanded";
   const [playing, setPlaying] = useState(false);
   useEffect(() => {
-    if (series.status !== "qualified" || !session.getSnapshot().pendingCelebration) return;
+    const save = session.getSnapshot();
+    if (eliminated ? !save.pendingElimination : !save.pendingCelebration) return;
     function start() {
       if (scenePaused()) return;
-      if (session.presentQualification(series) && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      const first = eliminated ? session.presentElimination(series) : session.presentQualification(series);
+      if (first && (eliminated || !matchMedia("(prefers-reduced-motion: reduce)").matches))
         setPlaying(true);
     }
     if (!scenePaused()) return start();
     return observeVisibility(start);
-  }, [series, session]);
+  }, [series, session, eliminated]);
 
   useEffect(() => {
     if (!playing) return;
@@ -25,15 +28,15 @@ export function useQualificationShow(series: LockedSeries, session: DraftNightSe
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const unsubscribe = observeVisibility(finish);
     motion.addEventListener("change", finish);
-    cue?.("qualified");
-    const timer = window.setTimeout(finish, qualificationDuration);
+    cue?.(eliminated ? "eliminated" : "qualified");
+    const timer = window.setTimeout(finish, eliminated ? eliminationDuration : qualificationDuration);
     return () => {
       cue?.("cut");
       clearTimeout(timer);
       unsubscribe();
       motion.removeEventListener("change", finish);
     };
-  }, [playing, cue]);
+  }, [playing, cue, eliminated]);
   return playing;
 }
 

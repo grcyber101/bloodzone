@@ -20,6 +20,10 @@ The [session](../src/ui/draft/draftNightSession.ts) checks the durable match che
 
 The optional v9 registrationStep marks broadcast before the finale and review after the signed exchange. The automatic hand-off durably clears broadcast. An open offer then resumes at selection. The review marker now resumes directly in identity, as do signed saves without a marker. Dialogue, tentative choices and animation clocks are transient. Interrupted professional celebrations leave the updated team in My Teams. A failed confirmation keeps the unresolved opportunity for retry.
 
+## CA.7F.5 • Elimination
+
+The third defeat releases the slot in the result write. Only the final receipt retains the eliminated roster for inspection. Acknowledging it clears the campaign before the optional farewell. No club, card, pack or reward is created or transferred. See [Qualifying](DRAFT_SERIES.md#elimination).
+
 ## CA.7F.4B • Permanent identity
 
 The local Coach save owns the team. No named human profile exists yet. Inherit that local ownership and the existing Coach display fallback. Never ask for a second name or store a Coach name on a franchise.
@@ -28,7 +32,7 @@ The v9 identity union accepts the original four emblem IDs or **custom**. New re
 
 Use 1–20 Unicode code points after trimming outer whitespace. Internal spaces count. Punctuation and international letters are welcome. Exclude control, format, surrogate and line separator characters. Render as text. Invalid input remains visible for correction without replacing the last valid saved name. Registered legacy names up to 24 characters, their palettes and SVGs survive. Unfinished legacy names are prefilled for review with the reference design. An overlength name requires explicit correction.
 
-Continue Registration restores the signed roster and saved identity. Every valid edit uses the conflict-checked Coach write. Retry transient failures or reopen from Menu after a conflict. Register Team → Confirm Registration uses the shared 400ms quiet interval and cancels on outside interaction. One write retires the series, preserves its ID, slot, founding record and initial roster, and establishes the signed active roster and club. Identity stays fixed across later trades. Only a successful commit cues the team-coloured reveal and original effects-bus fanfare. Scene exit cuts effects and reduced motion suppresses reveal animation. Continue opens the new team. Reload goes through Menu to My Teams without replay.
+Continue Registration restores the signed roster and saved identity. Every valid edit uses the conflict-checked Coach write. Retry transient failures or reopen from Menu after a conflict. Register Team → Confirm Registration uses the shared 400ms quiet interval and cancels on outside interaction. One write retires the series, preserves its ID, slot, founding record and initial roster, and establishes the signed active roster and club. Identity stays fixed across later trades. Only a successful commit cues the team-coloured reveal and original effects-bus fanfare. Scene exit cuts effects and reduced motion suppresses reveal animation. Continue returns to the Main Menu. Open My Teams to view the new team. Reload goes through Menu to My Teams without replay.
 
 ## Migration and decisions for owner review
 

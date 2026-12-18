@@ -109,7 +109,7 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       if (!campaignSlot) return;
       const series = beginSeriesDraft(snapshot.series, id(), now(), random);
       if (series && !snapshot.teams.some((team) => team.foundingSeriesId === series.id || team.id === series.id))
-        save({ ...snapshot, series, campaignSlot, arena: null, resultId: null });
+        save({ ...snapshot, series, campaignSlot, arena: null, resultId: null, pendingElimination: undefined });
     },
     pick(shown: TeamDraftState, cardId: DraftCardId) {
       const { series } = snapshot;
@@ -157,6 +157,7 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       const committed = save({ ...snapshot, series: next, arena: null, resultId: fixture.matchId, signing,
         registrationStep: typeof signing === "object" ? "broadcast" : undefined,
         campaignSlot: reserved(next) ? snapshot.campaignSlot : undefined,
+        pendingElimination: next.status === "disbanded" ? true : undefined,
         pendingCelebration: next.status === "qualified" ? true : undefined }, true);
       if (committed) pending.delete(next.id);
       return committed;
@@ -165,7 +166,13 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       return shown === snapshot.series && shown.status === "qualified" && !!snapshot.pendingCelebration &&
         save({ ...snapshot, pendingCelebration: undefined }, true);
     },
+    presentElimination(shown: DraftSeries) {
+      return shown === snapshot.series && shown.status === "disbanded" && shown.reason === "defeats" &&
+        !!snapshot.resultId && !!snapshot.pendingElimination && save({ ...snapshot, pendingElimination: undefined }, true);
+    },
     acknowledgeResult(resultId: string) {
+      if (snapshot.series?.status === "disbanded")
+        return snapshot.resultId === resultId && save({ ...snapshot, series: null, resultId: null, pendingElimination: undefined }, true);
       return snapshot.resultId === resultId && save({ ...snapshot, resultId: null, pendingCelebration: undefined }, true);
     },
     beginSigning(shown: DraftSeries) {

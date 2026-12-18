@@ -10,6 +10,7 @@ import { createExhibitionSession, exhibitionStorageKey } from "./exhibition/exhi
 import { progressionStorageKey } from "./progressionStorageKey";
 import { professionalRoster } from "../engine/teamProgress";
 import { Performance } from "./broadcast/Performance";
+import { farewell } from "./broadcast/farewell";
 import { bigLeagues } from "./broadcast/bigLeagues";
 import { homeContext } from "./menuContext";
 import type { ExhibitionMatch } from "../engine/exhibition";
@@ -28,7 +29,10 @@ const TeamGallery = lazy(() => deadline(import("./teams/TeamGallery").then(({ Te
 const ProgressionLab = lazy(() => deadline(import("./playtest/ProgressionLab").then(({ ProgressionLab }) => ({ default: ProgressionLab }))));
 
 function GameModes({ openFixtures, blockRewardWrites = false, preview }: { preview?: string; openFixtures?: () => void; blockRewardWrites?: boolean }) {
-  const [screen, setScreen] = useState<"main-menu" | "team-draft" | "registration" | "teams" | "exhibition" | "help" | "settings">(openFixtures && preview === "registrationSuccess" ? "registration" : "main-menu");
+  const [screen, setScreen] = useState<"main-menu" | "farewell" | "team-draft" | "registration" | "teams" | "exhibition" | "help" | "settings">(
+    openFixtures && preview === "registrationSuccess" ? "registration" :
+    openFixtures && preview === "farewell" ? "farewell" :
+    openFixtures && (preview === "thirdDefeat" || preview === "eliminated" || preview === "interruptedElimination" || preview === "eliminatedWithTeams") ? "team-draft" : "main-menu");
   const playtest = !!openFixtures;
   const studioKey = progressionStorageKey("bloodzone.studio-broadcasts", playtest);
   const [studio, setStudio] = useState(() => {
@@ -62,7 +66,10 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
   const [returning, setReturning] = useState(false);
   const [fixture, setFixture] = useState<ManagedArenaContext>();
 
-  const cue = useChannelAudio(screen === "registration" || screen === "teams" || screen === "main-menu" || (screen === "team-draft" && (!fixture || !!coachSave.pendingCelebration)), playtest);
+  // Arm the broadcast bus on the arena result gesture before the stadium mounts.
+  const stadiumCue = !!coachSave.pendingCelebration || !!coachSave.pendingElimination;
+  const cue = useChannelAudio(screen === "farewell" || screen === "registration" || screen === "teams" ||
+    screen === "main-menu" || (screen === "team-draft" && (!fixture || stadiumCue)), playtest);
 
   useEffect(() => {
     if (screen !== "main-menu") return;
@@ -135,6 +142,11 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
     setScreen("main-menu");
   }
   if (fixture) return <Arena key={fixture.matchId} managed={fixture} />;
+  if (screen === "farewell") return <SceneGate name="welcome" onExit={returnToMenu}>
+    <main className="channel studio-replay">
+      <Performance {...farewell} cue={cue} onExit={returnToMenu} onComplete={returnToMenu} />
+    </main>
+  </SceneGate>;
   if (screen === "help" || screen === "settings") return <GameSupport screen={screen} playtest={playtest} onMenu={returnToMenu} />;
   if (teams.length + Number(!!campaignSlot) > 3 && screen !== "exhibition")
     return <ResolveSlots session={draft} locked={exhibitionSave.match?.teamId} recover={exhibitionSave.notice || exhibitionSave.match ? () => showExhibition() : undefined} openFixtures={openFixtures} />;
@@ -171,6 +183,7 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
   if (screen === "team-draft" || screen === "registration") {
     return <>
       <DraftNight welcome={welcome} onCue={cue} session={draft} onExit={returnToMenu}
+        onFarewell={studio ? () => setScreen("farewell") : returnToMenu}
         onRegister={() => { if (series && draft.beginSigning(series)) { cue("arm"); setWelcome(false); enterRegistration(); } }}
         onNextMatch={() => {
           const match = draft.openMatch({ profile: Math.random, offers: Math.random, selections: Math.random });
@@ -183,7 +196,7 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
             checkpoint: (previous, next) => draft.commitBattle(arena, previous, next),
             onExit: returnToMenu, resultLabel: "Qualifying Result",
             onResult: () => {
-              if (draft.getSnapshot().pendingCelebration) cue("arm");
+              if (draft.getSnapshot().pendingCelebration || draft.getSnapshot().pendingElimination) cue("arm");
               setFixture(undefined);
             },
           });
