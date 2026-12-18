@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import { trade, type Opportunity } from "../../engine/teamProgress";
 import { useScene } from "../SceneReady";
@@ -9,6 +9,7 @@ import { DraftCardFace } from "../draft/DraftCard";
 import { ConfirmAction } from "../draft/DraftSeriesOverview";
 import { useRosterHand } from "../draft/useRosterHand";
 import type { DraftNightSession } from "../draft/draftNightSession";
+import { TeamRegistration } from "./TeamRegistration";
 import { brandLogo } from "../brand";
 import "../draft/draftChannel.css";
 import "../draft/draftCelebration.css";
@@ -26,8 +27,9 @@ function dealCard(slot: HTMLElement, from: DOMRect, width = from.width, tilt = "
 }
 
 type Props = {
+  registration?: Omit<ComponentProps<typeof TeamRegistration>, "onSave" | "onRegister" | "cue">;
   offer?: Opportunity; roster: readonly Id[]; session: DraftNightSession; cue?: ChannelCue;
-  onMenu: () => void; onDone: () => boolean; onBack: () => void; initialTable?: boolean;
+  onMenu: () => void; onDone?: () => boolean; onBack: () => void; initialTable?: boolean;
 };
 
 export function Recruitment(props: Props) {
@@ -83,7 +85,7 @@ export function Recruitment(props: Props) {
     source.style.setProperty("--dy", to.top + to.height/2 - from.top - from.height/2 + "px");
     source.style.setProperty("--shrink", String(destination.offsetWidth / source.offsetWidth));
     source.style.setProperty("--tilt", destination.style.getPropertyValue("--hand-angle"));
-    const stop = sceneTimeout(settle, 2860);
+    const stop = sceneTimeout(settle, elite ? 1790 : 2860);
     motion.addEventListener("change", settle);
     window.addEventListener("resize", settle);
     return () => {
@@ -91,7 +93,7 @@ export function Recruitment(props: Props) {
       motion.removeEventListener("change", settle);
       window.removeEventListener("resize", settle);
     };
-  }, [impact, position]);
+  }, [impact, position, elite]);
 
   useEffect(() => () => cue?.("cut"), [cue]);
 
@@ -172,7 +174,7 @@ export function Recruitment(props: Props) {
       return;
     }
     setError("");
-    cue?.("signed");
+    cue?.(elite ? "deploy" : "signed");
     setPhase(matchMedia("(prefers-reduced-motion: reduce)").matches ? "review" : "impact");
   }
 
@@ -189,7 +191,7 @@ export function Recruitment(props: Props) {
   if (!completed && props.offer !== offer) return <main className="channel studio-replay">
     <p role="alert">Saved progress changed. Reopen your team to continue.</p><button onClick={onMenu}>Menu</button>
   </main>;
-  const heading = completed ? (elite ? "Signed!" : "Trade Complete!") : table ? "Trade Table" : elite ? "Meet the Elites!" : "Trade Offers";
+  const heading = review && elite ? "Team Registration" : completed ? (elite ? "Signed!" : "Trade Complete!") : table ? "Trade Table" : elite ? "Meet the Elites!" : "Trade Offers";
   return <main ref={stage} tabIndex={-1} aria-label={heading}
     className="draft-screen pixi-app channel draft-channel trade-scene" data-phase={phase} data-gold={elite}
     onKeyDown={event => {
@@ -282,16 +284,18 @@ export function Recruitment(props: Props) {
         </button>
       </section>
     </div>}
-    {completed && <div className="trade-win" role="status">
+    {review && elite && props.registration && <TeamRegistration {...props.registration} cue={cue}
+      onSave={session.saveRegistration} onRegister={session.registerTeam} />}
+    {completed && !elite && <div className="trade-win" role="status">
       <img src={brandLogo} alt="BLOODZONE" />
-      <h1 className="draft-victory">{elite ? <strong>Signed!</strong> : <><span>Trade</span><strong>Complete!</strong></>}</h1>
+      <h1 className="draft-victory"><span>Trade</span><strong>Complete!</strong></h1>
     </div>}
     {phase === "offers" ? <div className="draft-dock">
       {error ? <p role="alert">{error}</p> : elite ? <p>CHOOSE AN ELITE</p> : <>
         <p>Team roster <strong>{roster.length}/10</strong></p>
         <p className="trade-warning">Discard all four offers · No refund</p>
       </>}
-    </div> : <div className="trade-actions">
+    </div> : !(review && elite) && <div className="trade-actions">
       {error && <p role="alert">{error}</p>}
       {table && choice && <>
         {!error && !legal && <p role="status">Keep at least one Player on your team.</p>}
@@ -299,8 +303,8 @@ export function Recruitment(props: Props) {
           labels={[<span>Trade</span>, <span>Confirm</span>]} disabled={!legal || !!drag} onConfirm={confirm} />
       </>}
       {review && <button className="arcade primary complete-enter" onClick={() => {
-        if (!onDone()) setError("Could not save. Please retry.");
-      }}><span>{elite ? "Create Team Identity!" : "Return to Team"}</span><i className="draft-sparkle" /></button>}
+        if (!onDone?.()) setError("Could not save. Please retry.");
+      }}><span>Return to Team</span><i className="draft-sparkle" /></button>}
     </div>}
     <div className="trade-fan" inert={impact}>{handZone}</div>
     {drag && <div className="trade-drag" aria-hidden="true" style={{left:drag.x,top:drag.y}}>

@@ -24,19 +24,18 @@ const PerformanceReplay = lazy(() => deadline(import("./playtest/PerformanceRepl
 const GameSupport = lazy(() => deadline(import("./GameSupport").then(({ GameSupport }) => ({ default: GameSupport }))));
 const loadDraft = () => import("./draft/DraftNight").then(({ DraftNight }) => ({ default: DraftNight }));
 const DraftNight = lazy(() => deadline(loadDraft()));
-const TeamRegistration = lazy(() => deadline(import("./teams/TeamRegistration").then(({ TeamRegistration }) => ({ default: TeamRegistration }))));
 const TeamGallery = lazy(() => deadline(import("./teams/TeamGallery").then(({ TeamGallery }) => ({ default: TeamGallery }))));
 const ProgressionLab = lazy(() => deadline(import("./playtest/ProgressionLab").then(({ ProgressionLab }) => ({ default: ProgressionLab }))));
 
 function GameModes({ openFixtures, blockRewardWrites = false, preview }: { preview?: string; openFixtures?: () => void; blockRewardWrites?: boolean }) {
-  const [screen, setScreen] = useState<"main-menu" | "team-draft" | "registration" | "teams" | "exhibition" | "help" | "settings">("main-menu");
+  const [screen, setScreen] = useState<"main-menu" | "team-draft" | "registration" | "teams" | "exhibition" | "help" | "settings">(openFixtures && preview === "registrationSuccess" ? "registration" : "main-menu");
   const playtest = !!openFixtures;
   const [draft] = useState(() => {
     const storage = createDraftSeriesStorage(() => globalThis.localStorage, playtest);
-    if (playtest && preview === "tradeFailure") {
+    if (playtest && (preview === "tradeFailure" || preview === "registrationFailure")) {
       const write = storage.write;
       storage.write = (save, expected) => {
-        if (save.registrationStep !== "review") return write(save, expected);
+        if (preview === "tradeFailure" ? save.registrationStep !== "review" : save.series !== null) return write(save, expected);
         storage.write = write;
         return { kind: "unavailable" };
       };
@@ -54,7 +53,7 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
   const [preferredTeam, setPreferredTeam] = useState<string>();
   const [welcome, setWelcome] = useState(false);
   const matchOwner = exhibitionSave.match?.teamId ?? preferredTeam;
-  const [registeredId, setRegisteredId] = useState<string>();
+  const [registeredId, setRegisteredId] = useState<string | undefined>(playtest && preview === "registrationSuccess" ? teams.at(-1)?.id : undefined);
   const [returning, setReturning] = useState(false);
   const [fixture, setFixture] = useState<ManagedArenaContext>();
 
@@ -133,6 +132,13 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
     }} onTeams={teams.length ? () => setScreen("teams") : undefined} onEnter={enterExhibition} onMenu={returnToMenu} />;
   if (screen === "teams" && (teams.length || campaignSlot || hasArchive(coachSave))) return <TeamGallery cue={cue} session={draft} preferredTeamId={preferredTeam}
     registeredId={registeredId} matchTeam={exhibitionSave.match?.teamId} onMenu={returnToMenu} onExhibition={showExhibition} />;
+  const established = teams.find(team => team.id === registeredId);
+  const registered = (team: { id: string }) => setRegisteredId(team.id);
+  if (screen === "registration" && established?.emblemId === "custom") {
+    return <Recruitment key={established.id} cue={cue} session={draft} roster={established.roster}
+      onMenu={returnToMenu} onBack={returnToMenu} registration={{ seriesId: established.id,
+        saved: null, established, onContinue: () => setScreen("teams"), onRegistered: registered }} />;
+  }
   if (screen === "registration" && series?.status === "qualified" && signing && signing !== "pending" && !coachSave.resultId) {
     const step = coachSave.registrationStep;
     if (step === "broadcast") return <SceneGate name="welcome" next="recruitment" onExit={returnToMenu}>
@@ -141,13 +147,10 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
       </main>
     </SceneGate>;
     const offer = typeof signing === "object" && "cards" in signing ? signing : undefined;
-    if (offer || step === "review") return <Recruitment key={series.id} offer={offer} cue={cue}
+    return <Recruitment key={series.id} offer={offer} cue={cue}
       roster={professionalRoster(series, signing) ?? series.roster} session={draft} onMenu={returnToMenu}
       initialTable={playtest && preview === "tradeTable"} onBack={() => setScreen("team-draft")}
-      onDone={() => draft.advanceRegistration(signing, "review")} />;
-    return <TeamRegistration key={series.id} seriesId={series.id} saved={registration} onSave={draft.saveRegistration}
-      onRegister={draft.registerTeam} onRegistered={(team) => { setRegisteredId(team.id); setScreen("teams"); }}
-      onBack={() => setScreen("team-draft")} onMenu={returnToMenu} />;
+      registration={{ seriesId: series.id, saved: registration, onRegistered: registered }} />;
   }
   if (screen === "team-draft" || screen === "registration") {
     return <>

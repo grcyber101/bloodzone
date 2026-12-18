@@ -70,6 +70,48 @@ describe("Progression fixtures", () => {
     },
   );
 
+  it("locks the custom identity, original slot and signed position only after a durable registration", () => {
+    const { seed, session, access } = stores();
+    seed("pendingSigning");
+    const initial = session();
+    const { series, signing, campaignSlot } = initial.getSnapshot();
+    if (!series?.roster || typeof signing !== "object" || !("cards" in signing)) throw Error("Missing signing");
+    const identity = buildProgressionFixture("registrationReady").registration!.identity;
+    expect(initial.registerTeam(series.id, identity)).toBeUndefined();
+    const choice = { position: 7, incoming: signing.cards[2] };
+    expect(initial.confirmTrade(series.id, signing, choice)).toBe(true);
+    expect(initial.saveRegistration({seriesId: series.id, identity})).toBe(true);
+    const resumed = session(), stale = session();
+    expect(resumed.getSnapshot().registration?.identity).toEqual(identity);
+    expect(resumed.confirmTrade(series.id, signing, choice)).toBe(false);
+    access.setItem.mockImplementationOnce(() => { throw Error("quota"); });
+    expect(resumed.registerTeam(series.id, identity)).toBeUndefined();
+    expect(session().getSnapshot().signing).toEqual(choice);
+    const team = resumed.registerTeam(series.id, identity)!;
+    expect(Object.isFrozen(team)).toBe(true);
+    const expected = [...series.roster];
+    expected[7] = choice.incoming;
+    expect(team).toMatchObject({ ...identity, id: series.id, foundingRoster: series.roster, roster: expected });
+    expect(stale.registerTeam(series.id, identity)).toBeUndefined();
+    expect(resumed.saveRegistration({seriesId:series.id, identity})).toBe(false);
+    expect(session().getSnapshot()).toMatchObject({ teams:[team], series:null, clubs:[{slot:campaignSlot, teamId:series.id}] });
+  });
+
+  it("validates international names and all emblem identifiers at registration", () => {
+    const { seed, session } = stores();
+    seed("partialIdentity");
+    const current = session();
+    const { seriesId, identity } = current.getSnapshot().registration!;
+    if (identity.emblemId !== "custom") throw Error("Missing emblem");
+    for (const changes of [{name:"   "}, {name:"W".repeat(21)}, {name:"a\u202eb"}, {foundation:"none"},
+      {insignia:"unknown"}, {background:"bogus"}, {decoration:"bad"}, {primary:identity.secondary}]) {
+      expect(current.registerTeam(seriesId, {...identity, ...changes} as typeof identity)).toBeUndefined();
+    }
+    const name = "星! " + "W".repeat(17);
+    expect(current.registerTeam(seriesId, {...identity, name:"  " + name + " ", decoration:"none", background:"none"})?.name).toBe(name);
+    expect(session().getSnapshot().teams[0].name).toBe(name);
+  });
+
   it("does not read or modify production progression or preferences when replacing or resetting playtest fixtures", () => {
     const { dev, production, access, data, session, seed } = stores();
     expect(production.write(buildProgressionFixture("partial"), null).kind).toBe("saved");
@@ -140,7 +182,7 @@ describe("Progression fixtures", () => {
 
   it("persists registration edits and registers a test team once even when another tab still has the old fixture", () => {
     const { seed, session, production } = stores();
-    seed("registration");
+    seed("partialIdentity");
     const first = session();
     const draft = first.getSnapshot().registration!;
     expect(first.saveRegistration({ ...draft, identity: { ...draft.identity, name: "Night Terrors" } })).toBe(true);

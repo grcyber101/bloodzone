@@ -181,12 +181,12 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
         !snapshot.resultId && save({ ...snapshot, registrationStep: undefined }, true);
     },
     saveRegistration(registration: RegistrationDraft) {
-      return !!storage && !!snapshot.series && !!professionalRoster(snapshot.series, snapshot.signing) &&
+      return !!storage && snapshot.notice !== "changed" && !!snapshot.series && !!professionalRoster(snapshot.series, snapshot.signing) &&
         isRegistrationDraft(registration, snapshot.series) && save({ ...snapshot, registration, pendingCelebration: undefined }, true);
     },
     registerTeam(seriesId: string, identity: TeamIdentity) {
       const { series, campaignSlot, teams, signing } = snapshot;
-      if (!storage || series?.id !== seriesId || !campaignSlot || teams.length >= 3) return;
+      if (!storage || snapshot.notice === "changed" || identity.emblemId !== "custom" || series?.id !== seriesId || !campaignSlot || teams.length >= 3) return;
       const roster = professionalRoster(series, signing);
       const founder = establishProfessionalTeam(series, identity, teams, seriesId, now());
       if (!founder || !roster) return;

@@ -1,6 +1,7 @@
 import { useScene } from "../SceneReady";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { TEAM_COLOURS, type TeamIdentity } from "../../engine/professionalTeam";
+import { EmblemImage } from "../emblems/EmblemImage";
+import { identityColour, emblemOf, type TeamIdentity } from "../../engine/professionalTeam";
 
 const insignia = {
   hammer: "M8 15 21 5 30 16 24 21 47 49 40 54 17 26 11 31 3 21ZM56 15 43 5 34 16 40 21 17 49 24 54 47 26 53 31 61 21ZM27 43l5 7 5-7-5-6Z",
@@ -10,17 +11,19 @@ const insignia = {
 };
 
 export function TeamEmblem({ emblemId }: { emblemId: TeamIdentity["emblemId"] }) {
+  if (emblemId === "custom") return null;
   return <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
     <path d={insignia[emblemId]} fill="currentColor" fillRule={emblemId === "hammer" ? "nonzero" : "evenodd"} />
   </svg>;
 }
 
 export function FranchisePlate({ identity, tagline, established }: { identity: TeamIdentity; tagline: string; established?: boolean }) {
-  const primary = TEAM_COLOURS[identity.primary];
-  const secondary = TEAM_COLOURS[identity.secondary];
+  const primary = identityColour(identity, "primary")!;
+  const secondary = identityColour(identity, "secondary")!;
   return <div className="franchise-plate" data-established={established}
     style={{ "--primary": primary.hex, "--secondary": secondary.hex } as CSSProperties}>
-    <div className="franchise-badge"><TeamEmblem emblemId={identity.emblemId} /></div>
+    {identity.emblemId === "custom" ? <div><EmblemImage value={emblemOf(identity)} size={256} /></div>
+      : <div className="franchise-badge"><TeamEmblem emblemId={identity.emblemId} /></div>}
     <div className="franchise-title">
       <span>{tagline}</span>
       <h2>{identity.name || "Your team"}</h2>

@@ -1,6 +1,6 @@
 // Broadcast cues use the same original synth brass and percussion voices.
 export const qualificationDuration = 4400;
-export function broadcastFanfare(context: AudioContext, cue: "draft-complete" | "signed" | "qualified") {
+export function broadcastFanfare(context: AudioContext, cue: "draft-complete" | "registered" | "signed" | "qualified") {
   const rate = 22050;
   const buffer = context.createBuffer(1, Math.round(rate * (cue === "qualified" ? qualificationDuration / 1000 : 3.3)), rate);
   const wave = buffer.getChannelData(0);
@@ -35,7 +35,17 @@ export function broadcastFanfare(context: AudioContext, cue: "draft-complete" | 
     }
   }
 
-  if (cue === "signed") {
+  if (cue === "registered") {
+    // A rising brass salute, answered in octaves over a suspended final chord.
+    [0, .12, .24, .4, .64, .88].forEach((at, i) => {
+      drum(at, .22, i % 2 === 1);
+      brass(at, [12, 16, 19, 24, 23, 26][i], .21, .17);
+    });
+    for (const [at, root, length] of [[1.12, 17, .38], [1.52, 19, .36], [1.92, 24, 1.22]]) {
+      drum(at, .56);
+      for (const offset of [-24, -12, -5, 0, 4, 12]) brass(at, root + offset, length, .097);
+    }
+  } else if (cue === "signed") {
     // Rising brass call, then a broad chord as the card lands in the fan.
     [0, .12, .24].forEach(at => drum(at, .27, true));
     [7, 14, 19, 23, 26, 30].forEach((note, i) => brass(.31 + .155 * i, note, .22, .17));

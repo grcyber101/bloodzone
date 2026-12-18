@@ -1,3 +1,4 @@
+import { palette, validEmblem, type Emblem } from "./emblem";
 import { isCoreRoster } from "./coreSet";
 import { foundingRules } from "./teamDraft";
 import { isDraftSeries, type DraftSeries } from "./draftSeries";
@@ -11,9 +12,10 @@ export const TEAM_COLOURS = {
   ivory: { name: "Ivory", hex: "#f2e4cd" },
 } as const;
 export const TEAM_EMBLEMS = { hammer: "Twin Hammers", crown: "Iron Crown", falcon: "Strike Falcon", bolt: "Double Bolt" } as const;
-export const TEAM_NAME_LIMIT = 24;
+export const TEAM_NAME_LIMIT = 20;
 
-export type TeamIdentity = Readonly<{
+export type CustomIdentity = Emblem & Readonly<{ name: string; emblemId: "custom" }>;
+export type TeamIdentity = CustomIdentity | Readonly<{
   name: string;
   primary: keyof typeof TEAM_COLOURS;
   secondary: keyof typeof TEAM_COLOURS;
@@ -39,14 +41,36 @@ function isId(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+export function emblemOf({ foundation, background, decoration, insignia, primary, secondary }: Emblem): Emblem {
+  return { foundation, background, decoration, insignia, primary, secondary };
+}
+
+export function identityColour(identity: Partial<TeamIdentity>, channel: "primary" | "secondary") {
+  const id = identity[channel];
+  if (!id) return;
+  if (identity.emblemId === "custom" && Object.hasOwn(palette, id))
+    return { name: id, hex: palette[id as keyof typeof palette] };
+  return TEAM_COLOURS[id as keyof typeof TEAM_COLOURS];
+}
+
+const printable = (value: string) => !/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(value);
 export function teamName(value: string) {
+  const name = value.trim();
+  return name && printable(value) && Array.from(name).length <= TEAM_NAME_LIMIT ? name : undefined;
+}
+
+function legacyName(value: string) {
   const name = value.trim().replace(/ +/g, " ");
-  return name.length >= 2 && name.length <= TEAM_NAME_LIMIT &&
+  return name.length >= 2 && name.length <= 24 &&
     /^[\p{L}\p{N}][\p{L}\p{M}\p{N} .&’'\-]*$/u.test(name) ? name : undefined;
 }
 
 function isIdentityDraft(value: unknown): value is TeamIdentity {
-  return isRecord(value) && typeof value.name === "string" && value.name.length <= TEAM_NAME_LIMIT &&
+  if (isRecord(value) && value.emblemId === "custom") {
+    return typeof value.name === "string" && printable(value.name) && Array.from(value.name.trim()).length <= TEAM_NAME_LIMIT &&
+      validEmblem(emblemOf(value as CustomIdentity));
+  }
+  return isRecord(value) && typeof value.name === "string" && value.name.length <= 24 &&
     !/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value.name) &&
     typeof value.primary === "string" && Object.hasOwn(TEAM_COLOURS, value.primary) &&
     typeof value.secondary === "string" && Object.hasOwn(TEAM_COLOURS, value.secondary) &&
@@ -73,11 +97,12 @@ export function establishProfessionalTeam(series: DraftSeries | null, identity: 
   if (teams.length >= 3 || series?.status !== "qualified" || !isDraftSeries(series) || !isIdentityDraft(identity) ||
       identity.primary === identity.secondary || !isId(id) || !Number.isSafeInteger(now) || now < 0 ||
       teams.some((team) => team.id === id || team.foundingSeriesId === series.id)) return;
-  const name = teamName(identity.name);
+  const name = identity.emblemId === "custom" ? teamName(identity.name) : legacyName(identity.name);
   if (!name) return;
   const { victories, defeats, draws, roster, history } = series;
   return immutableProfessionalTeam({
-    id, name, primary: identity.primary, secondary: identity.secondary, emblemId: identity.emblemId,
+    ...(identity.emblemId === "custom" ? { ...emblemOf(identity), emblemId: identity.emblemId } :
+      { primary: identity.primary, secondary: identity.secondary, emblemId: identity.emblemId }), id, name,
     roster, foundingRoster: roster, foundingSeriesId: series.id, foundingRecord: { victories, defeats, draws },
     foundingHistory: history, registeredAt: Math.max(now, series.updatedAt),
   });
@@ -86,7 +111,7 @@ export function establishProfessionalTeam(series: DraftSeries | null, identity: 
 export function isProfessionalTeam(value: unknown): value is ProfessionalTeam {
   if (!isRecord(value)) return false;
   const { id, name, primary, secondary, emblemId, roster, foundingRoster, foundingSeriesId, foundingRecord, foundingHistory, registeredAt } = value;
-  return isId(id) && isIdentityDraft({ name, primary, secondary, emblemId }) && typeof name === "string" && teamName(name) === name &&
+  return isId(id) && isIdentityDraft(value) && (emblemId === "custom" ? teamName(value.name) : legacyName(value.name)) === name &&
     primary !== secondary && isCoreRoster(roster) && Array.isArray(foundingRoster) && isRecord(foundingRecord) &&
     isDraftSeries({
       ...foundingRecord, status: "qualified", id: foundingSeriesId, roster: foundingRoster, draft: { rules: foundingRules(foundingRoster), picks: foundingRoster, offer: null },

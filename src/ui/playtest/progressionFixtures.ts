@@ -1,3 +1,4 @@
+import { reference } from "../../engine/emblem";
 import { newClub, recruit, trade, type Club, type SigningStage } from "../../engine/teamProgress";
 import { beginSeriesDraft, DRAFT_SERIES_TARGET, prepareSeriesMatch, recordSeriesResult, selectSeriesCard } from "../../engine/draftSeries";
 import { establishProfessionalTeam, type ProfessionalTeam, type TeamIdentity } from "../../engine/professionalTeam";
@@ -30,7 +31,12 @@ export const progressionFixtures = {
   legacyQualified: { label: "Legacy qualification · two original Elites", picks: 10, wins: 10, legacy: true },
   tradeFailure: { label: "Elite trade · first confirmation fails", picks: 10, wins: 10, signing: true },
   tradeTable: { label: "Trade Table · duplicate roster positions", picks: 10, wins: 10, signing: true },
-  signed: { label: "Signed! · completed roster", picks: 10, wins: 10, signing: true },
+  partialIdentity: { label: "Identity · partially created", picks: 10, wins: 10, registration: true },
+  registrationReady: { label: "Registration · ready to confirm", picks: 10, wins: 10, registration: true },
+  registrationFailure: { label: "Registration · first save fails", picks: 10, wins: 10, registration: true },
+  registrationSuccess: { label: "Team Registered! · celebration", teams: 1 },
+  registeredTeam: { label: "My Teams · new professional team", teams: 1 },
+  signed: { label: "Identity · immediately after signing", picks: 10, wins: 10, signing: true },
   pendingSigning: { label: "Mandatory Elite trade", picks: 10, wins: 10, signing: true },
   partial: { label: "Partial draft · 4 of 10 picks", picks: 4 },
   opening: { label: "Qualifying · 0 wins, 0 losses", picks: CORE_DECK_SIZE },
@@ -90,11 +96,15 @@ function fixtureSeries(id: string, seed: number, picks: number, wins = 0, losses
 
 export function buildProgressionFixture(id: ProgressionFixture): SeriesSave {
   const recipe: Recipe = progressionFixtures[id];
+  const custom = { ...reference, emblemId: "custom", name: "Void Leopards", insignia: "cat", foundation: "hex",
+    primary: "gold", secondary: "violet" } as const;
   const teams: ProfessionalTeam[] = [];
   const clubs: Club[] = [];
   for (let index = 0; index < (recipe.teams ?? 0); index++) {
     const founding = fixtureSeries(`playtest-founding-${index + 1}`, 420 + index, CORE_DECK_SIZE, DRAFT_SERIES_TARGET.victories, index);
-    const team = establishProfessionalTeam(founding, identities[index], teams, `playtest-team-${index + 1}`, founding.updatedAt + 1)!;
+    const modern = id === "registrationSuccess" || id === "registeredTeam";
+    const team = establishProfessionalTeam(founding, modern ? custom : identities[index], teams,
+      modern ? founding.id : `playtest-team-${index + 1}`, founding.updatedAt + 1)!;
     const offer = recruit(founding.id, team.roster, "elite", fixtureRandom(index))!;
     const roster = trade(founding.id, team.roster, offer, { position: 0, incoming: offer.cards[0] })!;
     teams.push({ ...team, roster });
@@ -127,7 +137,7 @@ export function buildProgressionFixture(id: ProgressionFixture): SeriesSave {
     ...(id === "signed" && { registrationStep: "review" }),
     resultId: series?.status === "qualified" && !recipe.signing && !recipe.registration ? series.history.at(-1)!.id : null,
     registration: recipe.registration && series
-      ? { seriesId: series.id, identity: { name: "Night", primary: "violet", secondary: "ivory", emblemId: "bolt" } } : null,
+      ? { seriesId: series.id, identity: id !== "registration" ? { ...custom, name: id === "partialIdentity" ? "Void" : custom.name } : { name: "Night", primary: "violet", secondary: "ivory", emblemId: "bolt" } } : null,
   };
 }
 

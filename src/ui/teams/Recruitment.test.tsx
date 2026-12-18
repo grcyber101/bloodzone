@@ -28,13 +28,15 @@ describe("universal Trade Offers", () => {
     expect(roster).toEqual(initial);
   });
 
-  it("resumes a completed Elite exchange directly in review", () => {
+  it("resumes a completed Elite exchange directly at permanent identity creation", () => {
     const save = buildProgressionFixture("signed");
     const roster = professionalRoster(save.series!, save.signing)!;
     const markup = renderToStaticMarkup(<Recruitment roster={roster} session={createDraftNightSession(Math.random)}
-      onDone={() => true} onBack={() => {}} onMenu={() => {}} />);
+      registration={{seriesId: save.series!.id, saved: null, onRegistered: () => {}}} onBack={() => {}} onMenu={() => {}} />);
     expect(markup).toContain('data-phase="review"');
-    expect(markup).toContain("Create Team Identity!");
+    expect(markup).not.toContain("Create Team Identity!");
+    expect(markup).toContain("Randomise Emblem");
+    expect(markup).toContain("Register Team");
     expect(markup.match(/data-hand-index=/g)).toHaveLength(10);
     expect(markup).not.toContain("<span>Trade</span>");
   });

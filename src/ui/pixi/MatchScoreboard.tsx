@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
-import { TEAM_COLOURS, type TeamIdentity } from "../../engine/professionalTeam";
+import { EmblemImage } from "../emblems/EmblemImage";
+import { validEmblem } from "../../engine/emblem";
+import { identityColour, emblemOf, type CustomIdentity, type TeamIdentity } from "../../engine/professionalTeam";
 import { TeamEmblem } from "../teams/FranchiseIdentity";
 import { brandLogo } from "../brand";
 import "./liveArenaHud.css";
@@ -66,13 +68,15 @@ function Lettering({ value, single = false }: { value: string; single?: boolean 
 
 function ScoreTeam({ side, left }: { side: HeaderSide; left: boolean }) {
   const name = title(side, left ? "Cyan" : "Magenta");
-  const colour = side.primary ? TEAM_COLOURS[side.primary].hex : left ? "#00c6bf" : "#ff2656";
-  const accent = side.secondary ? TEAM_COLOURS[side.secondary].hex : "#fff1d0";
+  const mark = side.emblemId === "custom" && emblemOf(side as CustomIdentity);
+  const colour = identityColour(side, "primary")?.hex ?? (left ? "#00c6bf" : "#ff2656");
+  const accent = identityColour(side, "secondary")?.hex ?? "#fff1d0";
   return (
     <span className={`score-team ${left ? "blue" : "red"}`} data-led-state={side.state ?? "normal"}
       aria-hidden="true" style={{ "--team": colour, "--trim": accent } as CSSProperties}>
       <span className="match-club">
-        {side.emblemId ? <span className="match-insignia"><TeamEmblem emblemId={side.emblemId} /></span>
+        {mark && validEmblem(mark) ? <span className="match-insignia"><EmblemImage value={mark} size={144} /></span>
+          : side.emblemId && !mark ? <span className="match-insignia"><TeamEmblem emblemId={side.emblemId} /></span>
           : <span className="match-guest" style={{ backgroundImage: `url(${art}${left ? "viper" : "reaper"}.webp)` }} />}
         <Lettering value={name} />
         <Lettering single value={side.coach ? (side.coach.length <= 9 ? `Coach: ${side.coach}` : side.coach) : side.role || "Coach"} />

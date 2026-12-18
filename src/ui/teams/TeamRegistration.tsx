@@ -1,84 +1,117 @@
-import { useState, type CSSProperties } from "react";
-import {
-  TEAM_COLOURS, TEAM_EMBLEMS, TEAM_NAME_LIMIT, teamName,
-  type ProfessionalTeam, type RegistrationDraft, type TeamIdentity,
-} from "../../engine/professionalTeam";
-import { FranchiseFrame, FranchisePlate, TeamEmblem } from "./FranchiseIdentity";
-import "./franchise.css";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { emblemOf, teamName, TEAM_NAME_LIMIT, type CustomIdentity, type ProfessionalTeam, type RegistrationDraft, type TeamIdentity } from "../../engine/professionalTeam";
+import { layers, palette, randomEmblem, reference, type Layer } from "../emblems/emblem";
+import { EmblemImage } from "../emblems/EmblemImage";
+import { createEmblemRenderer } from "../emblems/renderEmblem";
+import { ConfirmAction } from "../draft/DraftSeriesOverview";
+import type { ChannelCue } from "../broadcast/Channel";
+import "./identity.css";
 
-const defaultIdentity: TeamIdentity = { name: "", primary: "crimson", secondary: "ivory", emblemId: "crown" };
-const colours = Object.entries(TEAM_COLOURS) as [TeamIdentity["primary"], typeof TEAM_COLOURS[keyof typeof TEAM_COLOURS]][];
-const emblems = Object.keys(TEAM_EMBLEMS) as TeamIdentity["emblemId"][];
+const categories = Object.keys(layers) as Layer[];
+const colours = Object.keys(palette) as (keyof typeof palette)[];
 
-function Palette({ label, selected, onSelect }: {
-  label: string; selected: TeamIdentity["primary"]; onSelect: (colour: TeamIdentity["primary"]) => void;
-}) {
-  return <fieldset className="franchise-picker">
-    <legend>{label} <span>{TEAM_COLOURS[selected].name}</span></legend>
-    <div className="franchise-options">
-      {colours.map(([id, colour]) => <button type="button" key={id} aria-label={colour.name} aria-pressed={id === selected}
-        style={{ "--swatch": colour.hex } as CSSProperties} className="franchise-swatch" onClick={() => onSelect(id)}>
-        <i aria-hidden="true" />
-      </button>)}
-    </div>
-  </fieldset>;
-}
-
-export function TeamRegistration({ seriesId, saved, onSave, onRegister, onRegistered, onBack, onMenu }: {
-  seriesId: string;
-  saved: RegistrationDraft | null;
+export function TeamRegistration({ seriesId, saved, onSave, onRegister, onRegistered, established, onContinue, cue }: {
+  seriesId: string; saved: RegistrationDraft | null;
   onSave: (draft: RegistrationDraft) => boolean;
   onRegister: (id: string, identity: TeamIdentity) => ProfessionalTeam | undefined;
   onRegistered: (team: ProfessionalTeam) => void;
-  onBack: () => void;
-  onMenu: () => void;
+  established?: CustomIdentity; onContinue?: () => void; cue?: ChannelCue;
 }) {
-  const [identity, setIdentity] = useState(saved?.identity ?? defaultIdentity);
-  const [error, setError] = useState<"draft" | "registration">();
-  const name = teamName(identity.name);
-  const distinct = identity.primary !== identity.secondary;
+  const [renderer] = useState(createEmblemRenderer);
+  const [draft, setDraft] = useState<CustomIdentity>(() => saved?.identity.emblemId === "custom" ? saved.identity :
+    { ...reference, emblemId: "custom", name: saved?.identity.name ?? "" });
+  const identity = established ?? draft;
+  const { name, primary, secondary } = identity;
+  const [category, select] = useState<Layer>("insignia");
+  const [failed, setFailed] = useState<"draft" | "commit">();
+  const [ready, setReady] = useState(false);
+  const committed = useRef(false);
+  const strip = useRef<HTMLDivElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const length = Array.from(name.trim()).length;
+  const invalid = !!name && !teamName(name);
+  const selected = identity[category];
 
-  function edit(next: TeamIdentity) {
-    setIdentity(next);
-    setError(onSave({ seriesId, identity: next }) ? undefined : "draft");
+  useEffect(() => {
+    const row = strip.current;
+    const item = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (row && item) row.scrollLeft = item.offsetLeft - (row.clientWidth - item.offsetWidth)/2;
+  }, [category, selected]);
+  useEffect(() => {
+    if (established) title.current?.focus({ preventScroll: true });
+  }, [established]);
+
+  function edit(next: CustomIdentity) {
+    setDraft(next);
+    // Never replace a valid saved name with an invalid paste. Keep saving the artwork.
+    const lastName = saved?.identity.name ?? "";
+    const persist = teamName(next.name) || !next.name ? next :
+      { ...next, name: teamName(lastName) ? lastName : "" };
+    setFailed(onSave({ seriesId, identity: persist }) ? undefined : "draft");
   }
 
-  return <FranchiseFrame title="Team Registration" onMenu={onMenu}>
-    <FranchisePlate identity={{ ...identity, name: name ?? "" }} tagline="Franchise preview" />
-    <form className="franchise-controls" onSubmit={(event) => {
-      event.preventDefault();
-      if (!name || !distinct) return;
-      const team = onRegister(seriesId, identity);
-      if (team) onRegistered(team);
-      else setError("registration");
-    }}>
-      <label className="franchise-name">
-        Team name
-        <input name="teamName" value={identity.name} maxLength={TEAM_NAME_LIMIT} autoComplete="off"
-          aria-describedby="team-name-rules" onChange={(event) => edit({ ...identity, name: event.target.value })} />
-      </label>
-      <p className="franchise-note" id="team-name-rules">
-        {identity.name && !name ? "Use 2–24 characters, start with a letter or number, and limit punctuation to . & ’ '-" : "2–24 characters"}
-      </p>
-      <Palette label="Primary colour" selected={identity.primary} onSelect={(primary) => edit({ ...identity, primary })} />
-      <Palette label="Secondary colour" selected={identity.secondary} onSelect={(secondary) => edit({ ...identity, secondary })} />
-      {!distinct && <p className="franchise-note" role="status">Choose two different colours.</p>}
-      <fieldset className="franchise-picker">
-        <legend>Emblem <span>{TEAM_EMBLEMS[identity.emblemId]}</span></legend>
-        <div className="franchise-options franchise-emblems">
-          {emblems.map((emblemId) => <button type="button" key={emblemId} aria-pressed={emblemId === identity.emblemId}
-            aria-label={TEAM_EMBLEMS[emblemId]} onClick={() => edit({ ...identity, emblemId })}>
-            <TeamEmblem emblemId={emblemId} />
-          </button>)}
+  function confirm() {
+    if (committed.current || !ready || !teamName(name) || failed === "draft") return;
+    const team = onRegister(seriesId, draft);
+    if (!team) return setFailed("commit");
+    committed.current = true;
+    cue?.("registered");
+    onRegistered(team);
+  }
+
+  const value = emblemOf(identity);
+  return <section className="identity-stage" data-registered={!!established}
+    style={{ "--ink-a": palette[primary], "--ink-b": palette[secondary] } as CSSProperties}>
+    <div className="identity-layout">
+      {established && <h1 ref={title} tabIndex={-1}>Team Registered!</h1>}
+      <div className="identity-print">
+        <EmblemImage value={value} renderer={renderer} size={600} onReady={setReady} />
+      </div>
+      {established ? <>
+        <h2 dir="auto">{name}</h2>
+        <button className="arcade primary" onClick={onContinue}><span>Continue</span><i className="draft-sparkle" /></button>
+      </> : <>
+        <div className="identity-name">
+          <input name="teamName" value={name} autoComplete="off" placeholder="Team name" dir="auto"
+            aria-label="Team name" aria-invalid={invalid} aria-describedby="name-count" enterKeyHint="done"
+            onFocus={e => e.currentTarget.scrollIntoView({ block: "nearest" })}
+            onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur(); }}
+            onChange={e => edit({ ...draft, name: e.target.value })} />
+          <small id="name-count">{length}/{TEAM_NAME_LIMIT}</small>
         </div>
-      </fieldset>
-      {error && <div className="franchise-error" role="alert">
-        <p>{error === "draft" ? "Couldn’t save the latest changes. Keep this screen open to retry." :
-          "Couldn’t register the team. Try confirming again."}</p>
-        {error === "draft" && <button type="button" onClick={() => edit(identity)}>Retry registration save</button>}
-      </div>}
-      <button type="submit" className="franchise-primary" disabled={!name || !distinct}>Confirm Registration</button>
-      <button type="button" className="franchise-link" onClick={onBack}>Back to Qualifying</button>
-    </form>
-  </FranchiseFrame>;
+        {(["primary","secondary"] as const).map(key => <div key={key} className="ink-row" role="group" aria-label={key}>
+          <span>{key}</span>
+          {colours.map(colour => <button key={colour} aria-label={key + " " + colour} title={colour}
+            style={{ background: palette[colour] }} aria-pressed={identity[key] === colour}
+            disabled={identity[key === "primary" ? "secondary" : "primary"] === colour}
+            onClick={() => edit({ ...draft, [key]: colour })} />)}
+        </div>)}
+        <div className="mark-tabs">
+          {categories.map(layer => <button key={layer} aria-pressed={category === layer}
+            onClick={() => select(layer)}>{layer}</button>)}
+        </div>
+        <div className="mark-strip" ref={strip} key={category} role="group" aria-label={category + " choices"}>
+          {Object.entries(layers[category]).map(([id, label]) =>
+            <button key={id} aria-label={label} title={label} aria-pressed={selected === id}
+              onClick={() => edit({ ...draft, [category]: id })}>
+              {id === "none" ? "None" : <EmblemImage size={144} layer={category} renderer={renderer}
+                value={{ ...value, [category]: id }} />}
+            </button>)}
+        </div>
+        <div className="mark-caption">
+          <span>{Object.entries(layers[category]).find(([id]) => id === selected)?.[1]}</span>
+          <button onClick={() => edit({ ...randomEmblem(), primary, secondary, emblemId: "custom", name })}>Randomise Emblem</button>
+        </div>
+        <div className="identity-note" role="status">
+          {invalid ? "Use 1–20 printable characters" : failed === "draft" ?
+            <button onClick={() => edit(draft)}>Unsaved · Retry or reopen from Menu</button> : failed === "commit" ?
+            "Registration not saved · Retry or reopen from Menu" :
+            saved && saved.identity.emblemId !== "custom" ? "Choose your new permanent emblem and colours" :
+            "Name, colours and emblem are permanent"}
+        </div>
+        <ConfirmAction className="arcade primary" labels={[<span>Register Team</span>, <span>Confirm Registration</span>]}
+          disabled={!ready || !teamName(name) || failed === "draft"} onConfirm={confirm} />
+      </>}
+    </div>
+  </section>;
 }

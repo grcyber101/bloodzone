@@ -51,12 +51,13 @@ describe("professional team slots", () => {
     expect(storage.write({...initial,teams:[other],clubs:existing.clubs,campaignSlot:2},null).kind).toBe("saved");
     const a=open(), stale=open(), id=initial.series!.id;
     const shown=a.getSnapshot().signing as typeof offer;
-    expect(a.registerTeam(id,team)).toBeUndefined();
+    expect(a.registerTeam(id,buildProgressionFixture("registrationReady").registration!.identity)).toBeUndefined();
     expect(a.rejectPack(id,shown)).toBe(false);
     expect(a.confirmTrade(id,shown,{position:1,incoming:"core-001"})).toBe(false);
     expect(a.confirmTrade(id,shown,{position:1,incoming:shown.cards[0]})).toBe(true);
     expect(stale.confirmTrade(id,stale.getSnapshot().signing as typeof offer,{position:2,incoming:shown.cards[1]})).toBe(false);
-    const registered=open().registerTeam(id,team)!;
+    expect(open().registerTeam(id,team)).toBeUndefined(); // Legacy badges remain display-only.
+    const registered=open().registerTeam(id,buildProgressionFixture("registrationReady").registration!.identity)!;
     expect(registered.id).toBe(id);
     expect(registered.roster[1]).toBe(other.roster[0]);
     expect(registered.foundingRoster).toEqual(initial.series!.roster);

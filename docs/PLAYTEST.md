@@ -14,6 +14,10 @@ On first entry, choose a starting point, select **Load fixture**, and confirm. L
 | Legacy draft · one pick | Resume the old second Elite offer and old mixed rounds |
 | Legacy qualification · two original Elites | Register without a bonus signing |
 | Mandatory Elite trade | Continue Registration, reload and verify the same four choices |
+| Mandatory Elite trade / Identity immediately after signing | Sign one Elite or enter identity directly. Check the outgoing position and inspect all ten cards |
+| Identity partially created / Registration ready | Change layers, randomise, reload, confirm the permanent name and colours |
+| Registration first save fails | Confirm, check that no celebration starts and retry without changing the identity |
+| Team Registered! / My Teams new professional team | Inspect the completed reveal or open the persisted team. Test the fanfare via a real confirmation |
 | All three professional slots | Verify draft lock, disband one team and reuse its slot |
 | Two independent open packs | Trade or reject in one team and verify the other offer survives |
 | Partial draft | Exact fifth offer, prior picks, roster inspection and reload |

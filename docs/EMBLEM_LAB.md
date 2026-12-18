@@ -1,6 +1,6 @@
 # CA.7F.4A.2 • Emblem Lab
 
-[Open the development Lab](https://grcyber101.github.io/bloodzone/?dev=emblems). The query selects a lazy diagnostic before GameModes mounts. Menu returns to the normal entry. Changes live in memory until exit. The production emblem list, save format and team registration remain separate.
+[Open the development Lab](https://grcyber101.github.io/bloodzone/?dev=emblems). The query selects a lazy diagnostic before GameModes mounts. Menu returns to the normal entry. Changes live in memory until exit. Professional registration shares the catalogue and renderer. Lab changes never write team data.
 
 ## Review
 
@@ -8,11 +8,11 @@ The owner formally accepted CA.7F.4A at `4e1df9d2c3be12498df5df2450f4fe2e5750efb
 
 Use the four selectors beside their individual proofs. Compare the assembled mark at 256, 128, 64 and 32 CSS pixels on Light, Dark or Broadcast. The latter uses the menu sky. Disabled swatches indicate the other team colour. Randomise Emblem samples valid choices. Reset restores the crimson and turquoise winged skull. Configuration exposes the six IDs.
 
-**CA.7F.4A.2 is awaiting owner review.** Use Layers to browse 52 isolated proofs grouped by category. Background proofs use the shield aperture. Tap a proof to replace that layer in Build, keeping your colours. Line-up shows [24 fixed examples](../src/ui/emblems/examples.ts) covering every component and both empty options. Tap one to inspect its full configuration. Galleries render nearby proofs sequentially on demand and disconnect when closed. CA.7F.4B remains gated.
+The owner formally accepted CA.7F.4A.2 at `60f6fe103bbeb20137c6f84de2629ce8329dd89a` after 10/10 checks. The 52 illustrations, four-ink renderer, modular composition and expanded Emblem Lab are approved. Use Layers to browse 52 isolated proofs grouped by category. Background proofs use the shield aperture. Tap a proof to replace that layer in Build, keeping your colours. Line-up shows [24 fixed examples](../src/ui/emblems/examples.ts) covering every component and both empty options. Tap one to inspect its full configuration. Galleries render nearby proofs sequentially on demand and disconnect when closed.
 
 ## Composition contract
 
-[emblem.ts](../src/ui/emblems/emblem.ts) defines the stable, case-sensitive IDs. No transform controls or additional fields are valid.
+[emblem.ts](../src/engine/emblem.ts) defines the stable, case-sensitive IDs. No transform controls or additional fields are valid.
 
 | Field | Values |
 | --- | --- |

@@ -1,3 +1,4 @@
+import { reference } from "../../engine/emblem";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { acquireCards, collectionTotals, emptyCollection } from "../../engine/cardCollection";
@@ -19,7 +20,8 @@ import { TeamRegistration } from "../teams/TeamRegistration";
 
 const zero = () => 0;
 const random = { profile: zero, offers: zero, selections: zero };
-const identity: TeamIdentity = { name: "Iron & Thunder", primary: "brass", secondary: "crimson", emblemId: "hammer" };
+const identity: TeamIdentity = { name: "Iron & Thunder", ...reference, emblemId: "custom" };
+const legacyIdentity: TeamIdentity = { name: "Iron & Thunder", primary: "brass", secondary: "crimson", emblemId: "hammer" };
 
 function fixture() {
   let raw: string | null = null;
@@ -613,7 +615,7 @@ describe("Professional franchise registration", () => {
       { ...identity, primary: identity.secondary },
       { ...identity, emblemId: "invalid" } as unknown as TeamIdentity,
     ]) expect(establishProfessionalTeam(series, invalid, [], "team", 100)).toBeUndefined();
-    expect(establishProfessionalTeam(series, { ...identity, name: "  Brûlés   87 " }, [], "team", 100)?.name).toBe("Brûlés 87");
+    expect(establishProfessionalTeam(series, { ...identity, name: "  Brûlés   87 " }, [], "team", 100)?.name).toBe("Brûlés   87");
   });
 
   it("migrates v2 and resumes registration and its victory receipt after an interruption", () => {
@@ -622,15 +624,15 @@ describe("Professional franchise registration", () => {
     saved.replace(JSON.stringify(old));
     const session = saved.session();
     expect(session.getSnapshot()).toMatchObject({ series: old.series, resultId: old.resultId, teams: [], registration: null });
-    const work = { seriesId: old.series.id, identity: { ...identity, name: "Iron" } };
+    const work = { seriesId: old.series.id, identity: { ...legacyIdentity, name: "Iron" } };
     expect(session.saveRegistration(work)).toBe(true);
     const restored = saved.session();
     expect(restored.getSnapshot()).toMatchObject({ registration: work, resultId: old.resultId, arena: null });
     expect(JSON.parse(saved.raw()!).version).toBe(9);
     const registration = renderToStaticMarkup(<TeamRegistration seriesId={old.series.id} saved={work}
-      onSave={restored.saveRegistration} onRegister={restored.registerTeam} onRegistered={() => {}} onBack={() => {}} onMenu={() => {}} />);
+      onSave={restored.saveRegistration} onRegister={restored.registerTeam} onRegistered={() => {}} />);
     expect(registration).toContain('value="Iron"');
-    expect(registration).toContain('aria-pressed="true" aria-label="Twin Hammers"');
+    expect(registration).toContain('Choose your new permanent emblem and colours');
     const overview = renderToStaticMarkup(<DraftNight session={restored} onExit={() => {}} onRegister={() => {}} />);
     expect(overview).toContain("Qualified!");
     expect(overview).toContain("Register this team!");
