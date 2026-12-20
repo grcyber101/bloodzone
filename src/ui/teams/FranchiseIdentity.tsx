@@ -32,8 +32,8 @@ export function FranchisePlate({ identity, tagline, established }: { identity: T
   </div>;
 }
 
-export function FranchiseFrame({ title, onMenu, children }: {
-  title: string; onMenu: () => void; children: ReactNode;
+export function FranchiseFrame({ title, onMenu, children, back }: {
+  back?: boolean; title: string; onMenu: () => void; children: ReactNode;
 }) {
   const { standby } = useScene("franchise", [], onMenu);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -44,7 +44,7 @@ export function FranchiseFrame({ title, onMenu, children }: {
     <header className="draft-header">
       <span className="live-bug"><i aria-hidden="true" /> LIVE</span>
       <h1 ref={heading} tabIndex={-1}>{title}</h1>
-      <button type="button" onClick={onMenu}>Menu</button>
+      <button type="button" onClick={onMenu}>{back ? "Back" : "Menu"}</button>
     </header>
     <div className="franchise-body">{children}</div>
   </main>;

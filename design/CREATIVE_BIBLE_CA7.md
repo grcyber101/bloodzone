@@ -132,7 +132,7 @@ The owner formally accepted Foundations First and the Elite qualification reward
 - [Match Header](LIVE_ARENA.md) follows the [owner-supplied scoreboard](references/ca7/match-header.png). Frame two central scores with large opposing emblems, two-line team names and cream Coach strips. Celebrate rival identities with bone lettering, team-tinted inks, a cosmic print, central logo, live scores and illustrated VS burst. Reserve the header for match information. The arena places Menu beside the Coach's Actions as a navigation exception. Registration uses the assembled emblem directly without a Match Header preview.
 - Results (deferred with Live Arena until remaining screens are complete): stay in live arena, animate final scoreboard, hand-inked Victory/Defeat (and existing Draw outcome), crowd, lighting, sound, relevant progression and continue. Brief/skippable. No character montage.
 - Qualification: celebrate in the approved stadium and use the permanent hand and registration action described above.
-- My Teams: team selector, identity banner, qualifying record, Play Match, active roster 2×5 shared cards, team packs and disbandment.
+- My Teams uses the CA.7G.1A professional sports poster direction. In CA.7G.1B the logo anchors a four-ink blast of hand-inked rays, racing stripes and distressed dots. Use the two franchise colours, deep black and ivory. Keep professional victories green, defeats red and draws ivory. Show all three permanent slots, with an empty steel shield for vacancies. Enter Locker Room opens existing management. Reserve the roster for that screen.
 - Play Match: selected team identity, suspended match recovery, Core Trade Pack progress, Easy/Normal/Hard, Enter Arena, industrial entrance. No character montage.
 - Team packs belong in My Teams. Present four persistent offers and one optional trade. Rejection spends the pack.
 
@@ -185,8 +185,11 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7F.4A | Emblem Lab and artistic prototype | Accepted 10/10 |
 | CA.7F.4A.2 | Full 52-illustration library and development galleries | Accepted 10/10 |
 | CA.7F.4B | Professional team identity and registration | Accepted for now |
-| CA.7F.5 | Elimination broadcast | Owner review |
-| CA.7G | My Teams, Play Match and team recruitment | Planned |
+| CA.7F.5 | Elimination broadcast | Accepted, 9/9 owner checks |
+| CA.7G.1A | Franchise Showcase artistic development | Accepted |
+| CA.7G.1B | Franchise Showcase implementation | Commenced, awaiting owner review |
+| CA.7G.2 | Personalised locker room | Deferred until showcase acceptance |
+| CA.7G | Remaining Play Match and team recruitment work | Planned |
 | CA.7H | Physical Trade Pack opening | Planned |
 | CA.7I | Audio and music | Planned |
 | CA.7J | Cohesion, performance and regression checks | Planned |

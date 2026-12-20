@@ -13,7 +13,9 @@ See the [CA.7A–CA.7J implementation roadmap](CREATIVE_BIBLE_CA7.md#implementat
 
 The owner formally accepted TP.1 Team-centric Progression at `f641c13668523b6db152d716a354fb0bdd22cd3e` on 17 December 2026 after all 12/12 checks passed.
 
-CA.7F.3 live studio integration and universal trades → [CA.7F.4A Emblem Lab](../docs/EMBLEM_LAB.md) → CA.7F.4A.2 full library (accepted) → CA.7F.4B professional identity and registration (accepted for now at `3e91a33ce9dedbf1c2aa694cd8ef326fa17f0955`) → CA.7F.5 elimination broadcast (owner review).
+CA.7F.3 live studio integration and universal trades → [CA.7F.4A Emblem Lab](../docs/EMBLEM_LAB.md) → CA.7F.4A.2 full library (accepted) → CA.7F.4B professional identity and registration (accepted for now at `3e91a33ce9dedbf1c2aa694cd8ef326fa17f0955`) → CA.7F.5 elimination broadcast (accepted, 9/9 owner checks).
+
+CA.7G.1A Franchise Showcase artistic development accepted. CA.7G.1B implementation commenced and is at [owner review](../docs/TEAM_PROGRESSION.md#franchise-showcase). CA.7G.2 locker room work awaits acceptance. Live Arena redesign remains deferred.
 
 The owner formally accepted CA.7F.4A.2 at `60f6fe103bbeb20137c6f84de2629ce8329dd89a` after 10/10 checks. The 52 illustrations, four-ink renderer, modular composition and expanded Emblem Lab are approved.
 

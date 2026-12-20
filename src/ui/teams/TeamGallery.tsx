@@ -5,23 +5,22 @@ import { Recruitment } from "./Recruitment";
 import { DisbandButton } from "../draft/DraftSeriesOverview";
 import type { DraftNightSession } from "../draft/draftNightSession";
 import { hasArchive } from "../draft/draftSeriesStorage";
-import { slots } from "../../engine/teamProgress";
 import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import { CardInspectionDialog } from "../draft/CardInspectionDialog";
 import { DraftCardFace, draftCardType } from "../draft/DraftCard";
 import { FranchiseFrame, FranchisePlate } from "./FranchiseIdentity";
 import "./franchise.css";
 
-export function TeamGallery({ cue, session, preferredTeamId, registeredId, onMenu, onExhibition, matchTeam }: {
+export function TeamGallery({ cue, session, preferredTeamId, registeredId, onBack, onMenu, onExhibition, matchTeam }: {
   cue?: ChannelCue; session: DraftNightSession; preferredTeamId?: string; registeredId?: string; matchTeam?: string;
-  onExhibition?: (teamId: string) => void; onMenu: () => void;
+  onBack?: () => void; onExhibition?: (teamId: string) => void; onMenu: () => void;
 }) {
-  const { teams, clubs, campaignSlot, series, notice } = session.getSnapshot();
-  const [selectedId, setSelectedId] = useState(preferredTeamId ?? registeredId ?? teams.at(-1)?.id);
+  const { teams, clubs, notice } = session.getSnapshot();
+  const selectedId = preferredTeamId ?? registeredId;
   const [recruiting, setRecruiting] = useState(false);
   const [message, setMessage] = useState("");
   const [card, setCard] = useState<CoreCard>();
-  const team = teams.find(({ id }) => id === selectedId) ?? teams.at(-1);
+  const team = teams.find(({ id }) => id === selectedId);
   const club = clubs.find(c => c.teamId === team?.id);
   const locked = team?.id === matchTeam;
   const { art, standby } = useScene("franchise", team?.roster, onMenu);
@@ -29,20 +28,10 @@ export function TeamGallery({ cue, session, preferredTeamId, registeredId, onMen
   if (standby) return standby;
   if (recruiting && club && team) return <Recruitment cue={cue} key={team.id} session={session} roster={team.roster}
     offer={club.offer ?? undefined} onMenu={onMenu} onDone={() => { setRecruiting(false); return true; }} onBack={() => setRecruiting(false)} />;
-  return <FranchiseFrame title="My Teams" onMenu={onMenu}>
+  return <FranchiseFrame title="My Teams" onMenu={onBack ?? onMenu} back={!!onBack}>
     {message && <p role="status">{message}</p>}
     {notice && <p role="alert">Check your saved teams before continuing. Return to Menu to reload.</p>}
-    <p>{slots.map(slot => {
-      const member = clubs.find(c => c.slot === slot);
-      return `${slot} · ${member ? teams.find(t => t.id === member.teamId)?.name : campaignSlot === slot ? "Campaign" : "Vacant"}`;
-    }).join(" / ")}</p>
     {team && club && <>
-      {teams.length > 1 && <label className="franchise-name">
-        Team
-        <select value={team.id} onChange={(event) => { setSelectedId(event.target.value); setMessage(""); }}>
-          {[...teams].reverse().map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-        </select>
-      </label>}
       <FranchisePlate identity={team} established={team.id === registeredId}
         tagline={team.id === registeredId ? "Franchise established" : "Professional franchise"} />
       {onExhibition && <button type="button" className="franchise-primary" onClick={() => onExhibition(team.id)}>Play Match</button>}
@@ -54,7 +43,7 @@ export function TeamGallery({ cue, session, preferredTeamId, registeredId, onMen
             else setMessage("Cannot open Trade Pack. Check storage, match status and four eligible cards.");
           }}>{club.offer ? "Resume Trade Offers" : "Open Core Trade Pack"}</button>
           <DisbandButton key={team.id} onDisband={() => {
-            if (session.disbandTeam(team)) { setMessage("Team disbanded."); if (teams.length === 1 && !series) onMenu(); }
+            if (session.disbandTeam(team)) { setMessage("Team disbanded."); (onBack ?? onMenu)(); }
             else setMessage("Could not disband. Resolve any match or save issue first.");
           }} />
           <small>Disbanding permanently removes this team, its offers and packs.</small>
@@ -82,10 +71,6 @@ export function TeamGallery({ cue, session, preferredTeamId, registeredId, onMen
         </ol>
       </section>
     </>}
-    {series && (series.status === "drafting" || session.getSnapshot().pendingReview) && <><p>Abandon current draft</p>
-      <DisbandButton onDisband={() => { if (session.disband(series)) onMenu(); }} /></>}
-    {series && !session.getSnapshot().pendingReview && (series.status === "active" || series.status === "qualified") &&
-      <p>Slot {campaignSlot} · {series.status === "qualified" ? "Continue Registration" : "Continue Qualifying"} from Menu to manage this team.</p>}
     {hasArchive(session.getSnapshot()) && <details>
       <summary>Legacy progress preserved</summary>
       <p>Your former shared resources are archived on this device. They have not been assigned to a team.</p>

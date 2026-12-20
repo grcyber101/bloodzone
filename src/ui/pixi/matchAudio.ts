@@ -21,11 +21,11 @@ export function readAudioSettings(saved: string | null): AudioSettings {
   }
 }
 
-export type Sound = CombatEffect | "card" | "confirm" | "turn" | "start" | "invalid" | "crowd" | "elimination" | "switch" | "recruit" | "draft-complete" | "registered" | "signed" | "qualified" | "eliminated";
+export type Sound = CombatEffect | "card" | "confirm" | "turn" | "start" | "invalid" | "crowd" | "elimination" | "switch" | "recruit" | "draft-complete" | "registered" | "signed" | "qualified" | "eliminated" | "franchise";
 
 // Duration, opening pitch, closing pitch, grit and optional electronic stinger notes.
 type VoiceRecipe = readonly [seconds: number, high: number, low: number, grit: number, notes?: readonly number[]];
-const recipes: Record<Exclude<Sound, "crowd" | "draft-complete" | "registered" | "signed" | "qualified" | "eliminated">, VoiceRecipe> = {
+const recipes: Record<Exclude<Sound, "crowd" | "draft-complete" | "registered" | "signed" | "qualified" | "eliminated" | "franchise">, VoiceRecipe> = {
   switch: [.35, 870, 62, .62],
   recruit: [1.55, 196, 196, .08, [0, 7, 12, 10, 14, 19, 19, 19]],
   move: [.13, 141, 59, .53], retreat: [.19, 320, 96, .37], ranged: [.16, 192, 52, .65],
@@ -55,7 +55,7 @@ function priority(kind: Sound) {
 }
 
 function synthesize(context: AudioContext, kind: Sound | "bed") {
-  if (kind === "draft-complete" || kind === "registered" || kind === "signed" || kind === "qualified" || kind === "eliminated") return broadcastFanfare(context, kind);
+  if (kind === "draft-complete" || kind === "registered" || kind === "signed" || kind === "qualified" || kind === "eliminated" || kind === "franchise") return broadcastFanfare(context, kind);
   const crowd = kind === "bed" || kind === "crowd";
   const recipe = crowd ? undefined : recipes[kind];
   const seconds = recipe?.[0] ?? (kind === "bed" ? 9 : 1.05);
@@ -176,7 +176,7 @@ export class MatchAudio {
       const source = context.createBufferSource();
       source.buffer = this.buffer(kind);
       this.variation = (this.variation + 1) % 7;
-      source.playbackRate.value = kind === "draft-complete" || kind === "registered" || kind === "signed" || kind === "qualified" || kind === "eliminated" ? 1 : 1 + (this.variation - 3) * (rank === 3 ? .008 : .025);
+      source.playbackRate.value = kind === "draft-complete" || kind === "registered" || kind === "signed" || kind === "qualified" || kind === "eliminated" || kind === "franchise" ? 1 : 1 + (this.variation - 3) * (rank === 3 ? .008 : .025);
       const gain = context.createGain();
       gain.gain.value = kind === "crowd" ? .76 : kind === "card" || kind === "invalid" ? .48 : .79;
       gain.connect(kind === "crowd" ? this.ambience! : this.effects!);

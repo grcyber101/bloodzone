@@ -20,6 +20,20 @@ The [session](../src/ui/draft/draftNightSession.ts) checks the durable match che
 
 The optional v9 registrationStep marks broadcast before the finale and review after the signed exchange. The automatic hand-off durably clears broadcast. An open offer then resumes at selection. The review marker now resumes directly in identity, as do signed saves without a marker. Dialogue, tentative choices and animation clocks are transient. Interrupted professional celebrations leave the updated team in My Teams. A failed confirmation keeps the unresolved opportunity for retry.
 
+## Franchise Showcase
+
+CA.7F.5 passed 9/9 owner checks. CA.7G.1A artwork direction is accepted. CA.7G.1B implements the carousel for review.
+
+[Showcase](../src/ui/teams/Showcase.tsx) joins each fixed slot to the club and then the team ID. Swipes, arrow buttons, keyboard arrows and numbered selectors change only the viewed slot. Back from management preserves that selection. A new campaign still takes the first free slot. Vacancies explain when another slot is already reserved. A reserved slot resumes the existing campaign. No roster is rendered in the carousel.
+
+The generated portrait illustration is a single 900 × 1599 WebP coverage plate (~581 KiB). The red, green and blue channels encode primary, secondary and ivory coverage over black. A live sRGB matrix recolours the print behind the separate logo, name ribbon, record and controls. The scene loads on demand. Up to three custom marks share one bounded emblem renderer, with separate fitted canvases to prevent stale paints. Legacy teams keep their original symbols. The graphic wipe and logo impact last 320–360 ms and use the effects bus. Reduced motion removes them.
+
+Victories count the team's persisted professional victory receipts, independent of unopened inventory. Qualifying matches never contribute. Older saves lack loss and draw history. A dash means unknown and a plus means a lower bound since tracking began. New registrations start at zero. Optional v9 club record fields hold defeats, draws, a partial-history flag and the last counted non-victory match ID. Only the current completed match can update its own club. Retry on reopen or before dismissal prevents losing or recounting that result. No reward, migration or allocation rules change.
+
+Use the [isolated preview](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=showcase) and confirm fixture replacement. Other fixture IDs are `showcaseGap`, `showcaseDraft`, `showcaseQualifying`, `showcaseRegistration`, `showcaseEmpty` and `showcaseLegacy`. The [Chromium check](../scripts/check-showcase.cjs) exercises all seven fixtures, input, return paths, reduced motion and mute, plus 320×568, 360×640, 390×844 and 430×932 layouts. Set CAPTURE to a local screenshot directory to inspect the rendered posters.
+
+CA.7G.1B verification passed 486 automated tests, the production build and the showcase and trade Chromium checks. Inspection covered simulated portrait screens and safe-area spacing. Physical devices, every emblem permutation and subjective audio quality still need owner review.
+
 ## CA.7F.5 • Elimination
 
 The third defeat releases the slot in the result write. Only the final receipt retains the eliminated roster for inspection. Acknowledging it clears the campaign before the optional farewell. No club, card, pack or reward is created or transferred. See [Qualifying](DRAFT_SERIES.md#elimination).

@@ -147,6 +147,7 @@ export function createDraftSeriesStorage(access: () => StorageAccess, playtest =
               if (!validProgress(save) || (save.archive !== undefined && typeof save.archive !== "string"))
                 return { kind: "corrupt", raw };
               save.clubs.forEach(c => {
+                if (c.record) Object.freeze(c.record);
                 Object.freeze(c.unopened);
                 if (c.offer) { Object.freeze(c.offer.cards); Object.freeze(c.offer); }
                 c.rewards.processed.forEach(Object.freeze);

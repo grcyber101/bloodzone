@@ -3,7 +3,7 @@ import { FeedBoundary, SceneGate, Standby } from "./SceneReady";
 import { prepareScene } from "./sceneAssets";
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { createDraftNightSession } from "./draft/draftNightSession";
-import { createDraftSeriesStorage, draftSeriesStorageKey, hasArchive } from "./draft/draftSeriesStorage";
+import { createDraftSeriesStorage, draftSeriesStorageKey } from "./draft/draftSeriesStorage";
 import type { ManagedArenaContext } from "./App";
 import { ChannelTitle, Stadium, useChannelAudio } from "./broadcast/Channel";
 import { createExhibitionSession, exhibitionStorageKey } from "./exhibition/exhibitionSession";
@@ -25,12 +25,13 @@ const PerformanceReplay = lazy(() => deadline(import("./playtest/PerformanceRepl
 const GameSupport = lazy(() => deadline(import("./GameSupport").then(({ GameSupport }) => ({ default: GameSupport }))));
 const loadDraft = () => import("./draft/DraftNight").then(({ DraftNight }) => ({ default: DraftNight }));
 const DraftNight = lazy(() => deadline(loadDraft()));
-const TeamGallery = lazy(() => deadline(import("./teams/TeamGallery").then(({ TeamGallery }) => ({ default: TeamGallery }))));
+const Showcase = lazy(() => deadline(import("./teams/Showcase")));
 const ProgressionLab = lazy(() => deadline(import("./playtest/ProgressionLab").then(({ ProgressionLab }) => ({ default: ProgressionLab }))));
 
 function GameModes({ openFixtures, blockRewardWrites = false, preview }: { preview?: string; openFixtures?: () => void; blockRewardWrites?: boolean }) {
   const [screen, setScreen] = useState<"main-menu" | "farewell" | "team-draft" | "registration" | "teams" | "exhibition" | "help" | "settings">(
     openFixtures && preview === "registrationSuccess" ? "registration" :
+    openFixtures && preview?.startsWith("showcase") ? "teams" :
     openFixtures && preview === "farewell" ? "farewell" :
     openFixtures && (preview === "thirdDefeat" || preview === "eliminated" || preview === "interruptedElimination" || preview === "eliminatedWithTeams") ? "team-draft" : "main-menu");
   const playtest = !!openFixtures;
@@ -52,12 +53,13 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
     return createDraftNightSession(Math.random, storage);
   });
   const [exhibition] = useState(() => createExhibitionSession(() => globalThis.localStorage, playtest, undefined, undefined, {
+    nonVictory: id => draft.recordNonVictory(id),
     record: (id, outcome) => !(playtest && blockRewardWrites) && draft.recordExhibitionReward(id, outcome),
     recorded: (id) => !!draft.durableExhibitionReward(id),
   }));
   const exhibitionSave = useSyncExternalStore(exhibition.subscribe, exhibition.getSnapshot, exhibition.getSnapshot);
   const coachSave = useSyncExternalStore(draft.subscribe, draft.getSnapshot, draft.getSnapshot);
-  const { series, teams, registration, signing, clubs, campaignSlot } = coachSave;
+  const { series, teams, registration, signing, clubs } = coachSave;
   const context = homeContext(coachSave, exhibitionSave);
   const [preferredTeam, setPreferredTeam] = useState<string>();
   const [welcome, setWelcome] = useState(false);
@@ -98,16 +100,28 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
     setScreen("exhibition");
   }
 
+  function openCampaign() {
+    cue("switch");
+    if (!series) void prepareScene(firstScene).catch(() => {});
+    draft.open();
+    const current = draft.getSnapshot();
+    if (!current.series || current.series.status === "disbanded" && !current.resultId) {
+      draft.start();
+      setWelcome(studio && draft.getSnapshot().series?.status === "drafting");
+    }
+    if (current.series?.status === "qualified" && !current.resultId && current.signing !== "pending") enterRegistration();
+    else setScreen("team-draft");
+  }
+
   function showTeams() {
     draft.open();
     exhibition.refresh();
     if (!draft.getSnapshot().teams.length) {
+      const { notice } = draft.getSnapshot();
       // A match receipt or unreadable match can outlive access to the Coach save.
       const saved = exhibition.getSnapshot();
-      if (saved.match || saved.notice) showExhibition();
-      else if (draft.getSnapshot().campaignSlot || hasArchive(draft.getSnapshot())) setScreen("teams");
-      else returnToMenu();
-      return;
+      if (saved.match || saved.notice) return showExhibition();
+      if (notice === "corrupt" || notice === "incompatible") return setScreen("team-draft");
     }
     setPreferredTeam(exhibition.getSnapshot().match?.teamId);
     setScreen("teams");
@@ -148,7 +162,7 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
     </main>
   </SceneGate>;
   if (screen === "help" || screen === "settings") return <GameSupport screen={screen} playtest={playtest} onMenu={returnToMenu} />;
-  if (teams.length + Number(!!campaignSlot) > 3 && screen !== "exhibition")
+  if (teams.length + Number(!!coachSave.campaignSlot) > 3 && screen !== "exhibition")
     return <ResolveSlots session={draft} locked={exhibitionSave.match?.teamId} recover={exhibitionSave.notice || exhibitionSave.match ? () => showExhibition() : undefined} openFixtures={openFixtures} />;
   if (screen === "exhibition") return <Exhibition session={exhibition} match={exhibitionSave.match} notice={exhibitionSave.notice} teams={teams}
     rewards={exhibitionSave.match && coachSave.rewards.processed.some(r => r.matchId === exhibitionSave.match?.id)
@@ -158,8 +172,9 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
       const current = draft.getSnapshot();
       return current.notice ? undefined : current.teams.find((team) => team.id === id);
     }} onTeams={teams.length ? () => setScreen("teams") : undefined} onEnter={enterExhibition} onMenu={returnToMenu} />;
-  if (screen === "teams" && (teams.length || campaignSlot || hasArchive(coachSave))) return <TeamGallery cue={cue} session={draft} preferredTeamId={preferredTeam}
-    registeredId={registeredId} matchTeam={exhibitionSave.match?.teamId} onMenu={returnToMenu} onExhibition={showExhibition} />;
+  if (screen === "teams") return <Showcase cue={cue} session={draft} preferredTeamId={preferredTeam}
+    matchTeam={exhibitionSave.match?.teamId} onMenu={returnToMenu} onExhibition={showExhibition}
+    onDraft={openCampaign} draftLabel={context.draftLabel} />;
   const established = teams.find(team => team.id === registeredId);
   const registered = (team: { id: string }) => setRegisteredId(team.id);
   if (screen === "registration" && established?.emblemId === "custom") {
@@ -209,20 +224,9 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
       <Stadium menu />
       <ChannelTitle />
       <nav className="main-menu-modes" aria-label="Game modes">
-        <button type="button" className="arcade primary" disabled={context.full} autoFocus={returning} aria-describedby={context.draft ? "draft-context" : undefined} onClick={() => {
-          cue("switch");
-          if (!series) void prepareScene(firstScene).catch(() => {});
-          draft.open();
-          const current = draft.getSnapshot();
-          if (!current.series || current.series.status === "disbanded" && !current.resultId) {
-            draft.start();
-            setWelcome(studio && draft.getSnapshot().series?.status === "drafting");
-          }
-          if (current.series?.status === "qualified" && !current.resultId && current.signing !== "pending") enterRegistration();
-          else setScreen("team-draft");
-        }}><span className={context.draftLabel.length > 16 ? "qualifying-label" : undefined}>{context.draftLabel}</span></button>
+        <button type="button" className="arcade primary" disabled={context.full} autoFocus={returning} aria-describedby={context.draft ? "draft-context" : undefined} onClick={openCampaign}><span className={context.draftLabel.length > 16 ? "qualifying-label" : undefined}>{context.draftLabel}</span></button>
         {context.draft && <small id="draft-context" hidden>{context.draft}</small>}
-        <button type="button" className="arcade franchises" disabled={!context.exhibitionAvailable && !campaignSlot && !hasArchive(coachSave)}
+        <button type="button" className="arcade franchises"
           aria-describedby="teams-context" onClick={showTeams}><span>My Teams</span></button>
         <small id="teams-context" hidden>{context.exhibition ?? context.teams}</small>
         <div className="main-menu-support">

@@ -200,11 +200,28 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       const team = immutableProfessionalTeam({ ...founder, roster });
       if (save({ ...snapshot, series: null, resultId: null, registration: null, pendingCelebration: undefined,
         campaignSlot: undefined, signing: undefined, registrationStep: undefined, teams: Object.freeze([...teams, team]),
-        clubs: [...snapshot.clubs, newClub(team.id, campaignSlot)] }, true)) return team;
+        clubs: [...snapshot.clubs, Object.freeze({ ...newClub(team.id, campaignSlot),
+          record: Object.freeze({ defeats: 0, draws: 0, last: null, partial: false }) })] }, true)) return team;
     },
     durableExhibitionReward(matchId: string) {
       const current = storage?.read();
       if (current?.kind === "ready") return receipt(current.save, matchId);
+    },
+    recordNonVictory(matchId: string) {
+      // The one live match must still own this result. Retry before replacing it.
+      const checkpoint = storage?.match();
+      const match = checkpoint?.match;
+      if (!match || match.id !== matchId || match.battle.phase !== "complete" ||
+          (match.battle.winner !== "red" && match.battle.winner !== "draw")) return false;
+      const current = storage?.read();
+      if (current?.kind !== "ready" || current.arenaIssue) return false;
+      if (current.raw !== saved) restore(true);
+      if (saved !== current.raw) return false;
+      const club = snapshot.clubs.find(c => c.teamId === match.teamId);
+      if (!club || club.record?.last === matchId) return true;
+      const prior = club.record ?? { defeats: 0, draws: 0, partial: true };
+      const key = match.battle.winner === "red" ? "defeats" : "draws";
+      return updateClub({ ...club, record: Object.freeze({ ...prior, [key]: prior[key] + 1, last: matchId }) });
     },
     recordExhibitionReward(matchId: string, outcome: Pick<Battle, "phase" | "winner">) {
       const current = storage?.read();

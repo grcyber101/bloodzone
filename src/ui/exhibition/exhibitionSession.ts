@@ -11,6 +11,7 @@ type Notice = "corrupt" | "incompatible" | "unavailable" | "changed";
 type Snapshot = Readonly<{ match: ExhibitionMatch | null; rewardEligible: boolean; notice?: Notice }>;
 type RewardPort = {
   record(matchId: string, outcome: Pick<Battle, "phase" | "winner">): boolean;
+  nonVictory?(id: string): boolean;
   recorded(matchId: string): boolean;
 };
 const empty: Snapshot = { match: null, rewardEligible: false };
@@ -84,6 +85,8 @@ export function createExhibitionSession(access: () => Access, playtest = false,
 
   function processReward() {
     const { match, rewardEligible } = snapshot;
+    if (match?.battle.phase === "complete" && match.battle.winner !== "blue")
+      return rewards?.nonVictory?.(match.id) ?? true;
     if (!match || !rewardEligible) return true;
     try {
       if (access().getItem(key) !== expected) {
@@ -98,7 +101,7 @@ export function createExhibitionSession(access: () => Access, playtest = false,
   }
 
   function canDismissResult(match: ExhibitionMatch) {
-    if (!snapshot.rewardEligible || rewards?.recorded(match.id)) return true;
+    if (snapshot.rewardEligible ? rewards?.recorded(match.id) : processReward()) return true;
     publish({ ...snapshot, notice: "unavailable" });
     return false;
   }
@@ -133,7 +136,7 @@ export function createExhibitionSession(access: () => Access, playtest = false,
       const eligible = battle.phase === "complete" && battle.winner === "blue";
       if (!isCoreBattleCheckpoint({ blue: match.roster, red: match.opponent.roster }, battle, previous) ||
           !save({ ...match, battle }, eligible)) return false;
-      if (eligible) processReward();
+      if (battle.phase === "complete") processReward();
       return true;
     },
     close(id: string, completed: boolean) {

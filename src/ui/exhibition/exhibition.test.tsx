@@ -1,5 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { createDraftSeriesStorage } from "../draft/draftSeriesStorage";
+import { createDraftNightSession } from "../draft/draftNightSession";
 import { createBattle } from "../../engine/battle";
 import { cardDefinition } from "../../engine/cardDefinitions";
 import { commitSetup, playCard } from "../../engine/cards";
@@ -88,6 +90,36 @@ describe("Exhibition", () => {
     expect(restored.close(match.id, false)).toBe(true);
     expect(session().getSnapshot().match).toBeNull();
     expect(raw.get("bloodzone.draft-series")).toBe("untouched");
+  });
+
+  it("counts professional losses and draws once across checkpoints, reloads and acknowledgement", () => {
+    const { access } = harness();
+    const store = createDraftSeriesStorage(access, true);
+    const original = buildProgressionFixture("showcase");
+    expect(store.write(original, null).kind).toBe("saved");
+    const team = original.teams[1];
+    for (const winner of ["red", "draw"] as const) {
+      const session = () => {
+        const coach = createDraftNightSession(Math.random, store);
+        return createExhibitionSession(access, true, undefined, () => winner, {
+          record: () => false, recorded: () => false, nonVictory: coach.recordNonVictory,
+        });
+      };
+      const game = session();
+      const match = game.start(team, "Easy")!;
+      const board = combat(match);
+      const result = { ...board, phase: "complete" as const, winner,
+        units: board.units.filter(unit => unit.player === winner) };
+      expect(game.checkpoint(match.id, match.battle, result)).toBe(true);
+      const reopened = session();
+      reopened.open();
+      expect(reopened.close(match.id, true)).toBe(true);
+    }
+    const coach = createDraftNightSession(Math.random, store);
+    expect(coach.recordNonVictory("red")).toBe(false);
+    const { clubs } = coach.getSnapshot();
+    expect(clubs).toEqual(original.clubs.map(club => club.teamId === team.id
+      ? { ...club, record: { defeats: 4, draws: 2, last: "draw", partial: false } } : club));
   });
 
   it("resumes an 8×12 checkpoint and starts the rematch on 7×7", () => {

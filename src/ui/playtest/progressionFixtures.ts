@@ -29,6 +29,13 @@ type Recipe = {
 };
 
 export const progressionFixtures = {
+  showcase: { label: "My Teams · three franchises and Trade Packs", teams: 3 },
+  showcaseGap: { label: "My Teams · vacant centre slot", teams: 2 },
+  showcaseDraft: { label: "My Teams · draft in progress", teams: 1, picks: 4 },
+  showcaseQualifying: { label: "My Teams · Qualifying", teams: 1, picks: 10, wins: 4 },
+  showcaseRegistration: { label: "My Teams · registration", teams: 1, picks: 10, wins: 10, registration: true, signing: true },
+  showcaseEmpty: { label: "My Teams · vacant" },
+  showcaseLegacy: { label: "My Teams · legacy and international names", teams: 3 },
   fresh: { label: "Fresh Coach" },
   legacyDraft: { label: "Legacy draft · one pick", picks: 1, legacy: true },
   legacyQualified: { label: "Legacy qualification · two original Elites", picks: 10, wins: 10, legacy: true },
@@ -73,6 +80,13 @@ const identities: readonly TeamIdentity[] = [
   { name: "Chrome Falcons", primary: "ice", secondary: "ivory", emblemId: "falcon" },
   { name: "Iron Saints", primary: "crimson", secondary: "brass", emblemId: "hammer" },
   { name: "Red Suns", primary: "brass", secondary: "jade", emblemId: "bolt" },
+];
+const posterTeams: TeamIdentity[] = [
+  { ...reference, emblemId: "custom", name: "Void Reapers", primary: "crimson", secondary: "gold" },
+  { ...reference, emblemId: "custom", name: "Iron Vipers", foundation: "kite", background: "chevrons",
+    decoration: "none", insignia: "serpent", primary: "turquoise", secondary: "violet" },
+  { ...reference, emblemId: "custom", name: "星雲 Midnight Raiders", foundation: "diamond", background: "cosmos",
+    decoration: "orbits", insignia: "squid", primary: "pink", secondary: "glacier" },
 ];
 const epoch = Date.UTC(2026, 0, 1);
 
@@ -140,11 +154,26 @@ export function buildProgressionFixture(id: ProgressionFixture): SeriesSave {
   for (let index = 0; index < (recipe.teams ?? 0); index++) {
     const founding = fixtureSeries(`playtest-founding-${index + 1}`, 420 + index, CORE_DECK_SIZE, DRAFT_SERIES_TARGET.victories, index);
     const modern = id === "registrationSuccess" || id === "registeredTeam";
-    const team = establishProfessionalTeam(founding, modern ? custom : identities[index], teams,
+    const poster = id.startsWith("showcase") && id !== "showcaseLegacy";
+    const identity = poster ? posterTeams[index] : id === "showcaseLegacy" && index === 1 ?
+      { ...identities[index], name: "Worldwide War Machines" } : modern ? custom : identities[index];
+    const team = establishProfessionalTeam(founding, identity, teams,
       modern ? founding.id : `playtest-team-${index + 1}`, founding.updatedAt + 1)!;
     const offer = recruit(founding.id, team.roster, "elite", fixtureRandom(index))!;
     const roster = trade(founding.id, team.roster, offer, { position: 0, incoming: offer.cards[0] })!;
     teams.push({ ...team, roster });
+    if (poster) {
+      const slot = id === "showcaseGap" && index === 1 ? 3 : index + 1;
+      let { rewards, unopened } = newClub(team.id, slot);
+      for (let i = 0; i < [8, 6, 2][index]; i++) {
+        ({ rewards, unopened } = applyExhibitionOutcome(rewards, unopened, team.id + "-win-" + i,
+          { phase: "complete", winner: "blue" })!);
+      }
+      clubs.unshift({ teamId: team.id, slot, rewards, unopened: index === 1 ? { "core-pack": 1 } : unopened,
+        record: { defeats: 2 + index, draws: index, partial: false, last: team.id + "-loss" },
+        offer: index === 1 ? recruit(team.id, roster, "core-pack", fixtureRandom(890))! : null });
+      continue;
+    }
     const unopened = (recipe.unopenedPacks ?? 0) - Number(!!recipe.openedPack);
     clubs.push({ ...newClub(team.id, index + 1), unopened: unopened ? { "core-pack": unopened } : {},
       offer: recipe.openedPack || recipe.teamEditing ? recruit(team.id, roster, "core-pack", fixtureRandom(index + 890))! : null });

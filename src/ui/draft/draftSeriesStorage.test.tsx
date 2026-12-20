@@ -691,8 +691,8 @@ describe("Professional franchise registration", () => {
     expect(collectionTotals(session.getSnapshot().collection).total).toBe(20);
     const gallery = renderToStaticMarkup(<TeamGallery session={session} onMenu={() => {}} registeredId={teamB.id} />);
     expect(gallery).toContain("Franchise established");
-    expect(gallery).toContain("Iron &amp; Thunder");
-    expect(gallery).toContain("Lacquer Vipers");
+    expect(gallery).not.toContain("Iron &amp; Thunder");
+    expect(gallery).toContain(teamB.name);
     expect(gallery.match(/Inspect roster card \d+,/g)).toHaveLength(10);
     expect(gallery).not.toContain("Edit Team");
     expect(gallery).not.toMatch(/<input|Register Team|Play match/);

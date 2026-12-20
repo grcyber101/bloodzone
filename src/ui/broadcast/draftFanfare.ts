@@ -1,9 +1,9 @@
 // Broadcast cues use the same original synth brass and percussion voices.
 export const qualificationDuration = 4400;
 export const eliminationDuration = 2640;
-export function broadcastFanfare(context: AudioContext, cue: "draft-complete" | "registered" | "signed" | "qualified" | "eliminated") {
+export function broadcastFanfare(context: AudioContext, cue: "draft-complete" | "registered" | "signed" | "qualified" | "eliminated" | "franchise") {
   const rate = 22050;
-  const buffer = context.createBuffer(1, Math.round(rate * (cue === "qualified" ? qualificationDuration / 1000 : cue === "eliminated" ? eliminationDuration / 1000 : 3.3)), rate);
+  const buffer = context.createBuffer(1, Math.round(rate * (cue === "franchise" ? .43 : cue === "qualified" ? qualificationDuration / 1000 : cue === "eliminated" ? eliminationDuration / 1000 : 3.3)), rate);
   const wave = buffer.getChannelData(0);
   const tau = Math.PI * 2;
   let seed = 701;
@@ -36,7 +36,13 @@ export function broadcastFanfare(context: AudioContext, cue: "draft-complete" | 
     }
   }
 
-  if (cue === "eliminated") {
+  if (cue === "franchise") {
+    drum(0, .31);
+    brass(0, 7, .12, .12);
+    brass(.085, 14, .13, .11);
+    brass(.17, 19, .23, .12);
+    brass(.17, -5, .23, .14);
+  } else if (cue === "eliminated") {
     // Three falling calls, a clipped snare pickup and a sustained low A minor hit.
     [24, 19, 15].forEach((note, i) => {
       const at = i * .27;

@@ -10,6 +10,8 @@ export type Trade = Readonly<{ incoming: Id; position: number }>;
 export type SigningStage = "pending" | "legacy" | Opportunity | Trade;
 export type Club = Readonly<{
   teamId: string; slot: number; unopened: PackInventory;
+  // Older saves retained victory receipts only. Never infer the missing outcomes.
+  record?: Readonly<{ defeats: number; draws: number; last: string | null; partial: boolean }>;
   rewards: ExhibitionRewards; offer: Opportunity | null;
 }>;
 
@@ -71,6 +73,10 @@ export function professionalRoster(series: DraftSeries, stage?: SigningStage) {
 }
 
 export function validClub(club: Club, roster: readonly Id[]) {
+  const r = club.record;
+  if (r !== undefined && (!r || typeof r.partial !== "boolean" ||
+    !(r.last === null || typeof r.last === "string" && r.last.trim()) ||
+    ![r.defeats, r.draws].every(n => Number.isSafeInteger(n) && n >= 0))) return false;
   return slots.some(n => n === club.slot) && isPackState({ unopened: club.unopened, receipt: null }) &&
     isExhibitionRewards(club.rewards) && (club.offer === null || validOffer(club.offer, club.teamId, roster, "core-pack"));
 }

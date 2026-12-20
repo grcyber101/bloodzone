@@ -1,0 +1,102 @@
+.channel.showcase {
+  background: #0c0811; color: #fff0ce; touch-action: pan-y pinch-zoom; outline: none;
+  font: 400 20px/1 Shout,sans-serif; text-align: center; user-select: none;
+}
+.progression-dev-label:has(~ .showcase) { bottom: calc(env(safe-area-inset-bottom) + 12px); left: 3px; transform: none; font-size: 8px; }
+.showcase > svg, .showcase-print, .showcase-cut { position: absolute; inset: 0; pointer-events: none; }
+.showcase-print {
+  width: 100%; height: 100%; z-index: -2; filter: url(#franchise-inks);
+  mask-image: linear-gradient(black 54%,#0008 68%,#0006 79%,black 96%);
+}
+.showcase-frame {
+  position: absolute; inset: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); container-type: size;
+}
+.showcase-frame > header.recruitment-bar {
+  position: absolute; inset: 1.6cqh 3% auto;
+  display: grid; grid-template-columns: 1fr 54% 1fr; align-items: start; gap: 0;
+  padding: 0; z-index: 1;
+}
+.showcase h1 { margin: 0; transform: rotate(-5deg); filter: drop-shadow(2px 4px #0b0712); }
+.showcase h1 img { width: 100%; display: block; }
+.showcase h1 span {
+  display: block; margin-top: -2.8cqw; color: #ffdb21; font: 400 9cqw/.94 Shout,sans-serif;
+  -webkit-text-stroke: .16em #0b0712; paint-order: stroke fill; text-shadow: 1px 3px #ba1523;
+}
+.showcase header b {
+  justify-self: end; transform: skew(-9deg); padding: .25em .5em; background: #0b0712;
+  border-block: 2px solid; font: 400 6cqw/1 Shout,sans-serif;
+}
+.showcase-hero { position: absolute; inset: max(18cqh,34cqw) 0 43%; }
+.showcase-hero button {
+  position: absolute; z-index: 1; top: 50%; translate: 0 -50%; width: max(44px,11cqw);
+  height: max(60px,18cqw); padding: 0 0 .13em; border: 0; color: ivory; background: #0c0811;
+  font: 900 13cqw/.9 Arial,sans-serif; clip-path: polygon(0 9%,100% 0,80% 88%,0 100%);
+}
+.showcase-hero button:first-child { left: 0; }
+.showcase-hero button:last-child { right: 0; clip-path: polygon(20% 10%,100% 0,100% 89%,0 100%); }
+.showcase-hero button:is(:active,:focus-visible) { color: black; background: #ffda00; }
+.showcase-mark {
+  position: absolute; inset: 1% max(44px,11.5cqw) 0; pointer-events: none;
+  filter: drop-shadow(1px 1px 0 ivory) drop-shadow(-1px -1px 0 ivory) drop-shadow(0 6px 0 #090611) drop-shadow(0 5px 7px #080611);
+}
+.showcase-hero .showcase-mark button { pointer-events: auto; inset: 40% 10% auto; clip-path: none; width: 80%; font: 400 18px Shout; }
+.unclaimed, .unclaimed img { width: 100%; height: 100%; object-fit: contain; }
+.unclaimed img { filter: url(#franchise-inks); }
+.unclaimed svg { position: absolute; inset: 20% 23%; width: 54%; height: 54%; color: var(--team-a); stroke: #130a16; stroke-width: 1.5; }
+.showcase-copy { position: absolute; inset: 57.8% 0 max(17.5%, 97px); }
+.showcase-copy > div { height: 100%; display: grid; grid-template-rows: 42% 38% 20%; }
+.showcase-copy h2 {
+  position: relative; isolation: isolate; width: 89%; justify-self: center; margin: 0;
+  display: grid; align-items: center; grid-template-columns: minmax(0,1fr); transform: rotate(-4deg);
+  font: 400 10cqw/.96 Shout,Impact,sans-serif; color: #fff2d5;
+}
+.showcase-copy h2::before {
+  content: ""; position: absolute; inset: -3% -9%; z-index: -1; background: var(--ca-hatch),#100b13;
+  border-top: 1cqw solid var(--team-a); border-bottom: 1cqw solid var(--team-b);
+  clip-path: polygon(0 0,100% 0,96% 21%,100% 18%,95% 64%,100% 58%,97% 100%,0 100%,5% 60%,0 62%,6% 18%,0 24%);
+}
+.showcase-copy h2 span {
+  overflow-wrap: anywhere; white-space: pre-wrap; text-wrap: balance;
+  paint-order: stroke fill; -webkit-text-stroke: .07em #130a16; text-shadow: .04em .065em var(--team-a);
+}
+.showcase-copy dl {
+  margin: 0; display: flex; justify-content: center; align-items: end; gap: 2cqw;
+  text-shadow: 2px 2px 0 black;
+}
+.showcase-copy dl div { display: flex; flex-direction: column-reverse; width: 24%; }
+.showcase-copy dl div:first-child { color: #89fd69; }
+.showcase-copy dl div:nth-child(2) { color: #ff4946; }
+.showcase-copy dl div + div { border-left: 2px solid #fff1d568; }
+.showcase-copy dt { font-size: min(5cqw,2.5cqh); }
+.showcase-copy dd { margin: 0; font-size: min(11cqw,5.4cqh); line-height: .96; }
+.showcase-copy p { margin: auto; font-size: min(5.3cqw,2.65cqh); text-shadow: 1px 2px 0 #000; }
+.showcase-copy strong { color: #ffdb23; font-weight: inherit; }
+.showcase-invite { grid-row: 2 / 4; display: grid; align-content: center; justify-items: center; gap: 4px; }
+.showcase-invite p { font-size: min(6.6cqw,3.4cqh); }
+.showcase-invite button { font: inherit; color: ivory; background: #180816; border: 1px solid; padding: 5px 10px; }
+.showcase-invite [data-step="1"] { color: #ffb51c; }
+.showcase-invite [data-step="2"] { background: #b81521; }
+.showcase .showcase-enter {
+  position: absolute; width: 83%; left: 8.5%; height: max(44px,8cqh); bottom: max(8.4cqh,48px);
+  border: 0; padding: 0; isolation: isolate; background: transparent; transform: rotate(-3deg) skew(-8deg);
+  font: 400 min(7.6cqw,4cqh)/1 Shout,sans-serif; color: #0d0814;
+  --cutout: polygon(0 26%,6% 0,96% 0,100% 22%,100% 74%,94% 100%,4% 100%,0 77%);
+}
+.showcase-enter:disabled { filter: grayscale(1); }
+.showcase nav {
+  display: flex; justify-content: center; position: absolute; inset: auto 0 1cqh;
+}
+.showcase nav button { width: max(46px,14cqw); height: max(44px,6.4cqh); border: 0; padding: 0 3px; background: transparent; }
+.showcase nav span {
+  display: block; transform: skew(-12deg); border: 2px solid; font: 400 20px/1.26 Shout,sans-serif;
+  color: #fff2d5; background: #100815; box-shadow: 3px 3px black;
+}
+.showcase nav [aria-current] span { background: #ffda00; color: #100815; border-color: ivory; transform: skew(-12deg) scale(1.08); }
+@media (prefers-reduced-motion:no-preference) {
+  .showcase-cut { background: var(--team-b); border-inline: 3cqw solid #ffefcf; animation: poster-wipe .32s both; }
+  .showcase-mark:not([hidden]) { animation: poster-impact .36s both; }
+  .showcase-copy > div { animation: poster-type .33s both; }
+}
+@keyframes poster-wipe { from { transform: skew(-22deg) translateX(-161%); } to { transform: skew(-22deg) translateX(161%); } }
+@keyframes poster-impact { from { scale: .8; opacity: .25; } 68% { scale: 1.04; } }
+@keyframes poster-type { from { translate: -15% 0; opacity: 0; } 75% { translate: 1% 0; } }
