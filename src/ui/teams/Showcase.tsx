@@ -93,9 +93,10 @@ export default function Showcase(props: Props) {
   const root = useRef<HTMLElement>(null);
   const { standby } = useScene("showcase", [], onMenu);
   const { slot, team, club, reserved } = entries[index];
-  const primary = team ? identityColour(team, "primary")!.hex : reserved ? "#ffad18" : "#657180";
-  const secondary = team ? identityColour(team, "secondary")!.hex : reserved ? "#ec3936" : "#b4bdc3";
   const activeDraft = save.series?.status === "drafting" || save.pendingReview;
+  const qualifying = reserved && !activeDraft;
+  const primary = team ? identityColour(team, "primary")!.hex : qualifying ? "#ffad18" : "#657180";
+  const secondary = team ? identityColour(team, "secondary")!.hex : qualifying ? "#ec3936" : "#b4bdc3";
   const firstFree = vacant(save.clubs);
   const blocked = !team && !reserved && !!save.campaignSlot;
   const receipt = save.series?.status === "disbanded" && !!save.resultId;
