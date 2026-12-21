@@ -5,7 +5,6 @@ import { brandLogo } from "../brand";
 import { useScene } from "../SceneReady";
 import { observeVisibility, scenePaused } from "../sceneVisibility";
 import type { ChannelCue } from "../broadcast/Channel";
-import { DisbandButton } from "../draft/DraftSeriesOverview";
 import type { DraftNightSession } from "../draft/draftNightSession";
 import { hasArchive, type SeriesSave } from "../draft/draftSeriesStorage";
 import { EmblemImage } from "../emblems/EmblemImage";
@@ -100,7 +99,7 @@ export default function Showcase(props: Props) {
   const firstFree = vacant(save.clubs);
   const blocked = !team && !reserved && !!save.campaignSlot;
   const receipt = save.series?.status === "disbanded" && !!save.resultId;
-  const name = team?.name ?? (!reserved ? "Empty" : activeDraft ? "Team Draft" :
+  const name = team?.name ?? (!reserved ? "Empty" : activeDraft ? "Draft in Progress" :
     save.series?.status === "qualified" ? "Qualified!" : "Qualifying");
   useEffect(() => {
     if (standby || inside) return;
@@ -174,12 +173,10 @@ export default function Showcase(props: Props) {
       <section className="showcase-copy" aria-live="polite" aria-atomic="true">
         <div key={slot}>
           <Name name={name} />
-          {club && team ? <RecordLine club={club} /> : <div className="showcase-invite">
-            {(reserved || blocked || receipt) && <p>{reserved ? "Franchise slot reserved" :
-              blocked ? "Finish your current campaign first" : "Review your final result first"}</p>}
-            {reserved && activeDraft && save.series && <DisbandButton key={save.series.id} onDisband={() => session.disband(save.series!)} />}
-            {!reserved && !blocked && !receipt && firstFree !== slot && <small>Next draft starts in slot {firstFree}</small>}
-            {!reserved && !save.teams.length && hasArchive(save) && <button onClick={() => enter(true)}>Legacy progress preserved</button>}
+          {club && team ? <RecordLine club={club} /> : !reserved && <div className="showcase-invite">
+            {(blocked || receipt) && <p>{blocked ? "Finish your current campaign first" : "Review your final result first"}</p>}
+            {!blocked && !receipt && firstFree !== slot && <small>Next draft starts in slot {firstFree}</small>}
+            {!save.teams.length && hasArchive(save) && <button onClick={() => enter(true)}>Legacy progress preserved</button>}
           </div>}
         </div>
       </section>

@@ -74,8 +74,6 @@
 .showcase-invite { grid-row: 2 / 4; display: grid; align-content: center; justify-items: center; gap: 4px; }
 .showcase-invite p { font-size: min(6.6cqw,3.4cqh); }
 .showcase-invite button { font: inherit; color: ivory; background: #180816; border: 1px solid; padding: 5px 10px; }
-.showcase-invite [data-step="1"] { color: #ffb51c; }
-.showcase-invite [data-step="2"] { background: #b81521; }
 .showcase .showcase-enter {
   position: absolute; width: 83%; left: 8.5%; height: max(44px,8cqh); bottom: max(8.4cqh,48px);
   border: 0; padding: 0; isolation: isolate; background: transparent; transform: rotate(-3deg) skew(-8deg);

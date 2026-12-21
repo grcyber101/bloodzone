@@ -111,6 +111,8 @@ async function check(browser) {
     assert.equal(await button("Draft New Team").isDisabled(), true);
     await slot(2);
     const before = await save();
+    assert.doesNotMatch(await p.locator(".showcase-copy").innerText(), /franchise slot reserved|disband team/i);
+    if (id === "Draft") assert.equal(await p.locator(".showcase h2").textContent(), "Draft in Progress");
     await capture("reserved-" + id);
     await tap(label);
     await p.locator(target).waitFor();
