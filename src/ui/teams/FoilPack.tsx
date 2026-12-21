@@ -7,8 +7,8 @@ import "./foil.css";
 const base = import.meta.env.BASE_URL + "assets/ca7/draft/";
 
 // The session already owns the offer. These timers only choreograph its presentation.
-export function FoilPack({ count, opening, open, onSettled, cue }: {
-  count: number; opening: boolean; open: () => void; onSettled: (state: "dealt") => void; cue?: ChannelCue;
+export function FoilPack({ opening, open, onSettled, cue }: {
+  opening: boolean; open: () => void; onSettled: (state: "dealt") => void; cue?: ChannelCue;
 }) {
   useEffect(() => {
     if (!opening) return;
@@ -38,6 +38,5 @@ export function FoilPack({ count, opening, open, onSettled, cue }: {
       <img className="foil-seal" src={base + "seal.webp"} alt="" />
       <span className="foil-flare" />
     </button>
-    {!opening && <span className="foil-count">{count} unopened {count === 1 ? "pack" : "packs"}</span>}
   </div>;
 }

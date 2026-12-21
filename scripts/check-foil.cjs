@@ -14,6 +14,7 @@ async function check(browser) {
   const pack = button("Open Trade Pack");
   const inventory = p.locator(".locker-actions button").first();
   const offers = p.locator(".trade-showcase .draft-offer");
+  const count = p.locator(".draft-dock p:first-child");
   const capture = async name => {
     if (process.env.CAPTURE) await p.screenshot({path:process.env.CAPTURE + "/foil-" + name + ".png"});
   };
@@ -34,6 +35,8 @@ async function check(browser) {
     await inventory.tap();
     await pack.waitFor();
     assert.deepEqual(await save(),before);
+    const packs = before.clubs[0].unopened["core-pack"];
+    assert.equal(await count.textContent(), packs + (packs === 1 ? " unopened pack" : " unopened packs"));
     assert.equal(await p.locator(".draft-hand li").count(),10);
     assert.ok(await pack.evaluate(el => [...el.querySelectorAll("img")].every(img => img.complete && img.naturalWidth)));
     assert.equal(await offers.count(),0);
@@ -67,6 +70,7 @@ async function check(browser) {
   assert.equal(opened.clubs[0].offer.cards.length,4);
   assert.deepEqual(opened.teams,original.teams);
   await p.locator('[data-unwrap="opening"]').waitFor();
+  assert.equal(await count.textContent(), "2 unopened packs");
   assert.ok(await offers.first().evaluate(el => !!el.closest("[inert]")));
   const labels = await offers.evaluateAll(nodes => nodes.map(n => n.getAttribute("aria-label")));
   await p.reload();
@@ -75,6 +79,7 @@ async function check(browser) {
   await button("Decline Transfer").waitFor();
   assert.equal(await pack.count(),0);
   assert.deepEqual(await save(),opened);
+  assert.equal(await count.textContent(), "2 unopened packs");
   assert.deepEqual(await offers.evaluateAll(nodes => nodes.map(n => n.getAttribute("aria-label"))),labels);
 
   await fixture("packFailure");
@@ -108,6 +113,7 @@ async function check(browser) {
   await capture("emerge");
   await button("Decline Transfer").waitFor();
   assert.equal((await save()).clubs[0].unopened["core-pack"],undefined);
+  assert.equal(await count.textContent(), "0 unopened packs");
   const sounds = await p.evaluate(() => window.sounds);
   for(const duration of [.36,.41,.21]) assert.ok(sounds.some(t => Math.abs(t-duration)<.001),String(sounds));
 

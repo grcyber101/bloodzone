@@ -3,18 +3,13 @@
   min-height:0; container-type:size; pointer-events:none;
 }
 .trade-scene.channel .foil-stage button.foil-pack {
-  position:relative; width:min(65cqw,46cqh); aspect-ratio:720/1186; margin-bottom:5cqh;
+  position:relative; width:min(65cqw,46cqh); aspect-ratio:720/1186;
   pointer-events:auto; touch-action:manipulation; padding:0; border:none; background:none;
   box-shadow:none; opacity:1; isolation:isolate; filter:drop-shadow(1px 10px 8px #090510bd);
 }
 .foil-pack:focus-visible { outline:3px solid gold; outline-offset:6px; }
 .foil-pack img, .foil-body, .foil-body i { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .foil-pack img.foil-brand { width:91%; height:auto; top:6.8%; left:4.5%; transform:rotate(-4deg); }
-.foil-count {
-  position:absolute; bottom:4%; color:ivory; font:400 min(5.6cqw,4cqh)/1 Shout,sans-serif;
-  padding:.26em .8em; background:var(--ca-hatch),#120b13e0; transform:skew(-7deg);
-  border-block:1px solid #f9dea8;
-}
 .foil-body i {
   background:linear-gradient(118deg,transparent 38%,#bffaff44 44%,#fff9 46%,transparent 48%,#fff5 52%,transparent 60%) 110% 0/320% 100%;
   clip-path:polygon(6% 7%,94% 7%,96% 95%,4% 95%); mix-blend-mode:screen;

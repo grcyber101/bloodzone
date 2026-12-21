@@ -44,6 +44,8 @@ export function Recruitment(props: Props) {
   const [unwrap, setUnwrap] = useState<"sealed" | "opening" | "dealt" | undefined>(
     props.club && !offer ? "sealed" : undefined);
   const packVisible = unwrap === "sealed" || unwrap === "opening";
+  const packs = props.club?.unopened["core-pack"] ?? 0;
+  const openingPack = useRef(false);
   const [phase, setPhase] = useState(!offer && elite ? "review" : props.initialTable ? "table" : "offers");
   const [incoming, choose] = useState<Id | undefined>(props.initialTable ? offer?.cards[0] : undefined);
   const [position, replace] = useState<number>();
@@ -175,8 +177,10 @@ export function Recruitment(props: Props) {
   }, [table, position]);
 
   function openPack() {
-    if (unwrap !== "sealed" || !props.club || scenePaused()) return;
+    if (openingPack.current || unwrap !== "sealed" || !props.club || scenePaused()) return;
+    openingPack.current = true;
     if (!session.openPack(props.club)) {
+      openingPack.current = false;
       setError("Pack not opened. Retry or reopen My Teams to check your save.");
       return;
     }
@@ -236,7 +240,7 @@ export function Recruitment(props: Props) {
         }} />}
     </header>
     {packVisible && <FoilPack opening={unwrap === "opening"} cue={cue} open={openPack}
-      count={props.club?.unopened["core-pack"] ?? 0} onSettled={setUnwrap} />}
+      onSettled={setUnwrap} />}
     {phase === "offers" && offer && <div inert={packVisible} className="draft-board trade-showcase">
       <div className="draft-offers" aria-label="Trade Offers">
         {offer.cards.map(id => {
@@ -318,7 +322,7 @@ export function Recruitment(props: Props) {
     </div>}
     {phase === "offers" ? (!elite || error) && <div className="draft-dock">
       {error ? <p role="alert">{error}</p> : <>
-        <p>Team roster <strong>{roster.length}/10</strong></p>
+        <p aria-live="polite">{packs} unopened {packs === 1 ? "pack" : "packs"}</p>
         <p className="trade-warning">Discard all four offers · No refund</p>
       </>}
     </div> : !(review && elite) && <div className="trade-actions">
