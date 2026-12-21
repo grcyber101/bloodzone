@@ -80,10 +80,10 @@ async function check(browser) {
   await capture("showcase-safe");
   await slot(2);
   await tap("Enter Locker Room");
-  await p.locator(".franchise-plate").waitFor();
-  assert.match(await p.locator(".franchise-plate").textContent(), /Iron Vipers/);
-  assert.equal(await p.locator(".franchise-roster li").count(), 10);
-  await button("Resume Trade Offers").waitFor();
+  await p.locator(".locker-stage > h2").waitFor();
+  assert.match(await p.locator(".locker-stage > h2").textContent(), /Iron Vipers/);
+  assert.equal(await p.locator(".draft-hand li").count(), 10);
+  await p.locator(".locker-actions small").waitFor();
   await tap("Back");
   await expectSlot(2);
   await capture("showcase-back");

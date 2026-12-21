@@ -32,6 +32,7 @@ export const scenes = {
   ceremony: ["broadcast/broadcast-studio.webp"],
   lab: ["broadcast/broadcast-studio.webp", ...Object.values(presenters).map(({ file }) => "broadcast/" + file)],
   showcase: [logo, "ca7/franchise-ink.webp", "ca7/emblems/shield.webp"],
+  locker: [logo, "ca7/locker.webp", "ca7/locker-0.webp", "ca7/locker-1.webp", "ca7/draft/steam.webp"],
   franchise: [franchise],
 };
 export type SceneName = keyof typeof scenes;

@@ -47,7 +47,8 @@ export function ProgressionLab({ renderGame }: { renderGame: (openFixtures: () =
     if (match !== undefined) {
       const key = progressionStorageKey(exhibitionStorageKey, true);
       try {
-        if (match) localStorage.setItem(key, JSON.stringify({ version: exhibitionSaveVersion, match, rewardEligible: true }));
+        if (match) localStorage.setItem(key, JSON.stringify({ version: exhibitionSaveVersion, match,
+          rewardEligible: match.battle.phase === "complete" && match.battle.winner === "blue" }));
         else localStorage.removeItem(key);
       } catch {
         setStored(storage.read());

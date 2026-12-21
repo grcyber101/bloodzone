@@ -29,6 +29,8 @@ type Recipe = {
 };
 
 export const progressionFixtures = {
+  showcaseLocker: { label: "Locker room · fresh team", teams: 1 },
+  showcaseSuspended: { label: "Locker room · suspended match", teams: 1 },
   showcase: { label: "My Teams · three franchises and Trade Packs", teams: 3 },
   showcaseGap: { label: "My Teams · vacant centre slot", teams: 2 },
   showcaseDraft: { label: "My Teams · draft in progress", teams: 1, picks: 4 },
@@ -162,6 +164,10 @@ export function buildProgressionFixture(id: ProgressionFixture): SeriesSave {
     const offer = recruit(founding.id, team.roster, "elite", fixtureRandom(index))!;
     const roster = trade(founding.id, team.roster, offer, { position: 0, incoming: offer.cards[0] })!;
     teams.push({ ...team, roster });
+    if (id === "showcaseLocker") {
+      clubs.push({ ...newClub(team.id, 1), record: { defeats: 0, draws: 0, last: null, partial: false } });
+      continue;
+    }
     if (poster) {
       const slot = id === "showcaseGap" && index === 1 ? 3 : index + 1;
       let { rewards, unopened } = newClub(team.id, slot);
@@ -212,10 +218,11 @@ export const rewardFixtureMatchId = "playtest-exhibition-reward";
 
 export function buildRewardExhibitionFixture(id: ProgressionFixture, save: SeriesSave) {
   const recipe: Recipe = progressionFixtures[id];
-  if (!recipe.exhibitionRewards) return null;
+  if (!recipe.exhibitionRewards && id !== "showcaseSuspended") return null;
   if (recipe.exhibitionRewards === "zero" || recipe.exhibitionRewards === "near") return null;
   const random = { profile: fixtureRandom(908), offers: fixtureRandom(909), selections: fixtureRandom(910) };
   const match = createExhibitionMatch(rewardFixtureMatchId, save.teams[0], "Normal", random);
+  if (id === "showcaseSuspended") return match;
   let battle = match.battle;
   for (const player of ["blue", "red"] as const) {
     const unit = battle.resources[player].hand.find((card) => cardDefinition(card).effect.type === "deploy")!;

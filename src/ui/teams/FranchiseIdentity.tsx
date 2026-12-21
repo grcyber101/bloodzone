@@ -1,5 +1,6 @@
+import type { Club } from "../../engine/teamProgress";
 import { useScene } from "../SceneReady";
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { EmblemImage } from "../emblems/EmblemImage";
 import { identityColour, emblemOf, type TeamIdentity } from "../../engine/professionalTeam";
 
@@ -48,4 +49,37 @@ export function FranchiseFrame({ title, onMenu, children, back }: {
     </header>
     <div className="franchise-body">{children}</div>
   </main>;
+}
+
+export function FranchiseName({ name }: { name: string }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    const title = ref.current!;
+    const fit = () => {
+      const text = title.firstElementChild as HTMLElement;
+      let low = 10;
+      let high = Math.floor(Math.min(title.clientWidth * .16, title.clientHeight * .89));
+      while (low < high) {
+        const size = Math.ceil((low + high) / 2);
+        text.style.fontSize = size + "px";
+        if (text.scrollWidth > title.clientWidth || text.offsetHeight > title.clientHeight) high = size - 1;
+        else low = size;
+      }
+      text.style.fontSize = low + "px";
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(title);
+    return () => observer.disconnect();
+  }, [name]);
+  return <h2 ref={ref}><span dir="auto">{name}</span></h2>;
+}
+
+export function ProfessionalRecord({ club }: { club: Club }) {
+  const tally = (n?: number) => club.record?.partial || !club.record ? n ? n + "+" : "—" : n;
+  return <dl aria-label="Professional record">
+      <div><dt>Victories</dt><dd>{club.rewards.processed.length}</dd></div>
+      <div><dt>Defeats</dt><dd>{tally(club.record?.defeats)}</dd></div>
+      <div><dt>Draws</dt><dd>{tally(club.record?.draws)}</dd></div>
+    </dl>;
 }

@@ -44,7 +44,7 @@ See [Live Arena](../design/LIVE_ARENA.md) for the arena assets, scoreboard timin
 
 ## My Teams
 
-[Team-centric Progression](TEAM_PROGRESSION.md) is authoritative. My Teams opens the three-slot Franchise Showcase even for a new Coach. Enter Locker Room opens the selected team’s existing management screen for Play Match, roster inspection, team pack opening, permanent trades and disbandment. Back restores the selected slot. Reserved and vacant slots use the same campaign entry as the main menu. Play Match keeps its separate checkpoint. Coach save v9 attaches pack progress and offers to stable team IDs. Former shared resources are archived.
+[Team-centric Progression](TEAM_PROGRESSION.md) is authoritative. My Teams opens the three-slot Franchise Showcase even for a new Coach. Enter Locker Room opens the selected franchise’s War Room for record review, roster inspection, team pack opening, permanent trades and disbandment. Compete uses the existing Play Match route. Back restores the selected slot. Reserved and vacant slots use the same campaign entry as the main menu. Play Match keeps its separate checkpoint. Coach save v9 attaches pack progress and offers to stable team IDs. Former shared resources are archived.
 
 ## Navigation and support
 

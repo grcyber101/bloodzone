@@ -172,7 +172,8 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
       const current = draft.getSnapshot();
       return current.notice ? undefined : current.teams.find((team) => team.id === id);
     }} onTeams={teams.length ? () => setScreen("teams") : undefined} onEnter={enterExhibition} onMenu={returnToMenu} />;
-  if (screen === "teams") return <Showcase cue={cue} session={draft} preferredTeamId={preferredTeam}
+  const lockerSlot = playtest && preview?.startsWith("showcase") ? Number(new URLSearchParams(location.search).get("locker")) : 0;
+  if (screen === "teams") return <Showcase previewSlot={clubs.some(c => c.slot === lockerSlot) ? lockerSlot : undefined} cue={cue} session={draft} preferredTeamId={preferredTeam}
     matchTeam={exhibitionSave.match?.teamId} onMenu={returnToMenu} onExhibition={showExhibition}
     onDraft={openCampaign} draftLabel={context.draftLabel} />;
   const established = teams.find(team => team.id === registeredId);

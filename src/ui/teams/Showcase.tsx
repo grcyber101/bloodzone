@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { emblemOf, identityColour, type ProfessionalTeam } from "../../engine/professionalTeam";
 import { slots, type Club } from "../../engine/teamProgress";
 import { brandLogo } from "../brand";
@@ -9,13 +9,13 @@ import type { DraftNightSession } from "../draft/draftNightSession";
 import { hasArchive, type SeriesSave } from "../draft/draftSeriesStorage";
 import { EmblemImage } from "../emblems/EmblemImage";
 import { createEmblemRenderer } from "../emblems/renderEmblem";
-import { TeamEmblem } from "./FranchiseIdentity";
+import { FranchiseName, ProfessionalRecord, TeamEmblem } from "./FranchiseIdentity";
 import { TeamGallery } from "./TeamGallery";
 import "./showcase.css";
 
 const base = import.meta.env.BASE_URL + "assets/ca7/";
 type Props = {
-  session: DraftNightSession; preferredTeamId?: string; matchTeam?: string;
+  previewSlot?: number; session: DraftNightSession; preferredTeamId?: string; matchTeam?: string;
   onExhibition: (id: string) => void; onMenu: () => void; onDraft: () => void;
   draftLabel: string; cue: ChannelCue;
 };
@@ -36,39 +36,10 @@ function inkMatrix(a: string, b: string) {
     .concat([0,0,0,1,0]).join(" ");
 }
 
-function Name({ name }: { name: string }) {
-  const ref = useRef<HTMLHeadingElement>(null);
-  useLayoutEffect(() => {
-    const title = ref.current!;
-    const fit = () => {
-      const text = title.firstElementChild as HTMLElement;
-      let low = 10;
-      let high = Math.floor(Math.min(title.clientWidth * .16, title.clientHeight * .89));
-      while (low < high) {
-        const size = Math.ceil((low + high) / 2);
-        text.style.fontSize = size + "px";
-        if (text.scrollWidth > title.clientWidth || text.offsetHeight > title.clientHeight) high = size - 1;
-        else low = size;
-      }
-      text.style.fontSize = low + "px";
-    };
-    fit();
-    const observer = new ResizeObserver(fit);
-    observer.observe(title);
-    return () => observer.disconnect();
-  }, [name]);
-  return <h2 ref={ref}><span dir="auto">{name}</span></h2>;
-}
-
 export function RecordLine({ club }: { club: Club }) {
   const count = club.unopened["core-pack"] ?? 0;
-  const tally = (n?: number) => club.record?.partial || !club.record ? n ? n + "+" : "—" : n;
   return <>
-    <dl aria-label="Professional record">
-      <div><dt>Victories</dt><dd>{club.rewards.processed.length}</dd></div>
-      <div><dt>Defeats</dt><dd>{tally(club.record?.defeats)}</dd></div>
-      <div><dt>Draws</dt><dd>{tally(club.record?.draws)}</dd></div>
-    </dl>
+    <ProfessionalRecord club={club} />
     <p>{count} Trade Pack{count === 1 ? "" : "s"}{club.offer && <strong> / Offer pending</strong>}</p>
   </>;
 }
@@ -86,8 +57,8 @@ export default function Showcase(props: Props) {
   const { session, preferredTeamId, matchTeam, onMenu, onDraft, onExhibition, draftLabel, cue } = props;
   const save = session.getSnapshot();
   const entries = franchiseSlots(save);
-  const [index, select] = useState(() => Math.max(0, entries.findIndex(e => e.team?.id === preferredTeamId && !!preferredTeamId)));
-  const [inside, enter] = useState(false);
+  const [index, select] = useState(() => props.previewSlot ? props.previewSlot - 1 : Math.max(0, entries.findIndex(e => e.team?.id === preferredTeamId && !!preferredTeamId)));
+  const [inside, enter] = useState(!!props.previewSlot);
   const [renderer] = useState(() => createEmblemRenderer());
   const swipe = useRef<{ id: number; x: number; y: number } | null>(null);
   const root = useRef<HTMLElement>(null);
@@ -113,7 +84,7 @@ export default function Showcase(props: Props) {
   }, [inside, !!standby, cue]);
 
   if (standby) return standby;
-  if (inside) return <TeamGallery key={team?.id} preferredTeamId={team?.id} onBack={() => enter(false)}
+  if (inside) return <TeamGallery key={team?.id} preferredTeamId={team?.id} renderer={renderer} onBack={() => enter(false)}
     {...{ session, matchTeam, onMenu, onExhibition, cue }} />;
 
   function go(next: number) {
@@ -171,7 +142,7 @@ export default function Showcase(props: Props) {
       </section>
       <section className="showcase-copy" aria-live="polite" aria-atomic="true">
         <div key={slot}>
-          <Name name={name} />
+          <FranchiseName name={name} />
           {club && team ? <RecordLine club={club} /> : !reserved && !save.teams.length && hasArchive(save) &&
             <div className="showcase-invite">
               <button aria-label="View archived progress" onClick={() => enter(true)}>

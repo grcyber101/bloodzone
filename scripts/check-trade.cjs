@@ -191,11 +191,11 @@ async function check(browser) {
   await hit("^Continue$");
   await hit("My Teams");
   await hit("Enter Locker Room");
-  await page.locator(".franchise-plate canvas").waitFor();
+  await page.locator(".locker-emblem canvas").waitFor();
   await page.reload();
   await hit("My Teams");
   await hit("Enter Locker Room");
-  await page.locator(".franchise-plate canvas").waitFor();
+  await page.locator(".locker-emblem canvas").waitFor();
   assert.deepEqual((await save()).teams, result.teams);
 
   await fixture("registrationFailure");
@@ -228,15 +228,15 @@ async function check(browser) {
   await fixture("severalPacks");
   await hit("My Teams");
   await hit("Enter Locker Room");
-  await hit("Open Core Trade Pack");
+  await hit("Trade Packs");
   await incoming(0);
   await drag(3, "inside");
   const pack = (await save()).clubs[0].offer;
   await commitTrade();
   await page.getByRole("button", {name: /Return to Team/i}).click();
-  await page.locator(".franchise-plate").waitFor();
+  await page.locator(".locker-emblem").waitFor();
   assert.equal((await save()).teams[0].roster[3], pack.cards[0]);
-  await page.getByRole("button", {name: /Open Core Trade Pack/i}).click();
+  await page.getByRole("button", {name: /Trade Packs/i}).click();
   await page.getByRole("button", {name: /Decline Transfer/i}).press("Enter");
   await page.locator(".trade-warning").waitFor();
   await hit("Really decline");
@@ -246,7 +246,7 @@ async function check(browser) {
   await hit("Really decline");
   await page.waitForTimeout(450);
   await hit("^Confirm$");
-  await page.locator(".franchise-plate").waitFor();
+  await page.locator(".locker-emblem").waitFor();
   const final = await save();
   assert.equal(final.clubs[0].offer, null);
   assert.equal(final.clubs[0].unopened["core-pack"], 1);

@@ -22,9 +22,9 @@ The optional v9 registrationStep marks broadcast before the finale and review af
 
 ## Franchise Showcase
 
-CA.7F.5 passed 9/9 owner checks. CA.7G.1A artwork direction is accepted. CA.7G.1B implements the carousel for review.
+CA.7F.5 passed 9/9 owner checks. CA.7G.1A artwork direction is accepted. CA.7G.1B passed 10/10 owner checks. The accepted baseline includes the refinements through 4148f14.
 
-[Showcase](../src/ui/teams/Showcase.tsx) joins each fixed slot to the club and then the team ID. Swipes, arrow buttons, keyboard arrows and numbered selectors change only the viewed slot. Back from management preserves that selection. A new campaign still takes the first free slot. Vacancies explain when another slot is already reserved. A reserved slot resumes the existing campaign. No roster is rendered in the carousel.
+[Showcase](../src/ui/teams/Showcase.tsx) joins each fixed slot to the club and then the team ID. Swipes, arrow buttons, keyboard arrows and numbered selectors change only the viewed slot. Back from management preserves that selection. A new campaign still takes the first free slot. Empty slots disable drafting during a campaign. Empty, Draft in Progress, Qualifying... and Qualified! share the neutral palette. Only registered franchises use team inks. A reserved slot resumes the existing campaign. No roster is rendered in the carousel.
 
 The generated portrait illustration is a single 900 × 1599 WebP coverage plate (~581 KiB). The red, green and blue channels encode primary, secondary and ivory coverage over black. A live sRGB matrix recolours the print behind the separate logo, name ribbon, record and controls. The scene loads on demand. Up to three custom marks share one bounded emblem renderer, with separate fitted canvases to prevent stale paints. Legacy teams keep their original symbols. The graphic wipe and logo impact last 320–360 ms and use the effects bus. Reduced motion removes them.
 
@@ -55,6 +55,16 @@ Versions 1–8 use the previous validators. Stable registration order assigns ex
 Former quantities, five-card opening receipts, unclaimed signings, global packs and global reward history remain in the read-only legacy payload. No allocation or conversion is assumed. Old processed wins remain deduplicated. Unprocessed eligible victories belong to the saved match team. The owner must decide the future disposition of archived resources and partial global progress.
 
 For excess occupancy the Coach explicitly selects active professionals. Keep the current campaign and any team with a saved match. The same write stores the entire original save string in archive. No rotation or recovery UI for inactive teams is commissioned. If storage cannot hold the archive the original remains unchanged.
+
+## Personalised Locker Room
+
+CA.7G.2A accepted The War Room. CA.7G.2B implements it for owner review. The selected slot resolves to the saved team ID and club. Back returns to the same poster. The room reuses the fitted name, custom emblem renderer or original legacy mark, professional tally and inspectable ten-card fan. Trade Packs resumes an offer before opening another pack. Compete opens the existing professional match route. A checkpoint or result locks trading and disbandment for its team. The shared three-press control asks about permanent disbandment on its second step.
+
+The locker scene decodes a generated neutral plate and two aligned alpha masks (locker.webp, locker-0.webp and locker-1.webp, about 789 KiB together). Red and cyan pigment coverage was separated offline from one frontal ink illustration. CSS supplies the two live inks on cloth, steel markings, helmets, cases and floor stripes. Warm cabinet light stays independent. Reused steam and coloured light spill pause on visibility changes and remain static or absent with reduced motion. No honours are displayed. Team History is a temporary summary of qualifying, professional results and pack progress. Detailed history and new match entry await CA.7G.3 and CA.7G.4.
+
+Use [?dev=progression&fixture=showcase&locker=1](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=showcase&locker=1) and confirm development save replacement. Slots 1–3 exercise inventory, pending offers and a wide international logo respectively. Use showcaseLocker or showcaseSuspended with locker=1 for a new team or a saved match. Use showcaseLegacy with locker=2 for a long name and legacy symbol. Only the development shell accepts this shortcut.
+
+Run node scripts/check-locker.cjs with the Chromium setup below. It checks four portrait sizes, marks, names, colours, fan inspection, navigation, match locks, confirmation, reduced motion, simulated visibility changes and isolated saves. Validation passed across 490 automated tests, the production build and Chromium Locker Room, Showcase and trade checks at the review gate. Physical devices and exhaustive logo combinations remain owner playtest work.
 
 ## Diagnostics
 

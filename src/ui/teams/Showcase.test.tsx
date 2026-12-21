@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { validClub } from "../../engine/teamProgress";
-import { buildProgressionFixture } from "../playtest/progressionFixtures";
+import { TeamGallery } from "./TeamGallery";
+import { createDraftNightSession } from "../draft/draftNightSession";
+import { buildProgressionFixture, buildRewardExhibitionFixture } from "../playtest/progressionFixtures";
 import { franchiseSlots, RecordLine } from "./Showcase";
 
 describe("Franchise showcase", () => {
@@ -38,4 +40,27 @@ describe("Franchise showcase", () => {
     const [club] = buildProgressionFixture("showcaseLegacy").clubs;
     expect(renderToStaticMarkup(<RecordLine club={club} />)).toContain("Defeats</dt><dd>—");
   });
+});
+
+describe("Personalised locker room", () => {
+  it.each(["showcase", "showcaseLocker", "showcaseSuspended", "showcaseLegacy"] as const)(
+    "uses the selected team's current roster, record and match lock for %s", id => {
+      const save = buildProgressionFixture(id);
+      const match = buildRewardExhibitionFixture(id, save);
+      const draft = createDraftNightSession(() => 0);
+      const session = { ...draft, getSnapshot: () => ({ ...draft.getSnapshot(), ...save }) };
+      for (const team of save.teams) {
+        const club = save.clubs.find(c => c.teamId === team.id)!;
+        const html = renderToStaticMarkup(<TeamGallery session={session} preferredTeamId={team.id}
+          matchTeam={match?.teamId} onMenu={() => {}} onExhibition={() => {}} />);
+        expect(html).toContain(team.name);
+        expect(html).toContain("Victories</dt><dd>" + club.rewards.processed.length);
+        expect(html).toContain("Trade Packs <b>" + (club.unopened["core-pack"] ?? 0));
+        expect(html.includes("Resume trade")).toBe(!!club.offer);
+        expect(html).toContain("Compete");
+        if (id === "showcaseLocker") expect(html.match(/<dd>0<\/dd>/g)).toHaveLength(3);
+        expect(html.match(/data-hand-index=/g)).toHaveLength(10);
+        expect(/class="disband-team"[^>]*disabled/.test(html)).toBe(id === "showcaseSuspended");
+      }
+    });
 });
