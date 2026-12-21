@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState, type ComponentProps, type RefObject } from "react";
 import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import { observeVisibility, scenePaused } from "../sceneVisibility";
-import { DraftCardFace, DraftCardReadout, draftCardType } from "./DraftCard";
+import { DraftCardFace, draftCardType } from "./DraftCard";
+import { CardInspectionDialog } from "./CardInspectionDialog";
 
 type Id = CoreCard["id"];
 
 // Keep the real buttons measurable for both the recruitment flight and foil landing.
-export function OfferStage({ cards, art, grid, onSelect, onInspect }: {
+export function OfferStage({ cards, art, grid, onSelect }: {
   cards: readonly Id[];
   art: ComponentProps<typeof DraftCardFace>["art"];
   grid?: RefObject<HTMLDivElement | null>;
   onSelect: (id: Id, button: HTMLButtonElement, detail: number) => void;
-  onInspect: () => void;
 }) {
   const [preview, show] = useState<Id>();
   const press = useRef<{ pointer: number; timer: number; x: number; y: number } | null>(null);
@@ -43,19 +43,16 @@ export function OfferStage({ cards, art, grid, onSelect, onInspect }: {
         const card = coreCardDefinition(id)!;
         return <button type="button" className="draft-offer" key={id}
           aria-label={grid ? `Draft ${card.name}, ${draftCardType(card)}, ${card.cost} ${card.cost === 1 ? "Action" : "Actions"}` : `Choose ${card.name}`}
-          aria-description="Hold or press I to inspect. Release or press Escape to dismiss."
-          aria-describedby={preview === id ? "draft-card-readout" : undefined}
+          aria-description="Hold or press I to inspect. Release a hold, or use Close card or Escape."
+          aria-haspopup="dialog"
           onContextMenu={event => event.preventDefault()}
-          onBlur={() => { if (!press.current) show(undefined); }}
-          onFocus={onInspect}
           onKeyDown={event => {
             if (event.key === "Escape" && (press.current || preview)) {
               event.stopPropagation();
               cancel();
             } else if (event.repeat && ["Enter", " "].includes(event.key)) event.preventDefault();
             else if (!event.repeat && event.key.toLowerCase() === "i") {
-              onInspect();
-              show(preview === id ? undefined : id);
+              show(id);
             }
           }}
           onPointerDown={event => {
@@ -65,7 +62,6 @@ export function OfferStage({ cards, art, grid, onSelect, onInspect }: {
             press.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY,
               timer: window.setTimeout(() => {
                 allowTap.current = false;
-                onInspect();
                 show(id);
               }, 180) };
           }}
@@ -83,7 +79,7 @@ export function OfferStage({ cards, art, grid, onSelect, onInspect }: {
           onPointerCancel={cancel}
           onLostPointerCapture={event => { if (press.current?.pointer === event.pointerId) cancel(); }}
           onClick={event => {
-            if ((event.detail && !allowTap.current) || scenePaused()) return;
+            if (preview || (event.detail && !allowTap.current) || scenePaused()) return;
             allowTap.current = false;
             onSelect(id, event.currentTarget, event.detail);
           }}>
@@ -91,9 +87,6 @@ export function OfferStage({ cards, art, grid, onSelect, onInspect }: {
         </button>;
       })}
     </div>
-    {enlarged && <div className="trade-hold">
-      <DraftCardFace card={enlarged} art={art} />
-      <DraftCardReadout card={enlarged} />
-    </div>}
+    {enlarged && <CardInspectionDialog card={enlarged} art={art} onClose={cancel} />}
   </>;
 }

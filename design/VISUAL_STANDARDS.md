@@ -100,6 +100,8 @@ Use the [original wordmark](../public/assets/ca7/logo.webp) at its native aspect
 
 Use the same card art, proportions, curve, spacing, overlap, scale response and bottom anchor in Recruitment, Draft Complete, Qualifying, signing, registration, Locker Room and Trade Packs. Share inspection, selection where legal, removal, return and insertion. Picking up an outgoing card vacates its place. Cancelling restores it. A confirmed incoming card occupies that exact roster index. Never duplicate or silently reorder cards. Review-only hands remain review-only. No hand in Main Menu, broadcast or My Teams. Arena hands remain specialised.
 
+The owner selected the original [CardInspectionDialog](../src/ui/draft/CardInspectionDialog.tsx) popup for shared inspection in J.4B.1. Preserve its card proportions, backdrop and Close card control. Escape dismisses the popup without leaving the activity. A held preview follows hand skimming and closes on release. Once inspection begins, release cannot select or exchange a card. Use the component directly as each family is commissioned. Battlefield inspection stays independent.
+
 ### UI.07 — Artwork protection
 
 Identify focal regions in the before capture. Keep the menu character silhouette, speaker faces and gestures, stadium skull, identity mark and locker cabinet visible under all relevant controls and longer labels. Compare the widest and tallest logo configurations, international and legacy names, short screens, warning text and keyboard-open states. Keep new features outside protected regions. Intentional cinematic close-ups and inspection overlays are contextual exceptions.

@@ -62,15 +62,19 @@ export function Recruitment(props: Props) {
   const impact = phase === "impact";
   const review = phase === "review";
   const completed = impact || review;
+  const editor = review && elite;
   const choice = incoming && position !== undefined ? { incoming, position } : undefined;
   const legal = offer && choice && trade(offer.owner, roster, offer, choice);
   const cards = (completed ? props.roster : roster).map((id, i) => ({ card: coreCardDefinition(id)!, position: i + 1 }));
-  const { handZone, drag, inspected: peek, setInspected } = useRosterHand(cards, art, cue, undefined, table ? {
-    target, selected: position,
-    legal: index => !!(offer && incoming && trade(offer.owner, roster, offer, { incoming, position: index })),
-    inspect: index => setInspected(index),
-    select: selectOutgoing,
-  } : undefined, impact ? position : undefined);
+  const { handZone, drag, inspected: peek, setInspected } = useRosterHand(cards, art, cue, {
+    popup: !editor,
+    landing: impact ? position : undefined,
+    drop: table ? {
+      target, selected: position,
+      legal: index => !!(offer && incoming && trade(offer.owner, roster, offer, { incoming, position: index })),
+      select: selectOutgoing,
+    } : undefined,
+  });
 
   useEffect(() => {
     if (standby) return;
@@ -195,7 +199,6 @@ export function Recruitment(props: Props) {
   if (!completed && props.offer !== offer) return <main className="channel studio-replay">
     <p role="alert">Saved progress changed. Reopen your team to continue.</p><button onClick={onMenu}>Menu</button>
   </main>;
-  const editor = review && elite;
   const title = elite && !props.registration?.established ? (review ? "TEAM BRAND" : "SIGN AN ELITE") : undefined;
   const heading = packVisible ? "Trade Pack" : title ?? (elite ? "Team Registered!" : completed ? "Trade Complete!" : table ? "Trade Table" : "Trade Offers");
   return <main ref={stage} tabIndex={-1} aria-label={heading}
@@ -220,7 +223,7 @@ export function Recruitment(props: Props) {
     {packVisible && <FoilPack offer={unwrap === "opening" ? offer : undefined} art={art} cue={cue} open={openPack}
       onSettled={setUnwrap} />}
     {phase === "offers" && offer && <div inert={packVisible} className="draft-board trade-showcase">
-      <OfferStage cards={offer.cards} art={art} onInspect={() => setInspected(null)}
+      <OfferStage cards={offer.cards} art={art}
         onSelect={(id, button) => {
           origin.current = button.getBoundingClientRect();
           setInspected(null);

@@ -78,13 +78,13 @@ async function check(browser) {
   assert.equal(await page.locator(".disband-team").count(), 0);
   await page.locator('[data-hand-index="3"]').focus();
   await page.keyboard.press("Enter");
-  await page.locator(".draft-peek").waitFor();
+  await page.locator("dialog.franchise-inspection[open]").waitFor();
   await page.keyboard.press("Escape");
   const card = await page.locator(".trade-showcase button").first().boundingBox();
   await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: card.x+30, y: card.y+40 }] });
-  await page.locator(".trade-hold").waitFor();
+  await page.locator("dialog.franchise-inspection[open]").waitFor();
   await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await page.locator(".trade-hold").waitFor({ state: "hidden" });
+  await page.locator("dialog.franchise-inspection[open]").waitFor({ state: "hidden" });
   await page.locator(".trade-showcase").waitFor();
   await incoming(0);
   await hit("^Back$");
@@ -100,9 +100,9 @@ async function check(browser) {
   await table.tap();
   const point = await handPoint(8);
   await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
-  await page.locator(".draft-peek").waitFor();
+  await page.locator("dialog.franchise-inspection[open]").waitFor();
   await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await page.locator(".draft-peek").waitFor({state:"hidden"});
+  await page.locator("dialog.franchise-inspection[open]").waitFor({state:"hidden"});
   assert.equal(await confirm.count(), 0);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.touchscreen.tap(point.x, point.y);
@@ -243,6 +243,7 @@ async function check(browser) {
   await page.locator(".trade-warning").waitFor();
   await hit("Really decline");
   await page.locator(".trade-fan").tap();
+  await hit("Close card");
   await hit("Decline Transfer");
   await page.waitForTimeout(450);
   await hit("Really decline");

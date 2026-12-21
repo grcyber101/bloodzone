@@ -175,13 +175,14 @@ async function checks(p) {
   await p.keyboard.press("Tab");
   assert.ok(await offer.evaluate(card=>card.matches(":focus-visible")));
   await offer.press("i");
-  await p.locator(".trade-hold").waitFor();
-  await offer.press("Escape");
-  assert.equal(await p.locator(".trade-hold").count(),0);
+  await p.locator("dialog.franchise-inspection[open]").waitFor();
+  await p.keyboard.press("Escape");
+  await p.locator("dialog.franchise-inspection").waitFor({state:"detached"});
+  assert.equal(await p.locator("dialog.franchise-inspection[open]").count(),0);
   const box=await offer.boundingBox();
   await p.mouse.move(box.x+20,box.y+20);
   await p.mouse.down();
-  await p.locator(".trade-hold").waitFor();
+  await p.locator("dialog.franchise-inspection[open]").waitFor();
   await p.mouse.up();
   for(let i=0;i<10;i++){
     await offer.waitFor();
@@ -189,7 +190,10 @@ async function checks(p) {
     assert.equal(await p.locator("[data-hand-index]").count(),i);
     assert.deepEqual(await slots(),grid);
     if(i%2)await offer.press("Enter");
-    else await offer.tap();
+    else {
+      await p.waitForTimeout(260); // Clear the 240 ms pointer repeat guard under reduced motion.
+      await offer.tap();
+    }
     await p.waitForSelector('[data-hand-index="'+i+'"]');
   }
   const begin=button("Begin Qualifying");

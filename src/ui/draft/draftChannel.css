@@ -251,7 +251,6 @@
    Empty docks are grid tracks only. The fan always occupies the last track. */
 .bay-layout {
   --bay-reserve: clamp(44px, 6dvh, 58px);
-  --bay-preview: min(62vw, 36dvh, 310px);
 }
 .draft-channel:not([data-draft]) .draft-night.bay-layout,
 .channel.trade-scene.bay-layout[data-phase="offers"] {
@@ -302,19 +301,3 @@
 .bay-actions .complete-enter > *, .bay-actions .complete-enter::before, .bay-actions .complete-enter::after { scale: 1; }
 
 .bay-layout .draft-offers .draft-offer { touch-action: none; -webkit-touch-callout: none; }
-.bay-layout .draft-board:has(.trade-hold) { z-index: 5; }
-.bay-layout .trade-hold, .bay-layout .draft-peek {
-  position: absolute; z-index: 6; width: var(--bay-preview);
-  left: 50% !important; translate: -50% 0;
-  bottom: 0;
-  box-shadow: 0 6px 16px #08030fcc, 0 0 0 150vmax #0e061670;
-  filter: none;
-}
-.bay-layout .trade-hold { pointer-events: none; }
-.bay-layout .draft-peek { bottom: calc(100% + var(--bay-reserve) + 1dvh); }
-.bay-layout .draft-hand-zone:has(.draft-peek) { z-index: 6; }
-.bay-layout .draft-peek button { padding: 0; border: none; background: transparent; box-shadow: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .bay-layout :is(.trade-hold,.draft-peek) { animation: bay-inspect .14s ease-out; }
-}
-@keyframes bay-inspect { from { transform: scale(.87); opacity: .3; } }

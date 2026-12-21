@@ -4,9 +4,10 @@ import type { ChannelCue } from "../broadcast/Channel";
 import type { draftedRoster } from "./draftNightSession";
 import { cardPreviewPlacement, cardPreviewSize, handPlacement, sceneWidth, skimCardIndex } from "../pixi/layout";
 import { DraftCardFace, DraftCardReadout, draftCardType } from "./DraftCard";
+import { CardInspectionDialog } from "./CardInspectionDialog";
 
 type HandGesture = { pointerId: number; x: number; y: number; index: number; inspecting: boolean; dragging: boolean; timer: number };
-type Drop = { target: RefObject<HTMLElement | null>; select: (index: number, dragged?: boolean) => void; inspect: (index: number) => void; selected?: number; legal: (index: number) => boolean };
+type Drop = { target: RefObject<HTMLElement | null>; select: (index: number, dragged?: boolean) => void; selected?: number; legal: (index: number) => boolean };
 
 export function overSlot(element: HTMLElement | null, x: number, y: number) {
   if (!element) return false;
@@ -15,7 +16,12 @@ export function overSlot(element: HTMLElement | null, x: number, y: number) {
 }
 
 export function useRosterHand(roster: ReturnType<typeof draftedRoster>, art: ComponentProps<typeof DraftCardFace>["art"],
-  onCue?: ChannelCue, incomingCard?: RefObject<HTMLLIElement | null>, drop?: Drop, landing?: number) {
+  onCue?: ChannelCue, { incomingCard, drop, landing, popup }: {
+    incomingCard?: RefObject<HTMLLIElement | null>;
+    drop?: Drop;
+    landing?: number;
+    popup?: boolean;
+  } = {}) {
   const gesture = useRef<HandGesture>(null);
   const [drag, setDrag] = useState<{ x: number; y: number; index: number; over: boolean }>();
   // Fan positions can close up around an outgoing card. Keep all gestures keyed to original roster indices.
@@ -24,7 +30,7 @@ export function useRosterHand(roster: ReturnType<typeof draftedRoster>, art: Com
   const [inspected, setInspected] = useState<number | null>(null);
   const [held, setHeld] = useState(false);
   const chosen = inspected === null ? undefined : roster[inspected];
-  const preview = inspected === null ? undefined : cardPreviewPlacement(handPlacement(visible.indexOf(inspected), pickCount));
+  const preview = popup || inspected === null ? undefined : cardPreviewPlacement(handPlacement(visible.indexOf(inspected), pickCount));
   useEffect(() => {
     function cancelGesture() {
       if (!gesture.current) return;
@@ -69,11 +75,9 @@ export function useRosterHand(roster: ReturnType<typeof draftedRoster>, art: Com
     if (!active || active.pointerId !== event.pointerId) return;
     const dx = Math.abs(event.clientX - active.x);
     const lift = active.y - event.clientY;
-    // Horizontal skimming stays inspection until the pointer lifts above the fan.
-    if (drop && (active.dragging || (lift > 20 && lift > dx) ||
-        (active.inspecting && event.clientY < event.currentTarget.getBoundingClientRect().top - 10))) {
+    // A popup hold belongs to inspection until release, even over the drop target.
+    if (drop && !active.inspecting && (active.dragging || (lift > 20 && lift > dx))) {
       window.clearTimeout(active.timer);
-      if (!active.dragging) active.index = inspected ?? active.index;
       active.dragging = true;
       setHeld(false);
       setInspected(null);
@@ -125,7 +129,7 @@ export function useRosterHand(roster: ReturnType<typeof draftedRoster>, art: Com
           "--pick": index, "--hand-angle": `${resting.rotation}rad` } as CSSProperties}>
         <button type="button" data-hand-index={index} aria-pressed={drop ? undefined : index === inspected}
           aria-description={drop ? "Hold or press I to inspect" : undefined}
-          onKeyDown={event => { if (drop && !event.repeat && event.key.toLowerCase() === "i") drop.inspect(index); }}
+          onKeyDown={event => { if (drop && !event.repeat && event.key.toLowerCase() === "i") setInspected(index); }}
           aria-label={`${drop ? "Choose outgoing" : "Inspect drafted pick"} ${position}, ${card.name}, ${draftCardType(card)}`}
           onClick={(event) => {
             if (event.detail === 0 && drop) drop.select(index);
@@ -139,6 +143,7 @@ export function useRosterHand(roster: ReturnType<typeof draftedRoster>, art: Com
 
   const handZone = <div className="draft-hand-zone">
     {hand}
+    {popup && chosen && <CardInspectionDialog card={chosen.card} art={art} onClose={() => setInspected(null)} />}
     {chosen && preview && <div className={held ? "draft-peek draft-peek-held" : "draft-peek"}
       style={{ left: `${preview.x / sceneWidth * 100}%`,
         "--preview-width": `${preview.scale * cardPreviewSize.width / sceneWidth * 100}cqw` } as CSSProperties}>
