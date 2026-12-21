@@ -49,9 +49,13 @@ async function check(browser) {
     await p.mouse.up();
     await p.locator(".draft-peek").waitFor({state:"hidden"});
     assert.equal(await button("Team History").count(), 0);
-    const packs = await p.locator(".locker-actions button").boundingBox();
-    assert.ok(Math.abs(packs.x + packs.width/2 - width/2) < 1 && packs.width < width*.6);
-    assert.ok(packs.y + packs.height <= (await p.locator(".draft-hand").boundingBox()).y);
+    const packs = await p.locator(".locker-actions button").first().boundingBox();
+    const compete = await button("Compete").boundingBox();
+    const hand = await p.locator(".draft-hand-zone").boundingBox();
+    assert.ok(packs.x + packs.width < compete.x && Math.abs(packs.y - compete.y) < 1);
+    assert.ok(compete.y + compete.height <= hand.y && packs.y + packs.height <= hand.y);
+    assert.ok(Math.abs(hand.y + hand.height - height) < 1);
+    assert.ok(Math.abs(hand.width - Math.min(width, height * .48)) < 1);
     await tap("Disband");
     await tap("Permanently disband?");
     await button("Permanently disband?").waitFor();

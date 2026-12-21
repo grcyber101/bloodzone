@@ -76,9 +76,9 @@ export function TeamGallery({ cue, session, preferredTeamId, registeredId, onBac
             if (club.offer || session.openPack(club)) { cue?.("arm"); setMessage(""); setRecruiting(true); }
             else setMessage("Cannot open Trade Pack. Check storage, match status and four eligible cards.");
           }}>{club.offer && <small>Resume trade</small>}Trade Packs <b>{packs}</b></button>
+          {onExhibition && <button className="arcade primary locker-compete" onClick={() => onExhibition(team.id)}><span>Compete</span></button>}
         </div>
         {handZone}
-        {onExhibition && <button className="arcade primary locker-compete" onClick={() => onExhibition(team.id)}><span>Compete</span></button>}
       </>}
       {(message || save.notice) && <p className="locker-alert" role="alert">{save.notice ?
         "Check your saved teams before continuing. Return to Menu to reload." : message}</p>}
