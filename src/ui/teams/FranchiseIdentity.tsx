@@ -17,7 +17,7 @@ export function TeamEmblem({ emblemId }: { emblemId: TeamIdentity["emblemId"] })
   </svg>;
 }
 
-export function FranchisePlate({ identity, tagline, established }: { identity: TeamIdentity; tagline: string; established?: boolean }) {
+export function FranchisePlate({ identity, tagline, established }: { identity: TeamIdentity; tagline?: string; established?: boolean }) {
   const primary = identityColour(identity, "primary")!;
   const secondary = identityColour(identity, "secondary")!;
   return <div className="franchise-plate" data-established={established}
@@ -25,7 +25,7 @@ export function FranchisePlate({ identity, tagline, established }: { identity: T
     {identity.emblemId === "custom" ? <div><EmblemImage value={emblemOf(identity)} size={256} /></div>
       : <div className="franchise-badge"><TeamEmblem emblemId={identity.emblemId} /></div>}
     <div className="franchise-title">
-      <span>{tagline}</span>
+      {tagline && <span>{tagline}</span>}
       <h2>{identity.name || "Your team"}</h2>
       <span className="franchise-colours">{primary.name} / {secondary.name}</span>
     </div>

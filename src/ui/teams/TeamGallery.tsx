@@ -32,11 +32,10 @@ export function TeamGallery({ cue, session, preferredTeamId, registeredId, onBac
     {message && <p role="status">{message}</p>}
     {notice && <p role="alert">Check your saved teams before continuing. Return to Menu to reload.</p>}
     {team && club && <>
-      <FranchisePlate identity={team} established={team.id === registeredId}
-        tagline={team.id === registeredId ? "Franchise established" : "Professional franchise"} />
+      <FranchisePlate identity={team} established={team.id === registeredId} />
       {onExhibition && <button type="button" className="franchise-primary" onClick={() => onExhibition(team.id)}>Play Match</button>}
       <p>Core Trade Packs · {club.unopened["core-pack"] ?? 0} · {club.rewards.progress}/3 wins</p>
-      {locked ? <p>Finish or abandon this match and resolve any result before trading or disbanding.</p> :
+      {!locked &&
         <>
           <button disabled={!club.offer && !club.unopened["core-pack"]} onClick={() => {
             if (club.offer || session.openPack(club)) { cue?.("arm"); setMessage(""); setRecruiting(true); }
@@ -46,7 +45,6 @@ export function TeamGallery({ cue, session, preferredTeamId, registeredId, onBac
             if (session.disbandTeam(team)) { setMessage("Team disbanded."); (onBack ?? onMenu)(); }
             else setMessage("Could not disband. Resolve any match or save issue first.");
           }} />
-          <small>Disbanding permanently removes this team, its offers and packs.</small>
         </>}
       <section className="franchise-founding" aria-labelledby="founding-title">
         <h2 id="founding-title">Qualifying Record</h2>
@@ -72,7 +70,7 @@ export function TeamGallery({ cue, session, preferredTeamId, registeredId, onBac
       </section>
     </>}
     {hasArchive(session.getSnapshot()) && <details>
-      <summary>Legacy progress preserved</summary>
+      <summary>Archive</summary>
       <p>Your former shared resources are archived on this device. They have not been assigned to a team.</p>
       {session.getSnapshot().archive && <p>Your original save, including inactive teams, is also preserved.</p>}
     </details>}

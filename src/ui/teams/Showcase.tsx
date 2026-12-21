@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { emblemOf, identityColour, type ProfessionalTeam } from "../../engine/professionalTeam";
-import { slots, vacant, type Club } from "../../engine/teamProgress";
+import { slots, type Club } from "../../engine/teamProgress";
 import { brandLogo } from "../brand";
 import { useScene } from "../SceneReady";
 import { observeVisibility, scenePaused } from "../sceneVisibility";
@@ -97,7 +97,6 @@ export default function Showcase(props: Props) {
   const qualifying = reserved && !activeDraft;
   const primary = team ? identityColour(team, "primary")!.hex : qualifying ? "#ffad18" : "#657180";
   const secondary = team ? identityColour(team, "secondary")!.hex : qualifying ? "#ec3936" : "#b4bdc3";
-  const firstFree = vacant(save.clubs);
   const blocked = !team && !reserved && !!save.campaignSlot;
   const receipt = save.series?.status === "disbanded" && !!save.resultId;
   const name = team?.name ?? (!reserved ? "Empty" : activeDraft ? "Draft in Progress" :
@@ -174,11 +173,14 @@ export default function Showcase(props: Props) {
       <section className="showcase-copy" aria-live="polite" aria-atomic="true">
         <div key={slot}>
           <Name name={name} />
-          {club && team ? <RecordLine club={club} /> : !reserved && <div className="showcase-invite">
-            {!blocked && receipt && <p>Review your final result first</p>}
-            {!blocked && !receipt && firstFree !== slot && <small>Next draft starts in slot {firstFree}</small>}
-            {!save.teams.length && hasArchive(save) && <button onClick={() => enter(true)}>Legacy progress preserved</button>}
-          </div>}
+          {club && team ? <RecordLine club={club} /> : !reserved && !save.teams.length && hasArchive(save) &&
+            <div className="showcase-invite">
+              <button aria-label="View archived progress" onClick={() => enter(true)}>
+                <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M2 4h20v5H2zM4 9v11h16V9M9 13h6" />
+                </svg>
+              </button>
+            </div>}
         </div>
       </section>
       <button className="arcade primary showcase-enter" disabled={blocked}
