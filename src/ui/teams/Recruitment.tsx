@@ -66,8 +66,7 @@ export function Recruitment(props: Props) {
   const choice = incoming && position !== undefined ? { incoming, position } : undefined;
   const legal = offer && choice && trade(offer.owner, roster, offer, choice);
   const cards = (completed ? props.roster : roster).map((id, i) => ({ card: coreCardDefinition(id)!, position: i + 1 }));
-  const { handZone, drag, inspected: peek, setInspected } = useRosterHand(cards, art, cue, {
-    popup: !editor,
+  const { handZone, handRef, drag, inspected: peek, setInspected } = useRosterHand(cards, art, cue, {
     landing: impact ? position : undefined,
     drop: table ? {
       target, selected: position,
@@ -223,7 +222,8 @@ export function Recruitment(props: Props) {
     {packVisible && <FoilPack offer={unwrap === "opening" ? offer : undefined} art={art} cue={cue} open={openPack}
       onSettled={setUnwrap} />}
     {phase === "offers" && offer && <div inert={packVisible} className="draft-board trade-showcase">
-      <OfferStage cards={offer.cards} art={art}
+      <OfferStage handRef={handRef} onInspect={() => setInspected(null)}
+        cards={offer.cards} art={art}
         onSelect={(id, button) => {
           origin.current = button.getBoundingClientRect();
           setInspected(null);

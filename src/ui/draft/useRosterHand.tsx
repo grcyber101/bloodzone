@@ -4,7 +4,6 @@ import type { ChannelCue } from "../broadcast/Channel";
 import type { draftedRoster } from "./draftNightSession";
 import { cardPreviewPlacement, cardPreviewSize, handPlacement, sceneWidth, skimCardIndex } from "../pixi/layout";
 import { DraftCardFace, DraftCardReadout, draftCardType } from "./DraftCard";
-import { CardInspectionDialog } from "./CardInspectionDialog";
 
 type HandGesture = { pointerId: number; x: number; y: number; index: number; inspecting: boolean; dragging: boolean; timer: number };
 type Drop = { target: RefObject<HTMLElement | null>; select: (index: number, dragged?: boolean) => void; selected?: number; legal: (index: number) => boolean };
@@ -16,12 +15,12 @@ export function overSlot(element: HTMLElement | null, x: number, y: number) {
 }
 
 export function useRosterHand(roster: ReturnType<typeof draftedRoster>, art: ComponentProps<typeof DraftCardFace>["art"],
-  onCue?: ChannelCue, { incomingCard, drop, landing, popup }: {
+  onCue?: ChannelCue, { incomingCard, drop, landing }: {
     incomingCard?: RefObject<HTMLLIElement | null>;
     drop?: Drop;
     landing?: number;
-    popup?: boolean;
   } = {}) {
+  const handRef = useRef<HTMLDivElement>(null);
   const gesture = useRef<HandGesture>(null);
   const [drag, setDrag] = useState<{ x: number; y: number; index: number; over: boolean }>();
   // Fan positions can close up around an outgoing card. Keep all gestures keyed to original roster indices.
@@ -30,7 +29,6 @@ export function useRosterHand(roster: ReturnType<typeof draftedRoster>, art: Com
   const [inspected, setInspected] = useState<number | null>(null);
   const [held, setHeld] = useState(false);
   const chosen = inspected === null ? undefined : roster[inspected];
-  const preview = popup || inspected === null ? undefined : cardPreviewPlacement(handPlacement(visible.indexOf(inspected), pickCount));
   useEffect(() => {
     function cancelGesture() {
       if (!gesture.current) return;
@@ -75,7 +73,7 @@ export function useRosterHand(roster: ReturnType<typeof draftedRoster>, art: Com
     if (!active || active.pointerId !== event.pointerId) return;
     const dx = Math.abs(event.clientX - active.x);
     const lift = active.y - event.clientY;
-    // A popup hold belongs to inspection until release, even over the drop target.
+    // A hold belongs to inspection until release, even over the drop target.
     if (drop && !active.inspecting && (active.dragging || (lift > 20 && lift > dx))) {
       window.clearTimeout(active.timer);
       active.dragging = true;
@@ -132,7 +130,7 @@ export function useRosterHand(roster: ReturnType<typeof draftedRoster>, art: Com
           onKeyDown={event => { if (drop && !event.repeat && event.key.toLowerCase() === "i") setInspected(index); }}
           aria-label={`${drop ? "Choose outgoing" : "Inspect drafted pick"} ${position}, ${card.name}, ${draftCardType(card)}`}
           onClick={(event) => {
-            if (event.detail === 0 && drop) drop.select(index);
+            if (event.detail === 0 && drop && inspected === null) drop.select(index);
             else if (event.detail === 0) setInspected((previous) => previous === index ? null : index);
           }}>
           <DraftCardFace card={card} art={art} />
@@ -141,20 +139,30 @@ export function useRosterHand(roster: ReturnType<typeof draftedRoster>, art: Com
     })}
   </ol>;
 
-  const handZone = <div className="draft-hand-zone">
+  const handZone = <div ref={handRef} className="draft-hand-zone">
     {hand}
-    {popup && chosen && <CardInspectionDialog card={chosen.card} art={art} onClose={() => setInspected(null)} />}
-    {chosen && preview && <div className={held ? "draft-peek draft-peek-held" : "draft-peek"}
-      style={{ left: `${preview.x / sceneWidth * 100}%`,
-        "--preview-width": `${preview.scale * cardPreviewSize.width / sceneWidth * 100}cqw` } as CSSProperties}>
-      {held ? <DraftCardFace card={chosen.card} art={art} /> :
-        <button type="button" onClick={() => setInspected(null)} aria-label={`Close ${chosen.card.name} preview`}
-          aria-describedby="draft-card-readout">
-          <DraftCardFace card={chosen.card} art={art} />
-        </button>}
-      <DraftCardReadout card={chosen.card} />
-    </div>}
+    {chosen && inspected !== null && <CardPeek card={chosen.card} art={art} held={held}
+      origin={handPlacement(visible.indexOf(inspected), pickCount)} onClose={() => setInspected(null)} />}
   </div>;
 
-  return { handZone, gesture, inspected, setInspected, drag };
+  return { handZone, handRef, gesture, inspected, setInspected, drag };
+}
+
+// The fan is the positioning container for both roster and offer previews.
+export function CardPeek({ card, art, held, origin, onClose }: ComponentProps<typeof DraftCardFace> & {
+  held: boolean;
+  origin: Parameters<typeof cardPreviewPlacement>[0];
+  onClose: () => void;
+}) {
+  const preview = cardPreviewPlacement(origin);
+  return <div className={held ? "draft-peek draft-peek-held" : "draft-peek"}
+    style={{ left: `${preview.x / sceneWidth * 100}%`,
+      "--preview-width": `${preview.scale * cardPreviewSize.width / sceneWidth * 100}cqw` } as CSSProperties}>
+    {held ? <DraftCardFace card={card} art={art} /> :
+      <button type="button" onClick={onClose} aria-label={`Close ${card.name} preview`}
+        aria-describedby="draft-card-readout">
+        <DraftCardFace card={card} art={art} />
+      </button>}
+    <DraftCardReadout card={card} />
+  </div>;
 }

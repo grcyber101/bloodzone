@@ -77,7 +77,7 @@ const slot=async n=>{await hit("Slot "+n+" ·");await wait(550)};
 const inspect=async(name,src)=>{
   const r=await el('[data-hand-index="9"], [data-hand-index="3"]').boundingBox();
   await p.mouse.move(r.x+r.width*.85,r.y+r.height*.55);await p.mouse.down();
-  await el(".draft-peek, dialog.franchise-inspection[open]").waitFor();await snap(name,src,380);await p.mouse.up();await wait(300);
+  await el(".draft-peek").waitFor();await snap(name,src,380);await p.mouse.up();await wait(300);
 };
 cases.menu=async()=>{
   await go();
@@ -186,7 +186,7 @@ cases.pack=async()=>{
  await hit("Decline Transfer");await snap("E08-really-decline",trade);
  await hit("Really decline");await snap("E09-confirm-decline",trade);
  await el(".trade-fan").tap();await wait(300);
- if(await el("dialog.franchise-inspection[open] button").count())await el("dialog.franchise-inspection[open] button").tap();
+ if(await el(".draft-peek button").count())await el(".draft-peek button").tap();
  await table(false);
 };
 const ex="exhibition/Exhibition";
@@ -258,7 +258,7 @@ cases.help=async()=>{
 cases.edges=async()=>{
  await go("signed");await campaign();await el(".identity-stage").waitFor();await snap("G09-no-name","teams/TeamRegistration");
  await go("pendingSigning");await campaign();const card=el(".trade-showcase button");await card.waitFor();await wait(800);
- const bounds=await card.boundingBox();await p.mouse.move(bounds.x+40,bounds.y+90);await p.mouse.down();await el("dialog.franchise-inspection[open]").waitFor();await snap("G10-offer-hold",trade);await p.mouse.up();
+ const bounds=await card.boundingBox();await p.mouse.move(bounds.x+40,bounds.y+90);await p.mouse.down();await el(".draft-peek").waitFor();await snap("G10-offer-hold",trade);await p.mouse.up();
 };
 cases.overflow=async()=>{
  await go("full");

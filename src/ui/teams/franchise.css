@@ -175,10 +175,6 @@
 }
 .franchise-roster strong { color: #fff1e4; }
 .franchise-roster small { color: #edcfd9; font-size: .72rem; }
-.franchise-inspection.game-dialog { width: min(90%, 330px); max-height: calc(100dvh - 24px); }
-.franchise-inspection form { display: flex; justify-content: end; padding-bottom: 6px; }
-.franchise-inspection .draft-card-face { width: min(100%, 53dvh); margin: auto; }
-.franchise-inspection .draft-card-text { font-size: 1rem; }
 .franchise-screen:has(.signing-offers) .draft-header { grid-template-columns: auto 1fr auto; }
 .signing-offers {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
@@ -188,8 +184,7 @@
   .signing-offers { width: min(100%, 40dvh); }
 }
 .signing-offers button { display: block; width: 100%; padding: 2px; }
-.franchise-inspection:has(.franchise-primary) .draft-card-face { width: min(100%, 44dvh); }
-.franchise-inspection .franchise-primary, .franchise-body > .signing-claim {
+.franchise-body > .signing-claim {
   width: 100%; min-height: 46px; margin-top: 6px;
   font: 400 1.25rem/1.1 Shout, sans-serif;
   color: #170f0b; background: var(--ca-yellow); border: 2px solid var(--ca-bone);

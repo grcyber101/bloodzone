@@ -80,8 +80,8 @@ export function DraftNight({ welcome = false, onCue, session, onExit, onNextMatc
   }, [review, celebrating, onCue]);
 
   useEffect(() => observeVisibility(() => { if (scenePaused()) setCelebrating(false); }), []);
-  const { handZone, gesture, inspected, setInspected } = useRosterHand(roster, art, road ? onCue : undefined, {
-    incomingCard: transition ? incomingCard : undefined, popup: channel,
+  const { handZone, handRef, gesture, inspected, setInspected } = useRosterHand(roster, art, road ? onCue : undefined, {
+    incomingCard: transition ? incomingCard : undefined,
   });
   useEffect(() => {
     if (draft) heading.current?.focus({ preventScroll: true });
@@ -176,7 +176,8 @@ export function DraftNight({ welcome = false, onCue, session, onExit, onNextMatc
                   if (session.disband(overview)) onExit();
                 }} />
             ) : transition || betweenPicks ? null : offer ? (
-              <OfferStage key={pickCount} cards={offer} grid={offers} art={art}
+              <OfferStage handRef={handRef} onInspect={() => setInspected(null)}
+                key={pickCount} cards={offer} grid={offers} art={art}
                 onSelect={(id, _, detail) => pick(draft, id, detail)} />
             ) : null}
           </div>

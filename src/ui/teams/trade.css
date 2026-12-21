@@ -62,7 +62,7 @@
 /* The touch's trailing click must not hit the travelling face and clear the slot. */
 .trade-target .draft-card-face { pointer-events: none; }
 .trade-scene .trade-fan { grid-area: 5 / 1; display: grid; position: relative; z-index: 2; }
-.trade-scene .trade-fan:has([data-returning]) { z-index: 4; }
+.trade-scene .trade-fan:has(.draft-peek, [data-returning]) { z-index: 4; }
 .trade-fan li:focus-within:not(:has(:focus-visible), .draft-hand-active) { z-index: auto; }
 .trade-fan li[data-dragging] { opacity: .5; }
 .trade-drag { position: fixed; z-index: 6; translate: -50% -68%; width: min(31cqw,19cqh); pointer-events: none; filter: drop-shadow(3px 8px 5px black); }

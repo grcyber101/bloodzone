@@ -175,14 +175,14 @@ async function checks(p) {
   await p.keyboard.press("Tab");
   assert.ok(await offer.evaluate(card=>card.matches(":focus-visible")));
   await offer.press("i");
-  await p.locator("dialog.franchise-inspection[open]").waitFor();
+  await p.locator(".draft-peek").waitFor();
   await p.keyboard.press("Escape");
-  await p.locator("dialog.franchise-inspection").waitFor({state:"detached"});
-  assert.equal(await p.locator("dialog.franchise-inspection[open]").count(),0);
+  await p.locator(".draft-peek").waitFor({state:"detached"});
+  assert.equal(await p.locator(".draft-peek").count(),0);
   const box=await offer.boundingBox();
   await p.mouse.move(box.x+20,box.y+20);
   await p.mouse.down();
-  await p.locator("dialog.franchise-inspection[open]").waitFor();
+  await p.locator(".draft-peek").waitFor();
   await p.mouse.up();
   for(let i=0;i<10;i++){
     await offer.waitFor();

@@ -9,11 +9,11 @@ async function check(browser) {
   const touch = await p.context().newCDPSession(p);
   const send = (type, point) => touch.send("Input.dispatchTouchEvent",{type,touchPoints:point?[point]:[]});
   const hit = name => p.getByRole("button",{name:new RegExp(name,"i")}).first().tap();
-  const popup = p.locator("dialog.franchise-inspection[open]");
+  const preview = p.locator(".draft-peek");
   const offer = p.locator(".draft-offers button").first();
   const hand = p.locator("[data-hand-index]").last();
   const target = p.locator(".trade-target");
-  const closed = () => p.locator("dialog.franchise-inspection").waitFor({state:"detached"});
+  const closed = () => p.locator(".draft-peek").waitFor({state:"detached"});
   const sizes = [[320,568],[360,640],[390,844],[430,932]];
   async function resize(width,height) {
     await p.setViewportSize({width,height});
@@ -39,19 +39,20 @@ async function check(browser) {
   async function inspect(el, key, name) {
     const before = await save();
     await el.press(key);
-    await popup.waitFor();
-    const box = await popup.boundingBox();
+    await preview.waitFor();
+    assert.equal(await p.locator("dialog[open]").count(),0);
+    const box = await preview.boundingBox();
     const {width,height} = p.viewportSize();
     assert.ok(box.x>=0 && box.y>=0 && box.x+box.width<=width && box.y+box.height<=height);
-    if(process.env.CAPTURE && name) await p.screenshot({path:process.env.CAPTURE+"/popup-"+name+"-"+width+".png"});
+    if(process.env.CAPTURE && name) await p.screenshot({path:process.env.CAPTURE+"/preview-"+name+"-"+width+".png"});
     await p.keyboard.press("Escape");
     await closed();
     assert.ok(await el.evaluate(e=>e===document.activeElement));
     await send("touchStart",await centre(el));
-    await popup.waitFor();
+    await preview.waitFor();
     if(await target.count()) {
       await send("touchMove",await centre(p.locator("[data-hand-index]").first()));
-      await popup.waitFor();
+      await preview.waitFor();
       await send("touchMove",await centre(target));
     }
     await send("touchEnd");
@@ -64,7 +65,7 @@ async function check(browser) {
       await resize(width,height);
       await inspect(offer,"i",id);
       await hand.tap();
-      await popup.getByRole("button",{name:"Close card"}).tap();
+      await preview.locator("button").tap();
       await closed();
       if(id==="partial"){
         await offer.tap();
@@ -108,7 +109,7 @@ async function check(browser) {
     await resize(...size);
     await inspect(hand,"Enter","traded");
   }
-  console.log("Bay popup checks passed");
+  console.log("Bay preview checks passed");
 }
 chromium.launch({executablePath:process.env.CHROME_PATH}).then(async b=>{
   try { await check(b); } finally { await b.close(); }

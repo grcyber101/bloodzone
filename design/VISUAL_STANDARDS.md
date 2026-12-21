@@ -100,7 +100,7 @@ Use the [original wordmark](../public/assets/ca7/logo.webp) at its native aspect
 
 Use the same card art, proportions, curve, spacing, overlap, scale response and bottom anchor in Recruitment, Draft Complete, Qualifying, signing, registration, Locker Room and Trade Packs. Share inspection, selection where legal, removal, return and insertion. Picking up an outgoing card vacates its place. Cancelling restores it. A confirmed incoming card occupies that exact roster index. Never duplicate or silently reorder cards. Review-only hands remain review-only. No hand in Main Menu, broadcast or My Teams. Arena hands remain specialised.
 
-The owner selected the original [CardInspectionDialog](../src/ui/draft/CardInspectionDialog.tsx) popup for shared inspection in J.4B.1. Preserve its card proportions, backdrop and Close card control. Escape dismisses the popup without leaving the activity. A held preview follows hand skimming and closes on release. Once inspection begins, release cannot select or exchange a card. Use the component directly as each family is commissioned. Battlefield inspection stays independent.
+The live Qualifying fan is the definitive inspection reference (J.4B.2). Use [useRosterHand and CardPeek](../src/ui/draft/useRosterHand.tsx) with the existing draft-peek styles and cardPreviewPlacement. The source card lifts and the preview tracks its position, clamped within the fan. Hold, slide to skim and release to dismiss. Tap a review card for a persistent preview. Leave the surrounding scene visible. Inspection never selects or trades. Preserve direct taps and deliberate drags on selectable cards. This supersedes J.4B.1 modal guidance. Battlefield inspection stays independent.
 
 ### UI.07 — Artwork protection
 
