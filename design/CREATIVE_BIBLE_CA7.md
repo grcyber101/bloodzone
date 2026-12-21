@@ -6,7 +6,9 @@ This specification supersedes conflicting earlier creative guidance, not accepte
 
 Use this Bible as the authority for new creative work. The [Stage 1 acceptance record](../docs/FRAMEWORK_ACCEPTANCE.md) governs functional invariants. The [earlier Creative Bible](../docs/CREATIVE_BIBLE.md) and the [Creative Renaissance](CREATIVE_RENAISSANCE.md) remain historical records. The interstellar setting, inked comic treatment and [CA.7 master wordmark](../public/assets/ca7/logo.webp) govern future approved work. Existing individual artwork and scene compositions remain in use until their respective implementation phases.
 
-The [CA.7 reference library](references/ca7/README.md) contains candidates only. The project owner must explicitly verify each candidate before it is treated as an approved reference. This specification and the authoritative game rules govern any discrepancies in mockup composition, branding, wording, controls or statistics. Previous individual approvals remain documented separately, including [VIPER's identity](CHARACTER_BIBLE.md#viper--011--the-untouchable--approved). Their use in new treatments follows this Bible and the scoped phase brief.
+The [Visual Standards](VISUAL_STANDARDS.md) complement this Bible for visual decisions. Use the [refinement register](VISUAL_REFINEMENTS.md) for the 44 agreed changes and the [curated library](references/visual-standards/README.md) for approved qualities. Historical implementation descriptions remain baseline evidence where a numbered refinement specifies a change.
+
+The [CA.7 concept library](references/ca7/README.md) contains candidates unless individually approved. The project owner must explicitly verify each candidate before it is treated as an approved reference. This specification and the authoritative game rules govern any discrepancies in mockup composition, branding, wording, controls or statistics. Previous individual approvals remain documented separately, including [VIPER's identity](CHARACTER_BIBLE.md#viper--011--the-untouchable--approved). Their use in new treatments follows this Bible and the scoped phase brief.
 
 ## Universe and art
 
@@ -199,11 +201,16 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7H.2R | [Trade Pack Opening Spectacle](../docs/TEAM_PROGRESSION.md#physical-trade-packs) | Lift, seam rupture, face-down fan and four-card reveal scored as a single 2.5-second broadcast sting. Owner accepted CA.7H.2 and CA.7H.2R at `baa5c71ec471653e4396e3ab4905b89c53a56295` following 8/8 refined opening checks. |
 | CA.7I | Audio and music | Planned |
 | CA.7J | Visual Identity and Interface Cohesion | Brought forward before further feature work |
-| CA.7J.1 | [Complete Visual Inventory](../docs/VISUAL_INVENTORY.md) | Evidence only, awaiting owner review |
-| CA.7J.2 | Collaborative Creative Audit | Future |
-| CA.7J.3 | BLOODZONE Visual Standards | Future |
-| CA.7J.4 | Cohesion Implementation | Future |
-| CA.7J.5 | Final Comparative Review | Future |
+| CA.7J.1 | [Complete Visual Inventory](../docs/VISUAL_INVENTORY.md) | Complete |
+| CA.7J.2 | Collaborative Creative Audit | Complete |
+| CA.7J.3 | [Visual Standards and Creative Governance](VISUAL_STANDARDS.md) | Documentation only, awaiting owner review |
+| CA.7J.4A | Shared interface foundations | Future |
+| CA.7J.4B | Recruitment Bay family | Future |
+| CA.7J.4C | Broadcast and stadium family | Future |
+| CA.7J.4D | Professional franchise family | Future |
+| CA.7J.4E | Locker Room artistic revision | Separate art approval before integration |
+| CA.7J.4F | Supporting interfaces | Future |
+| CA.7J.5 | Integrated visual acceptance | Future |
 
 Review each milestone before starting the next. CA.8 is the integrated creative playtest, followed by CA.9 acceptance. Stage 3 covers card design and balance.
 

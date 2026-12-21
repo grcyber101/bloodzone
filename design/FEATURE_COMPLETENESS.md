@@ -17,7 +17,19 @@ CA.7F.3 live studio integration and universal trades → [CA.7F.4A Emblem Lab](.
 
 CA.7G.1A and CA.7G.1B Franchise Showcase accepted (10/10 owner checks, refinements through 4148f14 included). CA.7G.2A Locker Room artistic development accepted. CA.7G.2B [Personalised Locker Room](../docs/TEAM_PROGRESSION.md#personalised-locker-room) accepted, 10/10 owner checks at a1ebd4627f3d9574b294105600aeb740bc0eb7d2. The owner retired CA.7G.3 Team History and Statistics. The existing professional records in My Teams and the Locker Room are sufficient. CA.7H.1 Trade Pack Artistic Development accepted. Owner accepted CA.7H.2 and CA.7H.2R at `baa5c71ec471653e4396e3ab4905b89c53a56295` following 8/8 refined opening checks. See [Physical Trade Packs](../docs/TEAM_PROGRESSION.md#physical-trade-packs).
 
-Visual Identity and Interface Cohesion now precedes further features. CA.7J.1 [Complete Visual Inventory](../docs/VISUAL_INVENTORY.md) awaits owner review. CA.7J.2 Collaborative Creative Audit → CA.7J.3 BLOODZONE Visual Standards → CA.7J.4 Cohesion Implementation → CA.7J.5 Final Comparative Review. CA.7G.4 Professional Match Entry is temporarily deferred. Live Arena and Match Results remain separately unfinished and deferred.
+Visual Identity and Interface Cohesion precedes further features. CA.7J.1 [Complete Visual Inventory](../docs/VISUAL_INVENTORY.md) and CA.7J.2 Collaborative Creative Audit are complete. CA.7J.3 [Visual Standards and Creative Governance](VISUAL_STANDARDS.md) awaits owner review. The [44 refinements](VISUAL_REFINEMENTS.md) are documented only.
+
+Each subsequent stage needs its own commission and owner acceptance before progression.
+
+1. CA.7J.4A — Shared interface foundations
+2. CA.7J.4B — Recruitment Bay family
+3. CA.7J.4C — Broadcast and stadium family
+4. CA.7J.4D — Professional franchise family
+5. CA.7J.4E — Locker Room artistic revision and separate approval before integration
+6. CA.7J.4F — Supporting interfaces
+7. CA.7J.5 — Integrated visual acceptance
+
+CA.7G.4 Professional Match Entry remains deferred. Live Arena and Match Results remain separately unfinished and parked.
 
 The owner formally accepted CA.7F.4A.2 at `60f6fe103bbeb20137c6f84de2629ce8329dd89a` after 10/10 checks. The 52 illustrations, four-ink renderer, modular composition and expanded Emblem Lab are approved.
 

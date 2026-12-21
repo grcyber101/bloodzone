@@ -2,7 +2,7 @@
 
 The [Stage 1 acceptance record](FRAMEWORK_ACCEPTANCE.md) documents the accepted end-to-end loop and the functional invariants for subsequent work.
 
-The [CA.7 Creative Bible](../design/CREATIVE_BIBLE_CA7.md) governs Stage 2 presentation. The implementation notes below describe the shipped game.
+The [CA.7 Creative Bible](../design/CREATIVE_BIBLE_CA7.md) governs Stage 2 presentation alongside the [Visual Standards](../design/VISUAL_STANDARDS.md). The implementation notes below describe the shipped game.
 
 [Scene readiness](ASSET_STREAMING.md) controls when a composed view enters. It never generates a draft offer, commits a pick, acknowledges a receipt or writes a save.
 
