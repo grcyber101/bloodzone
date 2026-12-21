@@ -20,13 +20,16 @@ for (const shot of [...script, draftNightScript.curtainCall]) {
   }
 }
 
+const bay = [logo, "ca7/draft/tunnel.webp", "ca7/draft/draftBurst.webp", "ca7/draft/steam.webp",
+    "ca7/draft/kit-case.webp", "ca7/draft/light-shaft.webp"];
+
 // Images that must decode before the scene can enter. Pixi textures stay in Pixi Assets.
 export const scenes = {
   menu: [logo, sky, ship, "ca7/menu/stadium.webp", "ca7/menu/assassin.webp"],
   replay: [logo, studio],
   welcome: [logo, studio, "ca7/studio/floor.webp", "ca7/studio/crew.webp", ...poses],
-  recruitment: [logo, "ca7/draft/tunnel.webp", "ca7/draft/draftBurst.webp", "ca7/draft/steam.webp",
-    "ca7/draft/kit-case.webp", "ca7/draft/light-shaft.webp"],
+  recruitment: bay,
+  foil: [...bay, "ca7/draft/sleeve.webp", "ca7/draft/seal.webp"],
   road: [logo, sky, ship, "ca7/draft/palace.webp"],
   desk: ["ca7/draft/max.webp", "ca7/draft/nikki.webp"],
   ceremony: ["broadcast/broadcast-studio.webp"],

@@ -41,7 +41,7 @@ export function TeamGallery({ cue, session, preferredTeamId, registeredId, onBac
   }, [!!standby, recruiting]);
   if (standby) return standby;
   if (recruiting && club && team) return <Recruitment cue={cue} key={team.id} session={session} roster={team.roster}
-    offer={club.offer ?? undefined} onMenu={onMenu} onDone={() => { setRecruiting(false); return true; }} onBack={() => setRecruiting(false)} />;
+    club={club} offer={club.offer ?? undefined} onMenu={onMenu} onDone={() => { setRecruiting(false); return true; }} onBack={() => setRecruiting(false)} />;
 
   const packs = club?.unopened["core-pack"] ?? 0;
   const colours = team && {
@@ -73,8 +73,7 @@ export function TeamGallery({ cue, session, preferredTeamId, registeredId, onBac
         <ProfessionalRecord club={club} />
         <div className="locker-actions">
           <button disabled={locked || (!club.offer && !packs)} onClick={() => {
-            if (club.offer || session.openPack(club)) { cue?.("arm"); setMessage(""); setRecruiting(true); }
-            else setMessage("Cannot open Trade Pack. Check storage, match status and four eligible cards.");
+            cue?.("arm"); setMessage(""); setRecruiting(true);
           }}>{club.offer && <small>Resume trade</small>}Trade Packs <b>{packs}</b></button>
           {onExhibition && <button className="arcade primary locker-compete" onClick={() => onExhibition(team.id)}><span>Compete</span></button>}
         </div>

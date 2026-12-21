@@ -21,11 +21,12 @@ export function readAudioSettings(saved: string | null): AudioSettings {
   }
 }
 
-export type Sound = CombatEffect | "card" | "confirm" | "turn" | "start" | "invalid" | "crowd" | "elimination" | "switch" | "recruit" | "draft-complete" | "registered" | "signed" | "qualified" | "eliminated" | "franchise";
+export type Sound = CombatEffect | "foil" | "rip" | "deal" | "card" | "confirm" | "turn" | "start" | "invalid" | "crowd" | "elimination" | "switch" | "recruit" | "draft-complete" | "registered" | "signed" | "qualified" | "eliminated" | "franchise";
 
 // Duration, opening pitch, closing pitch, grit and optional electronic stinger notes.
 type VoiceRecipe = readonly [seconds: number, high: number, low: number, grit: number, notes?: readonly number[]];
 const recipes: Record<Exclude<Sound, "crowd" | "draft-complete" | "registered" | "signed" | "qualified" | "eliminated" | "franchise">, VoiceRecipe> = {
+  foil: [.36, 840, 1730, .95], rip: [.41, 2400, 610, .92], deal: [.21, 570, 145, .69],
   switch: [.35, 870, 62, .62],
   recruit: [1.55, 196, 196, .08, [0, 7, 12, 10, 14, 19, 19, 19]],
   move: [.13, 141, 59, .53], retreat: [.19, 320, 96, .37], ranged: [.16, 192, 52, .65],
@@ -84,6 +85,13 @@ function synthesize(context: AudioContext, kind: Sound | "bed") {
     const step = notes ? Math.min(notes.length - 1, Math.floor(p * notes.length)) : 0;
     const pitch = (high + (low - high) * p) * 2 ** ((notes?.[step] ?? 0) / 12);
     phase += 2 * Math.PI * pitch / rate;
+    if (kind === "foil" || kind === "rip") {
+      const teeth = kind === "rip" ? 72 + 62*p : 19 + 10*p;
+      const crackle = Math.abs(Math.sin(t * teeth * Math.PI)) ** 5;
+      wave[i] = (noise - filtered) * (.14 + .55 * crackle) * Math.sin(Math.PI * p) *
+        (kind === "rip" ? 1 : .5);
+      continue;
+    }
     const envelope = Math.min(1, t * 400) * (1 - p) ** (notes ? 1.2 : 2.35);
     const tone = Math.sin(phase) * .55 + Math.sin(phase * 2) * .22 + Math.sin(phase * 3) * .10;
     wave[i] = envelope * ((1 - grit) * tone + grit * (filtered * .95 + noise * .24)) * .67;

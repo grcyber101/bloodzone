@@ -1,0 +1,129 @@
+// Optional Chromium smoke test against local Vite. Only writes isolated playtest fixtures.
+const { chromium } = require("playwright-core");
+const assert = require("node:assert/strict");
+
+async function check(browser) {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  p.setDefaultTimeout(16000);
+  const errors = [];
+  p.on("pageerror", e => errors.push(e.message));
+  const base = process.env.BASE_URL || "http://127.0.0.1:5173/";
+  const button = name => p.getByRole("button", { name, exact: true });
+  const tap = name => button(name).tap();
+  const save = () => p.evaluate(() => JSON.parse(localStorage.getItem("bloodzone.dev.progression.draft-series")));
+  const pack = button("Open Trade Pack");
+  const inventory = p.locator(".locker-actions button").first();
+  const offers = p.locator(".trade-showcase .draft-offer");
+  const capture = async name => {
+    if (process.env.CAPTURE) await p.screenshot({path:process.env.CAPTURE + "/foil-" + name + ".png"});
+  };
+  async function locker() {
+    await tap("My Teams");
+    await tap("Enter Locker Room");
+    await inventory.waitFor();
+  }
+  async function fixture(id) {
+    await p.goto(base + "?dev=progression&fixture=" + id);
+    await tap("Load fixture");
+    await tap("Replace development save");
+    await locker();
+    console.log(id);
+  }
+  async function sealed() {
+    const before = await save();
+    await inventory.tap();
+    await pack.waitFor();
+    assert.deepEqual(await save(),before);
+    assert.equal(await p.locator(".draft-hand li").count(),10);
+    assert.ok(await pack.evaluate(el => [...el.querySelectorAll("img")].every(img => img.complete && img.naturalWidth)));
+    assert.equal(await offers.count(),0);
+    const bounds = await pack.boundingBox();
+    assert.ok(bounds.y > 44 && bounds.y + bounds.height < (await p.locator(".draft-hand").boundingBox()).y);
+    return before;
+  }
+  await p.addInitScript(() => {
+    window.sounds = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      window.sounds.push(this.buffer?.duration);
+      return start.apply(this,args);
+    };
+  });
+  await fixture("severalPacks");
+  const original = await sealed();
+  for(const [width,height] of [[320,568],[360,640],[430,932],[390,844]]) {
+    await p.setViewportSize({width,height});
+    await capture(width);
+    const box = await pack.boundingBox();
+    assert.ok(box.x > 0 && box.y > 44 && box.y+box.height < (await p.locator(".draft-hand").boundingBox()).y);
+  }
+  await tap("Back");
+  await inventory.waitFor();
+  assert.deepEqual(await save(),original);
+  await sealed();
+  await pack.evaluate(el => { el.click(); el.click(); el.click(); });
+  const opened = await save();
+  assert.equal(opened.clubs[0].unopened["core-pack"],2);
+  assert.equal(opened.clubs[0].offer.cards.length,4);
+  assert.deepEqual(opened.teams,original.teams);
+  await p.locator('[data-unwrap="opening"]').waitFor();
+  assert.ok(await offers.first().evaluate(el => !!el.closest("[inert]")));
+  const labels = await offers.evaluateAll(nodes => nodes.map(n => n.getAttribute("aria-label")));
+  await p.reload();
+  await locker();
+  await inventory.tap();
+  await button("Decline Transfer").waitFor();
+  assert.equal(await pack.count(),0);
+  assert.deepEqual(await save(),opened);
+  assert.deepEqual(await offers.evaluateAll(nodes => nodes.map(n => n.getAttribute("aria-label"))),labels);
+
+  await fixture("packFailure");
+  const prior = await sealed();
+  await pack.press("Enter");
+  await p.getByText(/Pack not opened/).waitFor();
+  assert.deepEqual(await save(),prior);
+  assert.equal(await offers.count(),0);
+  await pack.press("Space");
+  await p.locator('[data-unwrap="opening"]').waitFor();
+  await p.setViewportSize({width:360,height:640});
+  await p.evaluate(() => {
+    Object.defineProperty(document,"hidden",{value:true,configurable:true});
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await p.waitForTimeout(1900);
+  assert.ok(await p.locator('[data-unwrap="opening"]').count());
+  await p.evaluate(() => {
+    delete document.hidden;
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await button("Decline Transfer").waitFor();
+  assert.equal((await save()).clubs[0].unopened["core-pack"],1);
+  assert.equal(await offers.count(),4);
+  await fixture("singlePack");
+  await sealed();
+  await pack.tap();
+  await p.waitForTimeout(590);
+  await capture("tear");
+  await p.waitForTimeout(390);
+  await capture("emerge");
+  await button("Decline Transfer").waitFor();
+  assert.equal((await save()).clubs[0].unopened["core-pack"],undefined);
+  const sounds = await p.evaluate(() => window.sounds);
+  for(const duration of [.36,.41,.21]) assert.ok(sounds.some(t => Math.abs(t-duration)<.001),String(sounds));
+
+  await p.emulateMedia({reducedMotion:"reduce"});
+  await fixture("severalPacks");
+  await p.evaluate(() => localStorage.setItem("bloodzone.dev.progression.audio.v1",JSON.stringify({muted:true})));
+  await sealed();
+  const start = await p.evaluate(() => window.sounds.length);
+  await pack.tap();
+  assert.equal(await p.locator('[data-unwrap="dealt"]').count(),1);
+  assert.equal(await p.evaluate(() => window.sounds.length),start);
+  assert.equal(await p.evaluate(() => localStorage.getItem("bloodzone.draft-series")),null);
+  assert.deepEqual(errors,[]);
+  console.log("Foil browser checks passed");
+}
+
+chromium.launch({ executablePath: process.env.CHROME_PATH }).then(async browser => {
+  try { await check(browser); } finally { await browser.close(); }
+}).catch(error => { console.error(error); process.exitCode = 1; });

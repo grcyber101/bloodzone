@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
-import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
-import { trade, type Opportunity } from "../../engine/teamProgress";
+import { CORE_SET, coreCardDefinition, type CoreCard } from "../../engine/coreSet";
+import { trade, type Club, type Opportunity } from "../../engine/teamProgress";
 import { useScene } from "../SceneReady";
 import { observeVisibility, scenePaused, sceneTimeout } from "../sceneVisibility";
 import { Stadium, type ChannelCue } from "../broadcast/Channel";
@@ -15,6 +15,9 @@ import "../draft/draftChannel.css";
 import "../draft/draftCelebration.css";
 import "./franchise.css";
 import "./trade.css";
+import { FoilPack } from "./FoilPack";
+
+const packFaces = CORE_SET.map(card => card.id);
 
 type Id = CoreCard["id"];
 function dealCard(slot: HTMLElement, from: DOMRect, width = from.width, tilt = "0rad") {
@@ -28,17 +31,20 @@ function dealCard(slot: HTMLElement, from: DOMRect, width = from.width, tilt = "
 
 type Props = {
   registration?: Omit<ComponentProps<typeof TeamRegistration>, "onSave" | "onRegister" | "cue">;
-  offer?: Opportunity; roster: readonly Id[]; session: DraftNightSession; cue?: ChannelCue;
+  club?: Club; offer?: Opportunity; roster: readonly Id[]; session: DraftNightSession; cue?: ChannelCue;
   onMenu: () => void; onDone?: () => boolean; onBack: () => void; initialTable?: boolean;
 };
 
 export function Recruitment(props: Props) {
   // Keep the original faces mounted while the authoritative save advances underneath the exchange.
-  const [opening] = useState(() => ({ offer: props.offer, roster: props.roster }));
+  const [opening, setOpening] = useState(() => ({ offer: props.offer, roster: props.roster }));
   const { offer, roster } = opening;
   const { session, cue, onMenu, onDone, onBack } = props;
-  const elite = offer?.source !== "core-pack";
-  const [phase, setPhase] = useState(!offer ? "review" : props.initialTable ? "table" : "offers");
+  const elite = !props.club && offer?.source !== "core-pack";
+  const [unwrap, setUnwrap] = useState<"sealed" | "opening" | "dealt" | undefined>(
+    props.club && !offer ? "sealed" : undefined);
+  const packVisible = unwrap === "sealed" || unwrap === "opening";
+  const [phase, setPhase] = useState(!offer && elite ? "review" : props.initialTable ? "table" : "offers");
   const [incoming, choose] = useState<Id | undefined>(props.initialTable ? offer?.cards[0] : undefined);
   const [position, replace] = useState<number>();
   const [inspected, inspect] = useState<Id>();
@@ -52,7 +58,8 @@ export function Recruitment(props: Props) {
   const target = useRef<HTMLButtonElement>(null);
   const flight = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLElement>(null);
-  const { art, standby } = useScene("recruitment", [...(offer?.cards ?? []), ...roster], onMenu);
+  const { art, standby } = useScene(packVisible ? "foil" : "recruitment",
+    packVisible ? packFaces : [...(offer?.cards ?? []), ...roster], onMenu);
   const table = phase === "table";
   const impact = phase === "impact";
   const review = phase === "review";
@@ -167,6 +174,21 @@ export function Recruitment(props: Props) {
     };
   }, [table, position]);
 
+  function openPack() {
+    if (unwrap !== "sealed" || !props.club || scenePaused()) return;
+    if (!session.openPack(props.club)) {
+      setError("Pack not opened. Retry or reopen My Teams to check your save.");
+      return;
+    }
+    const saved = session.getSnapshot().clubs.find(c => c.teamId === props.club!.teamId)?.offer;
+    if (!saved) return onBack();
+    setError("");
+    setInspected(null);
+    setOpening({ roster, offer: saved });
+    setUnwrap(matchMedia("(prefers-reduced-motion: reduce)").matches ? "dealt" : "opening");
+    cue?.("foil");
+  }
+
   function confirm() {
     if (!table || !choice || !offer || !legal || scenePaused()) return;
     if (!session.confirmTrade(offer.owner, offer, choice)) {
@@ -192,9 +214,9 @@ export function Recruitment(props: Props) {
     <p role="alert">Saved progress changed. Reopen your team to continue.</p><button onClick={onMenu}>Menu</button>
   </main>;
   const title = elite && !props.registration?.established ? (review ? "TEAM BRAND" : "SIGN AN ELITE") : undefined;
-  const heading = title ?? (elite ? "Team Registered!" : completed ? "Trade Complete!" : table ? "Trade Table" : "Trade Offers");
+  const heading = packVisible ? "Trade Pack" : title ?? (elite ? "Team Registered!" : completed ? "Trade Complete!" : table ? "Trade Table" : "Trade Offers");
   return <main ref={stage} tabIndex={-1} aria-label={heading}
-    className="draft-screen pixi-app channel draft-channel trade-scene" data-phase={phase} data-gold={elite}
+    className="draft-screen pixi-app channel draft-channel trade-scene" data-phase={phase} data-unwrap={unwrap} data-gold={elite}
     onKeyDown={event => {
       if (event.key !== "Escape" || inspected) return;
       if (press.current) cancelOffer();
@@ -205,15 +227,17 @@ export function Recruitment(props: Props) {
     <header className="recruitment-bar">
       <button onClick={onMenu}>Menu</button>
       {title && <h1 className="registration-title">{title}</h1>}
-      {table && <button onClick={back}>Back</button>}
-      {phase === "offers" && offer?.source === "core-pack" && <ConfirmAction
+      {(table || packVisible) && <button onClick={back}>Back</button>}
+      {phase === "offers" && !packVisible && offer?.source === "core-pack" && <ConfirmAction
         labels={["Decline Transfer", "Really decline?", "Confirm"]}
         onConfirm={() => {
           if (session.rejectPack(offer.owner, offer)) onBack();
           else setError("Could not save. Check your team and retry.");
         }} />}
     </header>
-    {phase === "offers" && offer && <div className="draft-board trade-showcase">
+    {packVisible && <FoilPack opening={unwrap === "opening"} cue={cue} open={openPack}
+      count={props.club?.unopened["core-pack"] ?? 0} onSettled={setUnwrap} />}
+    {phase === "offers" && offer && <div inert={packVisible} className="draft-board trade-showcase">
       <div className="draft-offers" aria-label="Trade Offers">
         {offer.cards.map(id => {
           const card = coreCardDefinition(id)!;

@@ -42,10 +42,12 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
   const firstScene = studio ? "welcome" : "recruitment";
   const [draft] = useState(() => {
     const storage = createDraftSeriesStorage(() => globalThis.localStorage, playtest);
-    if (playtest && (preview === "tradeFailure" || preview === "registrationFailure")) {
+    if (playtest && (preview === "tradeFailure" || preview === "registrationFailure" || preview === "packFailure")) {
       const write = storage.write;
       storage.write = (save, expected) => {
-        if (preview === "tradeFailure" ? save.registrationStep !== "review" : save.series !== null) return write(save, expected);
+        const fail = preview === "packFailure" ? !!save.clubs[0]?.offer
+          : preview === "tradeFailure" ? save.registrationStep === "review" : save.series === null;
+        if (!fail) return write(save, expected);
         storage.write = write;
         return { kind: "unavailable" };
       };

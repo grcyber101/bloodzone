@@ -229,6 +229,7 @@ async function check(browser) {
   await hit("My Teams");
   await hit("Enter Locker Room");
   await hit("Trade Packs");
+  await hit("Open Trade Pack");
   await incoming(0);
   await drag(3, "inside");
   const pack = (await save()).clubs[0].offer;
@@ -237,6 +238,7 @@ async function check(browser) {
   await page.locator(".locker-emblem").waitFor();
   assert.equal((await save()).teams[0].roster[3], pack.cards[0]);
   await page.getByRole("button", {name: /Trade Packs/i}).click();
+  await hit("Open Trade Pack");
   await page.getByRole("button", {name: /Decline Transfer/i}).press("Enter");
   await page.locator(".trade-warning").waitFor();
   await hit("Really decline");

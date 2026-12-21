@@ -64,6 +64,10 @@ export const progressionFixtures = {
   registration: { label: "Qualified! · registration in progress", picks: CORE_DECK_SIZE, wins: DRAFT_SERIES_TARGET.victories, registration: true },
   oneTeam: { label: "One professional team", teams: 1 },
   full: { label: "All three professional slots", teams: 3 },
+  packFailure: { label: "Trade Pack · first opening write fails", teams: 1, unopenedPacks: 2 },
+  packInterrupted: { label: "Trade Pack · interrupted reveal" },
+  packAccepted: { label: "Trade Pack · successful exchange" },
+  packDeclined: { label: "Trade Pack · declined exchange" },
   singlePack: { label: "One unopened Core Trade Pack", teams: 1, unopenedPacks: 1 },
   severalPacks: { label: "Multiple unopened Core Trade Packs", teams: 1, unopenedPacks: 3 },
   teamsAndPacks: { label: "Professional teams + unopened Core Trade Packs", teams: 2, unopenedPacks: 2 },
@@ -120,13 +124,17 @@ function fixtureSeries(id: string, seed: number, picks: number, wins = 0, losses
 
 // Exercise the same terminal checkpoint as the arena, in memory before fixture replacement.
 // Only the final removal of the Coach's Players is staged, as in the arena regression tests.
-function thirdDefeat(): SeriesSave {
+function fixtureStorage() {
   const data = new Map<string, string>();
-  const storage = createDraftSeriesStorage(() => ({
+  return createDraftSeriesStorage(() => ({
     getItem: key => data.get(key) ?? null,
     setItem: (key, value) => { data.set(key, value); },
     removeItem: key => { data.delete(key); },
   }), true);
+}
+
+function thirdDefeat(): SeriesSave {
+  const storage = fixtureStorage();
   storage.write(buildProgressionFixture("lastChance"), null);
   const session = createDraftNightSession(fixtureRandom(100), storage, () => epoch + 100, () => "third-defeat");
   const { arena, profile } = session.openMatch({ profile: fixtureRandom(101), offers: fixtureRandom(102), selections: fixtureRandom(103) })!;
@@ -148,6 +156,23 @@ function thirdDefeat(): SeriesSave {
 
 export function buildProgressionFixture(id: ProgressionFixture): SeriesSave {
   if (id === "thirdDefeat") return thirdDefeat();
+  if (id === "packInterrupted" || id === "packAccepted" || id === "packDeclined") {
+    const storage = fixtureStorage();
+    storage.write(buildProgressionFixture("severalPacks"), null);
+    const session = createDraftNightSession(fixtureRandom(479), storage);
+    if (!session.openPack(session.getSnapshot().clubs[0])) throw Error("Fixture pack failed");
+    const { teamId, offer } = session.getSnapshot().clubs[0];
+    if (!offer) throw Error("Missing pack offer");
+    if (id === "packAccepted") {
+      const roster = session.getSnapshot().teams[0].roster;
+      const incoming = offer.cards.find(card => card !== roster[3])!;
+      if (!session.confirmTrade(teamId, offer, { position: 3, incoming })) throw Error("Fixture trade failed");
+    }
+    if (id === "packDeclined" && !session.rejectPack(teamId, offer)) throw Error("Fixture decline failed");
+    const result = storage.read();
+    if (result.kind !== "ready") throw Error("Missing pack checkpoint");
+    return result.save;
+  }
   const recipe: Recipe = progressionFixtures[id];
   const custom = { ...reference, emblemId: "custom", name: "Void Leopards", insignia: "cat", foundation: "hex",
     primary: "gold", secondary: "violet" } as const;

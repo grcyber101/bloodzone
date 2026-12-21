@@ -6,6 +6,33 @@ import { buildProgressionFixture } from "../playtest/progressionFixtures";
 import { Recruitment } from "./Recruitment";
 
 describe("universal Trade Offers", () => {
+  it("presents one sealed wrapper without drawing an offer on entry", () => {
+    const { clubs, teams } = buildProgressionFixture("severalPacks");
+    const markup = renderToStaticMarkup(<Recruitment roster={teams[0].roster} club={clubs[0]}
+      session={createDraftNightSession(() => { throw Error("premature draw"); })}
+      onMenu={() => {}} onBack={() => {}} />);
+    expect(markup).toContain('aria-label="Open Trade Pack"');
+    expect(markup).toContain("3 unopened packs");
+    expect(markup).not.toMatch(/Decline Transfer|Choose outgoing|class="draft-offer"/);
+    expect(markup.match(/data-hand-index=/g)).toHaveLength(10);
+  });
+
+  it("restores an interrupted pack or its completed decision without awarding another draw", () => {
+    const before = buildProgressionFixture("severalPacks");
+    const interrupted = buildProgressionFixture("packInterrupted");
+    const accepted = buildProgressionFixture("packAccepted");
+    const declined = buildProgressionFixture("packDeclined");
+    for (const state of [interrupted, accepted, declined]) {
+      expect(state.clubs[0].unopened["core-pack"]).toBe(2);
+      expect(state.teams[0].foundingRoster).toEqual(before.teams[0].foundingRoster);
+    }
+    expect(interrupted.clubs[0].offer?.cards).toHaveLength(4);
+    expect(interrupted.clubs[0].offer?.cards).toContain(accepted.teams[0].roster[3]);
+    expect(accepted.teams[0].roster[3]).not.toBe(before.teams[0].roster[3]);
+    expect(declined.teams).toEqual(before.teams);
+    expect(accepted.clubs[0].offer).toBeNull();
+    expect(declined.clubs[0].offer).toBeNull();
+  });
   it.each(["pendingSigning", "pendingPackReceipt"] as const)("renders four inspectable offers and a provisional table for %s", id => {
     const save = buildProgressionFixture(id);
     const offer = save.signing ?? save.clubs[0].offer;

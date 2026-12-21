@@ -135,7 +135,7 @@ The owner formally accepted Foundations First and the Elite qualification reward
 - My Teams uses the CA.7G.1A professional sports poster direction. In CA.7G.1B the logo anchors a four-ink blast of hand-inked rays, racing stripes and distressed dots. Use the two franchise colours, deep black and ivory. Keep professional victories green, defeats red and draws ivory. Show all three permanent slots, with the same neutral steel shield and grey print for Empty, Draft in Progress, Qualifying... and Qualified! Only registered teams use franchise colours. Leave redundant campaign instructions off the poster.
 - CA.7G.2A sets The War Room direction. The public poster gives way to a private, frontal steel locker room. Mount the actual team mark under practical lights. Carry both team inks into fabric, locker paint, kit and floor markings. Keep the trophy cabinet empty until honours are earned. Keep the professional record visible in both the Showcase and Locker Room. Place Trade Packs on the left and Compete on the right in a single row above the bottom-aligned roster fan. Match the hand placement in Qualifying. Keep archive access on My Teams for legacy saves.
 - Play Match: selected team identity, suspended match recovery, Core Trade Pack progress, Easy/Normal/Hard, Enter Arena, industrial entrance. No character montage.
-- Team packs belong in My Teams. Present four persistent offers and one optional trade. Rejection spends the pack.
+- Team packs belong in My Teams. Return to the recruitment bay with the current roster and one physical cyan foil pack. Use a scarlet and ivory interstellar ensemble print, the official wordmark, a separate torn crimp and a brief light spill. Tap the wrapper to spend one pack. Only reveal the actual four saved offers. Resume them directly. Rejection gives no refund.
 
 ## Motion and environment
 
@@ -190,11 +190,12 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7G.1A | Franchise Showcase artistic development | Accepted |
 | CA.7G.1B | Franchise Showcase implementation | Accepted, 10/10 owner checks including baseline refinements through 4148f14 |
 | CA.7G.2A | Locker Room artistic development | Accepted |
-| CA.7G.2B | Personalised Locker Room implementation | Commenced, awaiting owner review |
+| CA.7G.2B | Personalised Locker Room implementation | Accepted, 10/10 owner checks at a1ebd4627f3d9574b294105600aeb740bc0eb7d2 |
 | CA.7G.3 | Team History and Statistics | Retired by owner decision |
 | CA.7G.4 | Professional Match Entry | Upcoming |
 | CA.7G | Remaining Play Match and team recruitment work | Planned |
-| CA.7H | Trade Pack Experience | Upcoming |
+| CA.7H.1 | Trade Pack artistic development | Accepted |
+| CA.7H.2 | Trade Pack Opening and Professional Trade Experience | Brought forward before CA.7G.4, awaiting owner review |
 | CA.7I | Audio and music | Planned |
 | CA.7J | Cohesion, performance and regression checks | Planned |
 
