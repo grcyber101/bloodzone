@@ -110,10 +110,15 @@ async function check(browser) {
     await slot(3);
     assert.equal(await button("Draft New Team").isDisabled(), true);
     assert.doesNotMatch(await p.locator(".showcase-copy").innerText(), /finish your current campaign first/i);
+    const palette = () => p.locator(".showcase").evaluate(el =>
+      ["--team-a", "--team-b"].map(key => getComputedStyle(el).getPropertyValue(key).trim()));
+    const emptyPalette = await palette();
     await slot(2);
+    assert.deepEqual(await palette(), emptyPalette);
     const before = await save();
     assert.doesNotMatch(await p.locator(".showcase-copy").innerText(), /franchise slot reserved|disband team/i);
     if (id === "Draft") assert.equal(await p.locator(".showcase h2").textContent(), "Draft in Progress");
+    if (id === "Qualifying") assert.equal(await p.locator(".showcase h2").textContent(), "Qualifying...");
     await capture("reserved-" + id);
     await tap(label);
     await p.locator(target).waitFor();

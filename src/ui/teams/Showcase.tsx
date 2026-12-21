@@ -94,13 +94,12 @@ export default function Showcase(props: Props) {
   const { standby } = useScene("showcase", [], onMenu);
   const { slot, team, club, reserved } = entries[index];
   const activeDraft = save.series?.status === "drafting" || save.pendingReview;
-  const qualifying = reserved && !activeDraft;
-  const primary = team ? identityColour(team, "primary")!.hex : qualifying ? "#ffad18" : "#657180";
-  const secondary = team ? identityColour(team, "secondary")!.hex : qualifying ? "#ec3936" : "#b4bdc3";
+  const primary = team ? identityColour(team, "primary")!.hex : "#657180";
+  const secondary = team ? identityColour(team, "secondary")!.hex : "#b4bdc3";
   const blocked = !team && !reserved && !!save.campaignSlot;
   const receipt = save.series?.status === "disbanded" && !!save.resultId;
   const name = team?.name ?? (!reserved ? "Empty" : activeDraft ? "Draft in Progress" :
-    save.series?.status === "qualified" ? "Qualified!" : "Qualifying");
+    save.series?.status === "qualified" ? "Qualified!" : "Qualifying...");
   useEffect(() => {
     if (standby || inside) return;
     const sync = () => {
