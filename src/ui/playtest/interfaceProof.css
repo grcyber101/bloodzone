@@ -1,0 +1,18 @@
+.interface-proof.channel {
+  overflow-y: auto;
+  background: #100b16;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+.interface-proof h1 { margin: 0; }
+.interface-proof .bz-panel {
+  margin: var(--bz-gap) 5%;
+  text-align: center;
+}
+.interface-proof .bz-spectacle { margin-top: var(--bz-gap); }
+.interface-proof .bz-support { margin-block: var(--bz-gap); }
+.interface-proof .bz-danger { width: min(100%, 12em); }
+.interface-proof .bz-dock {
+  width: 74%;
+  margin: 4cqh auto;
+  gap: max(22px, 6cqw);
+}

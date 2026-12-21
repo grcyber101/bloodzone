@@ -1,0 +1,200 @@
+// Run with local Vite, CHROME_PATH and optional J output directory. No persistent browser profile.
+const {chromium} = require("playwright-core");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const mode = process.argv[2] || "after";
+const root = process.env.J && process.env.J + "/" + mode;
+if (root) fs.mkdirSync(root,{recursive:true});
+const sizes = [[390,844],[320,568],[360,640],[430,932]];
+const local = "http://127.0.0.1:5173/";
+const metrics = {};
+async function capture(p,key,all=true) {
+  for (const [width,height] of all ? sizes : [[p.viewportSize().width,p.viewportSize().height]]) {
+    await p.setViewportSize({width,height});
+    const name = width+"-"+key;
+    metrics[name] = await p.evaluate(async()=>{
+      await document.fonts.ready;
+      await Promise.all(Array.from(document.images,i=>i.decode()));
+      // Compare the same settled poster beat across builds, independent of capture speed.
+      for(const a of document.getAnimations()){
+        if(["transit","drift","approach","ink-cut","slam"].includes(a.animationName)){
+          a.pause(); a.currentTime=1500;
+        }
+      }
+      await new Promise(requestAnimationFrame);
+      return [...document.querySelectorAll("button,.guest,.channel-title img")].map(e=>{
+        const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+        return {label:e.innerText||e.alt,box:[r.x,r.y,r.width,r.height].map(v=>+v.toFixed(1)),
+          size:[e.offsetWidth,e.offsetHeight],padding:s.padding,font:s.fontSize,line:s.lineHeight,
+          overflow:e.scrollWidth-e.clientWidth,focus:e.matches(":focus-visible")};
+      });
+    });
+    if(mode==="after"){
+      const controls=metrics[name].slice(-5);
+      if(key==="keyboard")assert.ok(controls[0].focus);
+      for(const [i,control] of controls.entries()){
+        const [x,y,w,h]=control.box;
+        assert.ok(x>=0 && y>=0 && x+w<=width && y+h<=height,name+" viewport");
+        assert.ok(control.size.every(size=>size>=44) && control.overflow<=1,name+" label");
+        for(const other of controls.slice(0,i)){
+          const [left,top,ow,oh]=other.box;
+          assert.ok(x+w<=left || left+ow<=x || y+h<=top || top+oh<=y,name+" overlap");
+        }
+      }
+      const boxes=items=>items.slice(-5).map(item=>item.box);
+      assert.deepEqual(boxes(metrics[name]),boxes(metrics[width+"-assassin"]),name+" position");
+    }
+    if(root) await p.screenshot({path:root+"/"+name+".png"});
+    console.log(name);
+  }
+}
+async function seed(p,id) {
+  await p.evaluate(async fixture=>{
+    const {buildProgressionFixture}=await import("/src/ui/playtest/progressionFixtures.ts");
+    const {createDraftSeriesStorage,draftSeriesStorageKey:key}=await import("/src/ui/draft/draftSeriesStorage.ts");
+    const store=createDraftSeriesStorage(()=>localStorage);
+    if(store.write(buildProgressionFixture(fixture),store.read().raw).kind!=="saved")throw Error(fixture);
+    window.dispatchEvent(new StorageEvent("storage",{key}));
+  },id);
+}
+async function menu(p){
+  await p.goto(local);
+  await p.locator(".main-menu").waitFor();
+  for(const guest of ["assassin","star","robot","oracle"]){
+    await p.locator(".guest[src$='/"+guest+".webp']").waitFor({timeout:22000});
+    await p.waitForTimeout(650);
+    await capture(p,guest);
+    assert.ok((await p.locator(".guest").getAttribute("src")).endsWith(guest+".webp"));
+  }
+  await p.emulateMedia({reducedMotion:"reduce"});
+  await p.reload();
+  const toggle=p.getByRole("switch");
+  await toggle.tap();
+  assert.equal(await toggle.getAttribute("aria-checked"),"false");
+  await capture(p,"switch-off");
+  await p.reload();
+  await toggle.waitFor();
+  assert.equal(await toggle.getAttribute("aria-checked"),"false");
+  await p.keyboard.press("Tab");
+  await capture(p,"keyboard");
+  const first=p.locator(".main-menu-modes button").first();
+  for(const [id,label] of [["partial","Continue Draft"],["midway","Continue Qualifying"],["qualified","Continue Registration"],["showcaseGap","Draft New Team"],["showcase","Draft New Team"]]){
+    await seed(p,id);
+    await first.evaluate(e=>e.blur());
+    assert.equal(await first.textContent(),label);
+    assert.equal(await first.isDisabled(),id==="showcase");
+    await capture(p,id);
+  }
+}
+async function run(){
+  const b=await chromium.launch({executablePath:process.env.CHROME_PATH});
+  try {
+    const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true});
+    p.setDefaultTimeout(14000);
+    if(mode==="before"||mode==="after")await menu(p);
+    else await checks(p);
+  } finally {
+    if(root)fs.writeFileSync(root+"/metrics.json",JSON.stringify(metrics,null,2));
+    await b.close();
+  }
+}
+run().catch(e=>{console.error(e);process.exitCode=1});
+
+// Exercise the actual standalone route and production destinations in this disposable context.
+async function checks(p) {
+  const errors=[];
+  p.on("pageerror",e=>errors.push(e.message));
+  const button=name=>p.getByRole("button",{name,exact:true});
+  const tap=async name=>button(name).tap();
+  const saved=()=>p.evaluate(()=>JSON.stringify(localStorage));
+  const proof=()=>p.locator(".interface-proof");
+  const first=p.locator(".main-menu-modes button").first();
+  await p.goto(local+"?dev=interface");
+  await proof().waitFor();
+  assert.equal(await saved(),"{}");
+  await p.keyboard.press("Tab");
+  assert.ok(await button("Reset").evaluate(e=>e.matches(":focus-visible")));
+  await capture(p,"focus");
+  await p.keyboard.down("Space");
+  assert.ok(await button("Reset").evaluate(e=>e.matches(":active")));
+  await capture(p,"pressed");
+  await p.keyboard.up("Space");
+  const danger=p.locator(".bz-danger");
+  await danger.focus();
+  await danger.evaluate(e=>{e.click();e.click();e.click()});
+  assert.equal(await danger.getAttribute("data-step"),"1");
+  await capture(p,"warning");
+  await danger.press("Escape");
+  assert.equal(await danger.getAttribute("data-step"),"0");
+  await danger.tap();
+  await p.locator("h1").tap();
+  assert.equal(await danger.getAttribute("data-step"),"0");
+  await danger.tap();
+  await p.waitForTimeout(450);
+  await danger.tap();
+  await capture(p,"confirm");
+  assert.equal(await danger.getAttribute("data-step"),"2");
+  await danger.press("Enter");
+  await p.getByText("Confirmed in preview only.").waitFor();
+  await tap("Labels");
+  await capture(p,"short");
+  assert.equal(await saved(),"{}");
+  assert.ok(await button("Draft New Team").isDisabled());
+  for(const [width,height] of sizes){
+    for(const state of ["warning","confirm","short","pressed"]){
+      const baseline=metrics[width+"-focus"];
+      assert.deepEqual(metrics[width+"-"+state].map(i=>i.size),baseline.map(i=>i.size));
+    }
+  }
+
+  await p.setViewportSize({width:390,height:844});
+  await p.goto(local);
+  await first.waitFor();
+  assert.equal(await proof().count(),0);
+  await p.keyboard.press("Tab");
+  assert.ok(await first.evaluate(e=>e.matches(":focus-visible")));
+  await p.keyboard.press("Enter");
+  await p.locator(".studio-next").waitFor();
+  await tap("Main menu");
+  await p.getByRole("switch").tap();
+  await p.reload();
+  const toggle=p.getByRole("switch");
+  await toggle.waitFor();
+  assert.equal(await toggle.getAttribute("aria-checked"),"false");
+  await p.emulateMedia({reducedMotion:"reduce"});
+  await seed(p,"fresh");
+  await tap("Draft New Team");
+  await p.locator(".draft-offer").first().waitFor();
+  await tap("Main menu");
+  await first.waitFor();
+  for (const [id,target] of [["partial",".draft-offer"],["midway",".series-broadcast"],["qualified",".series-broadcast"],["registrationReady",".identity-stage"]]){
+    await seed(p,id);
+    await first.tap();
+    await p.locator(target).first().waitFor();
+    await p.reload();
+    await first.waitFor();
+  }
+  await seed(p,"showcase");
+  assert.ok(await first.isDisabled());
+  const before=await saved();
+  await first.evaluate(e=>e.click());
+  assert.equal(await saved(),before);
+  await button("My Teams").press("Enter");
+  await p.locator("main.showcase").waitFor();
+  await tap("Menu");
+  await tap("How to Play");
+  await p.locator(".how-to").waitFor();
+  await tap("Menu");
+  await button("Settings").press("Space");
+  await p.locator(".debug-content").waitFor();
+  await tap("Menu");
+  await first.waitFor();
+  assert.equal(await p.locator(".main-menu").evaluate(e=>e.getAnimations({subtree:true}).length),0);
+  const progress=await saved();
+  await p.goto(local+"?dev=interface");
+  await proof().waitFor();
+  await tap("Reset");
+  assert.equal(await saved(),progress);
+  assert.deepEqual(errors,[]);
+  console.log("Interface interactions passed");
+}

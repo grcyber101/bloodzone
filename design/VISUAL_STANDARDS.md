@@ -4,7 +4,7 @@
 
 The [Creative Bible](CREATIVE_BIBLE_CA7.md) governs the universe, character direction and staging. This companion governs visual decisions across screens. The [refinement register](VISUAL_REFINEMENTS.md) specifies the approved changes and their review gates. The [reference library](references/visual-standards/README.md) identifies exactly which qualities to carry forward. The [functional baseline](../docs/FRAMEWORK_ACCEPTANCE.md) remains binding.
 
-CA.7J.2 is complete. This specification records design intent for review. It grants no implementation authority. The [inventory](../docs/VISUAL_INVENTORY.md) captured `baa5c71ec471653e4396e3ab4905b89c53a56295`. The only intervening commit, `88d90f4a16f580691baeb8845b70e69de4701e55`, added audit tooling and documentation. No intervening production change affects comparison.
+CA.7J.2 is complete. Owner accepted CA.7J.3 with 7/7 checks at `420e2357eeffe22e884941b6921ee0ebed36293e`. Implementation requires separate commissioning. See [J.4A measurements and adoption](SHARED_INTERFACE.md). The [inventory](../docs/VISUAL_INVENTORY.md) captured `baa5c71ec471653e4396e3ab4905b89c53a56295`. The only intervening commit, `88d90f4a16f580691baeb8845b70e69de4701e55`, added audit tooling and documentation. No intervening production change affects comparison.
 
 ## Decision rules
 

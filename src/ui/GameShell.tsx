@@ -15,6 +15,9 @@ import { bigLeagues } from "./broadcast/bigLeagues";
 import { homeContext } from "./menuContext";
 import type { ExhibitionMatch } from "../engine/exhibition";
 import "./mainMenu.css";
+import "./interface.css";
+
+const InterfaceProof = lazy(() => deadline(import("./playtest/InterfaceProof")));
 
 const Recruitment = lazy(() => deadline(import("./teams/Recruitment").then(({ Recruitment }) => ({ default: Recruitment }))));
 const ResolveSlots = lazy(() => deadline(import("./teams/ResolveSlots")));
@@ -223,25 +226,25 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
   }
 
   return <SceneGate name="menu" next={!series || (series.status === "disbanded" && series.reason === "voluntary") ? firstScene : undefined}>
-    <main className="main-menu channel" aria-label="BLOODZONE main menu">
+    <main className="main-menu channel bz-ui" aria-label="BLOODZONE main menu">
       <Stadium menu />
       <ChannelTitle />
-      <nav className="main-menu-modes" aria-label="Game modes">
-        <button type="button" className="arcade primary" disabled={context.full} autoFocus={returning} aria-describedby={context.draft ? "draft-context" : undefined} onClick={openCampaign}><span className={context.draftLabel.length > 16 ? "qualifying-label" : undefined}>{context.draftLabel}</span></button>
+      <nav className="main-menu-modes bz-poster-rail" aria-label="Game modes">
+        <button type="button" className="arcade primary bz-control" disabled={context.full} autoFocus={returning} aria-describedby={context.draft ? "draft-context" : undefined} onClick={openCampaign}><span className={context.draftLabel.length > 16 ? "qualifying-label" : undefined}>{context.draftLabel}</span></button>
         {context.draft && <small id="draft-context" hidden>{context.draft}</small>}
-        <button type="button" className="arcade franchises"
+        <button type="button" className="arcade secondary franchises bz-control"
           aria-describedby="teams-context" onClick={showTeams}><span>My Teams</span></button>
         <small id="teams-context" hidden>{context.exhibition ?? context.teams}</small>
         <div className="main-menu-support">
-          <button type="button" className="studio-switch" role="switch" aria-checked={studio} onClick={() => {
+          <button type="button" className="studio-switch bz-control bz-nav" role="switch" aria-checked={studio} onClick={() => {
             setStudio(!studio);
             try { localStorage.setItem(studioKey, studio ? "off" : "on"); } catch { /* Session preference still applies. */ }
           }}>
             Studio broadcasts <span aria-hidden="true">{studio ? "On" : "Off"}</span>
           </button>
-          <button type="button" onClick={() => setScreen("help")}>How to Play</button>
-          <button type="button" onClick={() => setScreen("settings")}>Settings</button>
-          {openFixtures && <button type="button" onClick={openFixtures}>Progression Fixtures</button>}
+          <button type="button" className="bz-control bz-nav" onClick={() => setScreen("help")}>How to Play</button>
+          <button type="button" className="bz-control bz-nav" onClick={() => setScreen("settings")}>Settings</button>
+          {openFixtures && <button type="button" className="bz-control bz-nav progression-fixtures-link" onClick={openFixtures}>Progression Fixtures</button>}
         </div>
       </nav>
     </main>
@@ -252,7 +255,7 @@ export function GameShell({ search }: { search: string }) {
   const development = new URLSearchParams(search).get("dev");
   return (
     <FeedBoundary><Suspense fallback={<Standby />}>
-      {development === "emblems" ? <EmblemLab /> : development === "performance" ? <PerformanceReplay /> : development === "1" ? <Arena /> : development === "progression"
+      {development === "interface" ? <InterfaceProof /> : development === "emblems" ? <EmblemLab /> : development === "performance" ? <PerformanceReplay /> : development === "1" ? <Arena /> : development === "progression"
         ? <ProgressionLab renderGame={(openFixtures, blockRewardWrites, preview) => <GameModes preview={preview} openFixtures={openFixtures} blockRewardWrites={blockRewardWrites} />} /> : <GameModes />}
     </Suspense></FeedBoundary>
   );

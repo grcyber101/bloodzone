@@ -17,11 +17,11 @@ CA.7F.3 live studio integration and universal trades → [CA.7F.4A Emblem Lab](.
 
 CA.7G.1A and CA.7G.1B Franchise Showcase accepted (10/10 owner checks, refinements through 4148f14 included). CA.7G.2A Locker Room artistic development accepted. CA.7G.2B [Personalised Locker Room](../docs/TEAM_PROGRESSION.md#personalised-locker-room) accepted, 10/10 owner checks at a1ebd4627f3d9574b294105600aeb740bc0eb7d2. The owner retired CA.7G.3 Team History and Statistics. The existing professional records in My Teams and the Locker Room are sufficient. CA.7H.1 Trade Pack Artistic Development accepted. Owner accepted CA.7H.2 and CA.7H.2R at `baa5c71ec471653e4396e3ab4905b89c53a56295` following 8/8 refined opening checks. See [Physical Trade Packs](../docs/TEAM_PROGRESSION.md#physical-trade-packs).
 
-Visual Identity and Interface Cohesion precedes further features. CA.7J.1 [Complete Visual Inventory](../docs/VISUAL_INVENTORY.md) and CA.7J.2 Collaborative Creative Audit are complete. CA.7J.3 [Visual Standards and Creative Governance](VISUAL_STANDARDS.md) awaits owner review. The [44 refinements](VISUAL_REFINEMENTS.md) are documented only.
+Visual Identity and Interface Cohesion precedes further features. CA.7J.1 [Complete Visual Inventory](../docs/VISUAL_INVENTORY.md) and CA.7J.2 Collaborative Creative Audit are complete. Owner accepted CA.7J.3 with 7/7 checks at `420e2357eeffe22e884941b6921ee0ebed36293e`. See [Visual Standards and Creative Governance](VISUAL_STANDARDS.md) and the [44 refinements](VISUAL_REFINEMENTS.md).
 
 Each subsequent stage needs its own commission and owner acceptance before progression.
 
-1. CA.7J.4A — Shared interface foundations
+1. CA.7J.4A — [Shared interface foundations](SHARED_INTERFACE.md), awaiting owner acceptance. J.4B has not started.
 2. CA.7J.4B — Recruitment Bay family
 3. CA.7J.4C — Broadcast and stadium family
 4. CA.7J.4D — Professional franchise family

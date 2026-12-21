@@ -203,8 +203,8 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7J | Visual Identity and Interface Cohesion | Brought forward before further feature work |
 | CA.7J.1 | [Complete Visual Inventory](../docs/VISUAL_INVENTORY.md) | Complete |
 | CA.7J.2 | Collaborative Creative Audit | Complete |
-| CA.7J.3 | [Visual Standards and Creative Governance](VISUAL_STANDARDS.md) | Documentation only, awaiting owner review |
-| CA.7J.4A | Shared interface foundations | Future |
+| CA.7J.3 | [Visual Standards and Creative Governance](VISUAL_STANDARDS.md) | Owner accepted CA.7J.3 with 7/7 checks at `420e2357eeffe22e884941b6921ee0ebed36293e`. |
+| CA.7J.4A | [Shared interface foundations](SHARED_INTERFACE.md) | MM.01–04 and isolated interface proof implemented, awaiting owner acceptance |
 | CA.7J.4B | Recruitment Bay family | Future |
 | CA.7J.4C | Broadcast and stadium family | Future |
 | CA.7J.4D | Professional franchise family | Future |

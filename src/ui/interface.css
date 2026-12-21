@@ -1,0 +1,92 @@
+/* Opt-in composition. Only the poster and interface proof adopt these contracts. */
+.bz-ui {
+  --bz-gap: 6px;
+  --bz-touch: 44px;
+  --bz-paper: #fff9e7;
+  --bz-shout: Shout, Impact, sans-serif;
+  --bz-functional: clamp(16px, 5cqw, 22px);
+  --bz-support: clamp(15px, 4.25cqw, 22px);
+}
+/* The poster rail reserves the left side for the character, including on short screens. */
+.bz-poster-rail { width: 48%; --bz-rail-inset: max(4cqw, env(safe-area-inset-right) + var(--bz-gap)); }
+.bz-spectacle { font: 400 min(10cqw, 7cqh)/.95 var(--bz-shout); color: var(--ca-yellow); text-shadow: 2px 3px #af1625; }
+.bz-identity { font: 400 clamp(21px, 6.2cqw, 32px)/1 var(--bz-shout); color: var(--bz-paper); }
+.bz-functional { font: 400 var(--bz-functional)/1.1 var(--bz-shout); }
+.bz-support { font: 400 var(--bz-support)/1.35 system-ui, sans-serif; }
+.bz-masthead {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: max(var(--bz-gap), env(safe-area-inset-top)) 3% var(--bz-gap);
+}
+
+.bz-masthead > :first-child { justify-self: start; }
+.bz-masthead > :last-child { justify-self: end; }
+.bz-mark { display: block; margin-inline: auto; width: min(56cqw, 28cqh); height: auto; }
+.bz-mark.bz-hero { width: 98%; }
+.bz-dock { display: grid; gap: calc(2 * var(--bz-gap)); margin-bottom: var(--bz-gap); }
+.bz-panel {
+  background: #110a18;
+  padding: calc(2 * var(--bz-gap));
+  border: 1px solid var(--ca-bone);
+}
+.bz-panel.bz-feature {
+  background: var(--ca-hatch), #211723;
+  border-left: var(--bz-gap) solid var(--ca-yellow);
+}
+
+/* Retain the primary print, fasteners and icons from mainMenu.css. */
+.arcade.bz-control {
+  --cutout: polygon(0 23%, 6% 0, 95% 0, 100% 22%, 100% 79%, 94% 100%, 5% 100%, 0 77%);
+  position: relative; isolation: isolate;
+  border: 0; border-radius: 0; padding: 0;
+  min-height: max(var(--bz-touch), 6.3cqh);
+  background: transparent; color: var(--bz-paper);
+  transform: rotate(-4deg) skew(-12deg);
+  font: 400 min(6.2cqw, 3.5cqh)/1 var(--bz-shout);
+}
+.arcade.bz-control.primary { min-height: max(50px, 8.3cqh); color: #0c060f; }
+.arcade.bz-control.secondary::after {
+  background: var(--ca-hatch), linear-gradient(155deg,#302431,#110a18);
+  box-shadow: inset 0 0 0 1px #766555;
+}
+.arcade.bz-control.secondary span::before { background: currentColor; }
+.bz-control.bz-nav {
+  min-height: var(--bz-touch); min-width: var(--bz-touch);
+  padding: 4px 10px; border: 2px solid ivory;
+  transform: skew(-7deg); color: ivory;
+  font: 400 var(--bz-functional)/1 var(--bz-shout);
+  background: var(--ca-hatch), #13091c;
+}
+
+.bz-control.bz-danger[data-step="1"] {
+  border-color: #ff6262; color: #ff7878; background: var(--ca-hatch), #350912;
+}
+.bz-control.bz-danger[data-step="2"] {
+  border-color: #ff5151; background: #c51122; color: var(--bz-paper);
+}
+.bz-ui .bz-control:disabled {
+  color: #e3e3e3; cursor: not-allowed; filter: grayscale(1); opacity: 1;
+}
+.bz-ui .arcade.bz-control:disabled::after {
+  background: radial-gradient(#0003 .7px, transparent 1px) 0 0 / 3px 3px, linear-gradient(155deg,#505050,#292929);
+  box-shadow: inset 0 0 0 2px #747474;
+}
+.bz-ui .bz-control:enabled:focus-visible {
+  outline: 2px solid ivory; outline-offset: 2px;
+  box-shadow: 0 0 0 5px #0c060f;
+  filter: none;
+}
+@media (hover: hover) {
+  .bz-ui .bz-control:enabled:hover { filter: brightness(1.12); }
+}
+@media (hover: none) {
+  .bz-ui .bz-control:enabled:hover { filter: none; }
+}
+.bz-ui .bz-control:enabled:active { filter: brightness(.82); }
+.bz-control.bz-nav:enabled:active { translate: 0 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .bz-control { transition: transform .1s, filter .1s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bz-ui .arcade.bz-control:enabled:active { transform: rotate(-4deg) skew(-12deg); }
+  .bz-ui .bz-control.bz-nav:enabled:active { translate: none; }
+}
