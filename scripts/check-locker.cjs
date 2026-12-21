@@ -32,7 +32,7 @@ async function check(browser) {
     assert.ok(await p.locator(".locker-stage > h2 span").evaluate(el =>
       el.scrollWidth <= el.parentElement.clientWidth + 1 && el.offsetHeight <= el.parentElement.clientHeight + 1));
     await p.waitForTimeout(250);
-    if (process.env.CAPTURE) await p.screenshot({path:process.env.CAPTURE + "/" + fixture + "-" + slot + ".png"});
+    if (process.env.CAPTURE) await p.screenshot({path:process.env.CAPTURE + "/" + fixture + "-" + slot + "-" + p.viewportSize().width + ".png"});
     console.log(team.name, fixture);
     return p.locator(".locker").evaluate(el => ["--home","--away"].map(k => el.style.getPropertyValue(k)).join());
   }
@@ -48,9 +48,10 @@ async function check(browser) {
     await p.mouse.move(width*.2,card.y+10);
     await p.mouse.up();
     await p.locator(".draft-peek").waitFor({state:"hidden"});
-    await tap("Team History");
-    await p.locator(".locker-history").waitFor();
-    await tap("Back");
+    assert.equal(await button("Team History").count(), 0);
+    const packs = await p.locator(".locker-actions button").boundingBox();
+    assert.ok(Math.abs(packs.x + packs.width/2 - width/2) < 1 && packs.width < width*.6);
+    assert.ok(packs.y + packs.height <= (await p.locator(".draft-hand").boundingBox()).y);
     await tap("Disband");
     await tap("Permanently disband?");
     await button("Permanently disband?").waitFor();
@@ -77,6 +78,20 @@ async function check(browser) {
   await p.emulateMedia({reducedMotion:"reduce"});
   await room("showcaseLegacy",2);
   assert.equal(await p.locator(".locker-wall").evaluate(el => el.getAnimations({subtree:true}).length),0);
+  // Simulate an older archived snapshot only in the isolated playtest store.
+  await p.evaluate(() => {
+    const key = "bloodzone.dev.progression.draft-series";
+    const raw = localStorage.getItem(key);
+    localStorage.setItem(key, JSON.stringify({...JSON.parse(raw), archive:raw}));
+  });
+  const archived = await save();
+  await p.reload();
+  await tap("My Teams");
+  await p.getByLabel("View archived progress").tap();
+  await p.getByText(/Your original save/).waitFor();
+  await p.keyboard.press("Escape");
+  assert.equal(await p.locator(".showcase-archive").evaluate(el => el.open), false);
+  assert.deepEqual(await save(),archived);
   await room("showcase",2);
   const before = await save();
   await p.locator(".locker-actions button").first().tap();

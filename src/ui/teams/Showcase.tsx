@@ -133,6 +133,19 @@ export default function Showcase(props: Props) {
         <h1><img src={brandLogo} alt="BLOODZONE" /><span>My Teams</span></h1>
         <b aria-label={"Slot " + slot + " of 3"}>{slot} / 3</b>
       </header>
+      {hasArchive(save) && <details className="showcase-archive" onPointerDown={e => e.stopPropagation()}
+        onKeyDown={e => { if (e.key === "Escape") e.currentTarget.open = false; }}>
+        <summary aria-label="View archived progress">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M2 4h20v5H2zM4 9v11h16V9M9 13h6" />
+          </svg>
+        </summary>
+        <div>
+          <strong>Archive</strong>
+          <p>Your former shared resources are archived on this device. They have not been assigned to a team.</p>
+          {save.archive && <p>Your original save, including inactive teams, is also preserved.</p>}
+        </div>
+      </details>}
       <section className="showcase-hero" aria-label="Franchise logo">
         <button aria-label="Previous franchise" onClick={() => move(-1)}>‹</button>
         {entries.map(entry => <div className="showcase-mark" hidden={entry.slot !== slot} key={entry.team?.id ?? entry.slot}>
@@ -143,14 +156,7 @@ export default function Showcase(props: Props) {
       <section className="showcase-copy" aria-live="polite" aria-atomic="true">
         <div key={slot}>
           <FranchiseName name={name} />
-          {club && team ? <RecordLine club={club} /> : !reserved && !save.teams.length && hasArchive(save) &&
-            <div className="showcase-invite">
-              <button aria-label="View archived progress" onClick={() => enter(true)}>
-                <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M2 4h20v5H2zM4 9v11h16V9M9 13h6" />
-                </svg>
-              </button>
-            </div>}
+          {club && team && <RecordLine club={club} />}
         </div>
       </section>
       <button className="arcade primary showcase-enter" disabled={blocked}

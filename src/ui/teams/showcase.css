@@ -71,8 +71,16 @@
 .showcase-copy dd { margin: 0; font-size: min(11cqw,5.4cqh); line-height: .96; }
 .showcase-copy p { margin: auto; font-size: min(5.3cqw,2.65cqh); text-shadow: 1px 2px 0 #000; }
 .showcase-copy strong { color: #ffdb23; font-weight: inherit; }
-.showcase-invite { grid-row: 2 / 4; display: grid; align-content: center; justify-items: center; gap: 4px; }
-.showcase-invite button { display: grid; place-items: center; width: 44px; height: 44px; color: ivory; background: #180816; border: 1px solid; }
+.showcase-archive { position: absolute; z-index: 2; top: calc(1.6cqh + 11cqw); right: 6%; }
+.showcase-archive summary {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  color: ivory; background: #180816; border: 1px solid; cursor: pointer;
+}
+.showcase-archive summary::-webkit-details-marker { display: none; }
+.showcase-archive div {
+  position: absolute; top: 100%; right: 0; width: 80cqw; padding: 1em;
+  background: #100b13; border: 1px solid; font: 16px/1.35 sans-serif; text-align: left;
+}
 .showcase .showcase-enter {
   position: absolute; width: 83%; left: 8.5%; height: max(44px,8cqh); bottom: max(8.4cqh,48px);
   border: 0; padding: 0; isolation: isolate; background: transparent; transform: rotate(-3deg) skew(-8deg);

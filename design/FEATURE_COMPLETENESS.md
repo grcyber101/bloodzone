@@ -15,7 +15,7 @@ The owner formally accepted TP.1 Team-centric Progression at `f641c13668523b6db1
 
 CA.7F.3 live studio integration and universal trades → [CA.7F.4A Emblem Lab](../docs/EMBLEM_LAB.md) → CA.7F.4A.2 full library (accepted) → CA.7F.4B professional identity and registration (accepted for now at `3e91a33ce9dedbf1c2aa694cd8ef326fa17f0955`) → CA.7F.5 elimination broadcast (accepted, 9/9 owner checks).
 
-CA.7G.1A and CA.7G.1B Franchise Showcase accepted (10/10 owner checks, refinements through 4148f14 included). CA.7G.2A Locker Room artistic development accepted. CA.7G.2B [Personalised Locker Room](../docs/TEAM_PROGRESSION.md#personalised-locker-room) commenced and awaits owner review. Hold CA.7G.3 history and CA.7G.4 competition entry. Live Arena redesign remains deferred.
+CA.7G.1A and CA.7G.1B Franchise Showcase accepted (10/10 owner checks, refinements through 4148f14 included). CA.7G.2A Locker Room artistic development accepted. CA.7G.2B [Personalised Locker Room](../docs/TEAM_PROGRESSION.md#personalised-locker-room) commenced and awaits owner review. The owner retired CA.7G.3 Team History and Statistics. The existing professional records in My Teams and the Locker Room are sufficient. CA.7G.4 Professional Match Entry and CA.7H Trade Pack Experience remain upcoming. Live Arena redesign remains deferred.
 
 The owner formally accepted CA.7F.4A.2 at `60f6fe103bbeb20137c6f84de2629ce8329dd89a` after 10/10 checks. The 52 illustrations, four-ink renderer, modular composition and expanded Emblem Lab are approved.
 

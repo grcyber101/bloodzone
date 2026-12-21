@@ -690,7 +690,8 @@ describe("Professional franchise registration", () => {
     expect(teams).toEqual([teamA, teamB]);
     expect(collectionTotals(session.getSnapshot().collection).total).toBe(20);
     const gallery = renderToStaticMarkup(<TeamGallery session={session} onMenu={() => {}} registeredId={teamB.id} />);
-    expect(gallery).toContain("Team History");
+    expect(gallery).not.toContain("Team History");
+    expect(gallery).toContain("Professional record");
     expect(gallery).not.toMatch(/Franchise established|Professional franchise|Disbanding permanently removes/);
     expect(gallery).not.toContain("Iron &amp; Thunder");
     expect(gallery).toContain(teamB.name);

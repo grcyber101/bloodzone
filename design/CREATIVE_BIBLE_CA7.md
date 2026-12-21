@@ -133,7 +133,7 @@ The owner formally accepted Foundations First and the Elite qualification reward
 - Results (deferred with Live Arena until remaining screens are complete): stay in live arena, animate final scoreboard, hand-inked Victory/Defeat (and existing Draw outcome), crowd, lighting, sound, relevant progression and continue. Brief/skippable. No character montage.
 - Qualification: celebrate in the approved stadium and use the permanent hand and registration action described above.
 - My Teams uses the CA.7G.1A professional sports poster direction. In CA.7G.1B the logo anchors a four-ink blast of hand-inked rays, racing stripes and distressed dots. Use the two franchise colours, deep black and ivory. Keep professional victories green, defeats red and draws ivory. Show all three permanent slots, with the same neutral steel shield and grey print for Empty, Draft in Progress, Qualifying... and Qualified! Only registered teams use franchise colours. Leave redundant campaign instructions off the poster.
-- CA.7G.2A sets The War Room direction. The public poster gives way to a private, frontal steel locker room. Mount the actual team mark under practical lights. Carry both team inks into fabric, locker paint, kit and floor markings. Keep the trophy cabinet empty until honours are earned. Use the shared professional record and face-up roster fan, with Compete below.
+- CA.7G.2A sets The War Room direction. The public poster gives way to a private, frontal steel locker room. Mount the actual team mark under practical lights. Carry both team inks into fabric, locker paint, kit and floor markings. Keep the trophy cabinet empty until honours are earned. Keep the professional record visible in both the Showcase and Locker Room. Centre Trade Packs above the face-up roster fan and Compete below it. Keep archive access on My Teams for legacy saves.
 - Play Match: selected team identity, suspended match recovery, Core Trade Pack progress, Easy/Normal/Hard, Enter Arena, industrial entrance. No character montage.
 - Team packs belong in My Teams. Present four persistent offers and one optional trade. Rejection spends the pack.
 
@@ -191,9 +191,10 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7G.1B | Franchise Showcase implementation | Accepted, 10/10 owner checks including baseline refinements through 4148f14 |
 | CA.7G.2A | Locker Room artistic development | Accepted |
 | CA.7G.2B | Personalised Locker Room implementation | Commenced, awaiting owner review |
-| CA.7G.3 / CA.7G.4 | History and professional match entry | Deferred |
+| CA.7G.3 | Team History and Statistics | Retired by owner decision |
+| CA.7G.4 | Professional Match Entry | Upcoming |
 | CA.7G | Remaining Play Match and team recruitment work | Planned |
-| CA.7H | Physical Trade Pack opening | Planned |
+| CA.7H | Trade Pack Experience | Upcoming |
 | CA.7I | Audio and music | Planned |
 | CA.7J | Cohesion, performance and regression checks | Planned |
 
