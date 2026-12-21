@@ -109,6 +109,7 @@ async function check(browser) {
     await fixture("showcase" + id);
     await slot(3);
     assert.equal(await button("Draft New Team").isDisabled(), true);
+    assert.doesNotMatch(await p.locator(".showcase-copy").innerText(), /finish your current campaign first/i);
     await slot(2);
     const before = await save();
     assert.doesNotMatch(await p.locator(".showcase-copy").innerText(), /franchise slot reserved|disband team/i);

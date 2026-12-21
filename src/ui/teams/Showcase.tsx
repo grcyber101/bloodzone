@@ -175,7 +175,7 @@ export default function Showcase(props: Props) {
         <div key={slot}>
           <Name name={name} />
           {club && team ? <RecordLine club={club} /> : !reserved && <div className="showcase-invite">
-            {(blocked || receipt) && <p>{blocked ? "Finish your current campaign first" : "Review your final result first"}</p>}
+            {!blocked && receipt && <p>Review your final result first</p>}
             {!blocked && !receipt && firstFree !== slot && <small>Next draft starts in slot {firstFree}</small>}
             {!save.teams.length && hasArchive(save) && <button onClick={() => enter(true)}>Legacy progress preserved</button>}
           </div>}
