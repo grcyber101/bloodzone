@@ -190,7 +190,7 @@ export function Recruitment(props: Props) {
     setInspected(null);
     setOpening({ roster, offer: saved });
     setUnwrap(matchMedia("(prefers-reduced-motion: reduce)").matches ? "dealt" : "opening");
-    cue?.("foil");
+    cue?.("arm");
   }
 
   function confirm() {
@@ -239,7 +239,7 @@ export function Recruitment(props: Props) {
           else setError("Could not save. Check your team and retry.");
         }} />}
     </header>
-    {packVisible && <FoilPack opening={unwrap === "opening"} cue={cue} open={openPack}
+    {packVisible && <FoilPack offer={unwrap === "opening" ? offer : undefined} art={art} cue={cue} open={openPack}
       onSettled={setUnwrap} />}
     {phase === "offers" && offer && <div inert={packVisible} className="draft-board trade-showcase">
       <div className="draft-offers" aria-label="Trade Offers">

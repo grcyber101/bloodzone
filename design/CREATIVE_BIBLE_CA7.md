@@ -196,6 +196,7 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7G | Remaining Play Match and team recruitment work | Planned |
 | CA.7H.1 | Trade Pack artistic development | Accepted |
 | CA.7H.2 | Trade Pack Opening and Professional Trade Experience | Brought forward before CA.7G.4, awaiting owner review |
+| CA.7H.2R | [Trade Pack Opening Spectacle](../docs/TEAM_PROGRESSION.md#physical-trade-packs) | Lift, seam rupture, face-down fan and four-card reveal scored as a single 2.5-second broadcast sting. Awaiting owner review |
 | CA.7I | Audio and music | Planned |
 | CA.7J | Cohesion, performance and regression checks | Planned |
 

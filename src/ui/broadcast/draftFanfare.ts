@@ -1,9 +1,11 @@
 // Broadcast cues use the same original synth brass and percussion voices.
+export const foilDuration = 2500;
+export const foilAccents = [900, 1000, 1100, 1200];
 export const qualificationDuration = 4400;
 export const eliminationDuration = 2640;
-export function broadcastFanfare(context: AudioContext, cue: "draft-complete" | "registered" | "signed" | "qualified" | "eliminated" | "franchise") {
+export function broadcastFanfare(context: AudioContext, cue: "foil" | "draft-complete" | "registered" | "signed" | "qualified" | "eliminated" | "franchise") {
   const rate = 22050;
-  const buffer = context.createBuffer(1, Math.round(rate * (cue === "franchise" ? .43 : cue === "qualified" ? qualificationDuration / 1000 : cue === "eliminated" ? eliminationDuration / 1000 : 3.3)), rate);
+  const buffer = context.createBuffer(1, Math.round(rate * (cue === "foil" ? foilDuration / 1000 : cue === "franchise" ? .43 : cue === "qualified" ? qualificationDuration / 1000 : cue === "eliminated" ? eliminationDuration / 1000 : 3.3)), rate);
   const wave = buffer.getChannelData(0);
   const tau = Math.PI * 2;
   let seed = 701;
@@ -36,7 +38,39 @@ export function broadcastFanfare(context: AudioContext, cue: "draft-complete" | 
     }
   }
 
-  if (cue === "franchise") {
+  if (cue === "foil") {
+    // Sixteenth-note E suspended pickup, seam snap, then four climbing A-major calls.
+    [7, 14, 19, 21, 26].forEach((note, i) => brass(i * .1, note, .17, .055 + i * .014));
+    let low = 0;
+    for (let i = 0; i < .84 * rate; i++) {
+      const t = i / rate;
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const noise = seed / 2147483648 - 1;
+      low += .38 * (noise - low);
+      const rip = t >= .49;
+      const p = rip ? (t - .49) / .35 : t / .49;
+      const teeth = Math.abs(Math.sin(tau * (rip ? 39 : 11) * t * (1 + t))) ** 6;
+      wave[i] += (noise - low) * (.22 + teeth) * Math.sin(Math.PI * p) * (rip ? .54 : .16);
+    }
+    drum(.56, .62);
+    drum(.57, .19, true);
+    brass(.56, -5, .33, .14);
+    brass(.56, 11, .24, .1);
+    foilAccents.forEach((ms, i) => {
+      const at = ms / 1000;
+      brass(at, [12,16,19,24][i], .25, .12);
+      drum(at, .09);
+    });
+    brass(1.4, 26, .22, .095);
+    // Dominant stabs under the turn, then a compact A add9 as the four cards land.
+    for (const at of [1.6, 1.8]) {
+      drum(at, .22, at === 1.8);
+      for (const note of [7, 14, 23]) brass(at, note, .19, .08);
+    }
+    drum(2, .5);
+    for (const note of [0, 7, 12, 16, 19, 26]) brass(2, note, .49, .078);
+    brass(2.2, 24, .29, .105);
+  } else if (cue === "franchise") {
     drum(0, .31);
     brass(0, 7, .12, .12);
     brass(.085, 14, .13, .11);

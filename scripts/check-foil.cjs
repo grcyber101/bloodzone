@@ -95,7 +95,7 @@ async function check(browser) {
     Object.defineProperty(document,"hidden",{value:true,configurable:true});
     document.dispatchEvent(new Event("visibilitychange"));
   });
-  await p.waitForTimeout(1900);
+  await p.waitForTimeout(2650);
   assert.ok(await p.locator('[data-unwrap="opening"]').count());
   await p.evaluate(() => {
     delete document.hidden;
@@ -107,15 +107,24 @@ async function check(browser) {
   await fixture("singlePack");
   await sealed();
   await pack.tap();
-  await p.waitForTimeout(590);
-  await capture("tear");
-  await p.waitForTimeout(390);
-  await capture("emerge");
+  await p.locator(".foil-card").first().waitFor({state:"attached"});
+  assert.equal(await p.locator(".foil-card").count(),4);
+  assert.ok(await p.locator(".foil-card > div > img").evaluateAll(images =>
+    images.length === 4 && images.every(img => img.naturalWidth && img.src.endsWith("/card-back.webp"))));
+  const faces = selector => p.locator(selector + " .draft-card-face").evaluateAll(cards =>
+    cards.map(card => [card.textContent, ...Array.from(card.querySelectorAll("img"), img => img.src)]));
+  assert.deepEqual(await faces(".foil-card"),await faces(".trade-showcase"));
+  for (const [ms,name] of [[400,"lift"],[580,"tear"],[1070,"emerge"],[1510,"fan"],[1930,"turn"]]) {
+    await p.waitForFunction(t => (document.querySelector(".foil-pack")?.getAnimations()[0]?.currentTime ?? 2500) >= t, ms);
+    await capture(name);
+  }
   await button("Decline Transfer").waitFor();
   assert.equal((await save()).clubs[0].unopened["core-pack"],undefined);
   assert.equal(await count.textContent(), "0 unopened packs");
   const sounds = await p.evaluate(() => window.sounds);
-  for(const duration of [.36,.41,.21]) assert.ok(sounds.some(t => Math.abs(t-duration)<.001),String(sounds));
+  assert.equal(sounds.filter(t => Math.abs(t-2.5)<.001).length,1,String(sounds));
+  assert.equal(await p.locator(".foil-stage").count(),0);
+  await capture("revealed");
 
   await p.emulateMedia({reducedMotion:"reduce"});
   await fixture("severalPacks");
@@ -125,6 +134,19 @@ async function check(browser) {
   await pack.tap();
   assert.equal(await p.locator('[data-unwrap="dealt"]').count(),1);
   assert.equal(await p.evaluate(() => window.sounds.length),start);
+  for (const name of [/Decline Transfer/i,/Really decline/i,/^Confirm$/i]) {
+    await p.waitForTimeout(550);
+    await p.getByRole("button",{name}).tap();
+  }
+  await inventory.waitFor();
+  await p.emulateMedia({reducedMotion:"no-preference"});
+  await sealed();
+  const mutedStart = await p.evaluate(() => window.sounds.length);
+  await pack.tap();
+  await p.locator('[data-unwrap="opening"]').waitFor();
+  await button("Decline Transfer").waitFor();
+  assert.equal(await p.evaluate(() => window.sounds.length),mutedStart);
+  assert.equal((await save()).clubs[0].unopened["core-pack"],1);
   assert.equal(await p.evaluate(() => localStorage.getItem("bloodzone.draft-series")),null);
   assert.deepEqual(errors,[]);
   console.log("Foil browser checks passed");

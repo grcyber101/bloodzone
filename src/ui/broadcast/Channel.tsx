@@ -6,7 +6,7 @@ import { progressionStorageKey } from "../progressionStorageKey";
 import { Spaceport, Traffic } from "./Spaceport";
 import type { VocalCue } from "./vocalisations";
 
-export type ChannelCue = (sound: "foil" | "rip" | "deal" | "switch" | "card" | "deploy" | "start" | "cut" | "recruit" | "draft-complete" | "registered" | "signed" | "qualified" | "eliminated" | "franchise" | "arm" | VocalCue, delay?: number) => void;
+export type ChannelCue = (sound: "foil" | "switch" | "card" | "deploy" | "start" | "cut" | "recruit" | "draft-complete" | "registered" | "signed" | "qualified" | "eliminated" | "franchise" | "arm" | VocalCue, delay?: number) => void;
 
 // One effects-only bus for the broadcast scenes. Never start arena ambience.
 export function useChannelAudio(enabled: boolean, playtest: boolean) {

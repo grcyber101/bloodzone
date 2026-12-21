@@ -29,7 +29,7 @@ export const scenes = {
   replay: [logo, studio],
   welcome: [logo, studio, "ca7/studio/floor.webp", "ca7/studio/crew.webp", ...poses],
   recruitment: bay,
-  foil: [...bay, "ca7/draft/sleeve.webp", "ca7/draft/seal.webp"],
+  foil: [...bay, "ca7/card-back.webp", "ca7/draft/sleeve.webp", "ca7/draft/seal.webp"],
   road: [logo, sky, ship, "ca7/draft/palace.webp"],
   desk: ["ca7/draft/max.webp", "ca7/draft/nikki.webp"],
   ceremony: ["broadcast/broadcast-studio.webp"],
