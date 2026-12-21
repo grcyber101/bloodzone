@@ -192,13 +192,18 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7G.2A | Locker Room artistic development | Accepted |
 | CA.7G.2B | Personalised Locker Room implementation | Accepted, 10/10 owner checks at a1ebd4627f3d9574b294105600aeb740bc0eb7d2 |
 | CA.7G.3 | Team History and Statistics | Retired by owner decision |
-| CA.7G.4 | Professional Match Entry | Upcoming |
+| CA.7G.4 | Professional Match Entry | Temporarily deferred |
 | CA.7G | Remaining Play Match and team recruitment work | Planned |
 | CA.7H.1 | Trade Pack artistic development | Accepted |
-| CA.7H.2 | Trade Pack Opening and Professional Trade Experience | Brought forward before CA.7G.4, awaiting owner review |
-| CA.7H.2R | [Trade Pack Opening Spectacle](../docs/TEAM_PROGRESSION.md#physical-trade-packs) | Lift, seam rupture, face-down fan and four-card reveal scored as a single 2.5-second broadcast sting. Awaiting owner review |
+| CA.7H.2 | Trade Pack Opening and Professional Trade Experience | Accepted with CA.7H.2R |
+| CA.7H.2R | [Trade Pack Opening Spectacle](../docs/TEAM_PROGRESSION.md#physical-trade-packs) | Lift, seam rupture, face-down fan and four-card reveal scored as a single 2.5-second broadcast sting. Owner accepted CA.7H.2 and CA.7H.2R at `baa5c71ec471653e4396e3ab4905b89c53a56295` following 8/8 refined opening checks. |
 | CA.7I | Audio and music | Planned |
-| CA.7J | Cohesion, performance and regression checks | Planned |
+| CA.7J | Visual Identity and Interface Cohesion | Brought forward before further feature work |
+| CA.7J.1 | [Complete Visual Inventory](../docs/VISUAL_INVENTORY.md) | Evidence only, awaiting owner review |
+| CA.7J.2 | Collaborative Creative Audit | Future |
+| CA.7J.3 | BLOODZONE Visual Standards | Future |
+| CA.7J.4 | Cohesion Implementation | Future |
+| CA.7J.5 | Final Comparative Review | Future |
 
 Review each milestone before starting the next. CA.8 is the integrated creative playtest, followed by CA.9 acceptance. Stage 3 covers card design and balance.
 

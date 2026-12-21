@@ -68,7 +68,7 @@ Run node scripts/check-locker.cjs with the Chromium setup below. It checks four 
 
 ## Physical Trade Packs
 
-CA.7H.1 art direction accepted. CA.7H.2 precedes CA.7G.4. Team History remains retired. Live Arena and Match Results remain deferred.
+CA.7H.1 art direction accepted. Owner accepted CA.7H.2 and CA.7H.2R at `baa5c71ec471653e4396e3ab4905b89c53a56295` following 8/8 refined opening checks. CA.7G.4 is deferred. Team History remains retired. Live Arena and Match Results remain deferred.
 
 Trade Packs opens the existing recruitment bay without spending inventory. For a sealed pack the foil scene preloads the shared bay, both transparent WebPs and all 25 possible faces through the bounded Pixi print cache. A single generated cyan wrapper painting is separated along a ragged seam into sleeve.webp and seal.webp. The official logo remains independent. Tap, Enter or Space invokes the existing openPack write. Only a successful write reveals the saved cards. Entry with an unresolved offer skips the wrapper entirely. No new save fields or rewards.
 
