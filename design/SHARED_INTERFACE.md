@@ -1,6 +1,6 @@
 # CA.7J.4A · Shared interface foundations
 
-Awaiting owner review. Implements [MM.01–04](VISUAL_REFINEMENTS.md) only. [Visual Standards](VISUAL_STANDARDS.md) remain authoritative. Original [audit](../docs/VISUAL_INVENTORY.md) revision baa5c71. The before captures were repeated at 420e235 with identical production sources to permit matching shots for every size.
+Owner accepted J.4A at `c376b8edc4116125c7b7475751f44acd87395c8c`. Implements [MM.01–04](VISUAL_REFINEMENTS.md) only. [Visual Standards](VISUAL_STANDARDS.md) remain authoritative. Original [audit](../docs/VISUAL_INVENTORY.md) revision baa5c71. The before captures were repeated at 420e235 with identical production sources to permit matching shots for every size.
 
 ## Reference measurements
 
@@ -26,7 +26,7 @@ The keyboard ring uses ivory on black instead of the existing yellow-on-yellow s
 
 .bz-spectacle, .bz-identity, .bz-functional and .bz-support describe the four text roles. .bz-panel and .bz-feature demonstrate the restrained and accented containers. .bz-masthead centres its middle item, .bz-poster-rail protects the composition and .bz-dock groups activity actions. Use .bz-mark for supporting scale and .bz-hero for hero width, always with native aspect ratio. Contextual layouts omit redundant branding. No panel is required for the Main Menu.
 
-Existing .arcade paint, icon pseudo-elements, Shout registration, scene sizing and hatch variables still come from mainMenu.css, styles.css and ca7.css. This milestone does not migrate existing family selectors. Recheck legacy specificity and actual artwork clearance at each future adoption. Diagnostic panel weight, red tones and type scales remain subject to owner review. No new pack icon.
+Existing .arcade paint, icon pseudo-elements, Shout registration, scene sizing and hatch variables still come from mainMenu.css, styles.css and ca7.css. J.4B extends these classes to the Recruitment Bay. Recheck legacy specificity and actual artwork clearance at each future adoption. Diagnostic panel weight, red tones and type scales remain subject to owner review. No new pack icon.
 
 ## Evidence and verification
 
@@ -35,3 +35,29 @@ Existing .arcade paint, icon pseudo-elements, Shout registration, scene sizing a
 Run local Vite on port 5173 with playwright-core available through NODE_PATH and Chromium at CHROME_PATH. Run `node scripts/check-interface.cjs after` and `node scripts/check-interface.cjs proof`. Set J to an external output directory to retain full PNGs and measurements. Use before with this script against the baseline server. The comparison archive remains outside Git. Matching motion samples seek existing animations to 1500 ms after readiness. Rotation itself advances naturally. State and preference comparisons use reduced motion.
 
 The review set contains 44 paired states and 20 diagnostic views across four sizes. Checks include all menu destinations, keyboard and touch, persistence of the studio switch, confirmation guard, reset, cancellation, disabled actions, geometry and diagnostic storage isolation. Headless emulation cannot establish physical-device frame pacing, safe-area behaviour or subjective audio quality. Protected scenes are outside the new selector scope. No claim of an exhaustive replay of their gameplay or animations.
+
+## CA.7J.4B · Recruitment Bay family
+
+Awaiting owner acceptance. Compare [B02](references/visual-standards/B02.webp), [B04](references/visual-standards/B04.webp) and [E01](references/visual-standards/E01.webp) with the external DPR 2 evidence. The archive retains J.1 originals at 390 and repeat captures at J.4A across all four sizes. Live draws can differ between runs.
+
+- **RB.01–02** use one ivory pick readout with the existing yellow progress mask. The lower counter is gone.
+- **RB.03 / TP.02** share [OfferStage](../src/ui/draft/OfferStage.tsx), the same grid tracks and actual button bounds. The inert grid remains measurable throughout the foil sequence.
+- **RB.04–05** dock Begin Qualifying above the existing fan. Offer and hand enlargement share scale, dimming and anchor. Hold and release or press I then Escape on an offer. The hand retains skimming, tap inspection and exchange gestures.
+- **PR.01–02 / TP.04** use an ivory signing title and one paired exchange with directional cue, yellow Incoming and ivory Outgoing with a red edge. Trade arms the existing two-step confirmation. Transfer indices and persistence remain in Recruitment and the original session. Team Brand remains outside adoption until J.4D.
+- **TP.01 / TP.03** keep unopened inventory centred on one line in a minimum 52cqw field capped at 245px. MT.06 will share this inline space at J.4D without changing its centre or height. No interim icon. The destructive guard uses the shared three states. Its no-refund warning sits above the count.
+- **TP.05** retains the original wrapper, 2500 ms score, four accents, foil motion tracks and completion effects. No new art, cue, storage or game rules.
+
+### Measured CSS pixels
+
+| Viewport | Offer width × height (left) | Left / right x | Top / bottom row y | Hand top | Begin / Trade top |
+| --- | --- | --- | --- | --- | --- |
+| 320 × 568 | 110.73 × 157.78 | 45.02 / 164.23 | 59.20 / 225.47 | 459.14 | 405.14 |
+| 360 × 640 | 128.84 × 183.59 | 46.23 / 184.91 | 63.75 / 257.17 | 518.34 | 464.02 |
+| 390 × 844 | 146.78 × 209.17 | 42.89 / 200.31 | 117.75 / 337.56 | 691.70 | 628.42 |
+| 430 × 932 | 161.83 × 230.63 | 47.30 / 220.86 | 127.63 / 369.98 | 764.91 | 695.03 |
+
+All 492 automated tests, the production build and the interface, foil and trade Chromium checks passed. The trade check passed on a standalone rerun after a timeout during concurrent capture. All three grids agreed at each size. At 2499 ms the maximum measured difference from the interactive slots was 0.04 CSS px. The full ten-card fan matched across review, signing, sealed pack, offers and completed trade.
+
+Run the Chromium checks above plus `node scripts/check-trade.cjs` and `node scripts/check-foil.cjs`. Compare timed frames at 450, 625, 1080, 1550 and 1930 ms. Check the last landing against the interactive grid. The live check observes Web Audio source start and duration against the animation clock. Physical speaker latency and device frame pacing require owner testing.
+
+Shared classes remain opt-in. The bay relies on the original styles.css hand and grid, ca7.css ink and type, mainMenu.css arcade paint, draftCelebration.css sparkle and trade.css motion. The registration editor retains its original masthead.

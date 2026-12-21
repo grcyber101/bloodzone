@@ -4,7 +4,7 @@ These 44 decisions define future work. No implementation is approved by this reg
 
 ## Main Menu · MM.01–04
 
-[J.4A implementation](SHARED_INTERFACE.md) awaits owner acceptance. Protect A01–04 character paintings, cosmic setting, wordmark, tagline and asymmetric poster.
+Owner accepted J.4A at `c376b8edc4116125c7b7475751f44acd87395c8c`. [J.4B implementation](SHARED_INTERFACE.md#ca7j4b--recruitment-bay-family) awaits owner acceptance. Protect A01–04 character paintings, cosmic setting, wordmark, tagline and asymmetric poster.
 
 ID | Gate | Screens and intent | Protect | Acceptance evidence
 ---|---|---|---|---

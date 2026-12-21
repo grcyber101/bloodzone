@@ -168,10 +168,9 @@
 .draft-channel .draft-readout, .draft-channel .draft-dock {
   position: relative; font: 400 clamp(15px,4.2cqw,22px)/1 Shout,sans-serif;
   background: var(--ca-hatch), #100815; color: ivory;
-  border: 2px solid #ff3872; box-shadow: 2px 3px #080409;
+  border: 2px solid var(--bz-paper); box-shadow: 2px 3px #080409;
   transform: skew(-10deg); margin-inline: 4%; padding: 0 2%; min-height: max(31px,4.4cqh);
 }
-.draft-channel .draft-dock strong { color: var(--shock); font: inherit; }
 .draft-channel .draft-readout h2 { font: inherit; font-size: 1.22em; letter-spacing: 0; }
 .draft-channel progress {
   width: 96%; height: 14px; appearance: none; background: #644861;
@@ -247,3 +246,75 @@
 .draft-screen .recruitment-bar button.disband-team[data-step="2"] {
   --ca-button-top: #e61536; --ca-button-face: #a00822; --ca-button-edge: #ff8277; color: ivory;
 }
+
+/* The same reserve keeps the foil landing targets, picks and signings aligned.
+   Empty docks are grid tracks only. The fan always occupies the last track. */
+.bay-layout {
+  --bay-reserve: clamp(44px, 6dvh, 58px);
+  --bay-preview: min(62vw, 36dvh, 310px);
+}
+.draft-channel:not([data-draft]) .draft-night.bay-layout,
+.channel.trade-scene.bay-layout[data-phase="offers"] {
+  grid-template-rows: auto 0 minmax(0,1fr) var(--bay-reserve) auto;
+}
+.draft-channel:not([data-draft]) .bay-layout > .draft-board { grid-area: 3 / 1; }
+.bay-layout > .draft-hand-zone { grid-row: -2; }
+.bay-layout .recruitment-bar.bz-masthead {
+  grid-template-columns: auto 1fr;
+  padding: 0;
+  position: relative;
+}
+.bay-layout .bz-masthead .bz-identity {
+  position: absolute; left: 50%; transform: translateX(-50%) skew(-6deg);
+  margin: 0; white-space: nowrap; pointer-events: none;
+  paint-order: stroke fill; -webkit-text-stroke: 3px #100815; text-shadow: 1px 2px #100815;
+}
+.bay-layout .recruitment-bar .bz-danger {
+  width: clamp(146px, 44cqw, 200px); height: 44px; padding: 0 4px;
+}
+.bay-layout .draft-readout.bz-panel {
+  justify-self: stretch;
+  font: 400 var(--bz-functional)/1 var(--bz-shout);
+}
+.bay-layout .draft-readout h2 { font-size: 1em; }
+.bay-layout .draft-dock.bz-panel {
+  align-self: center;
+  min-width: min(52cqw, 245px);
+  margin: 0;
+  font: 400 var(--bz-functional)/1 var(--bz-shout);
+  font-variant-numeric: tabular-nums;
+}
+.bay-layout .trade-warning {
+  position: absolute; bottom: calc(100% + 4px);
+  padding: 2px 8px; white-space: nowrap; background: #350912;
+  color: var(--bz-paper); font-size: var(--bz-support);
+}
+
+.bay-layout .bay-actions.bz-dock {
+  align-self: end; justify-items: center; gap: 4px;
+  margin: 0 0 max(10px, 1.5cqh);
+}
+.bay-layout .bay-actions .arcade.primary.complete-enter {
+  top: auto; margin: 0; width: min(84cqw,55cqh);
+  min-height: max(44px,6cqh); font-size: min(7cqw,4cqh);
+  transform: skew(-9deg);
+}
+.bay-actions .complete-enter > *, .bay-actions .complete-enter::before, .bay-actions .complete-enter::after { scale: 1; }
+
+.bay-layout .draft-offers .draft-offer { touch-action: none; -webkit-touch-callout: none; }
+.bay-layout .draft-board:has(.trade-hold) { z-index: 5; }
+.bay-layout .trade-hold, .bay-layout .draft-peek {
+  position: absolute; z-index: 6; width: var(--bay-preview);
+  left: 50% !important; translate: -50% 0;
+  bottom: 0;
+  box-shadow: 0 6px 16px #08030fcc, 0 0 0 150vmax #0e061670;
+  filter: none;
+}
+.bay-layout .trade-hold { pointer-events: none; }
+.bay-layout .draft-peek { bottom: calc(100% + var(--bay-reserve) + 1dvh); }
+.bay-layout .draft-hand-zone:has(.draft-peek) { z-index: 6; }
+.bay-layout .draft-peek button { padding: 0; border: none; background: transparent; box-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .bay-layout :is(.trade-hold,.draft-peek) { animation: bay-inspect .14s ease-out; }
+}
+@keyframes bay-inspect { from { transform: scale(.87); opacity: .3; } }

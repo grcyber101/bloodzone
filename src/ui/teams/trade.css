@@ -2,7 +2,6 @@
   grid-template: auto 10cqh minmax(0,1fr) 16cqh auto / minmax(0,1fr);
   text-align: center; outline: none;
 }
-.trade-scene[data-phase="offers"] { grid-template-rows: auto 0 minmax(0,1fr) auto auto; }
 .trade-scene[data-gold="true"] .bay-tower:last-child { --gel: 255 243 184; }
 .trade-scene[data-gold="true"] .bay-lights::after {
   content: ""; background: radial-gradient(ellipse at 50% -5%,#fff1a88c, #ffa70026 32%,transparent 62%);
@@ -19,29 +18,29 @@
 .trade-scene .recruitment-bar > button ~ button { justify-self: end; }
 .trade-scene[data-phase="table"], .trade-scene[data-phase="impact"] { grid-template-rows: auto 0 minmax(0,1fr) 16cqh auto; }
 .trade-showcase, .trade-pair { grid-row: 3; grid-column: 1; }
-.trade-scene .recruitment-bar .disband-team {
-  width: clamp(146px, 44cqw, 200px); height: 44px; padding: 0 4px;
-  font-size: clamp(16px, 5cqw, 22px);
-}
 .trade-scene .draft-dock { grid-area: 4 / 1; }
 .trade-scene .draft-dock p { margin: 0; }
 .trade-scene .trade-warning { display: none; }
-.trade-scene:has(.disband-team:not([data-step="0"])) .draft-dock p:first-child:not([role]) { display: none; }
-.trade-scene:has(.disband-team:not([data-step="0"])) .trade-warning { display: block; }
+.trade-scene:has(.bz-danger:not([data-step="0"])) .trade-warning { display: block; }
 .trade-pair { min-height: 0; container-type: size; }
-.trade-pair { display: flex; gap: 4%; justify-content: center; align-items: center; }
-.trade-pair section { width: min(42cqw,55cqh); }
+.trade-pair { display: flex; gap: 8%; justify-content: center; align-items: center; }
+.trade-pair section { width: min(41cqw,55cqh); }
 .trade-pair h2 {
   width: fit-content; padding: .1em .62em; color: #100716;
-  background: var(--ca-hatch),#ffdf26; border: 2px solid black; box-shadow: -3px 3px #c6282a;
-  transform: skew(-8deg); margin: 0 auto .45em; font: 400 min(6.6cqw,9cqh)/1 Shout,sans-serif;
+  background: var(--ca-hatch),#ffdf26; border: 2px solid black; box-shadow: -3px 3px #100716;
+  transform: skew(-8deg); margin: 0 auto .45em; font-size: min(6.2cqw,9cqh);
 }
-.trade-pair section + section h2 { background-color: var(--ca-bone); }
+.trade-pair section + section h2 { background-color: var(--bz-paper); box-shadow: -3px 3px #c6282a; }
+.trade-pair::before {
+  content: "→"; position: absolute; color: var(--bz-paper); opacity: .85;
+  font: bold 6cqw/1 system-ui; text-shadow: 1px 2px black; pointer-events: none;
+}
+.trade-scene[data-phase="impact"] .trade-pair::before { display: none; }
 .trade-pair .trade-target {
   aspect-ratio: 240/342; background: #130b1cc9; color: var(--ca-bone);
   font: 400 min(6cqw,8cqh)/1.1 Shout,sans-serif;
 }
-.trade-target:has(>span:not(.draft-card-face)) { outline: 2px dashed #ead093; outline-offset: -3px; }
+.trade-target:has(>span:not(.draft-card-face)) { outline: 2px dashed var(--bz-paper); outline-offset: -3px; }
 .trade-pair .trade-target[data-over="true"] {
   outline: 3px solid #fff59d; filter: drop-shadow(0 0 12px orange); background: #562c12;
 }
@@ -54,15 +53,12 @@
   text-shadow: 0 2px 2px #000,0 0 5px black;
   background: radial-gradient(ellipse,#100817e6,transparent); padding: 3px 8px;
 }
-.trade-actions .complete-enter { top: 0; width: min(84cqw,55cqh); margin: 0; font-size: min(7cqw,4cqh); }
-.trade-actions .complete-enter > *, .trade-actions .complete-enter::before, .trade-actions .complete-enter::after { scale: 1; }
 .trade-actions .complete-enter:disabled { filter: grayscale(1) brightness(.68); }
 :is(.trade-actions .complete-enter, .identity-stage .arcade.primary)[data-step="1"] { color: #fff9e7; }
 :is(.trade-actions .complete-enter, .identity-stage .arcade.primary)[data-step="1"]::after {
   background: radial-gradient(#54001945 .7px, transparent 1px) 0 0 / 3px 3px, linear-gradient(155deg, #e61536, #a00822);
   box-shadow: inset 0 0 0 2px #ff8277;
 }
-.trade-scene[data-phase="table"] .trade-actions { align-self: end; margin-bottom: 1.5cqh; }
 /* The touch's trailing click must not hit the travelling face and clear the slot. */
 .trade-target .draft-card-face { pointer-events: none; }
 .trade-scene .trade-fan { grid-area: 5 / 1; display: grid; position: relative; z-index: 2; }
@@ -70,12 +66,10 @@
 .trade-fan li:focus-within:not(:has(:focus-visible), .draft-hand-active) { z-index: auto; }
 .trade-fan li[data-dragging] { opacity: .5; }
 .trade-drag { position: fixed; z-index: 6; translate: -50% -68%; width: min(31cqw,19cqh); pointer-events: none; filter: drop-shadow(3px 8px 5px black); }
-.trade-scene .draft-peek button { padding: 0; border: none; }
 .trade-win { grid-area: 2 / 1 / 4; display: grid; align-content: center; justify-items: center; container-type: size; gap: 6cqh; pointer-events: none; }
 .trade-win img { width: min(70cqw,62cqh); }
 .trade-win .draft-victory { transform: rotate(-7deg); }
 .trade-scene[data-gold="true"] .trade-win strong { font-size: 1.22em; }
-.trade-scene[data-phase="review"] .trade-actions { align-self: start; }
 .trade-scene[data-phase="impact"] .trade-pair { z-index: 3; }
 .trade-scene[data-phase="impact"] .trade-pair .draft-offer:disabled { opacity: 1; }
 
@@ -107,15 +101,6 @@
   70% { opacity: 1; transform: scale(.95); }
 }
 
-.trade-scene[data-gold="true"] .draft-dock {
-  border-color: #ffd349; box-shadow: 2px 3px #080409, 0 0 9px #ffb11975;
-}
-.trade-showcase .draft-offer { touch-action: none; -webkit-touch-callout: none; }
-.trade-hold {
-  position: absolute; inset: 0; z-index: 7; pointer-events: none;
-  display: grid; place-items: center; background: #0e061682;
-}
-.trade-hold > * { width: min(70cqw, 49cqh); filter: drop-shadow(0 6px 12px black); }
 .trade-scene[data-phase="table"] .trade-target:has(.draft-card-face) { background: transparent; z-index: 3; position: relative; }
 .trade-arrival .draft-offer { animation: none; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
@@ -126,14 +111,12 @@
     animation: trade-deal .32s cubic-bezier(.2,.72,.24,1) backwards;
     position: relative; z-index: 2;
   }
-  .trade-hold > * { animation: trade-inspect .14s ease-out; }
 }
 @keyframes trade-deal {
   from { transform: translate(var(--offer-x),var(--offer-y)) rotate(var(--offer-tilt)) scale(var(--offer-scale)); }
   75% { transform: translateY(-4px) scale(1.045); }
   to { transform: none; }
 }
-@keyframes trade-inspect { from { transform: scale(.87); opacity: .3; } }
 
 @keyframes trade-return {
   from {

@@ -134,6 +134,7 @@ async function checks(p) {
   await danger.tap();
   await capture(p,"confirm");
   assert.equal(await danger.getAttribute("data-step"),"2");
+  await p.waitForTimeout(450); // Capturing metrics without PNG output can take less than the confirmation guard.
   await danger.press("Enter");
   await p.getByText("Confirmed in preview only.").waitFor();
   await tap("Labels");
@@ -164,7 +165,40 @@ async function checks(p) {
   await p.emulateMedia({reducedMotion:"reduce"});
   await seed(p,"fresh");
   await tap("Draft New Team");
-  await p.locator(".draft-offer").first().waitFor();
+  const offer=p.locator(".draft-offers button").first();
+  await offer.waitFor();
+  const slots=async()=>p.locator(".draft-offers button").evaluateAll(cards=>cards.map(card=>{
+    const {x,y,width,height}=card.getBoundingClientRect();
+    return [x,y,width,height];
+  }));
+  const grid=await slots();
+  await p.keyboard.press("Tab");
+  assert.ok(await offer.evaluate(card=>card.matches(":focus-visible")));
+  await offer.press("i");
+  await p.locator(".trade-hold").waitFor();
+  await offer.press("Escape");
+  assert.equal(await p.locator(".trade-hold").count(),0);
+  const box=await offer.boundingBox();
+  await p.mouse.move(box.x+20,box.y+20);
+  await p.mouse.down();
+  await p.locator(".trade-hold").waitFor();
+  await p.mouse.up();
+  for(let i=0;i<10;i++){
+    await offer.waitFor();
+    assert.equal(await p.locator("progress").getAttribute("value"),String(i));
+    assert.equal(await p.locator("[data-hand-index]").count(),i);
+    assert.deepEqual(await slots(),grid);
+    if(i%2)await offer.press("Enter");
+    else await offer.tap();
+    await p.waitForSelector('[data-hand-index="'+i+'"]');
+  }
+  const begin=button("Begin Qualifying");
+  await begin.waitFor();
+  const hand=await p.locator(".draft-hand-zone").boundingBox();
+  const dock=await begin.boundingBox();
+  assert.ok(dock.y+dock.height<hand.y);
+  await begin.tap();
+  await p.locator(".series-broadcast").waitFor();
   await tap("Main menu");
   await first.waitFor();
   for (const [id,target] of [["partial",".draft-offer"],["midway",".series-broadcast"],["qualified",".series-broadcast"],["registrationReady",".identity-stage"]]){

@@ -186,6 +186,7 @@ cases.pack=async()=>{
  await hit("Decline Transfer");await snap("E08-really-decline",trade);
  await hit("Really decline");await snap("E09-confirm-decline",trade);
  await el(".trade-fan").tap();await wait(300);
+ if(await el(".draft-peek button").count())await el(".draft-peek button").tap();
  await table(false);
 };
 const ex="exhibition/Exhibition";

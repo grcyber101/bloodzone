@@ -29,7 +29,8 @@ describe("Draft Night integration", () => {
     expect(markup).toContain('<h1 class="sr-only">Qualifying</h1>');
     expect(markup).toContain('aria-label="Main menu"');
     expect(markup).toContain('aria-label="Cards drafted"');
-    expect(markup).toContain("Team draft <strong>0/10</strong>");
+    expect(markup).not.toContain("Team draft");
+    expect(markup.match(/Hold or press I/g)).toHaveLength(4);
     expect(markup).toContain('aria-label="Team roster"');
     expect(markup).toContain('data-cue="offer"');
     expect(markup.match(/class="bay-tower"/g)).toHaveLength(2);

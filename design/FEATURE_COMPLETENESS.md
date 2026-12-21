@@ -21,8 +21,8 @@ Visual Identity and Interface Cohesion precedes further features. CA.7J.1 [Compl
 
 Each subsequent stage needs its own commission and owner acceptance before progression.
 
-1. CA.7J.4A — [Shared interface foundations](SHARED_INTERFACE.md), awaiting owner acceptance. J.4B has not started.
-2. CA.7J.4B — Recruitment Bay family
+1. CA.7J.4A — [Shared interface foundations](SHARED_INTERFACE.md). Owner accepted J.4A at `c376b8edc4116125c7b7475751f44acd87395c8c`.
+2. CA.7J.4B — [Recruitment Bay family](SHARED_INTERFACE.md#ca7j4b--recruitment-bay-family), awaiting owner acceptance.
 3. CA.7J.4C — Broadcast and stadium family
 4. CA.7J.4D — Professional franchise family
 5. CA.7J.4E — Locker Room artistic revision and separate approval before integration

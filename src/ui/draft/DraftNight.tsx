@@ -1,7 +1,7 @@
 import { observeVisibility, scenePaused, sceneTimeout } from "../sceneVisibility";
 import { usePrediction, useScene } from "../SceneReady";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { CORE_DECK_SIZE, coreCardDefinition } from "../../engine/coreSet";
+import { CORE_DECK_SIZE } from "../../engine/coreSet";
 import type { TeamDraftState } from "../../engine/teamDraft";
 import { Stadium, type ChannelCue } from "../broadcast/Channel";
 import { brandLogo, brandLogoSize } from "../brand";
@@ -10,7 +10,7 @@ import "./draftCelebration.css";
 import "./roadToPrimeTime.css";
 import { Performance } from "../broadcast/Performance";
 import { useRosterHand } from "./useRosterHand";
-import { DraftCardFace, draftCardType } from "./DraftCard";
+import { OfferStage } from "./OfferStage";
 import { cardPose, DraftPickEffect, type DraftPickTransition } from "./DraftPickEffect";
 import { DraftSeriesOverview } from "./DraftSeriesOverview";
 import { draftedRoster, type DraftCardId, type DraftNightSession } from "./draftNightSession";
@@ -141,10 +141,10 @@ export function DraftNight({ welcome = false, onCue, session, onExit, onNextMatc
         <Performance script={draftNightScript.intro} curtainCall={draftNightScript.curtainCall}
           cue={onCue} onComplete={finishDesk} onExit={onExit} />
       ) : (
-        <section className={overview ? "draft-night draft-series" : "draft-night"} aria-label={overview ? "Qualifying" : review ? "Review your roster" : "Draft your roster"}>
-          {!overview && <header className="recruitment-bar">
-            <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
-            {!review && <div className="draft-readout">
+        <section className={overview ? "draft-night draft-series" : "draft-night bz-ui bay-layout"} aria-label={overview ? "Qualifying" : review ? "Review your roster" : "Draft your roster"}>
+          {!overview && <header className="recruitment-bar bz-masthead">
+            <button type="button" className="bz-nav bz-control" onClick={onExit} aria-label="Main menu">Menu</button>
+            {!review && <div className="draft-readout bz-panel bz-functional">
               <h2 ref={heading} tabIndex={-1}>{`Pick ${offer ? pickCount + 1 : pickCount} of ${CORE_DECK_SIZE}`}</h2>
               <progress aria-label="Cards drafted" value={pickCount} max={CORE_DECK_SIZE} />
             </div>}
@@ -174,30 +174,18 @@ export function DraftNight({ welcome = false, onCue, session, onExit, onNextMatc
                   if (session.disband(overview)) onExit();
                 }} />
             ) : transition || betweenPicks ? null : offer ? (
-              <div className="draft-offers" aria-label="Offered cards" ref={offers} key={pickCount}>
-                {offer.map((id) => {
-                  const card = coreCardDefinition(id)!;
-                  return <button type="button" className="draft-offer" key={id}
-                    aria-label={`Draft ${card.name}, ${draftCardType(card)}, ${card.cost} ${card.cost === 1 ? "Action" : "Actions"}`}
-                    onKeyDown={(event) => {
-                      if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
-                    }}
-                    onClick={(event) => pick(draft, id, event.detail)}>
-                    <DraftCardFace card={card} art={art} />
-                  </button>;
-                })}
-              </div>
+              <OfferStage key={pickCount} cards={offer} grid={offers} art={art}
+                onInspect={() => setInspected(null)}
+                onSelect={(id, _, detail) => pick(draft, id, detail)} />
             ) : null}
           </div>
           {!road && <>
-            {review ? <button type="button" className="arcade primary complete-enter"
+            {review && <div className="bz-dock bay-actions"><button type="button" className="arcade primary complete-enter bz-control"
               onKeyDown={event => { if (event.repeat) event.preventDefault(); }}
               onClick={() => { if (session.enterRoad(review)) { setCelebrating(false); onCue?.("switch"); } }}>
               <span>Begin Qualifying</span>
               <i className="draft-sparkle" aria-hidden="true" />
-            </button> : <div className="draft-dock">
-              <p>Team draft <strong>{pickCount}/{CORE_DECK_SIZE}</strong></p>
-            </div>}
+            </button></div>}
             {handZone}
           </>}
           {transition && <DraftPickEffect transition={transition} handCard={incomingCard} art={art} onFinish={finishPick} />}

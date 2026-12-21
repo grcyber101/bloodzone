@@ -49,6 +49,10 @@ async function check(browser) {
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args) {
       window.sounds.push(this.buffer?.duration);
+      if (this.buffer?.duration === 2.5) {
+        const track = document.querySelector(".foil-pack").getAnimations()[0];
+        window.foilSync = [track.currentTime, track.effect.getTiming().duration, this.playbackRate.value];
+      }
       return start.apply(this,args);
     };
   });
@@ -106,6 +110,7 @@ async function check(browser) {
   assert.equal(await offers.count(),4);
   await fixture("singlePack");
   await sealed();
+  const inventoryBox = await count.boundingBox();
   await pack.tap();
   await p.locator(".foil-card").first().waitFor({state:"attached"});
   assert.equal(await p.locator(".foil-card").count(),4);
@@ -119,6 +124,10 @@ async function check(browser) {
     await capture(name);
   }
   await button("Decline Transfer").waitFor();
+  assert.deepEqual(await p.evaluate(() => window.foilSync),[0,2500,1]);
+  const after = await count.boundingBox();
+  assert.equal(after.y,inventoryBox.y);
+  assert.ok(Math.abs(after.x + after.width/2 - inventoryBox.x - inventoryBox.width/2) < .1);
   assert.equal((await save()).clubs[0].unopened["core-pack"],undefined);
   assert.equal(await count.textContent(), "0 unopened packs");
   const sounds = await p.evaluate(() => window.sounds);

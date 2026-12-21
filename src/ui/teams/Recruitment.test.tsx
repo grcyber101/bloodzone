@@ -44,6 +44,8 @@ describe("universal Trade Offers", () => {
       onDone={() => true} onBack={() => {}} onMenu={() => {}} />);
     const offers = render();
     expect(offers.match(/class="draft-offer"/g)).toHaveLength(4);
+    expect(offers.match(/Hold or press I/g)).toHaveLength(4);
+    expect(offers.includes("bz-danger")).toBe(offer.source === "core-pack");
     expect(offers.includes("Decline Transfer")).toBe(offer.source === "core-pack");
     expect(offers).not.toContain("CHOOSE AN ELITE");
     expect(offers.includes("draft-dock")).toBe(offer.source === "core-pack");
