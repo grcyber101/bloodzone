@@ -100,7 +100,7 @@ export default function Showcase(props: Props) {
   const firstFree = vacant(save.clubs);
   const blocked = !team && !reserved && !!save.campaignSlot;
   const receipt = save.series?.status === "disbanded" && !!save.resultId;
-  const name = team?.name ?? (!reserved ? "Vacant Franchise" : activeDraft ? "Team Draft" :
+  const name = team?.name ?? (!reserved ? "Empty" : activeDraft ? "Team Draft" :
     save.series?.status === "qualified" ? "Qualified!" : "Qualifying");
   useEffect(() => {
     if (standby || inside) return;
@@ -175,8 +175,8 @@ export default function Showcase(props: Props) {
         <div key={slot}>
           <Name name={name} />
           {club && team ? <RecordLine club={club} /> : <div className="showcase-invite">
-            <p>{reserved ? "Franchise slot reserved" : blocked ? "Finish your current campaign first" :
-              receipt ? "Review your final result first" : "Win ten matches to go pro"}</p>
+            {(reserved || blocked || receipt) && <p>{reserved ? "Franchise slot reserved" :
+              blocked ? "Finish your current campaign first" : "Review your final result first"}</p>}
             {reserved && activeDraft && save.series && <DisbandButton key={save.series.id} onDisband={() => session.disband(save.series!)} />}
             {!reserved && !blocked && !receipt && firstFree !== slot && <small>Next draft starts in slot {firstFree}</small>}
             {!reserved && !save.teams.length && hasArchive(save) && <button onClick={() => enter(true)}>Legacy progress preserved</button>}
@@ -189,7 +189,7 @@ export default function Showcase(props: Props) {
       </button>
       <nav aria-label="Franchise slots">
         {entries.map((e, i) => <button key={e.slot} aria-current={index === i ? "true" : undefined}
-          aria-label={"Slot " + e.slot + " · " + (e.team?.name ?? (e.reserved ? "Reserved" : "Vacant"))}
+          aria-label={"Slot " + e.slot + " · " + (e.team?.name ?? (e.reserved ? "Reserved" : "Empty"))}
           onClick={() => go(i)}><span>{e.slot}</span></button>)}
       </nav>
     </div>
