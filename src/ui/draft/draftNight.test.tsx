@@ -125,9 +125,9 @@ describe("Draft Night integration", () => {
     const markup = renderToStaticMarkup(<DraftNight session={session} onExit={() => {}} onNextMatch={() => {}} />);
     expect(markup).toContain("<span>Qualifying</span>");
     expect(markup).not.toMatch(/Qualifying matches|Road to Prime Time|<h3>Team roster/i);
-    expect(markup).toContain('class="recruitment-bar road-mast"');
+    expect(markup).toContain('class="recruitment-bar road-mast bz-masthead"');
     expect(markup).toContain('Disband team');
-    expect(markup).toContain('class="arcade primary complete-enter"');
+    expect(markup).toContain('class="arcade primary complete-enter bz-control"');
     const fan = /<div class="draft-hand-zone"><ol[^]*?<\/ol>/;
     expect(review).toMatch(fan);
     expect(markup.match(fan)?.[0]).toEqual(review.match(fan)?.[0]);

@@ -38,7 +38,7 @@ The review set contains 44 paired states and 20 diagnostic views across four siz
 
 ## CA.7J.4B · Recruitment Bay family
 
-Awaiting owner acceptance. Compare [B02](references/visual-standards/B02.webp), [B04](references/visual-standards/B04.webp) and [E01](references/visual-standards/E01.webp) with the external DPR 2 evidence. The archive retains J.1 originals at 390 and repeat captures at J.4A across all four sizes. Live draws can differ between runs.
+Owner accepted at `9de405d920418e161bce3447410e16833efc6470`. Protect the dynamic J.4B.2 inspection. Compare [B02](references/visual-standards/B02.webp), [B04](references/visual-standards/B04.webp) and [E01](references/visual-standards/E01.webp) with the external DPR 2 evidence. The archive retains J.1 originals at 390 and repeat captures at J.4A across all four sizes. Live draws can differ between runs.
 
 - **RB.01–02** use one ivory pick readout with the existing yellow progress mask. The lower counter is gone.
 - **RB.03 / TP.02** share [OfferStage](../src/ui/draft/OfferStage.tsx), the same grid tracks and actual button bounds. The inert grid remains measurable throughout the foil sequence.
@@ -61,3 +61,14 @@ All 492 automated tests, the production build and the interface, foil and trade 
 Run the Chromium checks above plus `node scripts/check-trade.cjs` and `node scripts/check-foil.cjs`. Compare timed frames at 450, 625, 1080, 1550 and 1930 ms. Check the last landing against the interactive grid. The live check observes Web Audio source start and duration against the animation clock. Physical speaker latency and device frame pacing require owner testing.
 
 Shared classes remain opt-in. The bay relies on the original styles.css hand and grid, ca7.css ink and type, mainMenu.css arcade paint, draftCelebration.css sparkle and trade.css motion. The registration editor retains its original masthead.
+
+## CA.7J.4C · Broadcast and stadium family
+
+Awaiting owner acceptance. Scope ends at BC.01–04 and QL.01–04.
+
+- **BC.01–03** All three episodes share the A10 masthead with equal Menu and Skip controls, a centred supporting mark and the original full-scene advance target. Reserve four lines in the lower caption area and a row for Next during reveal. Max and Nikki share one nameplate width in yellow and cyan respectively. Leave the original camera, gestures and reactions intact.
+- **BC.04** StudioFinale renders the A12 banner, ivory lead, yellow impact and red shadow from each episode's script. Performance owns cues, interruption handling and the automatic cut.
+- **QL.01–03** Keep B05's narrower supporting mark between the controls. Use an ivory record edge and the existing gold and red outcome exceptions. Disband uses the shared three-stage warning colours and retains the 400 ms guard. Dock the primary above the original fan. Preserve source-relative inspection.
+- **QL.04** Future competition scenes should transform the same place. B05 retains entrance light, haze and spacecraft. B08 warms the architecture and celebrates with continuing fireworks. B09 dims the venue after the third defeat. Preserve the one-time fanfares and the existing motion preferences.
+
+Compare all 16 dialogue beats, three finales, three stadium states and three Disband steps at 320 × 568, 360 × 640, 390 × 844 and 430 × 932. At 390 × 844 the resting action begins at y628 and the hand at y692. Check the same touch skim across all stadium states with `scripts/check-hand-motion.cjs`. Run `scripts/check-elimination.cjs` for caption stability, acknowledgement, exit and recovery. Keep comparison captures outside Git.

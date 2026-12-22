@@ -53,9 +53,15 @@ async function check(browser) {
   assert.equal((await save()).series, null);
   assert.deepEqual((await save()).clubs, before.clubs);
   assert.deepEqual((await save()).teams, before.teams);
+  let captionBounds;
   for (const [index, speaker] of ["max", "nikki", "max", "nikki"].entries()) {
     await button("Next line").waitFor();
     assert.equal(await page.locator(".playhouse").getAttribute("data-speaker"), speaker);
+    const bounds = await page.locator(".studio-caption strong, .studio-caption small").evaluateAll(nodes =>
+      nodes.map(node => [node.offsetTop, node.offsetLeft, node.offsetWidth, node.offsetHeight]));
+    assert.equal(bounds.length, 2);
+    captionBounds ??= bounds;
+    assert.deepEqual(bounds, captionBounds, "Nameplate and Next must stay anchored across beats");
     assert.equal(await page.locator(".studio-copy span").last().textContent(), [
       "Well, Coach... that's three defeats. And in BLOODZONE, three strikes means you're OUT!",
       "Look on the bright side, Max. Some of them are still alive.",

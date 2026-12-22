@@ -4,7 +4,7 @@ These 44 decisions define future work. No implementation is approved by this reg
 
 ## Main Menu · MM.01–04
 
-Owner accepted J.4A at `c376b8edc4116125c7b7475751f44acd87395c8c`. [J.4B implementation](SHARED_INTERFACE.md#ca7j4b--recruitment-bay-family) awaits owner acceptance. Protect A01–04 character paintings, cosmic setting, wordmark, tagline and asymmetric poster.
+Owner accepted J.4A at `c376b8edc4116125c7b7475751f44acd87395c8c`. [J.4B implementation](SHARED_INTERFACE.md#ca7j4b--recruitment-bay-family) was accepted at `9de405d920418e161bce3447410e16833efc6470` with J.4B.2 superseding J.4B.1. Protect A01–04 character paintings, cosmic setting, wordmark, tagline and asymmetric poster.
 
 ID | Gate | Screens and intent | Protect | Acceptance evidence
 ---|---|---|---|---
@@ -14,6 +14,8 @@ MM.03 | J.4A | Main Menu · align broadcast switch, How to Play and Settings spa
 MM.04 | J.4A | Main Menu · confine navigation to the existing right-hand region, visually separate utilities and route future expansion through appropriate submenus | Rotating character showcase and navigation depth today | Overlay A01–04 with each candidate. No extension into protected figures, no extra primary destinations and no new submenu in this pass.
 
 ## Presenter broadcasts · BC.01–04
+
+J.4C implements BC.01–04 and QL.01–04 only. Awaiting owner acceptance.
 
 Apply to the welcome, congratulations and farewell episodes. Preserve cast, poses, voices, CRT, speaker colours, reactions and theatrical staging.
 

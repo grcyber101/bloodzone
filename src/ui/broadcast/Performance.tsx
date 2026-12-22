@@ -31,6 +31,12 @@ function Performer({ id, mark, featured }: { id: PresenterId; mark?: Mark; featu
   </div>;
 }
 
+function StudioFinale({ lead, headline }: Finale) {
+  return <div className="studio-finale" role="status">
+    <span>{lead}</span> <b>{headline}</b>
+  </div>;
+}
+
 export function Performance({ title = "Welcome to Qualifying", script, curtainCall, cue, onComplete, onExit }: {
   title?: string; script: PerformanceScript; curtainCall: Finale; cue?: ChannelCue; onComplete: () => void | boolean; onExit?: () => void;
 }) {
@@ -106,7 +112,7 @@ export function Performance({ title = "Welcome to Qualifying", script, curtainCa
     if (frame?.index === 0) next.current?.focus({ preventScroll: true });
   }, [cue, beat, frame?.index]);
 
-  return <section className={"playhouse" + (hidden ? " channel-paused" : "")}
+  return <section className={"playhouse bz-ui" + (hidden ? " channel-paused" : "")}
     aria-label={title} data-encore={encore} data-speaker={beat?.speaker} data-finale={finale}>
     <div className="studio-set" aria-hidden="true" style={{ "--zoom": shot?.zoom ?? .94 } as CSSProperties}>
       <div className="studio-vista" />
@@ -115,10 +121,10 @@ export function Performance({ title = "Welcome to Qualifying", script, curtainCa
       {cast.map(id => <Performer key={id} id={id} mark={shot?.[id]} featured={finale || id === beat?.speaker} />)}
       <img className="studio-crew" src={art + "crew.webp"} alt="" />
     </div>
-    <header>
-      {onExit && <button onClick={onExit} aria-label="Main menu">Menu</button>}
-      <img src={brandLogo} alt="BLOODZONE" />
-      {!failed && <button onClick={() => frame ? skip() : finish()} aria-label="Skip dialogue">Skip »</button>}
+    <header className="bz-masthead">
+      {onExit && <button className="bz-control bz-nav" onClick={onExit} aria-label="Main menu">Menu</button>}
+      <img className="bz-mark" src={brandLogo} alt="BLOODZONE" />
+      {!failed && <button className="bz-control bz-nav" onClick={() => frame ? skip() : finish()} aria-label="Skip dialogue">Skip »</button>}
     </header>
     <p className="sr-only" role="status" aria-atomic="true">{beat && presenters[beat.speaker].name} {beat?.text}</p>
     {frame && beat && <button ref={next} className="studio-next" aria-label={action}
@@ -132,12 +138,10 @@ export function Performance({ title = "Welcome to Qualifying", script, curtainCa
       <span key={frame.index} className="studio-caption" aria-hidden="true">
         <strong>{presenters[beat.speaker].name}</strong>
         <span className="studio-copy"><span>{beat.text}</span><span>{frame.visible}</span></span>
-        {frame.visible === frame.line.text && <small>{finalLine && !encore ? action : "Next ›"}</small>}
+        <small hidden={frame.visible !== frame.line.text}>{finalLine && !encore ? action : "Next ›"}</small>
       </span>
     </button>}
-    {finale && <div className="studio-finale" role="status">
-      <span>{curtainCall.lead}</span> <b>{curtainCall.headline}</b>
-    </div>}
+    {finale && <StudioFinale {...curtainCall} />}
     {failed && <button autoFocus className="studio-proceed" onClick={finish}>Save failed — Retry</button>}
   </section>;
 }

@@ -23,7 +23,7 @@ function RecordLights({ label, count, limit, latest, kind }: {
 }
 
 export function DisbandButton({ onDisband }: { onDisband: () => void }) {
-  return <ConfirmAction labels={["Disband team", "Really disband?", "Confirm"]} onConfirm={onDisband} />;
+  return <ConfirmAction className="disband-team bz-control bz-nav bz-danger" labels={["Disband team", "Really disband?", "Confirm"]} onConfirm={onDisband} />;
 }
 
 export function ConfirmAction({ labels, onConfirm, className = "disband-team", disabled }: {
@@ -93,20 +93,20 @@ export function DraftSeriesOverview({ series, onDisband, onNextMatch, arenaIssue
   }, [result, title]);
 
   return (
-    <section className="draft-series-overview series-broadcast" aria-label="Qualifying record"
+    <section className="draft-series-overview series-broadcast bz-ui" aria-label="Qualifying record"
       data-show={qualified ? playing ? "opening" : "settled" : undefined}
       data-blackout={eliminated && playing || undefined}
       data-tone={qualified ? "qualified" : eliminated ? "eliminated" : result ?? "series"}>
-      <header className="recruitment-bar road-mast">
-        <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
-        <div className="draft-mast"><ChannelTitle road qualified={qualified} eliminated={eliminated} /></div>
+      <header className="recruitment-bar road-mast bz-masthead">
+        <button className="bz-control bz-nav" type="button" onClick={onExit} aria-label="Main menu">Menu</button>
+        <div className="draft-mast bz-mark"><ChannelTitle road qualified={qualified} eliminated={eliminated} /></div>
         {(qualified || (!result && !eliminated)) && <DisbandButton onDisband={onDisband} />}
       </header>
       <div className="series-entrance" aria-hidden="true">
         {qualified && <Fireworks playing={playing} />}
         <div className="arena-gate"><i /><i /></div>
       </div>
-      <div className="series-record">
+      <div className="series-record bz-panel">
         <header className={qualified || eliminated || !result ? "sr-only" : "series-broadcast-mast"}>
           {outcome ? <p>Match {matchNumber}{qualified || eliminated ? ` · ${outcome}` : " · Final"}</p> :
             qualified && <p>Qualifying</p>}
@@ -121,12 +121,12 @@ export function DraftSeriesOverview({ series, onDisband, onNextMatch, arenaIssue
           `${needed === 1 ? "1 win" : `${needed} wins`} to qualify${series.defeats === DRAFT_SERIES_TARGET.defeats - 1 ? " · One loss left" : ""}`}</p>
         {!qualified && latest && !result && <p className="road-last" data-result={latest.result}>Last match <strong>{latest.result}</strong></p>}
       </div>
-      <div className="draft-series-buttons">
-        {qualified && onRegister ? <button className="arcade primary complete-enter" type="button" onClick={onRegister}>
+      <div className="draft-series-buttons bz-dock">
+        {qualified && onRegister ? <button className="arcade primary complete-enter bz-control" type="button" onClick={onRegister}>
           <span>Register this team!</span>
           <i className="draft-sparkle" aria-hidden="true" />
-        </button> : result ? <button className="arcade primary complete-enter" type="button" onClick={onContinue}><span>Continue</span></button> :
-              !qualified && !eliminated && <button className="arcade primary complete-enter" type="button" onClick={onNextMatch} disabled={!onNextMatch || arenaIssue}
+        </button> : result ? <button className="arcade primary complete-enter bz-control" type="button" onClick={onContinue}><span>Continue</span></button> :
+              !qualified && !eliminated && <button className="arcade primary complete-enter bz-control" type="button" onClick={onNextMatch} disabled={!onNextMatch || arenaIssue}
                 aria-describedby={arenaIssue ? "draft-series-match-status" : undefined}>
                 <span>{series.currentMatch ? "Resume Match" : "Next Match"}</span>
               </button>}
