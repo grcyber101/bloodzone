@@ -33,21 +33,24 @@ export function FranchisePlate({ identity, tagline, established }: { identity: T
   </div>;
 }
 
-export function FranchiseFrame({ title, onMenu, children, back }: {
-  back?: boolean; title: string; onMenu: () => void; children: ReactNode;
+export function FranchiseFrame({ title, onMenu, children, back, utility }: {
+  utility?: boolean; back?: boolean; title: string; onMenu: () => void; children: ReactNode;
 }) {
   const { standby } = useScene("franchise", [], onMenu);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, [title, !!standby]);
   if (standby) return standby;
-  return <main className="franchise-screen" aria-label={title}
+  return <main className={utility ? "franchise-screen utility bz-ui" : "franchise-screen bz-ui"} aria-label={title}
     style={{ "--franchise-art": `url("${import.meta.env.BASE_URL}assets/broadcast/draft-night.webp")` } as CSSProperties}>
-    <header className="draft-header">
+    {utility ? <header className="bz-masthead">
+      <button className="bz-control bz-nav" type="button" onClick={onMenu}>Menu</button>
+      <h1 ref={heading} tabIndex={-1}>{title}</h1>
+    </header> : <header className="draft-header">
       <span className="live-bug"><i aria-hidden="true" /> LIVE</span>
       <h1 ref={heading} tabIndex={-1}>{title}</h1>
       <button type="button" onClick={onMenu}>{back ? "Back" : "Menu"}</button>
-    </header>
-    <div className="franchise-body">{children}</div>
+    </header>}
+    <div className={utility ? "utility-body" : "franchise-body"}>{children}</div>
   </main>;
 }
 

@@ -101,6 +101,7 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
   const [pendingSave, setPendingSave] = useState<{ result: Resolution; forcePlayback: boolean } | null>(null);
   const [log, setLog] = useState<ResolutionEvent[]>([]);
   const [overlay, setOverlay] = useState<"menu" | "help" | "lab" | "studio" | "settings" | null>(null);
+  const utility = pixi && (overlay === "settings" || overlay === "help");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const tilesRef = useRef<HTMLDivElement>(null);
   const cardPress = useRef<CardPress | null>(null);
@@ -890,20 +891,20 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
         </div>
       )}
       </>}
-      {pendingSave && <div className="series-save-retry" role="alert">
+      {pendingSave && <div className="series-save-retry bz-ui" role="alert">
         <p>Match progress could not be saved.</p>
-        <button type="button" onClick={() => presentResolution(pendingSave.result, pendingSave.forcePlayback)}>Retry save</button>
-        <button type="button" onClick={managed?.onExit}>Main Menu</button>
+        <button className="arcade primary bz-control" type="button" onClick={() => presentResolution(pendingSave.result, pendingSave.forcePlayback)}><span>Retry save</span></button>
+        <button className="bz-control bz-nav" type="button" onClick={managed?.onExit}>Main Menu</button>
       </div>}
       {overlay && (overlay !== "lab" && overlay !== "studio" || !managed) && (
-        <dialog className={overlay === "studio" ? "game-dialog studio-dialog" : "game-dialog"}
+        <dialog className={utility ? "game-dialog utility bz-ui" : overlay === "studio" ? "game-dialog studio-dialog" : "game-dialog"}
           ref={dialogRef} aria-labelledby="overlay-title" onClose={() => setOverlay(null)}>
-          <div className="dialog-heading">
+          <div className={utility ? "dialog-heading bz-masthead" : "dialog-heading"}>
             <h2 id="overlay-title" className={overlay === "menu" ? "sr-only" : undefined}>
               {{ menu: "BLOODZONE", help: "How to play", lab: "Match lab", studio: "Broadcast Studio", settings: "Settings" }[overlay]}
             </h2>
-            {(overlay === "help" || overlay === "settings") && <button type="button" onClick={() => setOverlay("menu")}>Game Menu</button>}
-            <form method="dialog"><button aria-label="Close dialog">Close</button></form>
+            {(overlay === "help" || overlay === "settings") && <button className={utility ? "bz-control bz-nav" : undefined} type="button" onClick={() => setOverlay("menu")}>Game Menu</button>}
+            <form method="dialog"><button className={utility ? "bz-control bz-nav" : undefined} aria-label="Close dialog">Close</button></form>
           </div>
           {overlay === "menu" ? (
             <div className="game-menu">

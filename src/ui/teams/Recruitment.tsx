@@ -195,8 +195,8 @@ export function Recruitment(props: Props) {
   }
 
   if (standby) return standby;
-  if (!completed && props.offer !== offer) return <main className="channel studio-replay">
-    <p role="alert">Saved progress changed. Reopen your team to continue.</p><button onClick={onMenu}>Menu</button>
+  if (!completed && props.offer !== offer) return <main className="franchise-screen utility bz-ui stale-offer">
+    <p role="alert">Saved progress changed. Reopen your team to continue.</p><button className="bz-control bz-nav" onClick={onMenu}>Menu</button>
   </main>;
   const title = elite && !props.registration?.established ? (review ? "TEAM BRAND" : "SIGN AN ELITE") : undefined;
   const heading = packVisible ? "Trade Pack" : title ?? (elite ? "Team Registered!" : completed ? "Trade Complete!" : table ? "Trade Table" : "Trade Offers");

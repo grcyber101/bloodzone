@@ -5,7 +5,7 @@ import { FranchiseFrame } from "./teams/FranchiseIdentity";
 import "./teams/franchise.css";
 
 export function GameSupport({ screen, playtest, onMenu }: { screen: "help" | "settings"; playtest: boolean; onMenu: () => void }) {
-  return <FranchiseFrame title={screen === "help" ? "How to Play" : "Settings"} onMenu={onMenu}>
+  return <FranchiseFrame utility title={screen === "help" ? "How to Play" : "Settings"} onMenu={onMenu}>
     {screen === "help" ? <HowToPlay /> : <Settings playtest={playtest} />}
   </FranchiseFrame>;
 }

@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { GameShell } from "./GameShell";
+import { HowToPlay } from "./HowToPlay";
 import { Standby } from "./SceneReady";
 
 describe("game entry", () => {
@@ -39,8 +40,19 @@ describe("game entry", () => {
 
   it("exposes retry and back when a scene fails", () => {
     const page = renderToStaticMarkup(<Standby retry={() => {}} onExit={() => {}} />);
-    expect(page).toContain(">Retry</button>");
+    expect(page).toContain('class="arcade primary bz-control"');
+    expect(page).toContain("<span>Retry</span></button>");
     expect(page).toContain(">Back</button>");
+  });
+
+  it("exposes the five rules topics independently and keeps the fallback guide expanded", () => {
+    const guide = renderToStaticMarkup(<HowToPlay />);
+    expect(guide.match(/<summary>/g)).toHaveLength(5);
+    expect(guide).toContain('<details open=""><summary>Arena and cards</summary>');
+    expect(guide).toContain("<details><summary>Core Set abilities</summary>");
+    const fallback = renderToStaticMarkup(<HowToPlay pixi={false} />);
+    expect(fallback).not.toContain("<details");
+    expect(fallback.match(/<section>/g)).toHaveLength(5);
   });
 
   it("reserves the arena entry for the explicit developer link", () => {

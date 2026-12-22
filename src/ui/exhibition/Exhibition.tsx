@@ -54,16 +54,16 @@ export function Exhibition({ session, match, notice, teams, rosterIssues, getPla
     if (!match || !winner || session.close(match.id, true)) onMenu();
   }
 
-  return <FranchiseFrame title="Play Match" onMenu={onMenu}>
+  return <FranchiseFrame utility={!!notice && !winner} title="Play Match" onMenu={onMenu}>
     {notice && <p className="exhibition-notice" role="alert">{
       notice === "unavailable" ? "Could not access local storage. Try again when storage is available."
         : notice === "changed" ? "Another tab changed the match save. Reload it to continue."
         : "This match save could not be restored."
     }</p>}
-    {(notice === "changed" || notice === "unavailable") && <button type="button" onClick={() => {
+    {(notice === "changed" || notice === "unavailable") && <button className="arcade primary bz-control" type="button" onClick={() => {
       session.open();
       setConfirming(false);
-    }}>Reload save</button>}
+    }}><span>Reload save</span></button>}
     {match && preferredTeamId && match.teamId !== preferredTeamId &&
       <p role="status">Finish the previous match or resolve its result before playing with another team.</p>}
     {team && <FranchisePlate identity={team} tagline={match ? `${match.difficulty} · Match` : "Professional team"} />}
@@ -72,7 +72,7 @@ export function Exhibition({ session, match, notice, teams, rosterIssues, getPla
       <p className="exhibition-notice">
         Core Trade Pack progress {rewards.progress}/{EXHIBITION_REWARD.victoriesPerPack} · {remaining} {remaining === 1 ? "victory" : "victories"} to go
       </p>
-      {unreadable ? <button type="button" onClick={() => setConfirming(true)}>Clear unreadable match save</button>
+      {unreadable ? <button className="bz-control bz-nav bz-danger" data-step="1" type="button" onClick={() => setConfirming(true)}>Clear unreadable match save</button>
         : match && winner ? <>
           <h2>{exhibitionResult(winner)}</h2>
           {reward ? <p className="exhibition-notice" role="status">
@@ -81,7 +81,7 @@ export function Exhibition({ session, match, notice, teams, rosterIssues, getPla
           {pendingReward && <>
             <p className="exhibition-notice" role="alert">{retryFailed ? "Reward still pending. Check your team save and retry." :
               "Victory saved. Reward progress is pending. Retry to add it to your team save."}</p>
-            <button type="button" onClick={() => setRetryFailed(!session.processReward())}>Retry Reward</button>
+            <button className="arcade primary bz-control" type="button" onClick={() => setRetryFailed(!session.processReward())}><span>Retry Reward</span></button>
           </>}
           {!!reward?.packsEarned && onPacks && <button type="button" onClick={() => {
             if (session.close(match.id, true)) onPacks();
@@ -94,7 +94,7 @@ export function Exhibition({ session, match, notice, teams, rosterIssues, getPla
         </> : match ? <>
           {!ownsTeam && <p role="status">The registered team for this match is unavailable.</p>}
           <button type="button" disabled={!ownsTeam || !!notice} onClick={() => enter(match)}>Resume Match</button>
-          <button type="button" onClick={() => setConfirming(true)}>Abandon Match</button>
+          <button className="bz-control bz-nav bz-danger" data-step="1" type="button" onClick={() => setConfirming(true)}>Abandon Match</button>
           <button type="button" onClick={leave}>Main Menu</button>
         </> : <>
           {!team && <p>Register a team to play a match.</p>}
@@ -110,8 +110,8 @@ export function Exhibition({ session, match, notice, teams, rosterIssues, getPla
     {onTeams && !winner && !confirming && <button type="button" onClick={onTeams}>My Teams</button>}
     {confirming && <div className="exhibition-confirm" role="group" aria-label="Confirm match removal">
       <p>{unreadable ? "Clear this match save?" : "Abandon this match? Its progress will be lost."}</p>
-      <button type="button" autoFocus onClick={() => setConfirming(false)}>Cancel</button>
-      <button type="button" onClick={() => {
+      <button className="bz-control bz-nav" type="button" autoFocus onClick={() => setConfirming(false)}>Cancel</button>
+      <button className="bz-control bz-nav bz-danger" data-step="2" type="button" onClick={() => {
         const closed = unreadable ? session.resetUnreadable() : match && session.close(match.id, false);
         if (closed) setConfirming(false);
       }}>{unreadable ? "Clear Save" : "Confirm Abandonment"}</button>

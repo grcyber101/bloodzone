@@ -78,7 +78,7 @@ MT.06 | J.4D | Inventory, pack controls and future reward notices · shared seal
 
 ## Locker Room · LR.01–05
 
-D04–06 fix the room composition and identity. The [J.4E.1 master](references/ca7/locker-j4e1/README.md) was approved at `4c8de65d4eb2cae9857d10c32ba4ebd255156d82`. J.4E.2 integrates it beneath the unchanged J.4D interface and awaits owner acceptance.
+D04–06 fix the room composition and identity. The [J.4E.1 master](references/ca7/locker-j4e1/README.md) was approved at `4c8de65d4eb2cae9857d10c32ba4ebd255156d82`. J.4E.2 integrates it beneath the unchanged J.4D interface. Owner accepted J.4E.2 at `b7a26dc302c68ed64ef3ec027d7d1c3c7959d229` with all 7/7 checks passed.
 
 ID | Gate | Screens and intent | Protect | Acceptance evidence
 ---|---|---|---|---
@@ -102,7 +102,7 @@ TP.05 | J.4B | Pack opening and Trade Complete · retain foil, light, timing, fa
 
 ## Shared and exceptional screens · SH.01–06
 
-Retain existing routes, preferences, accessible interaction and recovery semantics.
+J.4F awaits owner acceptance. Retain existing routes, preferences, accessible interaction and recovery semantics.
 
 ID | Gate | Screens and intent | Protect | Acceptance evidence
 ---|---|---|---|---

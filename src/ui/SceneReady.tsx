@@ -12,13 +12,13 @@ export function Standby({ retry, onExit, onFallback, onText }: {
   useLayoutEffect(requestStandby, [loading]);
   // Accessible fallback for a standalone shell. The native modal makes this inert in game.
   if (loading) return <span className="sr-only" role="status">Standby...</span>;
-  const recovery = <div className="feed-standby" role="alert">
+  const recovery = <div className="feed-standby bz-ui" role="alert">
     <strong id="signal-error">SIGNAL LOST</strong>
     <span>Unable to prepare the live feed</span>
-    <button type="button" onClick={retry}>Retry</button>
-    {onFallback && <button type="button" onClick={onFallback}>Use HTML renderer</button>}
-    {onText && <button type="button" onClick={onText}>Use text cards</button>}
-    {onExit && <button type="button" onClick={onExit}>Back</button>}
+    <button className="arcade primary bz-control" type="button" onClick={retry}><span>Retry</span></button>
+    {onFallback && <button className="bz-control bz-nav" type="button" onClick={onFallback}>Use HTML renderer</button>}
+    {onText && <button className="bz-control bz-nav" type="button" onClick={onText}>Use text cards</button>}
+    {onExit && <button className="bz-control bz-nav" type="button" onClick={onExit}>Back</button>}
   </div>;
   const signal = typeof document !== "undefined" && document.querySelector("#broadcast .signal-image");
   return signal ? createPortal(recovery, signal) : recovery;

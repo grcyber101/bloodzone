@@ -119,16 +119,10 @@
 .signal-image:has(.feed-standby) img { width: min(72vw, 60vh, 460px); }
 #broadcast:has(.feed-standby) { touch-action: pan-y; }
 .feed-standby strong {
-  font: italic 1000 clamp(28px, 10vw, 60px)/1 system-ui, sans-serif;
-  color: #ffda28;
-  text-shadow: 2px 3px #c72636;
+  font: 400 clamp(30px, 10vmin, 58px)/1 var(--bz-shout);
+  color: #ff7979;
+  text-shadow: 2px 3px #110811;
 }
-.feed-standby button {
-  background: #211930;
-  color: inherit;
-  border: 2px solid currentColor;
-  min-height: 44px;
-  min-width: 100px;
-  font: inherit;
-}
+.feed-standby .bz-control { width: min(65vw, 228px); text-shadow: none; }
+.feed-standby .arcade.primary { transform: skew(-7deg); }
 .pixi-host:not([data-renderer="ready"]) > canvas { visibility: hidden; }

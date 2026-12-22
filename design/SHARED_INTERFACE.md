@@ -87,7 +87,7 @@ Compare the four standard portrait sizes with the external J.4D captures. Check 
 
 ## CA.7J.4E.2 · Locker Room integration
 
-Owner approved the artistic master at `4c8de65d4eb2cae9857d10c32ba4ebd255156d82`. Production integration awaits owner acceptance. [Reference plates and original proofs](references/ca7/locker-j4e1/README.md) remain outside the build. The previous neutral is archived as original.webp.
+Owner approved the artistic master at `4c8de65d4eb2cae9857d10c32ba4ebd255156d82`. Owner accepted J.4E.2 at `b7a26dc302c68ed64ef3ec027d7d1c3c7959d229` with all 7/7 checks passed. [Reference plates and original proofs](references/ca7/locker-j4e1/README.md) remain outside the build. The previous neutral is archived as original.webp.
 
 | Three layers | Neutral bytes | Primary bytes | Secondary bytes | Total bytes | Decoded RGBA estimate |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -101,3 +101,17 @@ Encode neutral.webp directly at native size with Sharp 0.35.6. AVIF uses quality
 At 320 × 568, 360 × 640, 390 × 844 and 430 × 932 the cabinet bottom at row 935 clears the record by 18, 20, 26 and 29 CSS pixels. Compare turquoise/violet against the approved proofs and check gold/cobalt, crimson/lime, navy/cobalt and glacier/gold. The J.4D dock and hand anchors remain unchanged.
 
 Nine alternating local Chromium createImageBitmap runs per three-layer set gave median decode times of 77 ms for J.4D and 78 ms for production AVIF, with ranges of 67–90 ms and 64–176 ms. The test excludes transfer time. One local Chromium session measured 2044 ms from cold click to mounted locker including card preparation, then 16–26 ms on five returns. No extra plate decodes on warm entry. Post-GC JS heap was 8.8–9.3 MiB across exits. Decoded estimates assume four bytes per pixel per layer in the existing 48 MiB pool. Neither heap readings nor these estimates measure GPU memory or device-specific decode costs.
+
+## CA.7J.4F · Shared and exceptional screens
+
+Awaiting owner acceptance. J.5 remains uncommissioned.
+
+- **SH.01 and SH.05** Menu and managed match utilities keep the navigation row outside the scroller. Both use MatchPreferenceControls and HowToPlay. Native disclosure controls expose five rules topics with existing card crests and mechanic strokes. Preserve the fallback guide's expanded sections.
+- **SH.02** Standby, landscape and failure share the bootstrap signal. Only failure exposes the yellow Retry and contextual dark alternatives.
+- **SH.03** Keep J.4B.2 intact. Exercise source switching and release with check-hand-motion.cjs, then hold, keyboard inspection, selection and drag with check-bay-popup.cjs. Battlefield gestures remain separate.
+- **SH.04** Use ivory for context, yellow for warnings and red for errors. Keep retry and cancellation distinct. Existing save removal retains its warning and final confirmation. Never replace unreadable data implicitly.
+- **SH.06** Compare 320 × 568, 360 × 640, 390 × 844 and 430 × 932 in Chromium. External BLOODZONE-J4F captures cover touch emulation, keyboard, scrolling, rotation, failed loading, retry and save recovery. A physical mobile keyboard still needs device testing.
+
+**Verification** 495 tests passed and the production build succeeded. The external review gallery includes 84 paired captures and motion-on inspection sequences. Locker Room, showcase, trade and hand-motion checks passed. The offer check timed out once returning a card during concurrent browser testing and passed on an isolated rerun.
+
+**Guide review** The current board, deployment, Freeze, Cover, Enrage, Inspire, Shield and Rally descriptions agree with MECHANICS.md for standard play. The existing guide says “My Teams, then Play Match” where the route now uses Enter Locker Room and Compete. It assumes studio broadcasts are enabled. Preserve the commissioned text pending copy review.

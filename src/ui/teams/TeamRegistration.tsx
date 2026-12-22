@@ -141,7 +141,7 @@ export function TeamRegistration({ seriesId, saved, onSave, onRegister, onRegist
               <button aria-label="Next component" onClick={() => choose(options[(index+1)%options.length][0])}>›</button>
             </div>
           </>}
-          <div className="identity-note" role="status">
+          <div className={failed ? "identity-note utility-error" : "identity-note"} role="status">
             {failed === "draft" ?
               <button onClick={() => edit(draft)}>Unsaved · Retry or reopen from Menu</button> : failed === "commit" ?
               "Registration not saved · Retry or reopen from Menu" :

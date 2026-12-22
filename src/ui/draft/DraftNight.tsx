@@ -106,37 +106,35 @@ export function DraftNight({ welcome = false, onCue, session, onExit, onNextMatc
   if (waiting && !betweenPicks) return standby;
 
   return (
-    <main className={channel ? "draft-screen pixi-app channel draft-channel" : road ? "draft-screen pixi-app channel road-channel" : "draft-screen pixi-app"} aria-label={title}
+    <main className={channel ? "draft-screen pixi-app channel draft-channel" : road ? "draft-screen pixi-app channel road-channel" : "draft-screen pixi-app bz-ui save-blocked"} aria-label={title}
       data-draft={review ? celebrating ? "celebrate" : "ready" : undefined}
-      style={channel || road ? undefined : { backgroundImage: `url(${import.meta.env.BASE_URL}assets/broadcast/draft-night.webp)` }}
       onKeyDown={(event) => {
         if (event.key !== "Escape" || inspected === null) return;
         setInspected(null);
       }}>
       {!performing && (channel || road) && <Stadium backstage={channel ? lighting : undefined} road={road} />}
       <div hidden={performing}>
-        {channel ? <h1 className="sr-only">Qualifying</h1> : road ? null : <header className="draft-header">
-          <span className="live-bug"><i aria-hidden="true" /> LIVE</span>
+        {channel ? <h1 className="sr-only">Qualifying</h1> : road ? null : <header className="bz-masthead">
+          <button className="bz-control bz-nav" type="button" onClick={onExit} aria-label="Main menu">Menu</button>
           <h1>{title}</h1>
-          <button type="button" onClick={onExit} aria-label="Main menu">Menu</button>
         </header>}
-        {notice === "unavailable" && <p className="draft-save-notice" role="status">Saving is unavailable. Keep this tab open to retain your latest progress.</p>}
+        {notice === "unavailable" && <p className="draft-save-notice utility-warning" role="status">Saving is unavailable. Keep this tab open to retain your latest progress.</p>}
         {notice === "changed" && <p className="draft-save-notice" role="status">Your Qualifying progress changed in another tab. The current save has been loaded.</p>}
       </div>
       {blocked ? (
         <div className="draft-board">
           <section className="draft-series-overview" aria-label="Qualifying save">
-            <p role="status">{notice === "incompatible" ? "This save requires a compatible version of BLOODZONE." :
+            <p className="utility-error" role="status">{notice === "incompatible" ? "This save requires a compatible version of BLOODZONE." :
               "The Qualifying save could not be read."}</p>
             {notice === "corrupt" && (confirmReset ? (
               <div className="draft-series-confirm" role="group" aria-label="Confirm save replacement">
-                <button type="button" autoFocus onClick={() => setConfirmReset(false)}>Keep save</button>
-                <button type="button" onClick={() => {
+                <button className="bz-control bz-nav" type="button" autoFocus onClick={() => setConfirmReset(false)}>Keep save</button>
+                <button className="bz-control bz-nav bz-danger" data-step="2" type="button" onClick={() => {
                   session.resetCorruptSave();
                   setConfirmReset(false);
                 }}>Replace save</button>
               </div>
-            ) : <button type="button" onClick={() => setConfirmReset(true)}>Replace unreadable save</button>)}
+            ) : <button className="bz-control bz-nav bz-danger" data-step="1" type="button" onClick={() => setConfirmReset(true)}>Replace unreadable save</button>)}
           </section>
         </div>
       ) : !draft ? (
