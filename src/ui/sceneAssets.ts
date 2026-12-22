@@ -23,6 +23,21 @@ for (const shot of [...script, draftNightScript.curtainCall]) {
 const bay = [logo, "ca7/draft/tunnel.webp", "ca7/draft/draftBurst.webp", "ca7/draft/steam.webp",
     "ca7/draft/kit-case.webp", "ca7/draft/light-shaft.webp"];
 
+// Resolve the wall once through the same decoded image pool as its two masks.
+const lockerMaster = "ca7/locker-room.avif";
+const lockerFallback = "ca7/locker-room.webp";
+let lockerPlate = lockerMaster;
+export const lockerWallUrl = () => url(lockerPlate);
+
+async function prepareLockerPlate(priority: "high" | "low") {
+  try {
+    await loadImage(url(lockerMaster), priority);
+  } catch {
+    await loadImage(url(lockerFallback), priority);
+    lockerPlate = lockerFallback;
+  }
+}
+
 // Images that must decode before the scene can enter. Pixi textures stay in Pixi Assets.
 export const scenes = {
   menu: [logo, sky, ship, "ca7/menu/stadium.webp", "ca7/menu/assassin.webp"],
@@ -35,7 +50,7 @@ export const scenes = {
   ceremony: ["broadcast/broadcast-studio.webp"],
   lab: ["broadcast/broadcast-studio.webp", ...Object.values(presenters).map(({ file }) => "broadcast/" + file)],
   showcase: [logo, "ca7/franchise-ink.webp", "ca7/emblems/shield.webp"],
-  locker: [logo, "ca7/locker.webp", "ca7/locker-0.webp", "ca7/locker-1.webp", "ca7/draft/steam.webp"],
+  get locker() { return [logo, lockerPlate, "ca7/locker-primary.webp", "ca7/locker-secondary.webp", "ca7/draft/steam.webp"]; },
   franchise: [franchise],
 };
 export type SceneName = keyof typeof scenes;
@@ -50,7 +65,7 @@ export async function prepareScene(name: SceneName, cards: readonly Id[] = [], p
   const missing = [...new Set(cards)].filter(id => !faces.has(id));
   await deadline(Promise.all([
     prepareFonts(),
-    ...scenes[name].map(file => loadImage(url(file), priority)),
+    ...scenes[name].map(file => file === lockerMaster ? prepareLockerPlate(priority) : loadImage(url(file), priority)),
     missing.length && import("./pixi/draftCardArt").then(module => module.printCards(missing, faces)),
   ]));
 }

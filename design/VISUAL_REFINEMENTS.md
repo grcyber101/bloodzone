@@ -78,7 +78,7 @@ MT.06 | J.4D | Inventory, pack controls and future reward notices · shared seal
 
 ## Locker Room · LR.01–05
 
-D04–06 fix the room composition and identity. The [J.4E.1 master](references/ca7/locker-j4e1/README.md) awaits artistic approval. Keep the J.4D room live.
+D04–06 fix the room composition and identity. The [J.4E.1 master](references/ca7/locker-j4e1/README.md) was approved at `4c8de65d4eb2cae9857d10c32ba4ebd255156d82`. J.4E.2 integrates it beneath the unchanged J.4D interface and awaits owner acceptance.
 
 ID | Gate | Screens and intent | Protect | Acceptance evidence
 ---|---|---|---|---

@@ -5,9 +5,9 @@
 }
 .locker-stage { position: absolute; inset: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); container-type: size; }
 .locker-wall, .locker-home, .locker-away, .locker-light { position: absolute; inset: 0; pointer-events: none; }
-.locker-wall { background: url("/assets/ca7/locker.webp") center/100% 100%; }
-.locker-home { background: var(--home); mask: url("/assets/ca7/locker-0.webp") center/100% 100%; }
-.locker-away { background: var(--away); mask: url("/assets/ca7/locker-1.webp") center/100% 100%; }
+.locker-wall { background-position: center; background-size: 100% 100%; }
+.locker-home { background: var(--home); mask: url("/assets/ca7/locker-primary.webp") center/100% 100%; }
+.locker-away { background: var(--away); mask: url("/assets/ca7/locker-secondary.webp") center/100% 100%; }
 .locker-light {
   background: radial-gradient(ellipse 28% 21% at 28% 9%,var(--home),transparent),
     radial-gradient(ellipse 28% 21% at 72% 9%,var(--away),transparent),

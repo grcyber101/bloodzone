@@ -81,6 +81,23 @@ Owner accepted at `01ae2d739b7c49d4985a2a05f6ff3ddbc2e29b5b` with 13/13 checks p
 - **MT.01–05** The numbered slot buttons carry carousel position. Keep the arrows clear of the logo by 6px at rest. Reserve both team inks for registered slots. Empty and reserved slots retain steel grey. Protect the angled banner.
 - **MT.03, LR.04** ProfessionalRecord already supplies the persisted values. Both scenes now use one horizontal layout, green wins, red losses and ivory draws. Preserve the dash for unknown history and plus sign for partial counts.
 - **MT.06, TP.01** TradePackIcon is a small hand-authored inline silhouette derived from E01 with cyan crimped seals, a scarlet slash, ivory flash and black keylines. Use beside live counts in My Teams, the locker dock and the pack scene. Future competition and reward graphics should reuse this mark. Its adjacent text carries the accessible meaning.
-- **LR.02–05** The existing artwork ends the cabinet at about 63% height. Place the record at 64–70.4% and end the paired dock at 80.4%, clear of the anchored hand. Recheck against any separately approved J.4E painting. Preserve the room lighting, mounted franchise, three Disband safeguards and dynamic fan.
+- **LR.02–05** The original artwork ended the cabinet at about 63% height. Place the record at 64–70.4% and end the paired dock at 80.4%, clear of the anchored hand. The J.4E.2 check is below. Preserve the room lighting, mounted franchise, three Disband safeguards and dynamic fan.
 
 Compare the four standard portrait sizes with the external J.4D captures. Check wide and tall marks, long and international names, every editor category, the three confirmation colours, disabled inventory and pending offers. Run check-showcase, check-locker, check-trade and check-foil under scripts with local Chromium. Keep evidence outside Git.
+
+## CA.7J.4E.2 · Locker Room integration
+
+Owner approved the artistic master at `4c8de65d4eb2cae9857d10c32ba4ebd255156d82`. Production integration awaits owner acceptance. [Reference plates and original proofs](references/ca7/locker-j4e1/README.md) remain outside the build. The previous neutral is archived as original.webp.
+
+| Three layers | Neutral bytes | Primary bytes | Secondary bytes | Total bytes | Decoded RGBA estimate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| J.4D · 960 × 1366 | 532,766 | 223,440 | 51,518 | 807,724 | 15.01 MiB |
+| Approved master · 1024 × 1536 | 2,551,590 | 101,838 | 70,546 | 2,723,974 | 18 MiB |
+| Production AVIF | 460,344 | 101,838 | 70,546 | 632,728 | 18 MiB |
+| Compatibility WebP | 700,124 | 101,838 | 70,546 | 872,508 | 18 MiB |
+
+Encode neutral.webp directly at native size with Sharp 0.35.6. AVIF uses quality 76, effort 6 and 4:4:4 to retain fine colour boundaries. WebP uses quality 91, effort 6 and smart subsampling. Copy both alpha masks byte for byte. The scene pool waits for the wall and both masks. Only load WebP on AVIF failure and reuse the successful choice. No new animation, artwork transforms or controls.
+
+At 320 × 568, 360 × 640, 390 × 844 and 430 × 932 the cabinet bottom at row 935 clears the record by 18, 20, 26 and 29 CSS pixels. Compare turquoise/violet against the approved proofs and check gold/cobalt, crimson/lime, navy/cobalt and glacier/gold. The J.4D dock and hand anchors remain unchanged.
+
+Nine alternating local Chromium createImageBitmap runs per three-layer set gave median decode times of 77 ms for J.4D and 78 ms for production AVIF, with ranges of 67–90 ms and 64–176 ms. The test excludes transfer time. One local Chromium session measured 2044 ms from cold click to mounted locker including card preparation, then 16–26 ms on five returns. No extra plate decodes on warm entry. Post-GC JS heap was 8.8–9.3 MiB across exits. Decoded estimates assume four bytes per pixel per layer in the existing 48 MiB pool. Neither heap readings nor these estimates measure GPU memory or device-specific decode costs.

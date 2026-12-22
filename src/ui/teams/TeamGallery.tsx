@@ -1,3 +1,4 @@
+import { lockerWallUrl } from "../sceneAssets";
 import { TradePackIcon } from "./TradePackIcon";
 import { useScene, usePrediction } from "../SceneReady";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -52,7 +53,7 @@ export function TeamGallery({ cue, session, preferredTeamId, registeredId, onBac
   return <main className="channel locker bz-ui" aria-label="Locker Room" ref={root} tabIndex={-1} style={colours}
     onKeyDown={e => { if (e.key === "Escape") setInspected(null); }}>
     <div className="locker-stage">
-      <div className="locker-wall" aria-hidden="true">
+      <div className="locker-wall" aria-hidden="true" style={{ backgroundImage: `url("${lockerWallUrl()}")` }}>
         <i className="locker-home"/><i className="locker-away"/><i className="locker-light"/>
         <i className="locker-mist"/><i className="locker-mist right"/>
       </div>

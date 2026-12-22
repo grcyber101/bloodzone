@@ -26,6 +26,31 @@ describe("scene readiness", () => {
     expect(scenes.recruitment.join(" ")).not.toMatch(/cyborg|mantis|spotlight|trauma-drone/);
   });
 
+  it.each([true, false])("gates the aligned locker layers and reuses the chosen plate (AVIF %s)", async supported => {
+    vi.resetModules();
+    const { composed, prepareScene, lockerWallUrl } = await import("./sceneAssets");
+    const decoded: string[] = [];
+    vi.stubGlobal("document", {});
+    vi.stubGlobal("Image", class {
+      src = "";
+      naturalWidth = 1024;
+      naturalHeight = 1536;
+      async decode() {
+        decoded.push(this.src.split("/").pop()!);
+        if (!supported && this.src.endsWith(".avif")) throw Error("Unsupported");
+      }
+    });
+    expect(composed("locker", [])).toBe(false);
+    await prepareScene("locker");
+    expect(composed("locker", [])).toBe(true);
+    expect(lockerWallUrl()).toMatch(supported ? /locker-room\.avif$/ : /locker-room\.webp$/);
+    const first = [...decoded];
+    expect(first).toEqual(expect.arrayContaining(["locker-room.avif", "locker-primary.webp", "locker-secondary.webp"]));
+    expect(first.includes("locker-room.webp")).toBe(!supported);
+    await prepareScene("locker");
+    expect(decoded).toEqual(first);
+  });
+
   it("shares work in flight and evicts the least recently used decoded bytes", async () => {
     const pool = new AssetPool<string>(5, item => item.length);
     const load = vi.fn(async () => "aa");

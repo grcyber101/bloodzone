@@ -15,7 +15,7 @@ Approval applies to the named qualities only. Keep this folder out of runtime. N
 | AS.03 | [Showcase ink](../../../public/assets/ca7/franchise-ink.webp), [foil sleeve](../../../public/assets/ca7/draft/sleeve.webp), [crimped seal](../../../public/assets/ca7/draft/seal.webp) | D01 and E01 show finished print. Raw colour masks require the game renderer. MT.06 draws icon inspiration from the seal. |
 | UI.05 | [Master wordmark](../../../public/assets/ca7/logo.webp) | Only original mark. A01 hero, B05 supporting, E01 printed application. Preserve proportions and colours. |
 | UI.06 | [Hand](../../../src/ui/draft/useRosterHand.tsx), [faces](../../../src/ui/draft/DraftCard.tsx) and [tunnel](../../../public/assets/ca7/draft/tunnel.webp) | B02 through D04 show the shared fan under different activities. Preserve the interaction, not every label above it. |
-| UI.07 | [Team mark components](../../../public/assets/ca7/emblems/), [renderer](../../../src/ui/emblems/renderEmblem.ts), [locker](../../../public/assets/ca7/locker.webp) | C08, C15, D01 and D04 show optical prominence. The room is a composition reference only. |
+| UI.07 | [Team mark components](../../../public/assets/ca7/emblems/), [renderer](../../../src/ui/emblems/renderEmblem.ts), [locker](../ca7/locker-j4e1/original.webp) | C08, C15, D01 and D04 show optical prominence. D04 fixes the composition. [J.4E.1](../ca7/locker-j4e1/README.md) is the approved room painting. |
 
 ## Curated capture register
 
