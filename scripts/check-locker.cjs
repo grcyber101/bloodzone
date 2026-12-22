@@ -50,6 +50,11 @@ async function check(browser) {
     await p.locator(".draft-peek").waitFor({state:"hidden"});
     assert.equal(await button("Team History").count(), 0);
     const packs = await p.locator(".locker-actions button").first().boundingBox();
+    const record = await p.locator(".professional-record").boundingBox();
+    const wall = await p.locator(".locker-wall").boundingBox();
+    assert.ok(record.y >= wall.y + wall.height * .63, "Record covers the trophy cabinet");
+    assert.ok(record.y + record.height < packs.y);
+    assert.equal(await p.locator(".locker .pack-icon").count(), 1);
     const compete = await button("Compete").boundingBox();
     const hand = await p.locator(".draft-hand-zone").boundingBox();
     assert.ok(packs.x + packs.width < compete.x && Math.abs(packs.y - compete.y) < 1);

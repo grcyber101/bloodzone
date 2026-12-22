@@ -15,6 +15,8 @@ async function check(browser) {
   const expectSlot = async n => {
     await p.locator('.showcase[data-slot="' + n + '"]').waitFor();
     const state = await save();
+    assert.equal(await p.locator(".showcase header b").count(), 0);
+    assert.equal(await p.locator(".showcase nav [aria-current]").textContent(), String(n));
     const club = state?.clubs.find(c => c.slot === n);
     if (club) {
       const team = state.teams.find(t => t.id === club.teamId);
@@ -38,6 +40,10 @@ async function check(browser) {
   async function capture(name) {
     await p.waitForTimeout(480);
     assert.equal(await p.locator(".showcase-copy h2 span").evaluate(el => el.scrollWidth <= el.parentElement.clientWidth + 1 && el.offsetHeight <= el.parentElement.clientHeight + 1), true);
+    const mark = await p.locator(".showcase-mark:not([hidden])").boundingBox();
+    const prev = await p.locator('[aria-label="Previous franchise"]').boundingBox();
+    const next = await p.locator('[aria-label="Next franchise"]').boundingBox();
+    assert.ok(prev.x + prev.width < mark.x && mark.x + mark.width < next.x);
     if (process.env.CAPTURE) await p.screenshot({ path: process.env.CAPTURE + "/" + name + ".png" });
   }
   await p.addInitScript(() => {

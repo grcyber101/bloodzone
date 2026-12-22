@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { emblemOf, teamName, TEAM_NAME_LIMIT, type CustomIdentity, type ProfessionalTeam, type RegistrationDraft, type TeamIdentity } from "../../engine/professionalTeam";
 import { layers, palette, randomEmblem, reference, type Layer } from "../emblems/emblem";
 import { EmblemImage } from "../emblems/EmblemImage";
@@ -29,6 +29,23 @@ export function TeamRegistration({ seriesId, saved, onSave, onRegister, onRegist
   const committed = useRef(false);
   const strip = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  useLayoutEffect(() => {
+    const input = field.current;
+    if (!input) return;
+    const fit = () => {
+      input.style.fontSize = "";
+      if (input.scrollWidth > input.clientWidth && input.clientWidth) {
+        const size = parseFloat(getComputedStyle(input).fontSize);
+        input.style.fontSize = Math.max(16, Math.floor(size * input.clientWidth / input.scrollWidth)) + "px";
+      }
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(input);
+    return () => observer.disconnect();
+  }, [name, established]);
+
   const length = Array.from(name.trim()).length;
   const invalid = !!name && !teamName(name);
   const selected = identity[category];
@@ -70,7 +87,7 @@ export function TeamRegistration({ seriesId, saved, onSave, onRegister, onRegist
 
   const value = emblemOf(identity);
   return <>
-    {!established && <button className="shuffle-mark" onClick={() => {
+    {!established && <button className="shuffle-mark bz-control bz-nav" onClick={() => {
       cue?.("card");
       edit({ ...randomEmblem(), primary, secondary, emblemId: "custom", name });
     }}>
@@ -85,10 +102,10 @@ export function TeamRegistration({ seriesId, saved, onSave, onRegister, onRegist
         </div>
         {established ? <>
           <h2 dir="auto">{name}</h2>
-          <button className="arcade primary" onClick={onContinue}><span>Continue</span><i className="draft-sparkle" /></button>
+          <button className="arcade primary bz-control" onClick={onContinue}><span>Continue</span><i className="draft-sparkle" /></button>
         </> : <>
           <div className="identity-name">
-            <input name="teamName" value={name} autoComplete="off" placeholder="Team name" dir="auto"
+            <input ref={field} name="teamName" value={name} autoComplete="off" placeholder="Team name" dir="auto"
               aria-label="Team name" aria-invalid={invalid} aria-describedby="name-count" enterKeyHint="done"
               aria-description={invalid ? `Use 1–${TEAM_NAME_LIMIT} printable characters` : undefined}
               onFocus={e => e.currentTarget.scrollIntoView({ block: "nearest" })}
@@ -131,7 +148,7 @@ export function TeamRegistration({ seriesId, saved, onSave, onRegister, onRegist
               saved && saved.identity.emblemId !== "custom" ? "Choose your new permanent logo and colours" :
               null}
           </div>
-          <ConfirmAction className="arcade primary" labels={[<span>Register Team</span>, <span>Confirm Registration</span>]}
+          <ConfirmAction className="arcade primary bz-control" labels={[<span>Register Team</span>, <span>Confirm Registration</span>]}
             disabled={!ready || !teamName(name) || failed === "draft"} onConfirm={confirm} />
         </>}
       </div>

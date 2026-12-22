@@ -77,7 +77,7 @@ export function FranchiseName({ name }: { name: string }) {
 
 export function ProfessionalRecord({ club }: { club: Club }) {
   const tally = (n?: number) => club.record?.partial || !club.record ? n ? n + "+" : "—" : n;
-  return <dl aria-label="Professional record">
+  return <dl className="professional-record" aria-label="Professional record">
       <div><dt>Victories</dt><dd>{club.rewards.processed.length}</dd></div>
       <div><dt>Defeats</dt><dd>{tally(club.record?.defeats)}</dd></div>
       <div><dt>Draws</dt><dd>{tally(club.record?.draws)}</dd></div>

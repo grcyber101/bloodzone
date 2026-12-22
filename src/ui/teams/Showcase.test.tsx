@@ -26,6 +26,7 @@ describe("Franchise showcase", () => {
     const entries = franchiseSlots(buildProgressionFixture("showcase"));
     const html = entries.map(e => renderToStaticMarkup(<RecordLine club={e.club!} />));
     expect(html[0]).toContain("2 Trade Packs");
+    for (const view of html) expect(view.match(/class="pack-icon"/g)).toHaveLength(1);
     expect(html[1]).toContain("1 Trade Pack<");
     expect(html[1]).toContain("Offer pending");
     expect(html[1]).toContain("Victories</dt><dd>6");
@@ -54,13 +55,15 @@ describe("Personalised locker room", () => {
         const html = renderToStaticMarkup(<TeamGallery session={session} preferredTeamId={team.id}
           matchTeam={match?.teamId} onMenu={() => {}} onExhibition={() => {}} />);
         expect(html).toContain(team.name);
+        expect(html.match(/class="pack-icon"/g)).toHaveLength(1);
+        expect(html).toContain('class="professional-record"');
         expect(html).toContain("Victories</dt><dd>" + club.rewards.processed.length);
         expect(html).toContain("Trade Packs <b>" + (club.unopened["core-pack"] ?? 0));
         expect(html.includes("Resume trade")).toBe(!!club.offer);
         expect(html).toContain("Compete");
         if (id === "showcaseLocker") expect(html.match(/<dd>0<\/dd>/g)).toHaveLength(3);
         expect(html.match(/data-hand-index=/g)).toHaveLength(10);
-        expect(/class="disband-team"[^>]*disabled/.test(html)).toBe(id === "showcaseSuspended");
+        expect(/class="disband-team [^"]*bz-danger"[^>]*disabled/.test(html)).toBe(id === "showcaseSuspended");
       }
     });
 });

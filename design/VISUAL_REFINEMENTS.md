@@ -15,7 +15,9 @@ MM.04 | J.4A | Main Menu · confine navigation to the existing right-hand region
 
 ## Presenter broadcasts · BC.01–04
 
-J.4C implements BC.01–04 and QL.01–04 only. Awaiting owner acceptance.
+J.4C covers BC.01–04 and QL.01–04. Owner accepted at `297cd68750a6561d426b31d1dd7c673bacbf7107` with 8/8 owner checks passed.
+
+J.4D covers PR.03–05, MT.01–06 and LR.02–05 plus the remaining PR.01 and TP.01 integrations. Awaiting owner acceptance. LR.01 remains separately commissioned.
 
 Apply to the welcome, congratulations and farewell episodes. Preserve cast, poses, voices, CRT, speaker colours, reactions and theatrical staging.
 

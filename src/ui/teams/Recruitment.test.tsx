@@ -13,6 +13,7 @@ describe("universal Trade Offers", () => {
       onMenu={() => {}} onBack={() => {}} />);
     expect(markup).toContain('aria-label="Open Trade Pack"');
     expect(markup).toContain("3 unopened packs");
+    expect(markup.match(/class="pack-icon"/g)).toHaveLength(1);
     expect(markup).not.toMatch(/Decline Transfer|Choose outgoing|class="draft-offer"/);
     expect(markup.match(/data-hand-index=/g)).toHaveLength(10);
   });

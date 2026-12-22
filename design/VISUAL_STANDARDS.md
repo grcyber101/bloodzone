@@ -118,7 +118,7 @@ Identify focal regions in the before capture. Keep the menu character silhouette
 | J.4F | Supporting interfaces | Utilities, help, interruptions, recovery and cross-screen verification. |
 | J.5 | Integrated visual acceptance | Compare all families against the original audit and accepted intermediate evidence. |
 
-Each row needs a separate commission, comparison and owner acceptance before moving on. Shared dependencies do not pull later work forward. In particular, agree the inventory indicator contract in J.4B and verify the final MT.06 icon in both locations in J.4D. The future icon may be designed earlier only by explicit commission. J.4D must retain the existing room art.
+Each row needs a separate commission, comparison and owner acceptance before moving on. Shared dependencies do not pull later work forward. Use the [MT.06 sealed foil icon](../src/ui/teams/TradePackIcon.tsx) for pack inventory and future reward and competition interfaces. Pair it with the real unopened count, keeping pending opportunities separate. J.4D retains the existing room art.
 
 **Open implementation decisions.** Derive dimensions, type sizes, spacing, optical alignment, touch targets, protected-region boundaries, breakpoints, colour values, bevel profiles, focus treatment, dimming strength, performance tolerances and exact icon artwork from measured references and review. Existing measurements describe the baseline only. No token values or new animation timings are approved here.
 

@@ -205,9 +205,9 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7J.2 | Collaborative Creative Audit | Complete |
 | CA.7J.3 | [Visual Standards and Creative Governance](VISUAL_STANDARDS.md) | Owner accepted CA.7J.3 with 7/7 checks at `420e2357eeffe22e884941b6921ee0ebed36293e`. |
 | CA.7J.4A | [Shared interface foundations](SHARED_INTERFACE.md) | Owner accepted J.4A at `c376b8edc4116125c7b7475751f44acd87395c8c`. |
-| CA.7J.4B | [Recruitment Bay family](SHARED_INTERFACE.md#ca7j4b--recruitment-bay-family) | Owner accepted at `9de405d920418e161bce3447410e16833efc6470`. J.4B.2 supersedes J.4B.1. Protect the approved dynamic Qualifying hand preview. Team Brand verification remains J.4D. |
-| CA.7J.4C | Broadcast and stadium family | BC.01–04 and QL.01–04 awaiting owner acceptance. Future competitions follow the same venue from ordinary atmosphere to warm victory fireworks or diminished elimination lighting. |
-| CA.7J.4D | Professional franchise family | Future |
+| CA.7J.4B | [Recruitment Bay family](SHARED_INTERFACE.md#ca7j4b--recruitment-bay-family) | Owner accepted at `9de405d920418e161bce3447410e16833efc6470`. J.4B.2 supersedes J.4B.1. Protect the approved dynamic Qualifying hand preview. Team Brand shares its identity type in J.4D. |
+| CA.7J.4C | Broadcast and stadium family | Owner accepted at `297cd68750a6561d426b31d1dd7c673bacbf7107` with 8/8 owner checks passed. Future competitions follow the same venue from ordinary atmosphere to warm victory fireworks or diminished elimination lighting. |
+| CA.7J.4D | Professional franchise family | Awaiting owner acceptance. Protect the custom logo, angled name banner and cabinet. Use the shared sealed foil icon for inventory and future rewards. Locker artwork remains unchanged. |
 | CA.7J.4E | Locker Room artistic revision | Separate art approval before integration |
 | CA.7J.4F | Supporting interfaces | Future |
 | CA.7J.5 | Integrated visual acceptance | Future |

@@ -23,8 +23,8 @@ Each subsequent stage needs its own commission and owner acceptance before progr
 
 1. CA.7J.4A — [Shared interface foundations](SHARED_INTERFACE.md). Owner accepted J.4A at `c376b8edc4116125c7b7475751f44acd87395c8c`.
 2. CA.7J.4B — [Recruitment Bay family](SHARED_INTERFACE.md#ca7j4b--recruitment-bay-family). Owner accepted at `9de405d920418e161bce3447410e16833efc6470`, including the dynamic J.4B.2 inspection that supersedes J.4B.1.
-3. CA.7J.4C — [Broadcast and stadium family](SHARED_INTERFACE.md#ca7j4c--broadcast-and-stadium-family). Awaiting owner acceptance.
-4. CA.7J.4D — Professional franchise family
+3. CA.7J.4C — [Broadcast and stadium family](SHARED_INTERFACE.md#ca7j4c--broadcast-and-stadium-family). Owner accepted at `297cd68750a6561d426b31d1dd7c673bacbf7107` with 8/8 owner checks passed.
+4. CA.7J.4D — [Professional franchise family](SHARED_INTERFACE.md#ca7j4d--professional-franchise-family). Awaiting owner acceptance.
 5. CA.7J.4E — Locker Room artistic revision and separate approval before integration
 6. CA.7J.4F — Supporting interfaces
 7. CA.7J.5 — Integrated visual acceptance

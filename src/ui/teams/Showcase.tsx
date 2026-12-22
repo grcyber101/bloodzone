@@ -1,3 +1,4 @@
+import { TradePackIcon } from "./TradePackIcon";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { emblemOf, identityColour, type ProfessionalTeam } from "../../engine/professionalTeam";
 import { slots, type Club } from "../../engine/teamProgress";
@@ -40,7 +41,7 @@ export function RecordLine({ club }: { club: Club }) {
   const count = club.unopened["core-pack"] ?? 0;
   return <>
     <ProfessionalRecord club={club} />
-    <p>{count} Trade Pack{count === 1 ? "" : "s"}{club.offer && <strong> / Offer pending</strong>}</p>
+    <p><TradePackIcon />{count} Trade Pack{count === 1 ? "" : "s"}{club.offer && <strong> / Offer pending</strong>}</p>
   </>;
 }
 
@@ -94,7 +95,7 @@ export default function Showcase(props: Props) {
     select(next);
   }
   const move = (delta: number) => go((index + delta + slots.length) % slots.length);
-  return <main className="channel showcase" aria-label="My Teams" aria-roledescription="carousel"
+  return <main className="channel showcase bz-ui" aria-label="My Teams" aria-roledescription="carousel"
     ref={root} tabIndex={-1} data-slot={slot}
     style={{ "--team-a": primary, "--team-b": secondary } as CSSProperties}
     onKeyDown={event => {
@@ -128,10 +129,9 @@ export default function Showcase(props: Props) {
     <img className="showcase-print" src={base + "franchise-ink.webp"} alt="" />
     <i className="showcase-cut" key={slot} />
     <div className="showcase-frame">
-      <header className="recruitment-bar">
-        <button onClick={onMenu}>Menu</button>
-        <h1><img src={brandLogo} alt="BLOODZONE" /><span>My Teams</span></h1>
-        <b aria-label={"Slot " + slot + " of 3"}>{slot} / 3</b>
+      <header className="recruitment-bar bz-masthead">
+        <button className="bz-control bz-nav" onClick={onMenu}>Menu</button>
+        <h1><img className="bz-mark" src={brandLogo} alt="BLOODZONE" /><span>My Teams</span></h1>
       </header>
       {hasArchive(save) && <details className="showcase-archive" onPointerDown={e => e.stopPropagation()}
         onKeyDown={e => { if (e.key === "Escape") e.currentTarget.open = false; }}>
@@ -159,7 +159,7 @@ export default function Showcase(props: Props) {
           {club && team && <RecordLine club={club} />}
         </div>
       </section>
-      <button className="arcade primary showcase-enter" disabled={blocked}
+      <button className="arcade primary showcase-enter bz-control" disabled={blocked}
         onClick={() => team ? enter(true) : onDraft()}>
         <span>{team ? "Enter Locker Room" : blocked ? "Draft New Team" : receipt ? "Review Result" : draftLabel}</span>
       </button>

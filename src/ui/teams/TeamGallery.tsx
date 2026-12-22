@@ -1,3 +1,4 @@
+import { TradePackIcon } from "./TradePackIcon";
 import { useScene, usePrediction } from "../SceneReady";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { ChannelCue } from "../broadcast/Channel";
@@ -48,17 +49,17 @@ export function TeamGallery({ cue, session, preferredTeamId, registeredId, onBac
     "--home": identityColour(team, "primary")!.hex,
     "--away": identityColour(team, "secondary")!.hex,
   } as CSSProperties;
-  return <main className="channel locker" aria-label="Locker Room" ref={root} tabIndex={-1} style={colours}
+  return <main className="channel locker bz-ui" aria-label="Locker Room" ref={root} tabIndex={-1} style={colours}
     onKeyDown={e => { if (e.key === "Escape") setInspected(null); }}>
     <div className="locker-stage">
       <div className="locker-wall" aria-hidden="true">
         <i className="locker-home"/><i className="locker-away"/><i className="locker-light"/>
         <i className="locker-mist"/><i className="locker-mist right"/>
       </div>
-      <header className="recruitment-bar">
-        <button onClick={back}>Back</button>
-        <img src={brandLogo} alt="BLOODZONE" />
-        {team && <ConfirmAction disabled={locked} labels={["Disband", "Permanently disband?", "Confirm"]}
+      <header className="recruitment-bar bz-masthead">
+        <button className="bz-control bz-nav" onClick={back}>Back</button>
+        <img className="bz-mark" src={brandLogo} alt="BLOODZONE" />
+        {team && <ConfirmAction className="disband-team bz-control bz-nav bz-danger" disabled={locked} labels={["Disband", "Permanently disband?", "Confirm"]}
           onConfirm={() => {
             if (session.disbandTeam(team)) back();
             else setMessage("Could not disband. Resolve any match or save issue first.");
@@ -71,11 +72,11 @@ export function TeamGallery({ cue, session, preferredTeamId, registeredId, onBac
         </div>
         <FranchiseName name={team.name} />
         <ProfessionalRecord club={club} />
-        <div className="locker-actions">
-          <button disabled={locked || (!club.offer && !packs)} onClick={() => {
+        <div className="locker-actions bz-dock">
+          <button className="arcade secondary bz-control locker-packs" disabled={locked || (!club.offer && !packs)} onClick={() => {
             cue?.("arm"); setMessage(""); setRecruiting(true);
-          }}>{club.offer && <small>Resume trade</small>}Trade Packs <b>{packs}</b></button>
-          {onExhibition && <button className="arcade primary locker-compete" onClick={() => onExhibition(team.id)}><span>Compete</span></button>}
+          }}><TradePackIcon /><div>{club.offer && <small>Resume trade</small>}Trade Packs <b>{packs}</b></div></button>
+          {onExhibition && <button className="arcade primary locker-compete bz-control" onClick={() => onExhibition(team.id)}><span>Compete</span></button>}
         </div>
         {handZone}
       </>}

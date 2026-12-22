@@ -7,14 +7,6 @@
   content: ""; background: radial-gradient(ellipse at 50% -5%,#fff1a88c, #ffa70026 32%,transparent 62%);
 }
 .trade-scene .recruitment-bar { grid-row: 1; z-index: 4; }
-.trade-scene .recruitment-bar:has(.registration-title) { position: relative; }
-.trade-scene .registration-title {
-  position: absolute; left: 50%; transform: translateX(-50%) rotate(-3deg);
-  margin: 0; white-space: nowrap; pointer-events: none;
-  font: 400 min(8cqw, 34px)/1 Shout,sans-serif; color: #ffdc25;
-  -webkit-text-stroke: 3px #100815; paint-order: stroke fill;
-  text-shadow: 1px 3px #a31a29, 2px 5px #100815;
-}
 .trade-scene .recruitment-bar > button ~ button { justify-self: end; }
 .trade-scene[data-phase="table"], .trade-scene[data-phase="impact"] { grid-template-rows: auto 0 minmax(0,1fr) 16cqh auto; }
 .trade-showcase, .trade-pair { grid-row: 3; grid-column: 1; }

@@ -196,3 +196,20 @@
 .franchise-body .disband-team[data-step="2"] { background: #a81724; }
 .franchise-body :is(.franchise-roster,.signing-offers) [aria-pressed="true"] { outline: 2px solid var(--ca-yellow); }
 .franchise-body .franchise-roster strong:only-child { grid-column: 1 / -1; }
+
+/* Professional totals share the same reading order, inks and spacing on both stages. */
+.professional-record {
+  display: flex; justify-content: space-evenly; align-items: center; margin: 0;
+  font: 400 min(4.7cqw,2.6cqh)/1 var(--bz-shout); color: var(--bz-paper);
+  text-shadow: 1px 2px #000; font-variant-numeric: tabular-nums;
+  background: var(--ca-hatch),#0c090cf5; border-block: 1px solid var(--ca-bone);
+  transform: skew(-6deg); box-shadow: 0 3px #080508;
+}
+.professional-record div { display: flex; align-items: center; gap: 1.35cqw; }
+.professional-record div:first-child { color: #89fd69; }
+.professional-record div:nth-child(2) { color: #ff4946; }
+.professional-record dd { font-size: 1.53em; margin: 0; }
+.pack-icon {
+  display: inline-block; flex: none; width: 1em; height: 1.3125em;
+  margin-right: .24em; vertical-align: middle; filter: drop-shadow(0 1px 0 #000);
+}

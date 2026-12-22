@@ -43,8 +43,8 @@ Owner accepted at `9de405d920418e161bce3447410e16833efc6470`. Protect the dynami
 - **RB.01–02** use one ivory pick readout with the existing yellow progress mask. The lower counter is gone.
 - **RB.03 / TP.02** share [OfferStage](../src/ui/draft/OfferStage.tsx), the same grid tracks and actual button bounds. The inert grid remains measurable throughout the foil sequence.
 - **RB.04–05** dock Begin Qualifying above the existing fan. J.4B.2 supersedes the J.4B.1 dialog. All non-battlefield hands use the live Qualifying fan implementation. OfferStage places the same CardPeek inside the hand container using the offered card centre relative to the fan. Hold and slide to inspect, release to dismiss. Tap a review card to keep the preview open. Press I on a selectable card and Escape to dismiss. A deliberate lift before inspection starts a drag. Run `node scripts/check-bay-popup.cjs` for four sizes and `node scripts/check-hand-motion.cjs` for the motion comparison. Set CAPTURE to an existing external directory for the five-frame sequences and positions.json.
-- **PR.01–02 / TP.04** use an ivory signing title and one paired exchange with directional cue, yellow Incoming and ivory Outgoing with a red edge. Trade arms the existing two-step confirmation. Transfer indices and persistence remain in Recruitment and the original session. Team Brand remains outside adoption until J.4D.
-- **TP.01 / TP.03** keep unopened inventory centred on one line in a minimum 52cqw field capped at 245px. MT.06 will share this inline space at J.4D without changing its centre or height. No interim icon. The destructive guard uses the shared three states. Its no-refund warning sits above the count.
+- **PR.01–02 / TP.04** use an ivory signing title and one paired exchange with directional cue, yellow Incoming and ivory Outgoing with a red edge. Trade arms the existing two-step confirmation. Transfer indices and persistence remain in Recruitment and the original session. J.4D extends the signing masthead to Team Brand.
+- **TP.01 / TP.03** keep unopened inventory centred on one line in a minimum 52cqw field capped at 245px. MT.06 shares this inline space in J.4D. The destructive guard uses the shared three states. Its no-refund warning sits above the count.
 - **TP.05** retains the original wrapper, 2500 ms score, four accents, foil motion tracks and completion effects. No new art, cue, storage or game rules.
 
 ### Measured CSS pixels
@@ -64,7 +64,7 @@ Shared classes remain opt-in. The bay relies on the original styles.css hand and
 
 ## CA.7J.4C · Broadcast and stadium family
 
-Awaiting owner acceptance. Scope ends at BC.01–04 and QL.01–04.
+Owner accepted at `297cd68750a6561d426b31d1dd7c673bacbf7107` with 8/8 owner checks passed. Scope ends at BC.01–04 and QL.01–04.
 
 - **BC.01–03** All three episodes share the A10 masthead with equal Menu and Skip controls, a centred supporting mark and the original full-scene advance target. Reserve four lines in the lower caption area and a row for Next during reveal. Max and Nikki share one nameplate width in yellow and cyan respectively. Leave the original camera, gestures and reactions intact.
 - **BC.04** StudioFinale renders the A12 banner, ivory lead, yellow impact and red shadow from each episode's script. Performance owns cues, interruption handling and the automatic cut.
@@ -72,3 +72,15 @@ Awaiting owner acceptance. Scope ends at BC.01–04 and QL.01–04.
 - **QL.04** Future competition scenes should transform the same place. B05 retains entrance light, haze and spacecraft. B08 warms the architecture and celebrates with continuing fireworks. B09 dims the venue after the third defeat. Preserve the one-time fanfares and the existing motion preferences.
 
 Compare all 16 dialogue beats, three finales, three stadium states and three Disband steps at 320 × 568, 360 × 640, 390 × 844 and 430 × 932. At 390 × 844 the resting action begins at y628 and the hand at y692. Check the same touch skim across all stadium states with `scripts/check-hand-motion.cjs`. Run `scripts/check-elimination.cjs` for caption stability, acknowledgement, exit and recovery. Keep comparison captures outside Git.
+
+## CA.7J.4D · Professional franchise family
+
+Awaiting owner acceptance. No LR.01 artwork changes.
+
+- **PR.01, PR.03–05** Team Brand uses the bay title and navigation. Keep yellow tabs and selected outlines, ivory control edges and team inks on the field. Fit the editable name down to 16px, retaining native input scrolling for longer text. The same ink-fitted preview and grid budget serve both sides of confirmation. Keep the brief signing impact and the larger registration flourish with its 3.3 s fanfare.
+- **MT.01–05** The numbered slot buttons carry carousel position. Keep the arrows clear of the logo by 6px at rest. Reserve both team inks for registered slots. Empty and reserved slots retain steel grey. Protect the angled banner.
+- **MT.03, LR.04** ProfessionalRecord already supplies the persisted values. Both scenes now use one horizontal layout, green wins, red losses and ivory draws. Preserve the dash for unknown history and plus sign for partial counts.
+- **MT.06, TP.01** TradePackIcon is a small hand-authored inline silhouette derived from E01 with cyan crimped seals, a scarlet slash, ivory flash and black keylines. Use beside live counts in My Teams, the locker dock and the pack scene. Future competition and reward graphics should reuse this mark. Its adjacent text carries the accessible meaning.
+- **LR.02–05** The existing artwork ends the cabinet at about 63% height. Place the record at 64–70.4% and end the paired dock at 80.4%, clear of the anchored hand. Recheck against any separately approved J.4E painting. Preserve the room lighting, mounted franchise, three Disband safeguards and dynamic fan.
+
+Compare the four standard portrait sizes with the external J.4D captures. Check wide and tall marks, long and international names, every editor category, the three confirmation colours, disabled inventory and pending offers. Run check-showcase, check-locker, check-trade and check-foil under scripts with local Chromium. Keep evidence outside Git.

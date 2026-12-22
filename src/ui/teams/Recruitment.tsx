@@ -1,3 +1,4 @@
+import { TradePackIcon } from "./TradePackIcon";
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 import { CORE_SET, coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import { trade, type Club, type Opportunity } from "../../engine/teamProgress";
@@ -62,7 +63,6 @@ export function Recruitment(props: Props) {
   const impact = phase === "impact";
   const review = phase === "review";
   const completed = impact || review;
-  const editor = review && elite;
   const choice = incoming && position !== undefined ? { incoming, position } : undefined;
   const legal = offer && choice && trade(offer.owner, roster, offer, choice);
   const cards = (completed ? props.roster : roster).map((id, i) => ({ card: coreCardDefinition(id)!, position: i + 1 }));
@@ -201,16 +201,16 @@ export function Recruitment(props: Props) {
   const title = elite && !props.registration?.established ? (review ? "TEAM BRAND" : "SIGN AN ELITE") : undefined;
   const heading = packVisible ? "Trade Pack" : title ?? (elite ? "Team Registered!" : completed ? "Trade Complete!" : table ? "Trade Table" : "Trade Offers");
   return <main ref={stage} tabIndex={-1} aria-label={heading}
-    className={`draft-screen pixi-app channel draft-channel trade-scene${editor ? "" : " bz-ui bay-layout"}`} data-phase={phase} data-unwrap={unwrap} data-gold={elite}
+    className="draft-screen pixi-app channel draft-channel trade-scene bz-ui bay-layout" data-phase={phase} data-unwrap={unwrap} data-gold={elite}
     onKeyDown={event => {
       if (event.key !== "Escape") return;
       if (peek !== null) setInspected(null);
       else if (!completed && !drag) back();
     }}>
     <Stadium backstage={impact ? "complete" : phase === "offers" ? "offer" : "idle"} />
-    <header className={editor ? "recruitment-bar" : "recruitment-bar bz-masthead"}>
-      <button className={editor ? undefined : "bz-nav bz-control"} onClick={onMenu}>Menu</button>
-      {title && <h1 className={editor ? "registration-title" : "bz-identity"}>{title}</h1>}
+    <header className="recruitment-bar bz-masthead">
+      <button className="bz-nav bz-control" onClick={onMenu}>Menu</button>
+      {title && <h1 className="bz-identity">{title}</h1>}
       {(table || packVisible) && <button className="bz-nav bz-control" onClick={back}>Back</button>}
       {phase === "offers" && !packVisible && offer?.source === "core-pack" && <ConfirmAction className="bz-control bz-nav bz-danger"
         labels={["Decline Transfer", "Really decline?", "Confirm"]}
@@ -262,7 +262,7 @@ export function Recruitment(props: Props) {
     </div>}
     {phase === "offers" ? (!elite || error) && <div className="draft-dock bz-panel bz-functional">
       {error ? <p role="alert">{error}</p> : <>
-        <p aria-live="polite">{packs} unopened {packs === 1 ? "pack" : "packs"}</p>
+        <p aria-live="polite"><TradePackIcon />{packs} unopened {packs === 1 ? "pack" : "packs"}</p>
         <p className="trade-warning">Discard all four offers · No refund</p>
       </>}
     </div> : !(review && elite) && <div className="trade-actions bz-dock bay-actions">
