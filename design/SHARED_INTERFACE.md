@@ -104,7 +104,7 @@ Nine alternating local Chromium createImageBitmap runs per three-layer set gave 
 
 ## CA.7J.4F · Shared and exceptional screens
 
-Awaiting owner acceptance. J.5 remains uncommissioned.
+Owner accepted J.4F at `0504717518c98a915374ea5d6cdb9751c72f9c27` with all 6/6 checks passed. All 44 refinements are individually accepted. J.5 awaits owner and creative review.
 
 - **SH.01 and SH.05** Menu and managed match utilities keep the navigation row outside the scroller. Both use MatchPreferenceControls and HowToPlay. Native disclosure controls expose five rules topics with existing card crests and mechanic strokes. Preserve the fallback guide's expanded sections.
 - **SH.02** Standby, landscape and failure share the bootstrap signal. Only failure exposes the yellow Retry and contextual dark alternatives.
@@ -114,4 +114,4 @@ Awaiting owner acceptance. J.5 remains uncommissioned.
 
 **Verification** 495 tests passed and the production build succeeded. The external review gallery includes 84 paired captures and motion-on inspection sequences. Locker Room, showcase, trade and hand-motion checks passed. The offer check timed out once returning a card during concurrent browser testing and passed on an isolated rerun.
 
-**Guide review** The current board, deployment, Freeze, Cover, Enrage, Inspire, Shield and Rally descriptions agree with MECHANICS.md for standard play. The existing guide says “My Teams, then Play Match” where the route now uses Enter Locker Room and Compete. It assumes studio broadcasts are enabled. Preserve the commissioned text pending copy review.
+**Guide review** The current board, deployment, Freeze, Cover, Enrage, Inspire, Shield and Rally descriptions agree with MECHANICS.md for standard play. J.5 corrected the route through Enter Locker Room and Compete and clarified the studio-off path. See the [review methodology](../docs/INTEGRATED_REVIEW.md).

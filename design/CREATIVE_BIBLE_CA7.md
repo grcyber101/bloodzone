@@ -210,8 +210,8 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7J.4D | Professional franchise family | Owner accepted at `01ae2d739b7c49d4985a2a05f6ff3ddbc2e29b5b` with 13/13 checks passed. Protect the custom logo, angled name banner and cabinet. Use the shared sealed foil icon for inventory and future rewards. Locker artwork remains unchanged. |
 | CA.7J.4E.1 | [Locker Room artistic master](references/ca7/locker-j4e1/README.md) | Owner approved the artistic master at `4c8de65d4eb2cae9857d10c32ba4ebd255156d82`. |
 | CA.7J.4E.2 | [Locker Room integration](SHARED_INTERFACE.md#ca7j4e2--locker-room-integration) | Owner accepted J.4E.2 at `b7a26dc302c68ed64ef3ec027d7d1c3c7959d229` with all 7/7 checks passed. Retain the J.4D controls, mounted identity, empty cabinet and interactive fan. |
-| CA.7J.4F | [Shared and exceptional screens](SHARED_INTERFACE.md#ca7j4f--shared-and-exceptional-screens) | Awaiting owner acceptance. Keep utility navigation visible, recovery explicit and the approved CRT and Qualifying inspection treatments intact. |
-| CA.7J.5 | Integrated visual acceptance | Future |
+| CA.7J.4F | [Shared and exceptional screens](SHARED_INTERFACE.md#ca7j4f--shared-and-exceptional-screens) | Owner accepted J.4F at `0504717518c98a915374ea5d6cdb9751c72f9c27` with all 6/6 checks passed. Keep utility navigation visible, recovery explicit and the approved CRT and Qualifying inspection treatments intact. |
+| CA.7J.5 | [Integrated visual acceptance](../docs/INTEGRATED_REVIEW.md) | All 44 refinements are individually accepted. J.5 awaits owner and creative review. |
 
 Review each milestone before starting the next. CA.8 is the integrated creative playtest, followed by CA.9 acceptance. Stage 3 covers card design and balance.
 

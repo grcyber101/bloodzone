@@ -2,16 +2,22 @@
 const { chromium } = require("playwright-core");
 const fs = require("node:fs"), path = require("node:path");
 const root = process.env.AUDIT, base = "http://127.0.0.1:5173/";
-const shots = path.join(root,"03-FULL-SCREENSHOTS"), data = path.join(root,"04-UI-INVENTORY","metrics");
+// J.5 uses the original case IDs, fixtures and untouched viewport PNGs.
+const review = Number(process.env.J5_WIDTH);
+const heights = {320:568,360:640,390:844,430:932};
+if (review && !heights[review]) throw Error("Unsupported J.5 viewport");
+const output = review && review !== 390 ? path.join(root,"responsive",String(review)) : root;
+const shots = path.join(output,"03-FULL-SCREENSHOTS"), data = path.join(output,"04-UI-INVENTORY","metrics");
 for(const d of [shots,data]) fs.mkdirSync(d,{recursive:true});
 const cases = {};
 let p,b,route;
 const el = s => p.locator(s).first(), wait = ms=>p.waitForTimeout(ms);
 const hit = name=>p.getByRole("button",{name:new RegExp(name,"i")}).first().tap();
 const go = async (id="fresh",width=390,height=844,extra="")=>{
+  if(review){width=review;height=heights[width]}
   await p?.context().close();
-  p=await b.newPage({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:2});
-  p.setDefaultTimeout(11500);
+  p=await b.newPage({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:review && review!==390 ? 1 : 2});
+  p.setDefaultTimeout(review ? 25000 : 11500);
   route=id+(extra?' / '+extra:'');
   await p.goto(base);
   if(id!=="fresh"){
@@ -46,6 +52,20 @@ const go = async (id="fresh",width=390,height=844,extra="")=>{
 };
 async function snap(name,source,delay=700){
   await wait(delay);
+  await capture(name, source, shots, data);
+  // Optional recovery and inventory states stay mounted during secondary viewport checks.
+  if(review===390 && process.env.J5_RESIZE){
+    for(const width of [320,360,430]){
+      const folder=path.join(root,"responsive",String(width));
+      await p.setViewportSize({width,height:heights[width]});
+      await wait(250);
+      await capture(name,source,path.join(folder,"03-FULL-SCREENSHOTS"),path.join(folder,"04-UI-INVENTORY","metrics"));
+    }
+    await p.setViewportSize({width:390,height:844});
+  }
+}
+async function capture(name,source,shots,data){
+  for(const dir of [shots,data])fs.mkdirSync(dir,{recursive:true});
   const info=await p.evaluate(async ()=>{
     await document.fonts.ready;
     const metrics=[];
@@ -57,9 +77,9 @@ async function snap(name,source,delay=700){
       if(e.src)row.image=e.src.replace(location.origin,"");
       metrics.push(row);
     }
-    return {width:innerWidth,height:innerHeight,dpr:devicePixelRatio,metrics,assets:performance.getEntriesByType("resource").map(x=>x.name.replace(location.origin,"")).filter(n=>/\.(webp|svg|png|ttf)/.test(n))};
+    return {width:innerWidth,height:innerHeight,dpr:devicePixelRatio,metrics,assets:performance.getEntriesByType("resource").map(x=>x.name.replace(location.origin,"")).filter(n=>/\.(webp|svg|png|ttf|avif)/.test(n))};
   });
-  await p.screenshot({path:path.join(shots,name+".png"),timeout:15000});
+  await p.screenshot({path:path.join(shots,name+".png"),timeout:25000});
   fs.writeFileSync(path.join(data,name+".json"),JSON.stringify({name,source,route,...info}));
   console.log(name);
 }
@@ -89,12 +109,20 @@ cases.menu=async()=>{
 cases.support=async()=>{
   await go();await p.getByRole("switch").first().tap();await snap("A05-broadcasts-off",menu);
   await hit("How to Play");await snap("A06-how-to-play","HowToPlay");
+  if(review){
+    await el("summary").tap();
+    await snap("G11-help-topics","HowToPlay");
+    await p.locator("summary").last().press("Enter");
+    await p.locator(".how-to p").last().scrollIntoViewIfNeeded();
+    await snap("G12-help-route","HowToPlay");
+  }
   await hit("Menu");await hit("Settings");await snap("A07-settings","GameSupport");
-  await p.setViewportSize({width:844,height:390});await snap("A08-landscape","BroadcastInterruption");
-  await p.setViewportSize({width:390,height:844});
+  await p.setViewportSize({width:heights[review]||844,height:review||390});await snap("A08-landscape","BroadcastInterruption");
+  await p.setViewportSize({width:review||390,height:heights[review]||844});
   await p.route("**/menu/*.webp",async r=>{await wait(3500);await r.abort().catch(()=>{})});
   await p.reload({waitUntil:"domcontentloaded"});await snap("A09-standby","SceneReady",850);
   await snap("G01-signal-failure","SceneReady",4100);
+  if(review){await p.unrouteAll();await hit("Retry");await el(".main-menu").waitFor()}
 };
 cases.welcome=async()=>{
   await go();await campaign();await el(".studio-next").waitFor();
@@ -106,8 +134,9 @@ cases.welcome=async()=>{
 cases.draft=async()=>{
   await go("partial");await snap("A13-continue-draft",menu);await campaign();await el(".draft-offer").waitFor();
   await snap("B02-partial-recruitment",draft);await inspect("B03-roster-inspection",draft);
-  for(let i=0;i<6;i++){await el(".draft-offer").tap();await wait(1100)}
+  for(let i=0;i<6;i++){if(review&&i===5)await snap("B16-final-pick",draft);await el(".draft-offer").tap();await wait(1100)}
   await el(".complete-enter").waitFor();await snap("B04-draft-complete",draft,3700);
+  if(review){await hit("Begin Qualifying");await el(".series-broadcast").waitFor();await snap("B17-begin",road)}
 };
 cases.road=async()=>{
   await go("midway");await snap("A14-continue-qualifying",menu);await campaign();await el(".disband-team").waitFor();
@@ -132,7 +161,7 @@ cases.states=async()=>{
   await go(id);await teams();await slot(i<5?2:1);
   if(i>=5)await locker();
   await snap("D"+(10+i)+"-"+id,i>=5?room:show,1150);
-  if(i===5){await hit("Compete");await snap("F01-match-entry","exhibition/Exhibition",1250)}
+  if(!review && i===5){await hit("Compete");await snap("F01-match-entry","exhibition/Exhibition",1250)}
  }
 };
 cases.eliminated=async()=>{
@@ -321,10 +350,16 @@ cases.tradeError=async()=>{
  await confirm.click();await wait(550);await confirm.click();await el(".trade-actions [role=alert]").waitFor();
  await snap("G14-trade-retry",trade);
 };
+cases.utilities=async()=>{
+ await match("combat");await hit("Resume Match");await el(".arena-menu").waitFor();
+ await hit("Game menu");await hit("Settings");await snap("F08-match-settings",arena);
+ await el("dialog .dialog-heading button").tap();await hit("How to play");await snap("F09-match-help",arena);
+};
+const integrated=["menu","support","welcome","draft","road","qualified","eliminated","elite","brand","clubs","states","pack","utilities","recovery","edges","warnings","reward","tradeError","invalidArena"];
 // Run selected journeys, or all of them.
 (async()=>{
  b=await chromium.launch({executablePath:process.env.CHROME_PATH});
- try{for(const key of process.argv.length>2?process.argv.slice(2):Object.keys(cases)){
+ try{for(const key of process.argv.length>2?process.argv.slice(2):review ? integrated : Object.keys(cases).filter(k=>k!=="utilities")){
  try{await cases[key]()}catch(e){console.error(key,e.message.slice(0,240),await p.locator("body").innerText().then(x=>x.slice(0,180)).catch(()=>""));process.exitCode=1}
  }}finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

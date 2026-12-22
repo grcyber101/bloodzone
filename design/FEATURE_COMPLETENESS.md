@@ -26,8 +26,8 @@ Each subsequent stage needs its own commission and owner acceptance before progr
 3. CA.7J.4C — [Broadcast and stadium family](SHARED_INTERFACE.md#ca7j4c--broadcast-and-stadium-family). Owner accepted at `297cd68750a6561d426b31d1dd7c673bacbf7107` with 8/8 owner checks passed.
 4. CA.7J.4D — [Professional franchise family](SHARED_INTERFACE.md#ca7j4d--professional-franchise-family). Owner accepted at `01ae2d739b7c49d4985a2a05f6ff3ddbc2e29b5b` with 13/13 checks passed.
 5. CA.7J.4E.1 — [Locker Room artistic master](references/ca7/locker-j4e1/README.md). Owner approved the artistic master at `4c8de65d4eb2cae9857d10c32ba4ebd255156d82`. [J.4E.2 production integration](SHARED_INTERFACE.md#ca7j4e2--locker-room-integration). Owner accepted J.4E.2 at `b7a26dc302c68ed64ef3ec027d7d1c3c7959d229` with all 7/7 checks passed.
-6. CA.7J.4F — [Shared and exceptional screens](SHARED_INTERFACE.md#ca7j4f--shared-and-exceptional-screens). Awaiting owner acceptance.
-7. CA.7J.5 — Integrated visual acceptance
+6. CA.7J.4F — [Shared and exceptional screens](SHARED_INTERFACE.md#ca7j4f--shared-and-exceptional-screens). Owner accepted J.4F at `0504717518c98a915374ea5d6cdb9751c72f9c27` with all 6/6 checks passed.
+7. CA.7J.5 — [Integrated visual acceptance](../docs/INTEGRATED_REVIEW.md). All 44 refinements are individually accepted. J.5 awaits owner and creative review.
 
 CA.7G.4 Professional Match Entry remains deferred. Live Arena and Match Results remain separately unfinished and parked.
 

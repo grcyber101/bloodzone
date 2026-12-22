@@ -102,7 +102,7 @@ TP.05 | J.4B | Pack opening and Trade Complete · retain foil, light, timing, fa
 
 ## Shared and exceptional screens · SH.01–06
 
-J.4F awaits owner acceptance. Retain existing routes, preferences, accessible interaction and recovery semantics.
+Owner accepted J.4F at `0504717518c98a915374ea5d6cdb9751c72f9c27` with all 6/6 checks passed. All 44 refinements are individually accepted. J.5 awaits owner and creative review. Retain existing routes, preferences, accessible interaction and recovery semantics.
 
 ID | Gate | Screens and intent | Protect | Acceptance evidence
 ---|---|---|---|---
