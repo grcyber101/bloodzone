@@ -207,8 +207,8 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7J.4A | [Shared interface foundations](SHARED_INTERFACE.md) | Owner accepted J.4A at `c376b8edc4116125c7b7475751f44acd87395c8c`. |
 | CA.7J.4B | [Recruitment Bay family](SHARED_INTERFACE.md#ca7j4b--recruitment-bay-family) | Owner accepted at `9de405d920418e161bce3447410e16833efc6470`. J.4B.2 supersedes J.4B.1. Protect the approved dynamic Qualifying hand preview. Team Brand shares its identity type in J.4D. |
 | CA.7J.4C | Broadcast and stadium family | Owner accepted at `297cd68750a6561d426b31d1dd7c673bacbf7107` with 8/8 owner checks passed. Future competitions follow the same venue from ordinary atmosphere to warm victory fireworks or diminished elimination lighting. |
-| CA.7J.4D | Professional franchise family | Awaiting owner acceptance. Protect the custom logo, angled name banner and cabinet. Use the shared sealed foil icon for inventory and future rewards. Locker artwork remains unchanged. |
-| CA.7J.4E | Locker Room artistic revision | Separate art approval before integration |
+| CA.7J.4D | Professional franchise family | Owner accepted at `01ae2d739b7c49d4985a2a05f6ff3ddbc2e29b5b` with 13/13 checks passed. Protect the custom logo, angled name banner and cabinet. Use the shared sealed foil icon for inventory and future rewards. Locker artwork remains unchanged. |
+| CA.7J.4E.1 | [Locker Room artistic master](references/ca7/locker-j4e1/README.md) | Awaiting artistic approval. The production illustration stays in place until separate approval for integration. |
 | CA.7J.4F | Supporting interfaces | Future |
 | CA.7J.5 | Integrated visual acceptance | Future |
 

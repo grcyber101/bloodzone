@@ -75,7 +75,7 @@ Compare all 16 dialogue beats, three finales, three stadium states and three Dis
 
 ## CA.7J.4D · Professional franchise family
 
-Awaiting owner acceptance. No LR.01 artwork changes.
+Owner accepted at `01ae2d739b7c49d4985a2a05f6ff3ddbc2e29b5b` with 13/13 checks passed. No LR.01 artwork changes.
 
 - **PR.01, PR.03–05** Team Brand uses the bay title and navigation. Keep yellow tabs and selected outlines, ivory control edges and team inks on the field. Fit the editable name down to 16px, retaining native input scrolling for longer text. The same ink-fitted preview and grid budget serve both sides of confirmation. Keep the brief signing impact and the larger registration flourish with its 3.3 s fanfare.
 - **MT.01–05** The numbered slot buttons carry carousel position. Keep the arrows clear of the logo by 6px at rest. Reserve both team inks for registered slots. Empty and reserved slots retain steel grey. Protect the angled banner.

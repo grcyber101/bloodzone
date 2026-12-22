@@ -17,7 +17,7 @@ MM.04 | J.4A | Main Menu · confine navigation to the existing right-hand region
 
 J.4C covers BC.01–04 and QL.01–04. Owner accepted at `297cd68750a6561d426b31d1dd7c673bacbf7107` with 8/8 owner checks passed.
 
-J.4D covers PR.03–05, MT.01–06 and LR.02–05 plus the remaining PR.01 and TP.01 integrations. Awaiting owner acceptance. LR.01 remains separately commissioned.
+J.4D covers PR.03–05, MT.01–06 and LR.02–05 plus the remaining PR.01 and TP.01 integrations. Owner accepted at `01ae2d739b7c49d4985a2a05f6ff3ddbc2e29b5b` with 13/13 checks passed.
 
 Apply to the welcome, congratulations and farewell episodes. Preserve cast, poses, voices, CRT, speaker colours, reactions and theatrical staging.
 
@@ -78,7 +78,7 @@ MT.06 | J.4D | Inventory, pack controls and future reward notices · shared seal
 
 ## Locker Room · LR.01–05
 
-D04–06 fix the room composition and identity. Keep the accepted artwork in place through J.4D.
+D04–06 fix the room composition and identity. The [J.4E.1 master](references/ca7/locker-j4e1/README.md) awaits artistic approval. Keep the J.4D room live.
 
 ID | Gate | Screens and intent | Protect | Acceptance evidence
 ---|---|---|---|---
