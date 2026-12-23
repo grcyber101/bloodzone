@@ -1,6 +1,10 @@
 # BLOODZONE — Creative Bible
 CA.7A • 12 December 2026 • Creative specification
 
+## Founding professional identities
+
+The [franchise register](FRANCHISES.md) establishes twelve permanent institutions using the same logo library as Coaches. Launch tiers may change. Revisit detailed roster design and balancing during or after Stage 3.
+
 ## Authority and scope
 This specification supersedes conflicting earlier creative guidance, not accepted gameplay, persistence, progression or architecture. BLOODZONE is a tactical collectible card game presented as a sport, not a sports management game played with cards. Mobile portrait first. Stage 2 preserves gameplay and balance except for explicitly commissioned changes. G.4A authorises free Scrims, team-specific Skirmish stakes and Daily Sponsorship. Coaches control Players; card types are Player, Arena and Special; rarities Standard and Elite.
 
@@ -194,7 +198,7 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7G.2A | Locker Room artistic development | Accepted |
 | CA.7G.2B | Personalised Locker Room implementation | Accepted, 10/10 owner checks at a1ebd4627f3d9574b294105600aeb740bc0eb7d2 |
 | CA.7G.3 | Team History and Statistics | Retired by owner decision |
-| CA.7G.4 | Professional competition | Active · [G.4A foundations](../docs/PROFESSIONAL_COMPETITION.md) await owner acceptance. G.4B franchises and G.4C presentation remain deferred. |
+| CA.7G.4 | Professional competition | Owner accepted [G.4A](../docs/PROFESSIONAL_COMPETITION.md) at `85c34f67fabf644535d5dcfca171d3a1ac09f84d` with 8/8 checks. [G.4B.1 Franchise Identity Showcase](FRANCHISES.md) is active and awaits visual approval. G.4B.2 provisional squads and G.4C presentation remain deferred. |
 | CA.7G | Remaining Play Match and team recruitment work | Planned |
 | CA.7H.1 | Trade Pack artistic development | Accepted |
 | CA.7H.2 | Trade Pack Opening and Professional Trade Experience | Accepted with CA.7H.2R |

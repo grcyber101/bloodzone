@@ -1,0 +1,37 @@
+.franchise-lab .franchise-index {
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  padding: env(safe-area-inset-top) 3% max(16px,env(safe-area-inset-bottom));
+  background: var(--ca-hatch),#130e1a; color: #ffefce; text-align: center;
+  font: 400 18px/1 Shout,sans-serif;
+}
+.franchise-index header { margin: 10px auto; }
+.franchise-index h1 { font: 400 7.5cqw/1 Shout,sans-serif; margin: 0; }
+.franchise-index [aria-pressed=true] { color: #111; background: #ffd427; }
+.franchise-index h2 {
+  display: flex; align-items: center; gap: 3cqw; color: #ffdb21;
+  margin: 3cqw 0; font: 400 7cqw/1 Shout,sans-serif;
+}
+.franchise-index h2::before, .franchise-index h2::after { content: ""; flex: 1; height: 2px; background: #ffefce75; }
+.franchise-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4cqw 2cqw; }
+.franchise-grid article { position: relative; display: grid; justify-items: center; gap: 2cqw; }
+.lab-crest { width: 41cqw; height: 37cqw; filter: drop-shadow(0 1px #ffefcc88) drop-shadow(0 2px 1px black); }
+.lab-crest button { position: absolute; inset: 20%; z-index: 2; }
+.franchise-grid article > button {
+  background: transparent; color: inherit; font: 400 5.4cqw/1 Shout,sans-serif;
+  border: none; padding: 0; cursor: pointer;
+}
+.franchise-grid article > button::after { content: ""; position: absolute; inset: 0; }
+.franchise-grid button:is(:hover,:focus-visible) { color: #ffdb21; }
+.franchise-grid span { display: block; font: 600 max(12px,3.5cqw)/1.5 Arial,sans-serif; color: #efdfc6; }
+.franchise-grid i {
+  display: block; width: 20cqw; margin: 1cqw auto; height: 2.4cqw;
+  transform: skewX(-17deg); background: linear-gradient(90deg,var(--team-a) 49%,#11091a 49% 51%,var(--team-b) 51%);
+  outline: 1px solid #fff1d688;
+}
+.franchise-index[data-small=true] .lab-crest { width: 32px; height: 32px; filter: drop-shadow(0 0 1px #ffefccaa); }
+.franchise-sheet .showcase-copy { bottom: 2%; }
+.franchise-sheet .showcase-copy > div { grid-template-rows: 25% 23% 1fr; }
+.franchise-sheet h3 { align-self: center; margin: 0; font: 400 min(7cqw,3.6cqh)/1 Shout,sans-serif; text-shadow: 2px 3px #09050b; }
+.franchise-notes { align-self: center; padding: 2cqh 6%; background: #0c0712ed; }
+.franchise-notes p { font: 600 min(4.3cqw,2.2cqh)/1.32 Arial,sans-serif; text-wrap: balance; }
+.franchise-notes strong { display: block; margin-top: 1.4cqh; font: 400 min(5.6cqw,2.9cqh)/1.08 Shout,sans-serif; }

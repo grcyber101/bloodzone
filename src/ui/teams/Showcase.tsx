@@ -1,3 +1,4 @@
+import { inkMatrix } from "./franchiseInk";
 import { TradePackIcon } from "./TradePackIcon";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { emblemOf, identityColour, type ProfessionalTeam } from "../../engine/professionalTeam";
@@ -27,14 +28,6 @@ export function franchiseSlots(save: SeriesSave) {
     const team = save.teams.find(t => t.id === club?.teamId);
     return { slot, team, club, reserved: slot === save.campaignSlot };
   });
-}
-
-// RGB stores coverage of primary, secondary and paper. Unprinted pixels stay ink black.
-function inkMatrix(a: string, b: string) {
-  const rgb = (hex: string, i: number) => parseInt(hex.slice(1 + 2*i, 3 + 2*i), 16);
-  return [12, 8, 17].flatMap((ink, i) =>
-    [rgb(a,i)-ink, rgb(b,i)-ink, [255,239,198][i]-ink, 0, ink].map(n => n/255))
-    .concat([0,0,0,1,0]).join(" ");
 }
 
 export function RecordLine({ club }: { club: Club }) {

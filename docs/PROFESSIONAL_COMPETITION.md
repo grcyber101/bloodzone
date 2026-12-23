@@ -1,12 +1,12 @@
 # Professional competition · CA.7G.4A
 
-Active stage, awaiting owner acceptance. The owner accepted CA.7J.5 and completed CA.7J with the [independent verification limits](INTEGRATED_REVIEW.md) retained. The existing Compete route uses Scrim in normal play. The final entry flow, notifications and opponent reveal await G.4C.
+Owner accepted G.4A at `85c34f67fabf644535d5dcfca171d3a1ac09f84d` with all eight checks passed. [G.4B.1](../design/FRANCHISES.md) is active for visual review only. The owner accepted CA.7J.5 and completed CA.7J with the [independent verification limits](INTEGRATED_REVIEW.md) retained. The existing Compete route uses Scrim in normal play. The final entry flow, notifications and opponent reveal await G.4C.
 
 ## Singleplayer
 
 - Scrim automatically draws a practice opponent from the full field. Free and unlimited. No inventory or professional record impact, even when abandoned.
 - Skirmish automatically draws from the matching tier. One, two or three unopened Core Trade Packs select tier 1, 2 or 3. Victory pays two, four or six gross. A draw returns the stake. Loss pays nothing. Abandoning records a defeat and forfeits the stake. No automatic competitive replay.
-- [Competition rules](../src/engine/competition.ts) use the normal match factory and current roster. Four seeded temporary squads per tier use existing Easy, Normal and Hard intelligence bands with equal resources and standard rules. Each checkpoint stores the actual AI profile and roster. G.4B will supply permanent IDs, identity including logo and colours, Coach and squad. Multiplayer remains reserved. No production franchise designs or AI evolution here.
+- [Competition rules](../src/engine/competition.ts) use the normal match factory and current roster. Four seeded temporary squads per tier use existing Easy, Normal and Hard intelligence bands with equal resources and standard rules. Each checkpoint stores the actual AI profile and roster. G.4B.1 records stable identities independently. G.4B.2 will attach provisional squads after approval. Multiplayer remains reserved. No production franchise designs or AI evolution here.
 
 ## Transaction boundaries
 
