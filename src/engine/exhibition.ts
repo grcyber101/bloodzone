@@ -24,6 +24,10 @@ export function createExhibitionMatch(id: string, team: ProfessionalTeam, diffic
   random: Parameters<typeof draftAICoach>[1]): ExhibitionMatch {
   // Exhibition selects the same band directly, without consulting a Coach's Draft Series record.
   const opponent = draftAICoach(aiIntelligenceBands[bandIndex(difficulty)].through, random, "legacy");
+  return matchWithOpponent(id, team, difficulty, opponent);
+}
+
+export function matchWithOpponent(id: string, team: ProfessionalTeam, difficulty: ExhibitionDifficulty, opponent: Opponent): ExhibitionMatch {
   const roster = Object.freeze([...team.roster]);
   return { id, teamId: team.id, roster, difficulty, opponent, battle: freshBattle(roster, opponent.roster) };
 }
@@ -53,10 +57,11 @@ export function isExhibitionMatch(value: unknown): value is ExhibitionMatch {
       typeof value.teamId !== "string" || !value.teamId.trim() || !isRecord(value.opponent)) return false;
   const difficulty = exhibitionDifficulties.find((option) => option === value.difficulty);
   const roster = value.roster;
-  const opponent = { picks: value.opponent.roster, offer: null };
+  const rosterAI = value.opponent.roster;
   return !!difficulty && isProfile(value.opponent.profile, difficulty) &&
-    isCoreRoster(roster) && isTeamDraftState(opponent) &&
-    isCoreBattleCheckpoint({ blue: roster, red: opponent.picks }, value.battle);
+    isCoreRoster(roster) && isCoreRoster(rosterAI) &&
+    (("franchise" in value && "stake" in value) || isTeamDraftState({ picks: rosterAI, offer: null })) &&
+    isCoreBattleCheckpoint({ blue: roster, red: rosterAI }, value.battle);
 }
 
 export function isExhibitionTeam(match: ExhibitionMatch, team: ProfessionalTeam | undefined): team is ProfessionalTeam {

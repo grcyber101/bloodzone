@@ -71,7 +71,7 @@ export function Exhibition({ diagnostics, packs = 0, session, match, notice, tea
     {(blockedRoster || changedRoster) && <p role="status">Review this team’s active roster in My Teams before starting a new match.</p>}
     <div className="exhibition-options">
       {diagnostics && <p className="exhibition-notice">DEV · {packs} unopened · {contest
-        ? `${contest.opponentId} · stake ${contest.stake} · ${contest.settlement}`
+        ? `${contest.franchise?.name ?? contest.opponentId} · stake ${contest.stake} · ${contest.settlement}`
         : "Singleplayer · Multiplayer reserved"}</p>}
       {unreadable ? <button className="bz-control bz-nav bz-danger" data-step="1" type="button" onClick={() => setConfirming(true)}>Clear unreadable match save</button>
         : match && winner ? <>

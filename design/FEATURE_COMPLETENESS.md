@@ -29,7 +29,7 @@ Each subsequent stage needs its own commission and owner acceptance before progr
 6. CA.7J.4F — [Shared and exceptional screens](SHARED_INTERFACE.md#ca7j4f--shared-and-exceptional-screens). Owner accepted J.4F at `0504717518c98a915374ea5d6cdb9751c72f9c27` with all 6/6 checks passed.
 7. CA.7J.5 — [Integrated visual acceptance](../docs/INTEGRATED_REVIEW.md). All 44 refinements are individually accepted. Owner formally accepted J.5, completing CA.7J. Independent review was sampled, with physical-device and listening limits recorded in the integrated review.
 
-CA.7G.4 is active. Owner accepted [G.4A](../docs/PROFESSIONAL_COMPETITION.md) at `85c34f67fabf644535d5dcfca171d3a1ac09f84d` with 8/8 checks. [G.4B.1 Franchise Identity Showcase](FRANCHISES.md) is active and awaits visual approval. G.4B.2 provisional squads and G.4C presentation remain deferred. Live Arena and Match Results remain separately unfinished and parked.
+CA.7G.4 is active. Owner accepted [G.4A](../docs/PROFESSIONAL_COMPETITION.md) at `85c34f67fabf644535d5dcfca171d3a1ac09f84d` with 8/8 checks. Owner accepted [G.4B.1](FRANCHISES.md) at `75a27e0f53e9c3d995853c1fe487d24b131b4830` with 8/8 checks including all twelve logos. G.4B.2 integration is active and awaits owner acceptance. G.4C remains deferred. Live Arena and Match Results remain separately unfinished and parked.
 
 The owner formally accepted CA.7F.4A.2 at `60f6fe103bbeb20137c6f84de2629ce8329dd89a` after 10/10 checks. The 52 illustrations, four-ink renderer, modular composition and expanded Emblem Lab are approved.
 

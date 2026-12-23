@@ -1,5 +1,5 @@
 import type { DraftNightSession } from "../draft/draftNightSession";
-import type { Contest, Stake } from "../../engine/competition";
+import { eligibleFranchises, type Contest, type Stake } from "../../engine/competition";
 import { createExhibitionMatch, isExhibitionMatch, isExhibitionTeam, type ExhibitionDifficulty, type ExhibitionMatch } from "../../engine/exhibition";
 import type { ProfessionalTeam } from "../../engine/professionalTeam";
 import { isCoreBattleCheckpoint } from "../../engine/seriesBattle";
@@ -20,7 +20,7 @@ const empty: Snapshot = { match: null, rewardEligible: false };
 
 export function createExhibitionSession(access: () => Access, playtest = false,
   random: Parameters<typeof createExhibitionMatch>[3] = { profile: Math.random, offers: Math.random, selections: Math.random },
-  makeId = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), (value) => value.toString(16).padStart(8, "0")).join(""), rewards?: RewardPort, coach?: DraftNightSession) {
+  makeId = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), (value) => value.toString(16).padStart(8, "0")).join(""), rewards?: RewardPort, coach?: DraftNightSession, previewId?: string) {
   const key = progressionStorageKey(exhibitionStorageKey, playtest);
   let snapshot = empty;
   let expected: string | null = null;
@@ -122,7 +122,9 @@ export function createExhibitionSession(access: () => Access, playtest = false,
 
   function compete(team: ProfessionalTeam, stake: Stake, replay?: string) {
     if (!coach || snapshot.notice || (snapshot.match && snapshot.match.id !== replay)) return;
-    const entry = coach.startContest(team.id, stake, replay);
+    const pool = eligibleFranchises(stake);
+    const index = playtest && previewId ? pool.findIndex(f => f.id === previewId) : -1;
+    const entry = coach.startContest(team.id, stake, replay, index < 0 ? undefined : (index + .5) / pool.length);
     sync(!!entry);
     return entry;
   }

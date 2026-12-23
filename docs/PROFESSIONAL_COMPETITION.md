@@ -1,12 +1,22 @@
 # Professional competition · CA.7G.4A
 
-Owner accepted G.4A at `85c34f67fabf644535d5dcfca171d3a1ac09f84d` with all eight checks passed. [G.4B.1](../design/FRANCHISES.md) is active for visual review only. The owner accepted CA.7J.5 and completed CA.7J with the [independent verification limits](INTEGRATED_REVIEW.md) retained. The existing Compete route uses Scrim in normal play. The final entry flow, notifications and opponent reveal await G.4C.
+Owner accepted G.4A at `85c34f67fabf644535d5dcfca171d3a1ac09f84d` with all eight checks passed. Owner accepted [G.4B.1](../design/FRANCHISES.md) with 8/8 checks at `75a27e0f53e9c3d995853c1fe487d24b131b4830`. G.4B.2 awaits owner acceptance. The owner accepted CA.7J.5 and completed CA.7J with the [independent verification limits](INTEGRATED_REVIEW.md) retained. The existing Compete route uses Scrim in normal play. The final entry flow, notifications and opponent reveal await G.4C.
 
 ## Singleplayer
 
 - Scrim automatically draws a practice opponent from the full field. Free and unlimited. No inventory or professional record impact, even when abandoned.
 - Skirmish automatically draws from the matching tier. One, two or three unopened Core Trade Packs select tier 1, 2 or 3. Victory pays two, four or six gross. A draw returns the stake. Loss pays nothing. Abandoning records a defeat and forfeits the stake. No automatic competitive replay.
-- [Competition rules](../src/engine/competition.ts) use the normal match factory and current roster. Four seeded temporary squads per tier use existing Easy, Normal and Hard intelligence bands with equal resources and standard rules. Each checkpoint stores the actual AI profile and roster. G.4B.1 records stable identities independently. G.4B.2 will attach provisional squads after approval. Multiplayer remains reserved. No production franchise designs or AI evolution here.
+- [Competition rules](../src/engine/competition.ts) use the normal match factory and current roster. Scrim draws uniformly from all twelve founding franchises. Skirmish draws uniformly from the four matching its stake. Tiers 1–3 use the existing Easy, Normal and Hard profile bands. The approved philosophies remain design guidance. Multiplayer remains reserved. No production franchise designs or AI evolution here.
+
+## G.4B.2 · Opponent snapshot
+
+The [provisional roster register](../design/FRANCHISES.md#G4B2--provisional-roster-register) is separate from permanent identities. All ten cards start in hand. Each new AI lineup passes Core Set validation and is shuffled once before setup. Detailed roster construction and balancing are deferred to Stage 3 or later.
+
+Coach v10 keeps its transaction boundaries. New contests include a franchise snapshot with permanent ID, name, Coach, logo layers, colours, original tier and design notes alongside the ordered opponent roster, sampled AI profile and battle. Resume checks the permanent ID, snapshot structure, saved difficulty band, legal roster and checkpoint. It never substitutes today's name, colours, tier, cards or AI. Retain permanent IDs and supported component IDs across catalogue revisions. Older G.4A fixture IDs without a franchise snapshot retain the previous two-Elite draft validation, saved opposition and settlement path.
+
+The existing Match Header receives the saved identity. Its compact typography can split long words across lines. The tactical bars retain side colours. Legacy fixtures have no fictional identity and retain the AI fallback. Match Results and entry visuals remain unchanged.
+
+[Competition fixtures](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=competition&sponsor=1) accept an optional opponent query parameter containing a permanent ID. Only isolated playtest mode honours it, and only for eligible new draws. A mismatched tier uses the ordinary random pool. Remove the fixture parameter when resuming. See the roster register for all twelve links and the owner checklist.
 
 ## Transaction boundaries
 
@@ -25,7 +35,7 @@ Each registered club stores the last evaluated UTC day (Unix milliseconds divide
 
 Storage is device and browser local. Clearing data, changing the clock or editing saves can defeat these controls. Advancing the clock can also delay later grants. Expected-value checks catch stale snapshots but cannot lock concurrent tabs. Use one tab. There is no cross-device sync or server authority.
 
-## Owner checklist
+## G.4A diagnostic reference
 
 Open [competition diagnostics](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=competition&sponsor=1). Choose Load fixture and Replace development save. This replaces only the isolated development state. Reload without the fixture parameter to resume. The sponsor flag keeps daily checks enabled in diagnostics after refresh. Other visual fixtures keep their authored counts by default.
 

@@ -1,5 +1,9 @@
-import { createExhibitionMatch, exhibitionDifficulties, isExhibitionMatch, type ExhibitionMatch } from "./exhibition";
-import type { ProfessionalTeam, CustomIdentity } from "./professionalTeam";
+import { aiIntelligenceBands, createAICoachProfile } from "./aiCoach";
+import { validEmblem } from "./emblem";
+import { franchises, type FranchiseIdentity } from "./franchises";
+import { matchRoster } from "./franchiseRosters";
+import { matchWithOpponent, exhibitionDifficulties, isExhibitionMatch, type ExhibitionMatch } from "./exhibition";
+import type { ProfessionalTeam } from "./professionalTeam";
 import type { Club } from "./teamProgress";
 import type { Battle } from "./types";
 import { isCoreBattleCheckpoint } from "./seriesBattle";
@@ -8,15 +12,12 @@ export const competitions = { Singleplayer: ["Scrim", "Skirmish"], Multiplayer: 
 export const tiers = [1, 2, 3] as const;
 export type Tier = typeof tiers[number];
 export type Stake = 0 | Tier;
-export type Franchise = {
-  id: string; tier: Tier; identity: CustomIdentity; coach: string;
-  squad: ExhibitionMatch["opponent"]; // roster + tactical profile
-};
 export type Contest = ExhibitionMatch & Readonly<{
   mode: typeof competitions.Singleplayer[number];
   stake: Stake;
   tier: Tier;
   opponentId: string;
+  franchise?: FranchiseIdentity; // absent only on suspended G.4A fixtures
   settlement: "committed" | "settled";
 }>;
 
@@ -37,26 +38,40 @@ export function sponsorship(club: Club, day: number, match?: Contest): Club {
     unopened: committed || club.unopened["core-pack"] ? club.unopened : inventory(club, 1) });
 }
 
-// Four deterministic temporary squads per tier. Persist the complete assignment,
-// so future roster or generation changes cannot rewrite a suspended match.
-export function commitContest(team: ProfessionalTeam, club: Club, id: string, stake: Stake, roll: number) {
+export function eligibleFranchises(stake: Stake) {
+  return stake ? franchises.filter(f => f.initialTier === stake) : franchises;
+}
+
+export function commitContest(team: ProfessionalTeam, club: Club, id: string, stake: Stake, roll: number,
+  random: () => number = Math.random) {
   if (!id.trim() || team.id !== club.teamId || !(roll >= 0 && roll < 1) ||
       !Number.isSafeInteger((club.unopened["core-pack"] ?? 0) + stake) ||
       (stake !== 0 && !tiers.includes(stake)) || (club.unopened["core-pack"] ?? 0) < stake) return;
-  const tier = stake || tiers[Math.floor(roll * 3)];
-  const slot = stake ? Math.floor(roll * 4) : Math.floor(roll * 12) % 4;
-  let seed = 1987 + tier * 100 + slot;
-  const rng = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
-  const base = createExhibitionMatch(id, team, exhibitionDifficulties[tier - 1], { profile: rng, offers: rng, selections: rng });
+  const pool = eligibleFranchises(stake);
+  const selected = pool[Math.floor(roll * pool.length)];
+  const tier = selected.initialTier;
+  const franchise = Object.freeze({ ...selected, logo: Object.freeze({ ...selected.logo }) });
+  const profile = createAICoachProfile(aiIntelligenceBands[tier - 1].through, random);
+  const base = matchWithOpponent(id, team, exhibitionDifficulties[tier - 1],
+    { profile, roster: matchRoster(selected.id, random) });
   const match: Contest = { ...base, mode: stake ? "Skirmish" : "Scrim", stake, tier,
-    opponentId: `fixture-${tier}-${slot + 1}`, settlement: "committed" };
+    opponentId: selected.id, franchise, settlement: "committed" };
   return { match, club: stake ? Object.freeze({ ...club, unopened: inventory(club, -stake) }) : club };
+}
+
+// Validate the saved values, never reassign from today's catalogue or roster.
+function validAssignment({ franchise, opponentId, tier }: Contest) {
+  if (franchise === undefined) return [1, 2, 3, 4].some(slot => opponentId === `fixture-${tier}-${slot}`);
+  return !!franchise && franchise.id === opponentId && franchises.some(f => f.id === opponentId) &&
+    franchise.initialTier === tier && validEmblem(franchise.logo) &&
+    [franchise.name, franchise.coach, franchise.personality, franchise.tactics]
+      .every(text => typeof text === "string" && text.trim().length > 0);
 }
 
 export function validContest(match: Contest, teams: readonly ProfessionalTeam[], clubs: readonly Club[]) {
   if (!isExhibitionMatch(match) || !tiers.includes(match.tier) ||
       match.difficulty !== exhibitionDifficulties[match.tier - 1] ||
-      ![1, 2, 3, 4].some(slot => match.opponentId === `fixture-${match.tier}-${slot}`) ||
+      !validAssignment(match) ||
       !(match.stake === 0 ? match.mode === "Scrim" : match.mode === "Skirmish" && match.stake === match.tier) ||
       match.settlement !== (match.battle.phase === "complete" ? "settled" : "committed")) return false;
   const team = teams.find(t => t.id === match.teamId);

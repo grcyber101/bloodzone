@@ -198,7 +198,7 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7G.2A | Locker Room artistic development | Accepted |
 | CA.7G.2B | Personalised Locker Room implementation | Accepted, 10/10 owner checks at a1ebd4627f3d9574b294105600aeb740bc0eb7d2 |
 | CA.7G.3 | Team History and Statistics | Retired by owner decision |
-| CA.7G.4 | Professional competition | Owner accepted [G.4A](../docs/PROFESSIONAL_COMPETITION.md) at `85c34f67fabf644535d5dcfca171d3a1ac09f84d` with 8/8 checks. [G.4B.1 Franchise Identity Showcase](FRANCHISES.md) is active and awaits visual approval. G.4B.2 provisional squads and G.4C presentation remain deferred. |
+| CA.7G.4 | Professional competition | Owner accepted [G.4A](../docs/PROFESSIONAL_COMPETITION.md) at `85c34f67fabf644535d5dcfca171d3a1ac09f84d` with 8/8 checks. Owner accepted [G.4B.1](FRANCHISES.md) at `75a27e0f53e9c3d995853c1fe487d24b131b4830` with 8/8 checks including all twelve logos. G.4B.2 integration is active and awaits owner acceptance. G.4C remains deferred. |
 | CA.7G | Remaining Play Match and team recruitment work | Planned |
 | CA.7H.1 | Trade Pack artistic development | Accepted |
 | CA.7H.2 | Trade Pack Opening and Professional Trade Experience | Accepted with CA.7H.2R |

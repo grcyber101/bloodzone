@@ -1,6 +1,6 @@
 # CA.7G.4B.1 · Founding franchise register
 
-The owner approved the names, Coaches, ordered colours, personalities, tactical philosophies and initial tiers. Logo combinations await visual approval. The [typed catalogue](../src/engine/franchises.ts) is the single runtime source. Permanent IDs exclude competitive standing. The [Franchise Lab](https://grcyber101.github.io/bloodzone/?dev=franchises) is independent of Coach storage and competition assignment.
+The owner approved the names, Coaches, ordered colours, personalities, tactical philosophies and initial tiers. The owner formally accepted all twelve logos and G.4B.1 at `75a27e0f53e9c3d995853c1fe487d24b131b4830` with 8/8 checks. The [typed catalogue](../src/engine/franchises.ts) is the single runtime source. Permanent IDs exclude competitive standing. The [Franchise Lab](https://grcyber101.github.io/bloodzone/?dev=franchises) is independent of Coach storage and competition assignment.
 
 ## Identity and logo plates
 
@@ -36,7 +36,7 @@ Tier | Franchise | Coach | Colours | Components
 - **The Congregation** — A mysterious religious order that considers arena combat an act of devotion. Defensive synergy and protective formations.
 - **The Last Colony** — A resourceful team representing a remote settlement fighting for recognition. Adaptability and efficient play.
 
-These are creative briefs only. G.4B.2 requires separate approval to attach provisional ten-card squads. Revisit detailed roster building and competitive balancing during or after Stage 3 once the Core Set stabilises. Current opponents remain the temporary G.4A squads.
+These are creative briefs only. G.4B.2 uses provisional squads and existing tier AI profiles. Revisit detailed roster building and competitive balancing during or after Stage 3 once the Core Set stabilises. Only suspended G.4A matches keep temporary opponents.
 
 ## Review notes
 
@@ -44,12 +44,33 @@ These are creative briefs only. G.4B.2 requires separate approval to attach prov
 - Dead Air suggests broadcast interference with a circular dial, bolts and spectral sorcerer. Heavy Industry is an orange gear and exhaust silhouette. Iron Borough uses the inverse palette with a dark helmet and crossed chain links. The Last Colony carries a steel raptor on a protective shield.
 - The Lab uses the same four-ink renderer, poster colour matrix, printed artwork, fitted names and navigation geometry as My Teams. The diagnostic replaces records and inventory with Coach and design notes. At 32px prioritise silhouette and contrast over fine laurel or machinery detail.
 
-## Owner checklist
+## G.4B.2 · Provisional roster register
 
-- [ ] Check all three tiers, Coaches and ordered swatches against the register.
-- [ ] Compare silhouettes with the 32px switch, especially the two industrial teams and two skeletal teams.
-- [ ] Select each team and check the full poster, name, Coach and philosophy. Use the arrows or keyboard to compare neighbours.
-- [ ] Review the Kings' laurel substitute and Dead Air's signal motif. Identify any combinations to revise.
-- [ ] Approve the twelve logos explicitly before commissioning G.4B.2.
+[Canonical compositions](../src/engine/franchiseRosters.ts) use Core Set IDs independently of the permanent identity catalogue. Open a team link to initialise a development test. Load fixture → Replace development save → My Teams → Enter Locker Room → Compete. Use the first club for three available packs. Start Scrim or wager the indicated tier. Each fixture replacement resets only the isolated playtest save.
 
-Run `node scripts/check-franchises.cjs` with CHROME_PATH and playwright-core against local Vite or BASE_URL. Optional CAPTURE outside Git and sharp produce one combined sheet, three tier sheets and twelve WebP posters from 390 × 844 Chromium at DPR 2. The test checks rendered ink, navigation, labels and isolated storage.
+Franchise diagnostic | Tier | Ten cards
+---|---|---
+[Bad Company](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=competition&sponsor=1&opponent=bad-company) | 1 · Easy | Rogue ×2, Brawler ×2, Berserker, Gunner, Runner, Firepower, Armour, Medkit
+[Meat Market](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=competition&sponsor=1&opponent=meat-market) | 1 · Easy | Rogue ×2, Runner ×2, Brawler ×2, Berserker, Spook, Firepower, Armour
+[Orion Comets](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=competition&sponsor=1&opponent=orion-comets) | 1 · Easy | Runner ×2, Spook ×2, Gunner, Brawler, SHOWTIME, Firepower, Energy Shield, Medkit
+[Public Enemy](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=competition&sponsor=1&opponent=public-enemy) | 1 · Easy | Rogue, Runner, Spook ×2, Gunner, Brawler, Cryo Blast ×2, Gambit, Firepower
+[Cinder City Kings](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=competition&sponsor=1&opponent=cinder-city-kings) | 2 · Normal | SHOWTIME, Captain, Runner, Gunner, Brawler, Enforcer, Medic, Armour, Firepower, Medkit
+[Heavy Industry](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=competition&sponsor=1&opponent=heavy-industry) | 2 · Normal | OVERKILL, Juggernaut, Enforcer, Brawler, Rogue ×2, Armour ×2, Energy Shield, Blast Wall
+[Neon Saints](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=competition&sponsor=1&opponent=neon-saints) | 2 · Normal | WIDOWMAKER, Sniper, Gunner ×2, Spook, Runner, Bodyguard, Firepower, Energy Shield, Cryo Blast
+[Iron Borough](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=competition&sponsor=1&opponent=iron-borough) | 2 · Normal | DEADLOCK, Bodyguard, Brawler ×2, Rogue, Medic, Enforcer, Armour, Medkit, Bunker
+[Dead Air](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=competition&sponsor=1&opponent=dead-air) | 3 · Hard | WIDOWMAKER, DEADLOCK, Spook, Gunner, Runner, Rogue, Cryo Blast ×2, Gambit, Firepower
+[Vesper Vipers](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=competition&sponsor=1&opponent=vesper-vipers) | 3 · Hard | VIPER, SHOWTIME, Spook ×2, Runner, Rogue, Gunner, Firepower ×2, Energy Shield
+[The Congregation](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=competition&sponsor=1&opponent=the-congregation) | 3 · Hard | DEADLOCK, OVERKILL, Captain, Bodyguard, Medic, Rogue ×2, Armour, Medkit, Energy Shield
+[The Last Colony](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=competition&sponsor=1&opponent=the-last-colony) | 3 · Hard | VIPER, WIDOWMAKER, Captain, Gunner, Brawler, Medic, Rogue, Armour, Cryo Blast, Medkit
+
+Use [Franchise Lab](https://grcyber101.github.io/bloodzone/?dev=franchises) → select logo → Roster to inspect the same ten cards in register order. Profile returns to the original poster. Matches shuffle the order at commitment. The Lab has no Coach save access.
+
+## G.4B.2 owner checklist
+
+- [ ] Review each roster, including duplicates, and skim the fan. Return to Profile.
+- [ ] Try a targeted Scrim and verify the opponent name, Coach, colours and mark. Check the record and packs stay unchanged.
+- [ ] Check one wager per tier. Reload without replacing the fixture, then resume. Verify opponent and stake remain fixed.
+- [ ] Finish or forfeit and check exactly one settlement. Verify an existing G.4A suspension if available.
+- [ ] Confirm normal entry has no opponent selection. Approve the integration before G.4C.
+
+Run `node scripts/check-franchises.cjs` with CHROME_PATH and playwright-core against local Vite or BASE_URL. Optional CAPTURE outside Git and sharp produce review sheets and posters. The check covers all twelve posters and inspectable hands, navigation and storage isolation.

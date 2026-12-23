@@ -210,7 +210,7 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       const clubs = snapshot.clubs.map(c => sponsorship(c, day, snapshot.competition));
       return clubs.every((c, i) => c === snapshot.clubs[i]) || save({ ...snapshot, clubs }, true);
     },
-    startContest(teamId: string, stake: Stake, replay?: string) {
+    startContest(teamId: string, stake: Stake, replay?: string, roll = random()) {
       const prior = snapshot.competition;
       if (!storage || unsaved || snapshot.notice || snapshot.arenaIssue ||
           (prior ? prior.id !== replay || prior.teamId !== teamId || prior.settlement !== "settled" : !!replay)) return;
@@ -221,7 +221,7 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       const matchId = id();
       if (!team || !owner || matchId === prior?.id || receipt(snapshot, matchId) ||
           snapshot.clubs.some(c => c.record?.last === matchId)) return;
-      const entry = commitContest(team, owner, matchId, stake, random());
+      const entry = commitContest(team, owner, matchId, stake, roll, random);
       if (entry && save({ ...snapshot, competition: entry.match,
         clubs: snapshot.clubs.map(c => c === owner ? entry.club : c) }, true)) return entry.match;
     },

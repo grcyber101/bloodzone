@@ -1,10 +1,14 @@
+import { franchises } from "../../engine/franchises";
+import { franchiseRosters } from "../../engine/franchiseRosters";
+import { aiIntelligenceBands, createAICoachProfile } from "../../engine/aiCoach";
+import { isCoreRoster } from "../../engine/coreSet";
 import { commitContest, tiers } from "../../engine/competition";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { cardDefinition } from "../../engine/cardDefinitions";
 import { commitSetup, playCard } from "../../engine/cards";
 import { finishCombat } from "../../engine/effects";
-import { isExhibitionMatch, type ExhibitionMatch } from "../../engine/exhibition";
+import { createExhibitionMatch, exhibitionDifficulties, isExhibitionMatch, type ExhibitionMatch } from "../../engine/exhibition";
 import { applyExhibitionOutcome, emptyExhibitionRewards, EXHIBITION_REWARD, isExhibitionRewards, rewardForMatch } from "../../engine/exhibitionRewards";
 import type { MatchWinner } from "../../engine/types";
 import { createDraftNightSession } from "../draft/draftNightSession";
@@ -220,17 +224,58 @@ describe("team competition transactions", () => {
     return { ...env, boot, later() { day += 40; } };
   }
 
-  it("assigns four stable legal test squads per tier with the normal battle setup", () => {
+  it("maps all Scrim and Skirmish draws to the correct snapshot, roster and AI band", () => {
     const { teams, clubs } = buildProgressionFixture("competition");
-    const ids = new Set<string>();
-    for (const tier of tiers) for (const roll of [0, .25, .5, .99]) {
-      const entry = commitContest(teams[0], clubs[0], "first", tier, roll)!;
-      expect(isExhibitionMatch(entry.match)).toBe(true);
-      expect(entry.match.opponent).toEqual(commitContest(teams[2], clubs[2], "other", tier, roll)!.match.opponent);
-      expect(entry.match.battle).toMatchObject({ width: 7, height: 7, phase: "setup" });
-      ids.add(entry.match.opponentId);
+    expect(Object.keys(franchiseRosters).sort()).toEqual(franchises.map(f => f.id).sort());
+    for (const [i, f] of franchises.entries()) {
+      const roster = franchiseRosters[f.id];
+      expect(isCoreRoster(roster)).toBe(true);
+      const band = aiIntelligenceBands[f.initialTier - 1];
+      for (const stake of [0, f.initialTier] as const) {
+        const roll = stake ? (i % 4 + .5) / 4 : (i + .5) / 12;
+        const entry = commitContest(teams[0], clubs[0], "first", stake, roll, rng)!;
+        const { match } = entry;
+        expect(isExhibitionMatch(match)).toBe(true);
+        expect(match).toMatchObject({ opponentId: f.id, franchise: f, tier: f.initialTier,
+          difficulty: exhibitionDifficulties[f.initialTier - 1], battle: { width: 7, height: 7, phase: "setup" } });
+        expect(match.franchise?.logo).not.toBe(f.logo);
+        expect(match.opponent.profile).toEqual(createAICoachProfile(band.through, rng));
+        expect([...match.opponent.roster].sort()).toEqual([...roster].sort());
+        expect(match.battle.resources.red.hand.map(c => c.definitionId)).toEqual(match.opponent.roster);
+        const other = commitContest(teams[0], clubs[0], "next", stake, roll, () => .93)!;
+        expect(other.match.opponent.roster).not.toEqual(match.opponent.roster);
+      }
     }
-    expect(ids.size).toBe(12);
+  });
+
+  it("resumes an earlier edition without consulting today's team details or tier", () => {
+    const env = setup();
+    const { session, team } = env.boot();
+    const entry = session.compete(team, 2)!;
+    // Model a saved edition of a now Tier 1 institution from a different season.
+    const raw = JSON.parse(env.data.get(coachKey)!);
+    const prior = { ...entry, opponentId: franchises[0].id, franchise: { ...entry.franchise!,
+      id: franchises[0].id, name: "Former name", coach: "Former Coach" } };
+    env.data.set(coachKey, JSON.stringify({ ...raw, competition: prior }));
+    const resumed = env.boot();
+    expect(resumed.session.getSnapshot().contest).toEqual(prior);
+    expect(resumed.coach.getSnapshot().clubs[0].unopened["core-pack"]).toBe(1);
+  });
+
+  it.each(tiers)("resumes and pays a G.4A tier %i fixture unchanged", stake => {
+    const env = setup();
+    const { team } = env.boot();
+    const raw = JSON.parse(env.data.get(coachKey)!);
+    const legacy = { ...createExhibitionMatch("earlier", team, exhibitionDifficulties[stake - 1], randomness),
+      mode: "Skirmish", tier: stake, stake, opponentId: "fixture-" + stake + "-2", settlement: "committed" };
+    raw.clubs[0].unopened = stake === 3 ? {} : { "core-pack": 3 - stake };
+    env.data.set(coachKey, JSON.stringify({ ...raw, competition: legacy }));
+    const { session } = env.boot();
+    const restored = session.getSnapshot().contest!;
+    expect(restored).toEqual(legacy);
+    expect(session.checkpoint(restored.id, restored.battle, outcome(restored, "blue"))).toBe(true);
+    expect(env.boot().coach.getSnapshot().clubs[0].unopened["core-pack"]).toBe(3+stake);
+    expect(env.boot().session.getSnapshot().contest?.opponentId).toBe(legacy.opponentId);
   });
 
   it("rejects invalid persisted stakes, owners, tiers and settlement states without rewriting the save", () => {
@@ -238,7 +283,7 @@ describe("team competition transactions", () => {
     const { session, team } = env.boot();
     const match = session.compete(team, 2)!;
     const stored = JSON.parse(env.data.get(coachKey)!);
-    for (const change of [{stake: -2}, {teamId: "absent"}, {tier: 3}, {settlement: "settled"}]) {
+    for (const change of [{stake: -2}, {teamId: "absent"}, {tier: 3}, {franchise: undefined}, {opponentId: "fixture-2-1"}, {franchise: {...match.franchise, logo: {}}}, {settlement: "settled"}]) {
       const raw = JSON.stringify({ ...stored, competition: { ...match, ...change } });
       env.data.set(coachKey, raw);
       const restored = env.boot();

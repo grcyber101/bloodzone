@@ -51,6 +51,14 @@ async function check(browser) {
     assert.equal(await page.locator(".showcase-copy h3").textContent(),"Coach · "+item.coach);
     assert.ok(await page.locator(".franchise-notes").evaluate(n => n.getBoundingClientRect().bottom <= innerHeight));
     if (out) await sharp(await page.screenshot()).webp({quality:89}).toFile(path.join(out,item.id+".webp"));
+    await page.getByText("Roster",{exact:true}).tap();
+    const hand = page.locator("[data-hand-index]");
+    await hand.nth(9).waitFor();
+    assert.equal(await hand.count(),10);
+    assert.equal(await page.locator(".lab-roster > ol > li").count(),10);
+    await hand.nth(4).press("Enter");
+    await page.locator(".draft-peek").waitFor();
+    await page.getByText("Profile",{exact:true}).tap();
     await page.getByText("Back",{exact:true}).tap();
   }
   await page.locator("#"+items[0].id).tap();

@@ -62,7 +62,7 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
     nonVictory: id => draft.recordNonVictory(id),
     record: (id, outcome) => !(playtest && blockRewardWrites) && draft.recordExhibitionReward(id, outcome),
     recorded: (id) => !!draft.durableExhibitionReward(id),
-  }, draft));
+  }, draft, playtest ? new URLSearchParams(location.search).get("opponent") ?? undefined : undefined));
   const exhibitionSave = useSyncExternalStore(exhibition.subscribe, exhibition.getSnapshot, exhibition.getSnapshot);
   const coachSave = useSyncExternalStore(draft.subscribe, draft.getSnapshot, draft.getSnapshot);
   const { series, teams, registration, signing, clubs } = coachSave;
@@ -134,8 +134,11 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
   }
 
   function enterExhibition(match: ExhibitionMatch) {
+    const contest = exhibition.getSnapshot().contest;
+    const away = contest?.franchise;
     setFixture({
-      home: teams.find(team => team.id === match.teamId), competition: exhibition.getSnapshot().contest?.mode ?? "Pro Match",
+      away: away && { name: away.name, coach: away.coach, emblemId: "custom", ...away.logo },
+      home: teams.find(team => team.id === match.teamId), competition: contest?.mode ?? "Pro Match",
       matchId: match.id, initial: match.battle, profile: match.opponent.profile, playtest,
       checkpoint: (previous, next) => exhibition.checkpoint(match.id, previous, next),
       onExit: returnToMenu, resultLabel: "Match Result", onResult: () => setFixture(undefined),

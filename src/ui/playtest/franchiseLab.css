@@ -35,3 +35,16 @@
 .franchise-notes { align-self: center; padding: 2cqh 6%; background: #0c0712ed; }
 .franchise-notes p { font: 600 min(4.3cqw,2.2cqh)/1.32 Arial,sans-serif; text-wrap: balance; }
 .franchise-notes strong { display: block; margin-top: 1.4cqh; font: 400 min(5.6cqw,2.9cqh)/1.08 Shout,sans-serif; }
+
+.lab-roster {
+  position: absolute; inset: 69% 0 0;
+  display: grid; grid-template-rows: 1fr auto; justify-items: center;
+}
+.lab-roster > ol {
+  display: grid; grid-auto-flow: column; grid-template-rows: repeat(5,1fr);
+  grid-template-columns: repeat(2,1fr); width: 92%; margin: 0;
+  padding: .6cqh 2cqw; list-style-position: inside; background: #0c0712eb;
+  font: 400 min(4.7cqw,2.33cqh)/1 Shout,sans-serif;
+}
+.lab-roster > ol > li::marker { color: #ffda00; }
+.lab-roster .draft-hand-zone { width: min(100%,48cqh); background: none; }
