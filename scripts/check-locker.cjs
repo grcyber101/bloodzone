@@ -114,7 +114,7 @@ async function check(browser) {
   await room("showcaseLocker",1);
   assert.deepEqual(await p.locator(".locker dd").allTextContents(),["0","0","0"]);
   await tap("Compete");
-  await button("Start Match").waitFor();
+  await button("Start Scrim").waitFor();
   await room("showcase",1);
   await tap("Disband");
   await p.waitForTimeout(450);

@@ -2,7 +2,7 @@
 CA.7A • 12 December 2026 • Creative specification
 
 ## Authority and scope
-This specification supersedes conflicting earlier creative guidance, not accepted gameplay, persistence, progression or architecture. BLOODZONE is a tactical collectible card game presented as a sport, not a sports management game played with cards. Mobile portrait first. No new modes, economies or balance changes in Stage 2. Coaches control Players; card types are Player, Arena and Special; rarities Standard and Elite.
+This specification supersedes conflicting earlier creative guidance, not accepted gameplay, persistence, progression or architecture. BLOODZONE is a tactical collectible card game presented as a sport, not a sports management game played with cards. Mobile portrait first. Stage 2 preserves gameplay and balance except for explicitly commissioned changes. G.4A authorises free Scrims, team-specific Skirmish stakes and Daily Sponsorship. Coaches control Players; card types are Player, Arena and Special; rarities Standard and Elite.
 
 Use this Bible as the authority for new creative work. The [Stage 1 acceptance record](../docs/FRAMEWORK_ACCEPTANCE.md) governs functional invariants. The [earlier Creative Bible](../docs/CREATIVE_BIBLE.md) and the [Creative Renaissance](CREATIVE_RENAISSANCE.md) remain historical records. The interstellar setting, inked comic treatment and [CA.7 master wordmark](../public/assets/ca7/logo.webp) govern future approved work. Existing individual artwork and scene compositions remain in use until their respective implementation phases.
 
@@ -194,13 +194,13 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7G.2A | Locker Room artistic development | Accepted |
 | CA.7G.2B | Personalised Locker Room implementation | Accepted, 10/10 owner checks at a1ebd4627f3d9574b294105600aeb740bc0eb7d2 |
 | CA.7G.3 | Team History and Statistics | Retired by owner decision |
-| CA.7G.4 | Professional Match Entry | Temporarily deferred |
+| CA.7G.4 | Professional competition | Active · [G.4A foundations](../docs/PROFESSIONAL_COMPETITION.md) await owner acceptance. G.4B franchises and G.4C presentation remain deferred. |
 | CA.7G | Remaining Play Match and team recruitment work | Planned |
 | CA.7H.1 | Trade Pack artistic development | Accepted |
 | CA.7H.2 | Trade Pack Opening and Professional Trade Experience | Accepted with CA.7H.2R |
 | CA.7H.2R | [Trade Pack Opening Spectacle](../docs/TEAM_PROGRESSION.md#physical-trade-packs) | Lift, seam rupture, face-down fan and four-card reveal scored as a single 2.5-second broadcast sting. Owner accepted CA.7H.2 and CA.7H.2R at `baa5c71ec471653e4396e3ab4905b89c53a56295` following 8/8 refined opening checks. |
 | CA.7I | Audio and music | Planned |
-| CA.7J | Visual Identity and Interface Cohesion | Brought forward before further feature work |
+| CA.7J | Visual Identity and Interface Cohesion | Complete · owner accepted J.5 |
 | CA.7J.1 | [Complete Visual Inventory](../docs/VISUAL_INVENTORY.md) | Complete |
 | CA.7J.2 | Collaborative Creative Audit | Complete |
 | CA.7J.3 | [Visual Standards and Creative Governance](VISUAL_STANDARDS.md) | Owner accepted CA.7J.3 with 7/7 checks at `420e2357eeffe22e884941b6921ee0ebed36293e`. |
@@ -211,7 +211,7 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7J.4E.1 | [Locker Room artistic master](references/ca7/locker-j4e1/README.md) | Owner approved the artistic master at `4c8de65d4eb2cae9857d10c32ba4ebd255156d82`. |
 | CA.7J.4E.2 | [Locker Room integration](SHARED_INTERFACE.md#ca7j4e2--locker-room-integration) | Owner accepted J.4E.2 at `b7a26dc302c68ed64ef3ec027d7d1c3c7959d229` with all 7/7 checks passed. Retain the J.4D controls, mounted identity, empty cabinet and interactive fan. |
 | CA.7J.4F | [Shared and exceptional screens](SHARED_INTERFACE.md#ca7j4f--shared-and-exceptional-screens) | Owner accepted J.4F at `0504717518c98a915374ea5d6cdb9751c72f9c27` with all 6/6 checks passed. Keep utility navigation visible, recovery explicit and the approved CRT and Qualifying inspection treatments intact. |
-| CA.7J.5 | [Integrated visual acceptance](../docs/INTEGRATED_REVIEW.md) | All 44 refinements are individually accepted. J.5 awaits owner and creative review. |
+| CA.7J.5 | [Integrated visual acceptance](../docs/INTEGRATED_REVIEW.md) | All 44 refinements are individually accepted. Owner formally accepted J.5, completing CA.7J. Independent review was sampled, with physical-device and listening limits recorded in the integrated review. |
 
 Review each milestone before starting the next. CA.8 is the integrated creative playtest, followed by CA.9 acceptance. Stage 3 covers card design and balance.
 

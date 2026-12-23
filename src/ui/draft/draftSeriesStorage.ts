@@ -1,3 +1,4 @@
+import { validContest, type Contest } from "../../engine/competition";
 import { acquireCards, collectionTotals, emptyCollection, isCardCollection, type CardCollection } from "../../engine/cardCollection";
 import { emptyPacks, immutablePacks, isPackState, type PackState } from "../../engine/cardPacks";
 import { isDraftSeries, type DraftSeries } from "../../engine/draftSeries";
@@ -10,11 +11,12 @@ import { isCoreRoster } from "../../engine/coreSet";
 import { newClub, professionalRoster, reserved, slots, validClub, validOffer, type Club, type SigningStage } from "../../engine/teamProgress";
 import { createExhibitionSession } from "../exhibition/exhibitionSession";
 
-const version = 9;
+const version = 10;
 export type Signing = Readonly<{ teamId: string; offer: TeamDraftState["picks"] }>;
 type StorageAccess = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 export type SeriesSave = {
+  competition?: Contest;
   series: DraftSeries | null;
   pendingReview?: true;
   pendingCelebration?: true;
@@ -55,6 +57,7 @@ function validProgress(save: SeriesSave) {
   if (new Set(teams.map(team => team.id)).size !== teams.length ||
       new Set(teams.map(team => team.foundingSeriesId)).size !== teams.length ||
       teams.some(team => team.foundingSeriesId === series?.id)) return false;
+  if (save.competition !== undefined && !validContest(save.competition, teams, clubs)) return false;
   const receipts = clubs.flatMap((c: Club) => c.rewards.processed.map(r => r.matchId));
   if (new Set(receipts).size !== receipts.length || save.rewards.processed.some(r => receipts.includes(r.matchId))) return false;
   if (reserved(series)) {
@@ -80,7 +83,7 @@ export function createDraftSeriesStorage(access: () => StorageAccess, playtest =
       if (raw === null) return { kind: "ready", raw, save: emptySeriesSave };
       try {
         const record = JSON.parse(raw);
-        const value: unknown = record?.version === version ? { ...record,
+        const value: unknown = record?.version >= 9 ? { ...record,
           packs: record.legacy?.packs, rewards: record.legacy?.rewards,
           signings: record.legacy?.signings, collection: record.legacy?.collection } : record;
         if (value && typeof value === "object" && "version" in value && Number.isInteger(value.version)) {
@@ -128,7 +131,7 @@ export function createDraftSeriesStorage(access: () => StorageAccess, playtest =
               const pending: Signing[] = [];
               for (const item of value.signings) {
                 const team = save.teams.find(team => team.id === item?.teamId);
-                if ((value.version < version && (!team || foundingRules(team.foundingRoster) !== "foundations")) || typeof item?.teamId !== "string" ||
+                if ((value.version < 9 && (!team || foundingRules(team.foundingRoster) !== "foundations")) || typeof item?.teamId !== "string" ||
                     !isEliteOffer(item.offer) || pending.some(entry => entry.teamId === item.teamId)) return { kind: "corrupt", raw };
                 pending.push(Object.freeze({ teamId: item.teamId, offer: Object.freeze(item.offer) }));
               }
@@ -138,7 +141,8 @@ export function createDraftSeriesStorage(access: () => StorageAccess, playtest =
               if (!("rewards" in value) || !isExhibitionRewards(value.rewards)) return { kind: "corrupt", raw };
               save.rewards = immutableExhibitionRewards(value.rewards);
             }
-            if (value.version === version) {
+            if (value.version >= 9) {
+              if (value.version === version) save.competition = record.competition;
               save.clubs = record.clubs;
               save.campaignSlot = record.campaignSlot;
               save.signing = record.signing;

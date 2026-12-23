@@ -104,7 +104,7 @@ Nine alternating local Chromium createImageBitmap runs per three-layer set gave 
 
 ## CA.7J.4F · Shared and exceptional screens
 
-Owner accepted J.4F at `0504717518c98a915374ea5d6cdb9751c72f9c27` with all 6/6 checks passed. All 44 refinements are individually accepted. J.5 awaits owner and creative review.
+Owner accepted J.4F at `0504717518c98a915374ea5d6cdb9751c72f9c27` with all 6/6 checks passed. All 44 refinements are individually accepted. Owner formally accepted J.5, completing CA.7J. Independent review was sampled, with physical-device and listening limits recorded in the integrated review.
 
 - **SH.01 and SH.05** Menu and managed match utilities keep the navigation row outside the scroller. Both use MatchPreferenceControls and HowToPlay. Native disclosure controls expose five rules topics with existing card crests and mechanic strokes. Preserve the fallback guide's expanded sections.
 - **SH.02** Standby, landscape and failure share the bootstrap signal. Only failure exposes the yellow Retry and contextual dark alternatives.

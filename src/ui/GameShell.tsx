@@ -61,7 +61,7 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
     nonVictory: id => draft.recordNonVictory(id),
     record: (id, outcome) => !(playtest && blockRewardWrites) && draft.recordExhibitionReward(id, outcome),
     recorded: (id) => !!draft.durableExhibitionReward(id),
-  }));
+  }, draft));
   const exhibitionSave = useSyncExternalStore(exhibition.subscribe, exhibition.getSnapshot, exhibition.getSnapshot);
   const coachSave = useSyncExternalStore(draft.subscribe, draft.getSnapshot, draft.getSnapshot);
   const { series, teams, registration, signing, clubs } = coachSave;
@@ -83,6 +83,7 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
     const refresh = () => {
       if (document.hidden) return;
       draft.open();
+      if (!playtest || preview === "competition" || new URLSearchParams(location.search).has("sponsor")) draft.sponsor();
       exhibition.refresh();
     };
     const onStorage = (event: StorageEvent) => {
@@ -96,10 +97,9 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
       document.removeEventListener("visibilitychange", refresh);
       window.removeEventListener("storage", onStorage);
     };
-  }, [draft, exhibition, playtest, screen]);
+  }, [draft, exhibition, playtest, preview, screen]);
 
   function showExhibition(teamId?: string) {
-    draft.open();
     exhibition.open();
     setPreferredTeam(teamId);
     setScreen("exhibition");
@@ -134,7 +134,7 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
 
   function enterExhibition(match: ExhibitionMatch) {
     setFixture({
-      home: teams.find(team => team.id === match.teamId), competition: "Pro Match",
+      home: teams.find(team => team.id === match.teamId), competition: exhibition.getSnapshot().contest?.mode ?? "Pro Match",
       matchId: match.id, initial: match.battle, profile: match.opponent.profile, playtest,
       checkpoint: (previous, next) => exhibition.checkpoint(match.id, previous, next),
       onExit: returnToMenu, resultLabel: "Match Result", onResult: () => setFixture(undefined),
@@ -169,7 +169,7 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
   if (screen === "help" || screen === "settings") return <GameSupport screen={screen} playtest={playtest} onMenu={returnToMenu} />;
   if (teams.length + Number(!!coachSave.campaignSlot) > 3 && screen !== "exhibition")
     return <ResolveSlots session={draft} locked={exhibitionSave.match?.teamId} recover={exhibitionSave.notice || exhibitionSave.match ? () => showExhibition() : undefined} openFixtures={openFixtures} />;
-  if (screen === "exhibition") return <Exhibition session={exhibition} match={exhibitionSave.match} notice={exhibitionSave.notice} teams={teams}
+  if (screen === "exhibition") return <Exhibition diagnostics={playtest} packs={clubs.find(c => c.teamId === matchOwner)?.unopened["core-pack"] ?? 0} session={exhibition} match={exhibitionSave.match} notice={exhibitionSave.notice} teams={teams}
     rewards={exhibitionSave.match && coachSave.rewards.processed.some(r => r.matchId === exhibitionSave.match?.id)
       ? coachSave.rewards : clubs.find(c => c.teamId === matchOwner)?.rewards} preferredTeamId={preferredTeam} rewardEligible={exhibitionSave.rewardEligible} onPacks={() => { setPreferredTeam(matchOwner); setScreen("teams"); }}
     getPlayableTeam={(id) => {

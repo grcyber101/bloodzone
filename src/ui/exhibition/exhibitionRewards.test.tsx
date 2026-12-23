@@ -1,3 +1,4 @@
+import { commitContest, tiers } from "../../engine/competition";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { cardDefinition } from "../../engine/cardDefinitions";
@@ -17,7 +18,7 @@ const contest = buildProgressionFixture("teamsAndSeries");
 const rng = () => .3;
 const randomness = { profile: rng, offers: rng, selections: rng };
 
-function harness() {
+function harness(initial = contest) {
   const data = new Map<string, string>();
   const blocked = new Set<string>();
   const access = () => ({
@@ -29,7 +30,7 @@ function harness() {
     removeItem: (key: string) => { data.delete(key); },
   });
   const adapter = createDraftSeriesStorage(access);
-  expect(adapter.write(contest, null).kind).toBe("saved");
+  expect(adapter.write(initial, null).kind).toBe("saved");
   let serial = 0;
   function open(playtest = false) {
     const coach = createDraftNightSession(rng, createDraftSeriesStorage(access, playtest), undefined, undefined, () => 0);
@@ -38,7 +39,7 @@ function harness() {
     });
     return { coach, exhibition };
   }
-  return { data, blocked, adapter, open };
+  return { data, blocked, adapter, open, access };
 }
 
 function outcome(match: ExhibitionMatch, winner: MatchWinner) {
@@ -56,7 +57,7 @@ describe("Exhibition reward accounting", () => {
   it("keeps validated receipts and makes repeated outcomes idempotent", () => {
     const win = { phase: "complete", winner: "blue" } as const;
     const first = applyExhibitionOutcome(emptyExhibitionRewards, {}, "first", win)!;
-    expect(first.receipt).toEqual({ matchId: "first", remaining: 1, packsEarned: 0 });
+    expect(first.receipt).toEqual({ matchId: "first", remaining: 0, packsEarned: 0 });
     expect(applyExhibitionOutcome(first.rewards, first.unopened, "first", win)).toEqual(first);
     expect(isExhibitionRewards(first.rewards)).toBe(true);
     expect(isExhibitionRewards({ ...first.rewards, processed: [first.receipt, first.receipt] })).toBe(false);
@@ -65,7 +66,7 @@ describe("Exhibition reward accounting", () => {
     expect(applyExhibitionOutcome(first.rewards, first.unopened, "started", { phase: "combat", winner: null })).toBeUndefined();
   });
 
-  it("counts nonconsecutive wins across teams and difficulty, then opens and uses the earned pack", () => {
+  it("records legacy wins without a three-win payout, then trades the daily pack", () => {
     const { open } = harness();
     const { coach, exhibition } = open();
     const abandoned = exhibition.start(contest.teams[0], "Easy")!;
@@ -79,7 +80,7 @@ describe("Exhibition reward accounting", () => {
       expect(exhibition.checkpoint(match.id, match.battle, battle)).toBe(true);
       expect(exhibition.checkpoint(match.id, match.battle, battle)).toBe(false);
       expect(exhibition.processReward()).toBe(true);
-      expect(coach.getSnapshot().clubs[0].rewards.progress).toBe(results.slice(0, index + 1).filter((win) => win === "blue").length % 3);
+      expect(coach.getSnapshot().clubs[0].rewards.progress).toBe(0);
       expect(exhibition.close(match.id, true)).toBe(true);
     }
 
@@ -87,10 +88,11 @@ describe("Exhibition reward accounting", () => {
     const earned = restored.coach.getSnapshot();
     expect(earned.clubs[0].rewards.progress).toBe(0);
     expect(earned.clubs[0].rewards.processed).toHaveLength(EXHIBITION_REWARD.victoriesPerPack);
-    expect(earned.clubs[0].unopened).toEqual({ "core-pack": 1 });
+    expect(earned.clubs[0].unopened).toEqual({});
+    expect(restored.coach.sponsor()).toBe(true);
     expect(earned.series).toEqual(contest.series);
     expect(earned.clubs[1].rewards.progress).toBe(0);
-    expect(restored.coach.openPack(earned.clubs[0])).toBe(true);
+    expect(restored.coach.openPack(restored.coach.getSnapshot().clubs[0])).toBe(true);
     const offer = restored.coach.getSnapshot().clubs[0].offer!;
     expect(restored.coach.confirmTrade(offer.owner, offer, { incoming: offer.cards[0], position: 0 })).toBe(true);
     const roster = [offer.cards[0], ...earned.teams[0].roster.slice(1)];
@@ -109,7 +111,7 @@ describe("Exhibition reward accounting", () => {
     env.blocked.clear();
     expect(coach.disbandTeam(coach.getSnapshot().teams[1])).toBe(false);
     expect(exhibition.processReward()).toBe(true);
-    expect(coach.getSnapshot().clubs.map(c => c.rewards.progress)).toEqual([0,1]);
+    expect(coach.getSnapshot().clubs.map(c => c.rewards.processed.length)).toEqual([0,1]);
     expect(exhibition.close(match.id,true)).toBe(true);
     expect(coach.disbandTeam(coach.getSnapshot().teams[1])).toBe(true);
     expect(coach.recordExhibitionReward(match.id, win)).toBe(false);
@@ -127,7 +129,7 @@ describe("Exhibition reward accounting", () => {
     expect(env.open().exhibition.getSnapshot().match?.battle.phase).toBe("setup");
     env.blocked.clear();
     expect(exhibition.checkpoint(match.id, match.battle, won)).toBe(true);
-    expect(coach.getSnapshot().clubs[0].rewards.progress).toBe(1);
+    expect(coach.getSnapshot().clubs[0].rewards.processed).toHaveLength(1);
   });
 
   it("retains pending wins on Coach write failure and recovers exactly once after reload", () => {
@@ -146,7 +148,7 @@ describe("Exhibition reward accounting", () => {
     expect(pending.exhibition.processReward()).toBe(false);
     env.blocked.clear();
     pending.exhibition.open();
-    expect(pending.coach.getSnapshot().clubs[0].rewards.progress).toBe(1);
+    expect(pending.coach.getSnapshot().clubs[0].rewards.processed).toHaveLength(1);
     expect(exhibition.processReward()).toBe(true);
     const restored = env.open();
     restored.exhibition.open();
@@ -155,7 +157,7 @@ describe("Exhibition reward accounting", () => {
     expect(exhibition.processReward()).toBe(false);
   });
 
-  it("leaves historical victories unrewarded but lets a migrated unfinished match earn a reward", () => {
+  it("leaves historical victories unrewarded but lets a migrated unfinished match record a win", () => {
     const env = harness();
     const seed = env.open();
     const legacy = seed.exhibition.start(contest.teams[0], "Normal")!;
@@ -169,7 +171,7 @@ describe("Exhibition reward accounting", () => {
     const active = env.open();
     const pending = active.exhibition.getSnapshot().match!;
     expect(active.exhibition.checkpoint(pending.id, pending.battle, outcome(pending, "blue"))).toBe(true);
-    expect(active.coach.getSnapshot().clubs[0].rewards.progress).toBe(1);
+    expect(active.coach.getSnapshot().clubs[0].rewards.processed).toHaveLength(1);
     expect(JSON.parse(env.data.get(exhibitionStorageKey)!).version).toBe(exhibitionSaveVersion);
   });
 
@@ -203,5 +205,179 @@ describe("Exhibition reward accounting", () => {
     const { rewards: _rewards, ...old } = buildProgressionFixture("oneTeam");
     env.data.set(coachKey, JSON.stringify({ version: 6, ...old }));
     expect(env.open().coach.getSnapshot()).toMatchObject({ ...old, rewards: emptyExhibitionRewards });
+  });
+});
+
+describe("team competition transactions", () => {
+  function setup(fixture: "competition" | "pendingPackReceipt" | "showcase" = "competition") {
+    const env = harness(buildProgressionFixture(fixture));
+    let day = 23000, serial = 0;
+    function boot() {
+      const coach = createDraftNightSession(rng, env.adapter, () => day * 86400000, () => "contest-" + ++serial);
+      const session = createExhibitionSession(env.access, false, randomness, undefined, undefined, coach);
+      return { coach, session, team: coach.getSnapshot().teams[0] };
+    }
+    return { ...env, boot, later() { day += 40; } };
+  }
+
+  it("assigns four stable legal test squads per tier with the normal battle setup", () => {
+    const { teams, clubs } = buildProgressionFixture("competition");
+    const ids = new Set<string>();
+    for (const tier of tiers) for (const roll of [0, .25, .5, .99]) {
+      const entry = commitContest(teams[0], clubs[0], "first", tier, roll)!;
+      expect(isExhibitionMatch(entry.match)).toBe(true);
+      expect(entry.match.opponent).toEqual(commitContest(teams[2], clubs[2], "other", tier, roll)!.match.opponent);
+      expect(entry.match.battle).toMatchObject({ width: 7, height: 7, phase: "setup" });
+      ids.add(entry.match.opponentId);
+    }
+    expect(ids.size).toBe(12);
+  });
+
+  it("rejects invalid persisted stakes, owners, tiers and settlement states without rewriting the save", () => {
+    const env = setup();
+    const { session, team } = env.boot();
+    const match = session.compete(team, 2)!;
+    const stored = JSON.parse(env.data.get(coachKey)!);
+    for (const change of [{stake: -2}, {teamId: "absent"}, {tier: 3}, {settlement: "settled"}]) {
+      const raw = JSON.stringify({ ...stored, competition: { ...match, ...change } });
+      env.data.set(coachKey, raw);
+      const restored = env.boot();
+      expect(restored.coach.getSnapshot().notice).toBe("corrupt");
+      expect(restored.coach.sponsor()).toBe(false);
+      expect(env.data.get(coachKey)).toBe(raw);
+    }
+  });
+
+  it("evaluates each team once per UTC day, including nonempty clubs and missed days", () => {
+    const env = setup();
+    const { coach } = env.boot();
+    expect(coach.sponsor()).toBe(true);
+    const clubs = coach.getSnapshot().clubs;
+    expect(clubs.map(c => c.unopened["core-pack"])).toEqual([3,1,3]);
+    expect(clubs.map(c => c.sponsorDay)).toEqual([23000,23000,23000]);
+    expect(coach.openPack(clubs[1])).toBe(true);
+    const restored = env.boot().coach;
+    expect(restored.sponsor()).toBe(true);
+    const pending = restored.getSnapshot().clubs[1];
+    expect(pending.offer).toBeTruthy();
+    expect(pending.unopened).toEqual({});
+    env.later();
+    expect(restored.sponsor()).toBe(true);
+    expect(restored.getSnapshot().clubs[1]).toMatchObject({ unopened: { "core-pack": 1 }, offer: pending.offer });
+  });
+
+  for (const stake of [0,1,2,3] as const) {
+    it.each(["blue", "red", "draw", "abandon"] as const)(`stake ${stake} · %s survives reload and duplicate callbacks`, winner => {
+      const env = setup();
+      const { session, coach, team } = env.boot();
+      const initial = coach.getSnapshot().clubs;
+      const match = session.compete(team, stake)!;
+      expect(match.stake).toBe(stake);
+      if (stake) expect(match.tier).toBe(stake);
+      expect(session.compete(team, stake)).toBeUndefined();
+      const restored = env.boot();
+      expect(restored.session.getSnapshot().match).toEqual(match);
+      const committed = restored.coach.getSnapshot();
+      expect(committed.clubs[0].unopened["core-pack"] ?? 0).toBe(3-stake);
+      expect(restored.coach.openPack(committed.clubs[0])).toBe(false);
+      expect(restored.coach.disbandTeam(committed.teams[0])).toBe(false);
+      const saved = committed.competition!;
+      const settle = winner === "abandon" ? () => restored.session.close(saved.id, false)
+        : () => restored.session.checkpoint(saved.id, saved.battle, outcome(saved, winner));
+      expect(settle()).toBe(true);
+      expect(settle()).toBe(false);
+      const result = env.boot();
+      expect(result.session.processReward()).toBe(true);
+      const [club,...others] = result.coach.getSnapshot().clubs;
+      expect(others).toEqual(initial.slice(1));
+      if (!stake) expect(club).toEqual(initial[0]);
+      else {
+        expect(club.unopened["core-pack"] ?? 0).toBe(3 + (winner === "blue" ? stake : winner === "draw" ? 0 : -stake));
+        expect(club.rewards.processed.length).toBe(Number(winner === "blue"));
+        expect(club.record?.defeats ?? 0).toBe(Number(winner === "red" || winner === "abandon"));
+        expect(club.record?.draws ?? 0).toBe(Number(winner === "draw"));
+      }
+      if (winner !== "abandon") expect(result.session.close(saved.id, true)).toBe(true);
+      expect(env.boot().coach.getSnapshot().competition).toBeUndefined();
+      expect(env.data.has(exhibitionStorageKey)).toBe(false);
+    });
+  }
+
+  it("cannot sponsor a committed stake, overdraft or replace a stale match", () => {
+    const env = setup();
+    const { session, team, coach } = env.boot();
+    expect(coach.startContest(coach.getSnapshot().teams[1].id, 1)).toBeUndefined();
+    const stale = env.boot();
+    const match = session.compete(team,3)!;
+    expect(stale.session.compete(team,1)).toBeUndefined();
+    env.later();
+    expect(coach.sponsor()).toBe(true);
+    expect(coach.getSnapshot().clubs[0].unopened).toEqual({});
+    expect(session.close(match.id,false)).toBe(true);
+    expect(coach.sponsor()).toBe(true);
+    expect(coach.getSnapshot().clubs[0].unopened).toEqual({});
+  });
+
+  it("recovers before and after each indivisible entry, payout and dismissal", () => {
+    const env = setup();
+    const { session, team } = env.boot();
+    env.blocked.add(coachKey);
+    expect(session.compete(team,3)).toBeUndefined();
+    expect(env.boot().coach.getSnapshot().clubs[0].unopened["core-pack"]).toBe(3);
+    env.blocked.clear();
+    session.open();
+    const match = session.compete(team,3)!;
+    env.blocked.add(coachKey);
+    const win = outcome(match,"blue");
+    expect(session.checkpoint(match.id,match.battle,win)).toBe(false);
+    const restored = env.boot();
+    expect(restored.coach.getSnapshot().competition).toEqual(match);
+    env.blocked.clear();
+    expect(restored.session.checkpoint(match.id,restored.session.getSnapshot().match!.battle,win)).toBe(true);
+    env.blocked.add(coachKey);
+    expect(restored.session.close(match.id,true)).toBe(false);
+    env.blocked.clear();
+    expect(env.boot().session.close(match.id,true)).toBe(true);
+    expect(env.boot().coach.getSnapshot().clubs[0].unopened["core-pack"]).toBe(6);
+  });
+
+  it("keeps unresolved offers intact and untradeable until the owner finishes", () => {
+    const env = setup("pendingPackReceipt");
+    const { coach, session, team } = env.boot();
+    const pending = coach.getSnapshot().clubs[0].offer!;
+    expect(pending).toBeTruthy();
+    const match = session.compete(team, 0)!;
+    expect(coach.rejectPack(team.id, pending)).toBe(false);
+    expect(coach.confirmTrade(team.id, pending, { incoming: pending.cards[0], position: 0 })).toBe(false);
+    expect(session.close(match.id, false)).toBe(true);
+    expect(env.boot().coach.getSnapshot().clubs[0].offer).toEqual(pending);
+  });
+
+  it("resumes a separate legacy checkpoint without a wager or replacement", () => {
+    const env = setup();
+    const legacy = env.open().exhibition;
+    const match = legacy.start(env.boot().team,"Normal")!;
+    const { session, coach, team } = env.boot();
+    expect(session.getSnapshot().match).toEqual(match);
+    expect(session.compete(team,1)).toBeUndefined();
+    expect(coach.startContest(team.id,2)).toBeUndefined();
+    expect(coach.getSnapshot().clubs[0].unopened["core-pack"]).toBe(3);
+    expect(session.close(match.id,false)).toBe(true);
+    expect(session.compete(team,1)?.stake).toBe(1);
+  });
+
+  it("migrates v9 clubs, historical records and offers without reassignment", () => {
+    const env = setup("showcase");
+    const old = JSON.parse(env.data.get(coachKey)!);
+    env.data.set(coachKey, JSON.stringify({ ...old, version:9 }));
+    const { coach } = env.boot();
+    expect(coach.getSnapshot().clubs).toEqual(old.clubs);
+    expect(coach.sponsor()).toBe(true);
+    expect(env.boot().coach.getSnapshot().teams).toEqual(old.teams);
+    for (const [i,c] of env.boot().coach.getSnapshot().clubs.entries()) {
+      expect(c.offer).toEqual(old.clubs[i].offer);
+      expect(c.rewards).toEqual(old.clubs[i].rewards);
+      expect(c.record).toEqual(old.clubs[i].record);
+    }
   });
 });

@@ -1,3 +1,4 @@
+import { advanceContest, calendarDay, commitContest, sponsorship, type Stake } from "../../engine/competition";
 import { newClub, professionalRoster, recruit, reserved, trade, vacant, type Club, type Opportunity, type SigningStage, type Trade } from "../../engine/teamProgress";
 import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import { beginSeriesDraft, createSeriesBattle, disbandSeries, prepareSeriesMatch, recordSeriesResult, selectSeriesCard, type DraftSeries } from "../../engine/draftSeries";
@@ -68,7 +69,7 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
 
   function betweenMatches(teamId: string) {
     const current = storage?.match();
-    return !!current && !current.notice && current.match?.teamId !== teamId && !snapshot.arenaIssue;
+    return snapshot.competition?.teamId !== teamId && !!current && !current.notice && current.match?.teamId !== teamId && !snapshot.arenaIssue;
   }
 
   function updateClub(club: Club, teams = snapshot.teams) {
@@ -200,8 +201,42 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       const team = immutableProfessionalTeam({ ...founder, roster });
       if (save({ ...snapshot, series: null, resultId: null, registration: null, pendingCelebration: undefined,
         campaignSlot: undefined, signing: undefined, registrationStep: undefined, teams: Object.freeze([...teams, team]),
-        clubs: [...snapshot.clubs, Object.freeze({ ...newClub(team.id, campaignSlot),
+        clubs: [...snapshot.clubs, Object.freeze({ ...sponsorship(newClub(team.id, campaignSlot), calendarDay(now())),
           record: Object.freeze({ defeats: 0, draws: 0, last: null, partial: false }) })] }, true)) return team;
+    },
+    sponsor() {
+      if (!storage || snapshot.notice || snapshot.arenaIssue || unsaved || snapshot.clubs.length > 3) return false;
+      const day = calendarDay(now());
+      const clubs = snapshot.clubs.map(c => sponsorship(c, day, snapshot.competition));
+      return clubs.every((c, i) => c === snapshot.clubs[i]) || save({ ...snapshot, clubs }, true);
+    },
+    startContest(teamId: string, stake: Stake, replay?: string) {
+      const prior = snapshot.competition;
+      if (!storage || unsaved || snapshot.notice || snapshot.arenaIssue ||
+          (prior ? prior.id !== replay || prior.teamId !== teamId || prior.settlement !== "settled" : !!replay)) return;
+      const old = storage.match();
+      if (old.notice || old.match) return;
+      const team = snapshot.teams.find(t => t.id === teamId);
+      const owner = snapshot.clubs.find(c => c.teamId === teamId);
+      const matchId = id();
+      if (!team || !owner || matchId === prior?.id || receipt(snapshot, matchId) ||
+          snapshot.clubs.some(c => c.record?.last === matchId)) return;
+      const entry = commitContest(team, owner, matchId, stake, random());
+      if (entry && save({ ...snapshot, competition: entry.match,
+        clubs: snapshot.clubs.map(c => c === owner ? entry.club : c) }, true)) return entry.match;
+    },
+    checkpointContest(matchId: string, previous: Battle, next: Battle | "abandon") {
+      const current = snapshot.competition;
+      if (!current || current.id !== matchId || current.battle !== previous || snapshot.arenaIssue || unsaved) return false;
+      const owner = snapshot.clubs.find(c => c.teamId === current.teamId);
+      const change = owner && advanceContest(current, owner, next);
+      return !!change && save({ ...snapshot, competition: change.match,
+        clubs: snapshot.clubs.map(c => c === owner ? change.club : c) }, true);
+    },
+    dismissContest(matchId: string) {
+      const current = snapshot.competition;
+      return !!current && current.id === matchId && current.settlement === "settled" && !snapshot.arenaIssue &&
+        save({ ...snapshot, competition: undefined }, true);
     },
     durableExhibitionReward(matchId: string) {
       const current = storage?.read();
@@ -234,7 +269,7 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       const club = snapshot.clubs.find(c => c.teamId === match.teamId);
       if (!club) return false;
       if (receipt(snapshot, matchId)) return true;
-      const result = applyExhibitionOutcome(club.rewards, club.unopened, matchId, match.battle);
+      const result = applyExhibitionOutcome(club.rewards, club.unopened, matchId, match.battle, checkpoint.historical === true);
       return !!result && updateClub({ ...club, rewards: result.rewards, unopened: result.unopened });
     },
     openPack(shown: Club) {

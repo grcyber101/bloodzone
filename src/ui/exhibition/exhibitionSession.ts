@@ -1,3 +1,5 @@
+import type { DraftNightSession } from "../draft/draftNightSession";
+import type { Contest, Stake } from "../../engine/competition";
 import { createExhibitionMatch, isExhibitionMatch, isExhibitionTeam, type ExhibitionDifficulty, type ExhibitionMatch } from "../../engine/exhibition";
 import type { ProfessionalTeam } from "../../engine/professionalTeam";
 import { isCoreBattleCheckpoint } from "../../engine/seriesBattle";
@@ -8,7 +10,7 @@ export const exhibitionStorageKey = "bloodzone.exhibition";
 export const exhibitionSaveVersion = 2;
 type Access = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 type Notice = "corrupt" | "incompatible" | "unavailable" | "changed";
-type Snapshot = Readonly<{ match: ExhibitionMatch | null; rewardEligible: boolean; notice?: Notice }>;
+type Snapshot = Readonly<{ match: ExhibitionMatch | null; contest?: Contest; historical?: boolean; rewardEligible: boolean; notice?: Notice }>;
 type RewardPort = {
   record(matchId: string, outcome: Pick<Battle, "phase" | "winner">): boolean;
   nonVictory?(id: string): boolean;
@@ -18,7 +20,7 @@ const empty: Snapshot = { match: null, rewardEligible: false };
 
 export function createExhibitionSession(access: () => Access, playtest = false,
   random: Parameters<typeof createExhibitionMatch>[3] = { profile: Math.random, offers: Math.random, selections: Math.random },
-  makeId = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), (value) => value.toString(16).padStart(8, "0")).join(""), rewards?: RewardPort) {
+  makeId = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), (value) => value.toString(16).padStart(8, "0")).join(""), rewards?: RewardPort, coach?: DraftNightSession) {
   const key = progressionStorageKey(exhibitionStorageKey, playtest);
   let snapshot = empty;
   let expected: string | null = null;
@@ -30,6 +32,11 @@ export function createExhibitionSession(access: () => Access, playtest = false,
   }
 
   function restore() {
+    const contest = coach?.getSnapshot().competition;
+    if (contest) {
+      publish({ match: contest, contest, rewardEligible: false });
+      return;
+    }
     try {
       expected = access().getItem(key);
     } catch {
@@ -47,7 +54,7 @@ export function createExhibitionSession(access: () => Access, playtest = false,
         return;
       }
       if (saved && typeof saved === "object" && "version" in saved && (saved.version === 1 || saved.version === exhibitionSaveVersion) &&
-          "match" in saved && isExhibitionMatch(saved.match)) {
+          "match" in saved && isExhibitionMatch(saved.match) && !("stake" in saved.match)) {
         const victory = saved.match.battle.phase === "complete" && saved.match.battle.winner === "blue";
         // Version 1 has no durable eligibility marker, even for a completed win.
         if (saved.version === exhibitionSaveVersion &&
@@ -55,7 +62,7 @@ export function createExhibitionSession(access: () => Access, playtest = false,
           publish({ ...empty, notice: "corrupt" });
           return;
         }
-        publish({ match: { ...saved.match, roster: Object.freeze([...saved.match.roster]) },
+        publish({ historical: victory && !("recordOnly" in saved), match: { ...saved.match, roster: Object.freeze([...saved.match.roster]) },
           rewardEligible: saved.version === exhibitionSaveVersion && victory });
         return;
       }
@@ -71,7 +78,7 @@ export function createExhibitionSession(access: () => Access, playtest = false,
         publish({ ...snapshot, notice: "changed" });
         return false;
       }
-      const raw = match ? JSON.stringify({ version: exhibitionSaveVersion, match, rewardEligible }) : null;
+      const raw = match ? JSON.stringify({ version: exhibitionSaveVersion, match, rewardEligible, recordOnly: true }) : null;
       if (raw === null) storage.removeItem(key);
       else storage.setItem(key, raw);
       expected = raw;
@@ -84,6 +91,7 @@ export function createExhibitionSession(access: () => Access, playtest = false,
   }
 
   function processReward() {
+    if (snapshot.contest) return true;
     const { match, rewardEligible } = snapshot;
     if (match?.battle.phase === "complete" && match.battle.winner !== "blue")
       return rewards?.nonVictory?.(match.id) ?? true;
@@ -106,8 +114,22 @@ export function createExhibitionSession(access: () => Access, playtest = false,
     return false;
   }
 
+  function sync(success: boolean) {
+    if (success) restore();
+    else publish({ ...snapshot, notice: coach?.getSnapshot().notice === "changed" ? "changed" : "unavailable" });
+    return success;
+  }
+
+  function compete(team: ProfessionalTeam, stake: Stake, replay?: string) {
+    if (!coach || snapshot.notice || (snapshot.match && snapshot.match.id !== replay)) return;
+    const entry = coach.startContest(team.id, stake, replay);
+    sync(!!entry);
+    return entry;
+  }
+
   restore();
   return {
+    compete,
     getSnapshot: () => snapshot,
     subscribe(listener: () => void) {
       listeners.add(listener);
@@ -115,24 +137,32 @@ export function createExhibitionSession(access: () => Access, playtest = false,
     },
     refresh: restore,
     open() {
+      coach?.open();
       restore();
       processReward();
     },
     processReward,
     start(team: ProfessionalTeam, difficulty: ExhibitionDifficulty) {
       if (snapshot.match || snapshot.notice === "corrupt" || snapshot.notice === "incompatible") return;
+      if (coach) return compete(team, 0);
       const next = createExhibitionMatch(makeId(), team, difficulty, random);
       return save(next) ? next : undefined;
     },
     replay(id: string, team: ProfessionalTeam | undefined) {
       const { match } = snapshot;
       if (match?.id !== id || match.battle.phase !== "complete" || !isExhibitionTeam(match, team) || !canDismissResult(match)) return;
+      if (coach) {
+        if (snapshot.contest) return compete(team, 0, id);
+        if (!save(null)) return;
+        return compete(team, 0);
+      }
       const next = createExhibitionMatch(makeId(), team, match.difficulty, random);
       return next.id !== id && save(next) ? next : undefined;
     },
     checkpoint(id: string, previous: Battle, battle: Battle) {
       const { match } = snapshot;
       if (match?.id !== id || match.battle !== previous || previous.phase === "complete") return false;
+      if (snapshot.contest && coach) return sync(coach.checkpointContest(id, previous, battle));
       const eligible = battle.phase === "complete" && battle.winner === "blue";
       if (!isCoreBattleCheckpoint({ blue: match.roster, red: match.opponent.roster }, battle, previous) ||
           !save({ ...match, battle }, eligible)) return false;
@@ -141,6 +171,10 @@ export function createExhibitionSession(access: () => Access, playtest = false,
     },
     close(id: string, completed: boolean) {
       const { match } = snapshot;
+      if (snapshot.contest && coach) {
+        if (!match || match.id !== id || completed !== (match.battle.phase === "complete")) return false;
+        return sync(completed ? coach.dismissContest(id) : coach.checkpointContest(id, match.battle, "abandon"));
+      }
       return match?.id === id && (match.battle.phase === "complete") === completed && (!completed || canDismissResult(match)) && save(null);
     },
     resetUnreadable() {

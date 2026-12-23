@@ -69,11 +69,12 @@ export const progressionFixtures = {
   packAccepted: { label: "Trade Pack · successful exchange" },
   packDeclined: { label: "Trade Pack · declined exchange" },
   singlePack: { label: "One unopened Core Trade Pack", teams: 1, unopenedPacks: 1 },
+  competition: { label: "Competition · three teams, sponsor and wagers", teams: 3, unopenedPacks: 3 },
   severalPacks: { label: "Multiple unopened Core Trade Packs", teams: 1, unopenedPacks: 3 },
   teamsAndPacks: { label: "Professional teams + unopened Core Trade Packs", teams: 2, unopenedPacks: 2 },
   pendingPackReceipt: { label: "Resume Core Trade Pack offers", teams: 1, unopenedPacks: 2, openedPack: true },
-  rewardZero: { label: "Match rewards · zero progress", teams: 1, exhibitionRewards: "zero" },
-  rewardNear: { label: "Match rewards · one victory to go", teams: 1, exhibitionRewards: "near" },
+  rewardZero: { label: "Legacy · zero wins", teams: 1, exhibitionRewards: "zero" },
+  rewardNear: { label: "Legacy · two recorded wins", teams: 1, exhibitionRewards: "near" },
   rewardPending: { label: "Match victory awaiting reward", teams: 1, exhibitionRewards: "pending" },
   rewardProcessed: { label: "Match victory with reward applied", teams: 1, exhibitionRewards: "processed" },
   teamEditing: { label: "Two independent open packs", teams: 2, teamEditing: true },
@@ -198,14 +199,14 @@ export function buildProgressionFixture(id: ProgressionFixture): SeriesSave {
       let { rewards, unopened } = newClub(team.id, slot);
       for (let i = 0; i < [8, 6, 2][index]; i++) {
         ({ rewards, unopened } = applyExhibitionOutcome(rewards, unopened, team.id + "-win-" + i,
-          { phase: "complete", winner: "blue" })!);
+          { phase: "complete", winner: "blue" }, true)!);
       }
       clubs.unshift({ teamId: team.id, slot, rewards, unopened: index === 1 ? { "core-pack": 1 } : unopened,
         record: { defeats: 2 + index, draws: index, partial: false, last: team.id + "-loss" },
         offer: index === 1 ? recruit(team.id, roster, "core-pack", fixtureRandom(890))! : null });
       continue;
     }
-    const unopened = (recipe.unopenedPacks ?? 0) - Number(!!recipe.openedPack);
+    const unopened = id === "competition" && index === 1 ? 0 : (recipe.unopenedPacks ?? 0) - Number(!!recipe.openedPack);
     clubs.push({ ...newClub(team.id, index + 1), unopened: unopened ? { "core-pack": unopened } : {},
       offer: recipe.openedPack || recipe.teamEditing ? recruit(team.id, roster, "core-pack", fixtureRandom(index + 890))! : null });
   }
@@ -218,12 +219,12 @@ export function buildProgressionFixture(id: ProgressionFixture): SeriesSave {
   let rewards = emptyExhibitionRewards;
   if (recipe.exhibitionRewards && recipe.exhibitionRewards !== "zero") {
     for (let i = 1; i < EXHIBITION_REWARD.victoriesPerPack; i++) {
-      const applied = applyExhibitionOutcome(rewards, clubs[0].unopened, `playtest-earlier-victory-${i}`, { phase: "complete", winner: "blue" })!;
+      const applied = applyExhibitionOutcome(rewards, clubs[0].unopened, `playtest-earlier-victory-${i}`, { phase: "complete", winner: "blue" }, true)!;
       rewards = applied.rewards;
       clubs[0] = { ...clubs[0], rewards, unopened: applied.unopened };
     }
     if (recipe.exhibitionRewards === "processed") {
-      const applied = applyExhibitionOutcome(rewards, clubs[0].unopened, rewardFixtureMatchId, { phase: "complete", winner: "blue" })!;
+      const applied = applyExhibitionOutcome(rewards, clubs[0].unopened, rewardFixtureMatchId, { phase: "complete", winner: "blue" }, true)!;
       rewards = applied.rewards;
       clubs[0] = { ...clubs[0], rewards, unopened: applied.unopened };
     }

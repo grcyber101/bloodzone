@@ -41,7 +41,7 @@ it("describes the Core Set and production progression in the shared rules guide"
   const page = renderToStaticMarkup(<HowToPlay />);
   for (const label of ["Player Cards", "Arena Cards", "Special Cards", "Shield", "Cover", "Inspire", "Enrage", "Rally",
     "Cryo Blast", "Continue Draft", "My Teams", "Enter Locker Room and Compete", "resume a match", "if broadcasts are off", "Continue Registration",
-    "permanent trade", "three team slots", "Win 10 matches before 3 defeats", "Every 3 victories by the same team earn a Core Trade Pack"]) {
+    "permanent trade", "three team slots", "Win 10 matches before 3 defeats", "Daily Sponsorship"]) {
     expect(page).toContain(label);
   }
 });

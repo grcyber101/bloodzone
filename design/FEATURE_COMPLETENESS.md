@@ -17,7 +17,7 @@ CA.7F.3 live studio integration and universal trades → [CA.7F.4A Emblem Lab](.
 
 CA.7G.1A and CA.7G.1B Franchise Showcase accepted (10/10 owner checks, refinements through 4148f14 included). CA.7G.2A Locker Room artistic development accepted. CA.7G.2B [Personalised Locker Room](../docs/TEAM_PROGRESSION.md#personalised-locker-room) accepted, 10/10 owner checks at a1ebd4627f3d9574b294105600aeb740bc0eb7d2. The owner retired CA.7G.3 Team History and Statistics. The existing professional records in My Teams and the Locker Room are sufficient. CA.7H.1 Trade Pack Artistic Development accepted. Owner accepted CA.7H.2 and CA.7H.2R at `baa5c71ec471653e4396e3ab4905b89c53a56295` following 8/8 refined opening checks. See [Physical Trade Packs](../docs/TEAM_PROGRESSION.md#physical-trade-packs).
 
-Visual Identity and Interface Cohesion precedes further features. CA.7J.1 [Complete Visual Inventory](../docs/VISUAL_INVENTORY.md) and CA.7J.2 Collaborative Creative Audit are complete. Owner accepted CA.7J.3 with 7/7 checks at `420e2357eeffe22e884941b6921ee0ebed36293e`. See [Visual Standards and Creative Governance](VISUAL_STANDARDS.md) and the [44 refinements](VISUAL_REFINEMENTS.md).
+Visual Identity and Interface Cohesion is complete. CA.7J.1 [Complete Visual Inventory](../docs/VISUAL_INVENTORY.md) and CA.7J.2 Collaborative Creative Audit are complete. Owner accepted CA.7J.3 with 7/7 checks at `420e2357eeffe22e884941b6921ee0ebed36293e`. See [Visual Standards and Creative Governance](VISUAL_STANDARDS.md) and the [44 refinements](VISUAL_REFINEMENTS.md).
 
 Each subsequent stage needs its own commission and owner acceptance before progression.
 
@@ -27,9 +27,9 @@ Each subsequent stage needs its own commission and owner acceptance before progr
 4. CA.7J.4D — [Professional franchise family](SHARED_INTERFACE.md#ca7j4d--professional-franchise-family). Owner accepted at `01ae2d739b7c49d4985a2a05f6ff3ddbc2e29b5b` with 13/13 checks passed.
 5. CA.7J.4E.1 — [Locker Room artistic master](references/ca7/locker-j4e1/README.md). Owner approved the artistic master at `4c8de65d4eb2cae9857d10c32ba4ebd255156d82`. [J.4E.2 production integration](SHARED_INTERFACE.md#ca7j4e2--locker-room-integration). Owner accepted J.4E.2 at `b7a26dc302c68ed64ef3ec027d7d1c3c7959d229` with all 7/7 checks passed.
 6. CA.7J.4F — [Shared and exceptional screens](SHARED_INTERFACE.md#ca7j4f--shared-and-exceptional-screens). Owner accepted J.4F at `0504717518c98a915374ea5d6cdb9751c72f9c27` with all 6/6 checks passed.
-7. CA.7J.5 — [Integrated visual acceptance](../docs/INTEGRATED_REVIEW.md). All 44 refinements are individually accepted. J.5 awaits owner and creative review.
+7. CA.7J.5 — [Integrated visual acceptance](../docs/INTEGRATED_REVIEW.md). All 44 refinements are individually accepted. Owner formally accepted J.5, completing CA.7J. Independent review was sampled, with physical-device and listening limits recorded in the integrated review.
 
-CA.7G.4 Professional Match Entry remains deferred. Live Arena and Match Results remain separately unfinished and parked.
+CA.7G.4 is active. [G.4A Professional Competition Foundations](../docs/PROFESSIONAL_COMPETITION.md) awaits owner acceptance. G.4B franchise design and G.4C presentation remain future commissions. Live Arena and Match Results remain separately unfinished and parked.
 
 The owner formally accepted CA.7F.4A.2 at `60f6fe103bbeb20137c6f84de2629ce8329dd89a` after 10/10 checks. The 52 illustrations, four-ink renderer, modular composition and expanded Emblem Lab are approved.
 

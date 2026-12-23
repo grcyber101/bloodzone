@@ -64,13 +64,14 @@ describe("Exhibition", () => {
     const setup = render();
     expect(setup).toContain(teams[0].name);
     expect(setup).toContain("Play Match");
-    expect(setup).toContain("Difficulty");
+    expect(setup).not.toContain("Difficulty");
+    expect(setup).toContain("Start Scrim");
     expect(setup).not.toContain("Exhibition");
     session.start(teams[1], "Hard");
     const suspended = render();
     expect(suspended).toContain(teams[1].name);
     expect(suspended).toContain("Resume Match");
-    expect(suspended).not.toContain("Start Match");
+    expect(suspended).not.toContain("Start Scrim");
   });
 
   it("restores private setup and locks a match until explicitly abandoned", () => {
@@ -155,7 +156,7 @@ describe("Exhibition", () => {
     const markup = renderToStaticMarkup(<Exhibition session={restored} match={restored.getSnapshot().match} teams={teams} getPlayableTeam={(id) => teams.find((team) => team.id === id)}
       notice={undefined} onTeams={() => {}} onEnter={() => {}} onMenu={() => {}} />);
     expect(markup).toContain(`<h2>${exhibitionResult(winner)}</h2>`);
-    expect(markup).toContain("Play Again");
+    expect(markup).toContain("Play Scrim");
     expect(markup).toContain("My Teams");
     expect(restored.replay(match.id, teams[1])).toBeUndefined();
     const rematch = restored.replay(match.id, teams[0])!;

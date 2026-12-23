@@ -4,7 +4,6 @@ import { ACTIONS } from "../engine/cardDefinitions";
 import { RULES } from "../engine/config";
 import { CORE_DECK_SIZE } from "../engine/coreSet";
 import { DRAFT_SERIES_TARGET } from "../engine/draftSeries";
-import { EXHIBITION_REWARD } from "../engine/exhibitionRewards";
 
 function Stat({ name, pixi }: { name: string; pixi: boolean }) {
   return pixi ? <span className="stat-term">
@@ -52,7 +51,7 @@ export function HowToPlay({ pixi = true }: { pixi?: boolean }) {
     <Topic pixi={pixi} title="Qualifying and My Teams">
       <p>Choose Draft New Team to start Qualifying. Build a temporary roster of {CORE_DECK_SIZE} cards, one pick from four at a time. New drafts start with three Standard Players, then mix Standard Players, Arena and Special Cards. Review your roster at Draft Complete, then choose Begin Qualifying to see your Qualifying record. Use Continue Draft during recruitment and roster review, then Continue Qualifying for matches and Continue Registration after qualification. Win {DRAFT_SERIES_TARGET.victories} matches before {DRAFT_SERIES_TARGET.defeats} defeats to qualify. Draws count toward neither threshold.</p>
       <p>You have three team slots and can develop one new team at a time. Register This Team reveals four Elite offers after the studio broadcast, or immediately if broadcasts are off. Make a permanent trade for one of them by giving up one roster card, then create your identity. Choose a name of up to 20 characters, two different colours and a logo. Confirm Registration makes them permanent. Original two-Elite campaigns go straight to identity.</p>
-      <p>Choose My Teams, then Enter Locker Room and Compete to start or resume a match. Every {EXHIBITION_REWARD.victoriesPerPack} victories by the same team earn a Core Trade Pack. Opening spends the pack. Hold a Trade Offer to inspect it. Tap to choose it, then tap or drag a roster card into Outgoing. Hold to inspect either card. Press Trade, then Confirm to permanently replace that card. Decline Transfer discards all four without a refund. Offers wait for you between matches.</p>
+      <p>Choose My Teams, then Enter Locker Room and Compete to start or resume a match. Scrims are free practice and do not affect your record. Teams start with one Core Trade Pack. Daily Sponsorship gives a team one pack if it has none at its first daily check. Opening spends the pack. Hold a Trade Offer to inspect it. Tap to choose it, then tap or drag a roster card into Outgoing. Hold to inspect either card. Press Trade, then Confirm to permanently replace that card. Decline Transfer discards all four without a refund. Offers wait for you between matches.</p>
       <p>Keep ten cards including at least one Player and at most one copy of each Elite. Surrendered cards are lost. Disbanding frees a slot and permanently removes that team, its packs and offers.</p>
     </Topic>
   </div>;

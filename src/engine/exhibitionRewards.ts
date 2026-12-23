@@ -1,6 +1,7 @@
 import { awardUnopenedPacks, type PackInventory } from "./cardPacks";
 import type { Battle } from "./types";
 
+// Historical v2 receipts only. No new match earns progress.
 export const EXHIBITION_REWARD = { victoriesPerPack: 3, packId: "core-pack" } as const;
 
 export type VictoryReward = Readonly<{ matchId: string; remaining: number; packsEarned: number }>;
@@ -12,14 +13,14 @@ export function rewardForMatch(rewards: ExhibitionRewards, matchId: string) {
 }
 
 export function applyExhibitionOutcome(rewards: ExhibitionRewards, unopened: PackInventory, matchId: string,
-  outcome: Pick<Battle, "phase" | "winner">) {
+  outcome: Pick<Battle, "phase" | "winner">, historical = false) {
   if (!matchId.trim() || outcome.phase !== "complete" || outcome.winner !== "blue") return;
   const existing = rewardForMatch(rewards, matchId);
   if (existing) return { rewards, unopened, receipt: existing };
-  const total = rewards.progress + 1;
+  const total = rewards.progress + Number(historical);
   if (!Number.isSafeInteger(total)) return;
-  const packsEarned = Math.floor(total / EXHIBITION_REWARD.victoriesPerPack);
-  const remaining = total % EXHIBITION_REWARD.victoriesPerPack;
+  const packsEarned = historical ? Math.floor(total / EXHIBITION_REWARD.victoriesPerPack) : 0;
+  const remaining = historical ? total % EXHIBITION_REWARD.victoriesPerPack : rewards.progress;
   const nextInventory = packsEarned ? awardUnopenedPacks(unopened, EXHIBITION_REWARD.packId, packsEarned) : unopened;
   if (!nextInventory) return;
   const receipt = Object.freeze({ matchId, remaining, packsEarned });

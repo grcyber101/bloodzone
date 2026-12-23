@@ -1,6 +1,6 @@
 # CA.7J.5 — Integrated visual review
 
-Awaiting owner and creative review. The owner accepted J.4F at 0504717518c98a915374ea5d6cdb9751c72f9c27 with 6/6 checks. All 44 [refinements](../design/VISUAL_REFINEMENTS.md) have individual acceptance. Integrated approval remains open.
+The owner formally accepted J.5, completing CA.7J. The owner accepted J.4F at 0504717518c98a915374ea5d6cdb9751c72f9c27 with 6/6 checks. All 44 [refinements](../design/VISUAL_REFINEMENTS.md) have individual acceptance. Independent verification remains limited to sampled Chromium captures and silent timing evidence. Physical-device checks, subjective audio review and the intermittent outgoing-card return timeout remain documented limitations.
 
 ## Reproduction
 

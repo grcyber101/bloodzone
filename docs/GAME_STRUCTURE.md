@@ -44,7 +44,7 @@ See [Live Arena](../design/LIVE_ARENA.md) for the arena assets, scoreboard timin
 
 ## My Teams
 
-[Team-centric Progression](TEAM_PROGRESSION.md) is authoritative. My Teams opens the three-slot Franchise Showcase even for a new Coach. Enter Locker Room opens the selected franchise’s War Room for record review, roster inspection, team pack opening, permanent trades and disbandment. Trade Packs opens a sealed wrapper or resumes an outstanding offer in the recruitment bay. Only activating the wrapper spends inventory. Compete uses the existing Play Match route. Back restores the selected slot. Reserved and vacant slots use the same campaign entry as the main menu. Play Match keeps its separate checkpoint. Coach save v9 attaches pack progress and offers to stable team IDs. Former shared resources are archived.
+[Team-centric Progression](TEAM_PROGRESSION.md) is authoritative. My Teams opens the three-slot Franchise Showcase even for a new Coach. Enter Locker Room opens the selected franchise’s War Room for record review, roster inspection, team pack opening, permanent trades and disbandment. Trade Packs opens a sealed wrapper or resumes an outstanding offer in the recruitment bay. Only activating the wrapper spends inventory. Compete uses the existing Play Match route. Back restores the selected slot. Reserved and vacant slots use the same campaign entry as the main menu. New [Singleplayer competitions](PROFESSIONAL_COMPETITION.md) save the match and team inventory together in Coach v10. Compete currently starts free, unrecorded Scrims. Wagered Skirmishes are diagnostic-only until G.4C. Multiplayer is reserved. Older matches retain their separate checkpoint. Former shared resources are archived.
 
 ## Navigation and support
 
