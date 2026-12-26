@@ -63,15 +63,17 @@ describe("Exhibition", () => {
       onEnter={() => {}} onMenu={() => {}} onTeams={() => {}} />);
     const setup = render();
     expect(setup).toContain(teams[0].name);
-    expect(setup).toContain("Play Match");
+    expect(setup).toContain("Compete");
+    expect(setup).toContain("Play Skirmish");
+    expect(setup.match(/aria-pressed="false"/g)).toHaveLength(3);
     expect(setup).not.toContain("Difficulty");
-    expect(setup).toContain("Start Scrim");
+    expect(setup).toContain("Play Scrim");
     expect(setup).not.toContain("Exhibition");
     session.start(teams[1], "Hard");
     const suspended = render();
     expect(suspended).toContain(teams[1].name);
     expect(suspended).toContain("Resume Match");
-    expect(suspended).not.toContain("Start Scrim");
+    expect(suspended).not.toContain("Play Scrim");
   });
 
   it("restores private setup and locks a match until explicitly abandoned", () => {

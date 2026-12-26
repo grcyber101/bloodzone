@@ -46,7 +46,7 @@ These are creative briefs only. G.4B.2 uses provisional squads and existing tier
 
 ## G.4B.2 · Provisional roster register
 
-[Canonical compositions](../src/engine/franchiseRosters.ts) use Core Set IDs independently of the permanent identity catalogue. Open a team link to initialise a development test. Load fixture → Replace development save → My Teams → Enter Locker Room → Compete. Use the first club for three available packs. Start Scrim or wager the indicated tier. Each fixture replacement resets only the isolated playtest save.
+[Canonical compositions](../src/engine/franchiseRosters.ts) use Core Set IDs independently of the permanent identity catalogue. Open a team link to initialise a development test. Load fixture → Replace development save → My Teams → Enter Locker Room → Compete. Use the first club for three available packs. Choose Play Scrim or confirm the indicated stake. Each fixture replacement resets only the isolated playtest save.
 
 Franchise diagnostic | Tier | Ten cards
 ---|---|---
@@ -67,10 +67,12 @@ Use [Franchise Lab](https://grcyber101.github.io/bloodzone/?dev=franchises) → 
 
 ## G.4B.2 owner checklist
 
-- [ ] Review each roster, including duplicates, and skim the fan. Return to Profile.
-- [ ] Try a targeted Scrim and verify the opponent name, Coach, colours and mark. Check the record and packs stay unchanged.
-- [ ] Check one wager per tier. Reload without replacing the fixture, then resume. Verify opponent and stake remain fixed.
-- [ ] Finish or forfeit and check exactly one settlement. Verify an existing G.4A suspension if available.
-- [ ] Confirm normal entry has no opponent selection. Approve the integration before G.4C.
+Owner accepted G.4B.2 at `5f888e013dcde48ad2d0cdeb06ae520628ab6426` with all eight checks passed.
+
+- [x] Review each roster, including duplicates, and skim the fan. Return to Profile.
+- [x] Try a targeted Scrim and verify the opponent name, Coach, colours and mark. Check the record and packs stay unchanged.
+- [x] Check one wager per tier. Reload without replacing the fixture, then resume. Verify opponent and stake remain fixed.
+- [x] Finish or forfeit and check exactly one settlement. Verify an existing G.4A suspension if available.
+- [x] Confirm normal entry has no opponent selection. Approve the integration before G.4C.
 
 Run `node scripts/check-franchises.cjs` with CHROME_PATH and playwright-core against local Vite or BASE_URL. Optional CAPTURE outside Git and sharp produce review sheets and posters. The check covers all twelve posters and inspectable hands, navigation and storage isolation.

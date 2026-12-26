@@ -1,7 +1,8 @@
-import { usePrediction } from "../SceneReady";
+import { SceneGate, usePrediction } from "../SceneReady";
 import { useState } from "react";
 import { exhibitionResult, isExhibitionTeam, type ExhibitionMatch } from "../../engine/exhibition";
-import { tiers, type Stake } from "../../engine/competition";
+import { CompetitionSelection } from "./CompetitionSelection";
+import type { Stake } from "../../engine/competition";
 import { emptyExhibitionRewards, rewardForMatch, type ExhibitionRewards } from "../../engine/exhibitionRewards";
 import type { ProfessionalTeam } from "../../engine/professionalTeam";
 import { FranchiseFrame, FranchisePlate } from "../teams/FranchiseIdentity";
@@ -9,8 +10,8 @@ import "../teams/franchise.css";
 import "./exhibition.css";
 import type { ExhibitionSession } from "./exhibitionSession";
 
-export function Exhibition({ diagnostics, packs = 0, session, match, notice, teams, rosterIssues, getPlayableTeam, onEnter, onMenu, onTeams, onPacks, preferredTeamId, rewards = emptyExhibitionRewards, rewardEligible = false }: {
-  diagnostics?: boolean; packs?: number;
+export function Exhibition({ onBack, packs = 0, session, match, notice, teams, rosterIssues, getPlayableTeam, onEnter, onMenu, onTeams, onPacks, preferredTeamId, rewards = emptyExhibitionRewards, rewardEligible = false }: {
+  onBack?: () => void; packs?: number;
   session: ExhibitionSession;
   match: ExhibitionMatch | null;
   notice: ReturnType<ExhibitionSession["getSnapshot"]>["notice"];
@@ -55,6 +56,14 @@ export function Exhibition({ diagnostics, packs = 0, session, match, notice, tea
     if (!match || !winner || session.close(match.id, true)) onMenu();
   }
 
+  if (!match && !notice && team && !blockedRoster && !changedRoster) {
+    const back = onBack ?? onTeams ?? onMenu;
+    return <SceneGate name="competition" onExit={back}>
+      <CompetitionSelection key={team.id + ":" + packs} name={team.name} packs={packs} onBack={back}
+        onPlay={stake => play(team.id, undefined, stake)} />
+    </SceneGate>;
+  }
+
   return <FranchiseFrame utility={!!notice && !winner} title="Play Match" onMenu={onMenu}>
     {notice && <p className="exhibition-notice" role="alert">{
       notice === "unavailable" ? "Could not access local storage. Try again when storage is available."
@@ -70,9 +79,6 @@ export function Exhibition({ diagnostics, packs = 0, session, match, notice, tea
     {team && <FranchisePlate identity={team} tagline={contest ? contest.mode : match ? "Legacy match · No stake" : "Professional team"} />}
     {(blockedRoster || changedRoster) && <p role="status">Review this team’s active roster in My Teams before starting a new match.</p>}
     <div className="exhibition-options">
-      {diagnostics && <p className="exhibition-notice">DEV · {packs} unopened · {contest
-        ? `${contest.franchise?.name ?? contest.opponentId} · stake ${contest.stake} · ${contest.settlement}`
-        : "Singleplayer · Multiplayer reserved"}</p>}
       {unreadable ? <button className="bz-control bz-nav bz-danger" data-step="1" type="button" onClick={() => setConfirming(true)}>Clear unreadable match save</button>
         : match && winner ? <>
           <h2>{exhibitionResult(winner)}</h2>
@@ -97,13 +103,7 @@ export function Exhibition({ diagnostics, packs = 0, session, match, notice, tea
           <button type="button" disabled={!ownsTeam || !!notice} onClick={() => enter(match)}>Resume Match</button>
           <button className="bz-control bz-nav bz-danger" data-step="1" type="button" onClick={() => setConfirming(true)}>Abandon Match</button>
           <button type="button" onClick={leave}>Main Menu</button>
-        </> : <>
-          {!team && <p>Register a team to play a match.</p>}
-          <button type="button" disabled={!team || blockedRoster || !!notice} onClick={() => team && play(team.id)}>Start Scrim</button>
-          {diagnostics && tiers.map(stake => <button key={stake} type="button"
-            disabled={!team || blockedRoster || !!notice || packs < stake}
-            onClick={() => team && play(team.id, undefined, stake)}>Skirmish · Wager {stake} · Win {2 * stake}</button>)}
-        </>}
+        </> : !team && <p>Register a team to play a match.</p>}
     </div>
     {onTeams && !winner && !confirming && <button type="button" onClick={onTeams}>My Teams</button>}
     {confirming && <div className="exhibition-confirm" role="group" aria-label="Confirm match removal">

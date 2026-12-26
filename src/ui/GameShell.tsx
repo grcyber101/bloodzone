@@ -33,7 +33,9 @@ const Showcase = lazy(() => deadline(import("./teams/Showcase")));
 const ProgressionLab = lazy(() => deadline(import("./playtest/ProgressionLab").then(({ ProgressionLab }) => ({ default: ProgressionLab }))));
 
 function GameModes({ openFixtures, blockRewardWrites = false, preview }: { preview?: string; openFixtures?: () => void; blockRewardWrites?: boolean }) {
+  const previewCompetition = !!openFixtures && preview?.startsWith("compete");
   const [screen, setScreen] = useState<"main-menu" | "farewell" | "team-draft" | "registration" | "teams" | "exhibition" | "help" | "settings">(
+    previewCompetition ? "exhibition" :
     openFixtures && preview === "registrationSuccess" ? "registration" :
     openFixtures && preview?.startsWith("showcase") ? "teams" :
     openFixtures && preview === "farewell" ? "farewell" :
@@ -67,7 +69,8 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
   const coachSave = useSyncExternalStore(draft.subscribe, draft.getSnapshot, draft.getSnapshot);
   const { series, teams, registration, signing, clubs } = coachSave;
   const context = homeContext(coachSave, exhibitionSave);
-  const [preferredTeam, setPreferredTeam] = useState<string>();
+  const [preferredTeam, setPreferredTeam] = useState<string | undefined>(previewCompetition ? teams[0]?.id : undefined);
+  const [returnSlot, setReturnSlot] = useState<number>();
   const [welcome, setWelcome] = useState(false);
   const matchOwner = exhibitionSave.match?.teamId ?? preferredTeam;
   const [registeredId, setRegisteredId] = useState<string | undefined>(playtest && preview === "registrationSuccess" ? teams.at(-1)?.id : undefined);
@@ -79,30 +82,32 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
   const cue = useChannelAudio(screen === "farewell" || screen === "registration" || screen === "teams" ||
     screen === "main-menu" || (screen === "team-draft" && (!fixture || stadiumCue)), playtest);
 
+  const selecting = screen === "exhibition" && !fixture && !exhibitionSave.match && !exhibitionSave.notice;
   useEffect(() => {
-    if (screen !== "main-menu") return;
+    if (screen !== "main-menu" && !selecting) return;
     const refresh = () => {
       if (document.hidden) return;
       draft.open();
-      if (!playtest || preview === "competition" || new URLSearchParams(location.search).has("sponsor")) draft.sponsor();
+      if (!selecting && (!playtest || preview === "competition" || new URLSearchParams(location.search).has("sponsor"))) draft.sponsor();
       exhibition.refresh();
     };
     const onStorage = (event: StorageEvent) => {
       if (event.key === null || event.key === progressionStorageKey(draftSeriesStorageKey, playtest)
         || event.key === progressionStorageKey(exhibitionStorageKey, playtest)) refresh();
     };
-    refresh();
+    if (!selecting) refresh();
     document.addEventListener("visibilitychange", refresh);
     window.addEventListener("storage", onStorage);
     return () => {
       document.removeEventListener("visibilitychange", refresh);
       window.removeEventListener("storage", onStorage);
     };
-  }, [draft, exhibition, playtest, preview, screen]);
+  }, [draft, exhibition, playtest, preview, screen, selecting]);
 
   function showExhibition(teamId?: string) {
     exhibition.open();
-    setPreferredTeam(teamId);
+    setReturnSlot(undefined);
+    setPreferredTeam(teamId ?? exhibition.getSnapshot().match?.teamId);
     setScreen("exhibition");
   }
 
@@ -158,6 +163,7 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
 
   function returnToMenu() {
     setFixture(undefined);
+    setReturnSlot(undefined);
     setPreferredTeam(undefined);
     setRegisteredId(undefined);
     setWelcome(false);
@@ -173,7 +179,10 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
   if (screen === "help" || screen === "settings") return <GameSupport screen={screen} playtest={playtest} onMenu={returnToMenu} />;
   if (teams.length + Number(!!coachSave.campaignSlot) > 3 && screen !== "exhibition")
     return <ResolveSlots session={draft} locked={exhibitionSave.match?.teamId} recover={exhibitionSave.notice || exhibitionSave.match ? () => showExhibition() : undefined} openFixtures={openFixtures} />;
-  if (screen === "exhibition") return <Exhibition diagnostics={playtest} packs={clubs.find(c => c.teamId === matchOwner)?.unopened["core-pack"] ?? 0} session={exhibition} match={exhibitionSave.match} notice={exhibitionSave.notice} teams={teams}
+  if (screen === "exhibition") return <Exhibition onBack={() => {
+    setReturnSlot(clubs.find(c => c.teamId === matchOwner)?.slot);
+    setScreen("teams");
+  }} packs={clubs.find(c => c.teamId === matchOwner)?.unopened["core-pack"] ?? 0} session={exhibition} match={exhibitionSave.match} notice={exhibitionSave.notice} teams={teams}
     rewards={exhibitionSave.match && coachSave.rewards.processed.some(r => r.matchId === exhibitionSave.match?.id)
       ? coachSave.rewards : clubs.find(c => c.teamId === matchOwner)?.rewards} preferredTeamId={preferredTeam} rewardEligible={exhibitionSave.rewardEligible} onPacks={() => { setPreferredTeam(matchOwner); setScreen("teams"); }}
     getPlayableTeam={(id) => {
@@ -181,7 +190,7 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
       const current = draft.getSnapshot();
       return current.notice ? undefined : current.teams.find((team) => team.id === id);
     }} onTeams={teams.length ? () => setScreen("teams") : undefined} onEnter={enterExhibition} onMenu={returnToMenu} />;
-  const lockerSlot = playtest && preview?.startsWith("showcase") ? Number(new URLSearchParams(location.search).get("locker")) : 0;
+  const lockerSlot = returnSlot ?? (playtest && preview?.startsWith("showcase") ? Number(new URLSearchParams(location.search).get("locker")) : 0);
   if (screen === "teams") return <Showcase previewSlot={clubs.some(c => c.slot === lockerSlot) ? lockerSlot : undefined} cue={cue} session={draft} preferredTeamId={preferredTeam}
     matchTeam={exhibitionSave.match?.teamId} onMenu={returnToMenu} onExhibition={showExhibition}
     onDraft={openCampaign} draftLabel={context.draftLabel} />;

@@ -1,6 +1,6 @@
-# Professional competition · CA.7G.4A
+# Professional competition · CA.7G.4
 
-Owner accepted G.4A at `85c34f67fabf644535d5dcfca171d3a1ac09f84d` with all eight checks passed. Owner accepted [G.4B.1](../design/FRANCHISES.md) with 8/8 checks at `75a27e0f53e9c3d995853c1fe487d24b131b4830`. G.4B.2 awaits owner acceptance. The owner accepted CA.7J.5 and completed CA.7J with the [independent verification limits](INTEGRATED_REVIEW.md) retained. The existing Compete route uses Scrim in normal play. The final entry flow, notifications and opponent reveal await G.4C.
+Owner accepted G.4A at `85c34f67fabf644535d5dcfca171d3a1ac09f84d` with all eight checks passed. Owner accepted [G.4B.1](../design/FRANCHISES.md) with 8/8 checks at `75a27e0f53e9c3d995853c1fe487d24b131b4830`. Owner accepted G.4B.2 at `5f888e013dcde48ad2d0cdeb06ae520628ab6426` with all eight checks passed. G.4C.1 Competition Selection is active and awaits owner acceptance. G.4C.2 and G.4C.3 remain deferred. The owner accepted CA.7J.5 and completed CA.7J with the [independent verification limits](INTEGRATED_REVIEW.md) retained.
 
 ## Singleplayer
 
@@ -14,7 +14,7 @@ The [provisional roster register](../design/FRANCHISES.md#G4B2--provisional-rost
 
 Coach v10 keeps its transaction boundaries. New contests include a franchise snapshot with permanent ID, name, Coach, logo layers, colours, original tier and design notes alongside the ordered opponent roster, sampled AI profile and battle. Resume checks the permanent ID, snapshot structure, saved difficulty band, legal roster and checkpoint. It never substitutes today's name, colours, tier, cards or AI. Retain permanent IDs and supported component IDs across catalogue revisions. Older G.4A fixture IDs without a franchise snapshot retain the previous two-Elite draft validation, saved opposition and settlement path.
 
-The existing Match Header receives the saved identity. Its compact typography can split long words across lines. The tactical bars retain side colours. Legacy fixtures have no fictional identity and retain the AI fallback. Match Results and entry visuals remain unchanged.
+The existing Match Header receives the saved identity. Its compact typography can split long words across lines. The tactical bars retain side colours. Legacy fixtures have no fictional identity and retain the AI fallback. Match Results remain unchanged.
 
 [Competition fixtures](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=competition&sponsor=1) accept an optional opponent query parameter containing a permanent ID. Only isolated playtest mode honours it, and only for eligible new draws. A mismatched tier uses the ordinary random pool. Remove the fixture parameter when resuming. See the roster register for all twelve links and the owner checklist.
 
@@ -44,6 +44,27 @@ Open [competition diagnostics](https://grcyber101.github.io/bloodzone/?dev=progr
 - [ ] Wager three with the first club. Leave and reload. Check zero unopened, the same opponent ID and stake, and locked roster. Resume or confirm abandonment and verify a defeat.
 - [ ] Check a win, draw and loss against the payout table above. Reopen each result and confirm the other clubs remain unchanged.
 - [ ] Register a team, open its starting pack and return to the menu. Check no second same-day grant. Check an unresolved offer survives.
-- [ ] Load the suspended Locker Room fixture and verify unwagered recovery. Check normal Compete hides diagnostic wagers.
+- [ ] Load the suspended Locker Room fixture and verify unwagered recovery. Check a suspension prevents new wagers.
 
 Automated coverage includes all stake/outcome pairs, duplicate callbacks, failed writes, legacy recovery, migration, daily checks and roster locks. Mobile Chromium checks exercised isolated wagering, reload, forfeiture, Scrim, sponsorship and Locker Room navigation. Device clock enforcement, simultaneous writes and final competition visuals remain outside this gate.
+
+## Competition Selection
+
+CA.7G.4C.1 uses the approved [Concept 3](../design/references/ca7/compete-concept-3.png). The Locker Room predicts the scene and the readiness gate prepares three separate WebPs (broadcast, camera and athlete, 540 KiB combined), the franchise ink texture and master logo. Selection and confirmation are local to the current team and inventory. The existing competition transaction validates and saves before direct arena entry. Suspensions and results retain priority. G.4C.2 will develop the matchup broadcast separately. G.4C.3 will integrate the three-second skippable handoff for new matches only.
+
+### Owner checklist
+
+[0 packs](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=compete0) · [1 pack](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=compete1) · [2 packs](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=compete2) · [3 packs](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=compete3)
+
+Choose Load fixture then Replace development save. Only the isolated development save is replaced.
+
+- [ ] Compare the illustrations and live controls with Concept 3 on short and tall screens.
+- [ ] Back returns to the correct Locker Room. Re-enter with no stake selected.
+- [ ] Multiplayer stays locked. Play Scrim starts free practice immediately, including at zero packs.
+- [ ] Check inventory, affordability and gross victory returns for all three stakes.
+- [ ] Arm a wager. Change stake, tap outside, press Escape or go Back. Check no pack was spent.
+- [ ] Confirm the displayed quantity deliberately. Check one deduction and automatic arena entry.
+- [ ] Reload without replacing the fixture. Check the same opponent and stake, then settle or abandon once.
+- [ ] Check keyboard focus, touch targets, reduced motion and unchanged production progress.
+
+Run `node scripts/check-compete.cjs` with Playwright Core and Chromium. Set BASE to target a deployment and EVIDENCE to save screenshots outside Git.
