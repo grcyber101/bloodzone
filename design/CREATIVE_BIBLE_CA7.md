@@ -198,7 +198,7 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7G.2A | Locker Room artistic development | Accepted |
 | CA.7G.2B | Personalised Locker Room implementation | Accepted, 10/10 owner checks at a1ebd4627f3d9574b294105600aeb740bc0eb7d2 |
 | CA.7G.3 | Team History and Statistics | Retired by owner decision |
-| CA.7G.4 | Professional competition | Owner accepted [G.4A](../docs/PROFESSIONAL_COMPETITION.md) at `85c34f67fabf644535d5dcfca171d3a1ac09f84d` with 8/8 checks. Owner accepted [G.4B.1](FRANCHISES.md) at `75a27e0f53e9c3d995853c1fe487d24b131b4830` with 8/8 checks including all twelve logos. Owner accepted G.4B.2 at `5f888e013dcde48ad2d0cdeb06ae520628ab6426` with all eight checks passed. The owner rejected the G.4C.1 composition at `ce872b594d9233f745b6ccb4853ad6de05e757fd` and approved the G.4C.1R Competition Carousel direction. G.4C.1R is implemented and awaits owner acceptance. G.4C.2 and G.4C.3 remain deferred. |
+| CA.7G.4 | Professional competition | Owner accepted [G.4A](../docs/PROFESSIONAL_COMPETITION.md) at `85c34f67fabf644535d5dcfca171d3a1ac09f84d` with 8/8 checks. Owner accepted [G.4B.1](FRANCHISES.md) at `75a27e0f53e9c3d995853c1fe487d24b131b4830` with 8/8 checks including all twelve logos. Owner accepted G.4B.2 at `5f888e013dcde48ad2d0cdeb06ae520628ab6426` with all eight checks passed. The owner rejected the G.4C.1 composition at `ce872b594d9233f745b6ccb4853ad6de05e757fd` and approved the G.4C.1R Competition Carousel direction. Owner accepted G.4C.1R at `10dfc3e3dd0a2ee7d2629e2751d37af16735f513` with all eight checks passed. [G.4C.2 Collision](../docs/PROFESSIONAL_COMPETITION.md#matchup-broadcast-lab) is isolated for review. G.4C.3 integration remains deferred. |
 | CA.7G | Remaining Play Match and team recruitment work | Planned |
 | CA.7H.1 | Trade Pack artistic development | Accepted |
 | CA.7H.2 | Trade Pack Opening and Professional Trade Experience | Accepted with CA.7H.2R |
@@ -229,3 +229,11 @@ CA.7D.1 vocalisations are accepted as functional placeholders through CA.7I, whe
 - **SKIRMISH** — **Gamble Trade Packs**. The approved [confrontation master](references/ca7/skirmish-master.png) features two rivals in an atmospheric arena.
 
 Preserve the masters’ detailed ink and palettes. Keep the logo, titles, categories, counts, arrows, stakes and action live. Anchor the shared navigation and action consistently. Protect faces and leave the lower Skirmish field clear for stakes. See [owner checks](../docs/PROFESSIONAL_COMPETITION.md#competition-selection).
+
+## CA.7G.4C.2 · Matchup Broadcast
+
+The owner selected Concept A — Collision and approved the refined artistic master. The image was absent from the commission files. Archival and direct comparison remain outstanding. The Lab follows the written composition and existing AS.03 references pending that comparison.
+
+Give both teams equal space. Print the actual home and away colours independently, even when identical. Keep the upper mark left and the lower mark right. Use warm paper, heavy black ink and opposing diagonals to separate them. Neutral stadium detail supports the two franchises. Only the official brand, competition, committed Skirmish stake, real team identities and central VS belong in frame.
+
+Wipe in through 400 ms. Surge both identities into place by 1,000 ms. Strike the VS on the downbeat and settle by 1,400 ms. Hold the finished graphic until 3,000 ms. Scrim omits the stake entirely. See the [isolated Lab](../docs/PROFESSIONAL_COMPETITION.md#matchup-broadcast-lab).

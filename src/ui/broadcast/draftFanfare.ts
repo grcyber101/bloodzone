@@ -3,9 +3,13 @@ export const foilDuration = 2500;
 export const foilAccents = [900, 1000, 1100, 1200];
 export const qualificationDuration = 4400;
 export const eliminationDuration = 2640;
-export function broadcastFanfare(context: AudioContext, cue: "foil" | "draft-complete" | "registered" | "signed" | "qualified" | "eliminated" | "franchise") {
+export const collision = { challengers: 400, strike: 1000, hold: 1400, duration: 3000 } as const;
+export function broadcastFanfare(context: AudioContext, cue: "collision" | "foil" | "draft-complete" | "registered" | "signed" | "qualified" | "eliminated" | "franchise") {
   const rate = 22050;
-  const buffer = context.createBuffer(1, Math.round(rate * (cue === "foil" ? foilDuration / 1000 : cue === "franchise" ? .43 : cue === "qualified" ? qualificationDuration / 1000 : cue === "eliminated" ? eliminationDuration / 1000 : 3.3)), rate);
+  const duration = cue === "collision" ? collision.duration :
+    cue === "foil" ? foilDuration : cue === "franchise" ? 430 :
+    cue === "qualified" ? qualificationDuration : cue === "eliminated" ? eliminationDuration : 3300;
+  const buffer = context.createBuffer(1, Math.round(rate * duration / 1000), rate);
   const wave = buffer.getChannelData(0);
   const tau = Math.PI * 2;
   let seed = 701;
@@ -70,6 +74,26 @@ export function broadcastFanfare(context: AudioContext, cue: "foil" | "draft-com
     drum(2, .5);
     for (const note of [0, 7, 12, 16, 19, 26]) brass(2, note, .49, .078);
     brass(2.2, 24, .29, .105);
+  } else if (cue === "collision") {
+    // Two answering calls, accelerating into the unison VS hit.
+    const strike = collision.strike / 1000;
+    drum(0, .64);
+    brass(0, -2, .34, .21);
+    brass(.045, 17, .14, .11);
+    brass(.2, 22, .18, .16);
+    [10, 13, 17, 20, 25, 29].forEach((note, i) => {
+      const at = collision.challengers / 1000 + i * .1;
+      brass(at, note, .12, .13);
+      drum(at, .09 + i * .038, i % 2 === 1);
+    });
+    drum(strike, .95);
+    drum(strike + .014, .46, true);
+    for (const n of [-2, 10, 17, 22, 25]) brass(strike, n, .54, .145);
+    for (const [at, root, length] of [[1.6, 8, .19], [1.82, 5, .16], [2, 10, .86]]) {
+      drum(at, .52);
+      for (const n of [-12, 0, 7, 12, 16]) brass(at, root + n, length, .116);
+    }
+    brass(2.13, 36, .48, .075);
   } else if (cue === "franchise") {
     drum(0, .31);
     brass(0, 7, .12, .12);
