@@ -75,7 +75,7 @@ export type ManagedArenaContext = {
   resultLabel: "Qualifying Result" | "Match Result";
 };
 
-export default function App({ managed }: { managed?: ManagedArenaContext }) {
+export default function App({ managed, preparing = false }: { preparing?: boolean; managed?: ManagedArenaContext }) {
   const [battle, setBattle] = useState(() => managed?.initial ?? createLabBattle(defaultArenaPreset, matchDeck(initialDeck)));
   const authoritative = useRef(battle);
   const [deck, setDeck] = useState<MatchDeck>(initialDeck);
@@ -110,7 +110,7 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
   const lastConfirmation = useRef<object>(undefined);
   const lastImpactSignal = useRef<ResolutionEvent>(undefined);
   const lastAudioEvent = useRef<ResolutionEvent>(undefined);
-  const audio = useMatchAudio(pixi, managed?.playtest);
+  const audio = useMatchAudio(pixi && !preparing, managed?.playtest);
   const soundMatch = useRef(battle);
 
   const presentResolution = useCallback((result: Resolution, forcePlayback = false) => {
@@ -256,7 +256,7 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
   }, [audio.manager, effects, event, playbackMs]);
 
   useEffect(() => {
-    if (pendingHandover?.opening) return;
+    if (preparing || pendingHandover?.opening) return;
     const previous = soundMatch.current;
     soundMatch.current = battle;
     const playerAudio = audio.manager.current;
@@ -272,7 +272,7 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
       else if (previous.activeTeam !== battle.activeTeam) playerAudio?.play("turn");
     }
     playerAudio?.setArena(!battle.winner);
-  }, [audio.manager, battle, pendingHandover, pixi]);
+  }, [audio.manager, battle, pendingHandover, pixi, preparing]);
 
   useEffect(() => {
     if (!pixi || !event || lastImpactSignal.current === event) return;
@@ -297,13 +297,13 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
   }, [playback, playbackMs, pixi]);
 
   useEffect(() => {
-    if (!aiTurn || resolving || pendingSave || (managed && overlay)) return;
+    if (preparing || !aiTurn || resolving || pendingSave || (managed && overlay)) return;
     return sceneTimeout(() => {
       const result = setup ? playAISetup(battle, undefined, managed?.profile) : playAIMatchTurn(battle, managed?.profile);
       setResolutionError(result.error);
       presentResolution(result);
     }, 250);
-  }, [aiTurn, battle, overlay, pendingSave, presentResolution, resolving, managed, setup]);
+  }, [preparing, aiTurn, battle, overlay, pendingSave, presentResolution, resolving, managed, setup]);
 
   function command(action: ActivationCommand | Extract<Command, { type: "cancel" }>) {
     if (frozen || activeCard || setup || (pixi && overlay)) return;
@@ -619,7 +619,8 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
 
 
   return (
-    <main className={pixi ? "app pixi-app" : "app"}
+    <main inert={preparing} style={preparing ? { position: "absolute", inset: 0, visibility: "hidden" } : undefined}
+      className={pixi ? "app pixi-app" : "app"}
       onPointerMove={moveCardPress}
       onPointerUp={(event) => finishCardPress(event, true)}
       onPointerCancel={(event) => finishCardPress(event, false)}
@@ -643,7 +644,7 @@ export default function App({ managed }: { managed?: ManagedArenaContext }) {
           </button>
         </div>}
       </header>
-      {pixi ? <PixiMatch onMenu={() => { setCardDrag(null); setOverlay("menu"); }} key={`${shown.width}×${shown.height}`} development={!managed}
+      {pixi ? <PixiMatch preparing={preparing} onMenu={() => { setCardDrag(null); setOverlay("menu"); }} key={`${shown.width}×${shown.height}`} development={!managed}
         onExit={managed?.onExit} qualifying={managed?.resultLabel === "Qualifying Result"} match={{
         tiles, width: shown.width, height: shown.height, phase: shown.phase, viewer, activeTeam: shown.activeTeam,
         ownActions: ownResources.actions, opposingActions: opponentResources.actions,

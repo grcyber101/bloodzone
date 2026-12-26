@@ -46,3 +46,5 @@
   color: #ffe1a5;
   font-size: .86rem;
 }
+
+.progression-dev-label:has(~ .collision) { display: none; }

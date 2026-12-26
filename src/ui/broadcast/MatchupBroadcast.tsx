@@ -9,14 +9,16 @@ import { createEmblemRenderer } from "../emblems/renderEmblem";
 import { TeamEmblem } from "../teams/FranchiseIdentity";
 import { inkMatrix } from "../teams/franchiseInk";
 import { TradePackIcon } from "../teams/TradePackIcon";
-import { playCollision, type Finish } from "./collision";
+import { playCollision, type CollisionAudio, type Finish } from "./collision";
 import "./matchup.css";
 
-export type Challenger = TeamIdentity & { coach: string };
-export type Playback = { play: (reduced: boolean, silent: boolean) => void; stop: () => void };
+export type Challenger = TeamIdentity & { coach?: string };
+export type Playback = { play: (reduced: boolean, silent: boolean, audio?: CollisionAudio) => void; stop: () => void };
 type Props = {
   upper: Challenger; lower: Challenger; stake: Stake;
   onComplete: (reason: Finish) => void; onReady: (ready: boolean) => void;
+  live?: boolean;
+  onFailure?: () => void;
   ref: Ref<Playback>;
 };
 const art = import.meta.env.BASE_URL + "assets/ca7/";
@@ -48,7 +50,8 @@ function Lettering({ text, coach = false }: { text: string; coach?: boolean }) {
   return <div ref={box} className={coach ? "collision-coach" : "collision-name"}><span dir="auto">{text}</span></div>;
 }
 
-function Side({ team, side, renderer, ready }: {
+function Side({ team, side, renderer, ready, onFailure }: {
+  onFailure?: () => void;
   team: Challenger; side: string; renderer: ReturnType<typeof createEmblemRenderer>; ready: (ok: boolean) => void;
 }) {
   const id = useId();
@@ -63,46 +66,48 @@ function Side({ team, side, renderer, ready }: {
     <div className="territory"><img style={{ filter: "url(#" + id + ")" }} src={art+"franchise-ink.webp"} alt="" /></div>
     <div className="collision-mark" style={{color:primary}}>
       {team.emblemId === "custom"
-        ? <EmblemImage value={emblemOf(team)} renderer={renderer} size={640} fitInk onReady={ready} />
+        ? <EmblemImage value={emblemOf(team)} renderer={renderer} size={640} fitInk onReady={ready} onError={onFailure} />
         : <TeamEmblem emblemId={team.emblemId} />}
     </div>
     <div className="collision-copy">
       <Lettering text={team.name} />
-      {team.coach && <Lettering text={"Coach · " + team.coach} coach />}
+      <Lettering text={team.coach ? "Coach · " + team.coach : "Coach"} coach />
     </div>
   </div>;
 }
 
-export function MatchupBroadcast({ upper, lower, stake, ref, onReady, onComplete }: Props) {
+export function MatchupBroadcast({ upper, lower, stake, ref, onReady, onComplete, onFailure, live }: Props) {
   const root = useRef<HTMLElement>(null);
   const run = useRef<ReturnType<typeof playCollision> | undefined>(undefined);
   const [renderer] = useState(createEmblemRenderer);
   const [top, setTop] = useState(false);
   const [bottom, setBottom] = useState(false);
-  const { standby } = useScene("matchup");
+  const { standby, failed } = useScene("matchup");
   const ready = !standby && (top || upper.emblemId !== "custom") && (bottom || lower.emblemId !== "custom");
   useLayoutEffect(() => {
+    if (failed) onFailure?.();
     onReady(ready);
     return () => { run.current?.dispose(); onReady(false); };
-  }, [ready, onReady, upper, lower, stake]);
+  }, [ready, failed, onFailure, onReady, upper, lower, stake]);
   useImperativeHandle(ref, () => ({
-    play(reduced, silent) {
+    play(reduced, silent, audio) {
       if (!ready || scenePaused()) return;
       run.current?.dispose();
-      run.current = playCollision(root.current!, reduced, silent, onComplete);
+      if (live) root.current!.focus({ preventScroll: true });
+      run.current = playCollision(root.current!, reduced, silent, onComplete, audio);
     },
     stop() { run.current?.dispose(); },
   }));
   if (standby) return standby;
-  return <main ref={root} className="channel collision" data-ready={ready} tabIndex={0}
+  return <main ref={root} className="channel collision" data-live={live} data-ready={ready} tabIndex={0}
     aria-label="Matchup broadcast" onClick={() => run.current?.skip()}
     onKeyDown={e => {
       if (["Escape"," ","Enter"].includes(e.key)) { e.preventDefault(); run.current?.skip(); }
     }}>
     <div className="collision-stage">
       <div className="collision-stadium" />
-      <Side team={upper} side="upper" renderer={renderer} ready={setTop} />
-      <Side team={lower} side="lower" renderer={renderer} ready={setBottom} />
+      <Side team={upper} side="upper" renderer={renderer} onFailure={onFailure} ready={setTop} />
+      <Side team={lower} side="lower" renderer={renderer} onFailure={onFailure} ready={setBottom} />
       <div className="collision-brand">
         <img src={brandLogo} alt="Bloodzone" />
         <div>{stake ? <>Skirmish <TradePackIcon /> {stake} Trade Pack{stake === 1 ? "" : "s"}</> : "Scrim"}</div>

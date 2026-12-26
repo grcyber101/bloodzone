@@ -1,3 +1,4 @@
+import { matchEntry } from "./matchEntry";
 import { franchises } from "../../engine/franchises";
 import { franchiseRosters } from "../../engine/franchiseRosters";
 import { aiIntelligenceBands, createAICoachProfile } from "../../engine/aiCoach";
@@ -259,6 +260,9 @@ describe("team competition transactions", () => {
     env.data.set(coachKey, JSON.stringify({ ...raw, competition: prior }));
     const resumed = env.boot();
     expect(resumed.session.getSnapshot().contest).toEqual(prior);
+    const presentation = matchEntry(prior, resumed.session.getSnapshot().contest, [team], "resume");
+    expect(presentation.away).toMatchObject({ name: "Former name", coach: "Former Coach" });
+    expect(presentation.intro).toBeUndefined();
     expect(resumed.coach.getSnapshot().clubs[0].unopened["core-pack"]).toBe(1);
   });
 
@@ -312,6 +316,22 @@ describe("team competition transactions", () => {
   });
 
   for (const stake of [0,1,2,3] as const) {
+    it("shares committed identities with Collision only on fresh entry at stake " + stake, () => {
+      const { session, coach, team } = setup().boot();
+      const match = session.compete(team, stake)!;
+      const saved = coach.getSnapshot();
+      const live = matchEntry(match, saved.competition!, saved.teams, "new");
+      expect(live.intro?.upper).toBe(live.home);
+      expect(live.home).toEqual(team);
+      expect(live.intro?.lower).toBe(live.away);
+      expect(live.away).toMatchObject({ ...match.franchise!.logo, coach: match.franchise!.coach, name: match.franchise!.name });
+      expect(live.intro?.stake).toBe(stake);
+      expect(live.competition).toBe(match.mode);
+      expect(matchEntry(match, match, saved.teams, "resume").intro).toBeUndefined();
+      expect(matchEntry(match, undefined, saved.teams, "new").intro).toBeUndefined();
+      expect(matchEntry(match, { ...match, settlement: "settled" }, saved.teams, "new").intro).toBeUndefined();
+    });
+
     it.each(["blue", "red", "draw", "abandon"] as const)(`stake ${stake} · %s survives reload and duplicate callbacks`, winner => {
       const env = setup();
       const { session, coach, team } = env.boot();

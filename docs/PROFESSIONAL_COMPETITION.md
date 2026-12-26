@@ -1,6 +1,6 @@
 # Professional competition · CA.7G.4
 
-Owner accepted G.4A at `85c34f67fabf644535d5dcfca171d3a1ac09f84d` with all eight checks passed. Owner accepted [G.4B.1](../design/FRANCHISES.md) with 8/8 checks at `75a27e0f53e9c3d995853c1fe487d24b131b4830`. Owner accepted G.4B.2 at `5f888e013dcde48ad2d0cdeb06ae520628ab6426` with all eight checks passed. The owner rejected the G.4C.1 composition at `ce872b594d9233f745b6ccb4853ad6de05e757fd` and approved the G.4C.1R Competition Carousel direction. Owner accepted G.4C.1R at `10dfc3e3dd0a2ee7d2629e2751d37af16735f513` with all eight checks passed. [G.4C.2 Collision](#matchup-broadcast-lab) is isolated for review. G.4C.3 integration remains deferred. The owner accepted CA.7J.5 and completed CA.7J with the [independent verification limits](INTEGRATED_REVIEW.md) retained.
+Owner accepted G.4A at `85c34f67fabf644535d5dcfca171d3a1ac09f84d` with all eight checks passed. Owner accepted [G.4B.1](../design/FRANCHISES.md) with 8/8 checks at `75a27e0f53e9c3d995853c1fe487d24b131b4830`. Owner accepted G.4B.2 at `5f888e013dcde48ad2d0cdeb06ae520628ab6426` with all eight checks passed. The owner rejected the G.4C.1 composition at `ce872b594d9233f745b6ccb4853ad6de05e757fd` and approved the G.4C.1R Competition Carousel direction. Owner accepted G.4C.1R at `10dfc3e3dd0a2ee7d2629e2751d37af16735f513` with all eight checks passed. [G.4C.2 Collision](#matchup-broadcast-lab) was accepted by the owner at `6c3666bc41df2615732e3ab5bd55faab74d47c4b` with all eight checks passed. G.4C.3 live integration awaits owner acceptance. G.4D Integrated Professional Competition Playtest remains deferred. The owner accepted CA.7J.5 and completed CA.7J with the [independent verification limits](INTEGRATED_REVIEW.md) retained.
 
 ## Singleplayer
 
@@ -50,7 +50,7 @@ Automated coverage includes all stake/outcome pairs, duplicate callbacks, failed
 
 ## Competition Selection
 
-CA.7G.4C.1R starts on SCRIM — Practice Match. Swipe, use the side arrows or press Left or Right to switch to SKIRMISH — Gamble Trade Packs. Modes never rotate automatically. Switching clears the stake and disarms confirmation. Selection and confirmation are local to the current team and inventory. The existing competition transaction validates and saves before direct arena entry. Suspensions and results retain priority. G.4C.2 previews the matchup broadcast separately. G.4C.3 will integrate the three-second skippable handoff for new matches only.
+CA.7G.4C.1R starts on SCRIM — Practice Match. Swipe, use the side arrows or press Left or Right to switch to SKIRMISH — Gamble Trade Packs. Modes never rotate automatically. Switching clears the stake and disarms confirmation. Selection and confirmation are local to the current team and inventory. The competition transaction validates and saves before Collision begins. Suspensions and results retain priority.
 
 The [Scrim ensemble](../design/references/ca7/scrim-master.png) and [Skirmish confrontation](../design/references/ca7/skirmish-master.png) are the approved masters. The production WebPs are text-free illustrated edits with reconstructed sky, armour and stadium detail. Scrim puts live type below the group and Skirmish above the rivals. The shared side arrows and bottom action keep their positions. Both 1024 × 1536 plates load through scene prediction and readiness together (1.27 MiB total compressed, approximately 12 MiB decoded RGBA). Only the active poster is visible at rest. Reduced motion skips the crossfade and type entrance.
 
@@ -83,17 +83,36 @@ The lazy Lab supplies two TeamIdentity values with Coach names and a stake to Ma
 
 Replay starts only after both logos are painted. A foreground clock samples the wipes, identities and impact together. The original three-second synth-brass and drum cue follows the same timing constants, using the existing broadcast master/effects levels and mute preference. Reduced motion holds the finished art. Hiding the page pauses playback. Ending, skipping or replacing a take releases its animations and audio context. Natural completion and skip each report at most once. Snapshot wiring, live commitment, automatic arena handoff and resume bypass belong exclusively to G.4C.3.
 
-The owner approved the refined Concept A master. Its source file was unavailable for archival and visual comparison. The Lab provisionally reuses the established illustrations. Review the central VS at device resolution, as its original 170 × 238 raster has less detail than the custom franchise marks.
+The owner approved the refined Concept A master. Its source file was unavailable for archival and visual comparison. The owner subsequently approved the implemented composition and playback, including the existing VS artwork.
 
 Verification covered 528 passing automated tests, production build and Edge mobile emulation at 320 × 568, 360 × 640, 390 × 844 and 430 × 932. Run `node scripts/check-matchup.cjs` with Playwright Core and Chromium. BASE selects the deployment and EVIDENCE selects an external screenshot folder. Visibility was simulated. Hardware audio latency and physical-device performance remain unmeasured.
 
-### Collision owner checklist
+### Collision Lab owner checklist · G.4C.2 accepted 8/8
 
-- [ ] Compare the finished frame with the refined master and review the stadium, diagonal split and VS.
-- [ ] Review all twelve marks, swap sides and try complex and custom marks.
-- [ ] Check similar colours, long names and international characters.
-- [ ] Check Scrim has no stake and each Skirmish quantity reads correctly.
-- [ ] Check the takeover, team entrances, musical impact and final hold.
-- [ ] Skip, replay, interrupt and return without lingering audio.
-- [ ] Check static, mute and reduced-motion modes in short and tall portrait.
-- [ ] Confirm live competition still enters the arena directly and the Lab leaves saves untouched.
+- [x] Review the implemented frame, including the stadium, diagonal split and VS.
+- [x] Review all twelve marks, swap sides and try complex and custom marks.
+- [x] Check similar colours, long names and international characters.
+- [x] Check Scrim has no stake and each Skirmish quantity reads correctly.
+- [x] Check the takeover, team entrances, musical impact and final hold.
+- [x] Skip, replay, interrupt and return without lingering audio.
+- [x] Check static, mute and reduced-motion modes in short and tall portrait.
+- [x] Confirm the G.4C.2 build still enters the arena directly and the Lab leaves saves untouched.
+
+## CA.7G.4C.3 · Live Collision
+
+Locker Room → Competition Carousel → durable commitment → Collision → Live Arena. Only a successful new entry can arm the presentation. The existing transaction assigns the opponent and saves the match and any deduction together. A failed write stays in recovery. Match entry resolves the permanent home team by saved ID and takes the visiting name, Coach and logo directly from the committed franchise snapshot. Both views share these identities. The save has no human name field, so both use “Coach”. The saved mode and stake determine the caption. No opponent lookup or second transaction occurs.
+
+Selection warms the shared artwork and arena. The studio stadium is visible while custom marks paint. Playback waits for both marks and the artwork. The mounted arena remains hidden and inert with AI and sound paused. Tap, Escape, Enter, Space and the foreground clock share one handoff. The arena retains its normal standby and retry path if still preparing. A presentation failure releases the same match. Foreground safeguards bound preparation to eight seconds and stalled playback to four. No presentation phase is saved. Reload, existing results, legacy checkpoints and suspended matches bypass Collision. Qualifying and the isolated Lab retain their own routes.
+
+Verification used 532 automated tests, the production build and Edge mobile emulation at 320 × 568, 360 × 640, 390 × 844 and 430 × 932. Run scripts/check-compete.cjs and scripts/check-collision-entry.cjs with Playwright Core. The latter uses isolated development saves, simulated visibility and injected storage, artwork and animation failures. Set VIDEO to an external directory for a silent transition recording instead. Physical device timing and speaker output remain owner checks.
+
+### G.4C.3 owner checks · awaiting acceptance
+
+- [ ] Start Scrim at zero packs and check the stake-free introduction and automatic arena entry.
+- [ ] Try each Skirmish quantity and verify one deduction and the correct caption.
+- [ ] Compare both names, Coaches, logos and colours with the arena.
+- [ ] Check the wipe, sting, VS impact and uninterrupted handoff.
+- [ ] Skip immediately by touch and keyboard. Check the same match opens once.
+- [ ] Try mute, reduced motion and a background interruption.
+- [ ] Reload during Collision and resume directly with the same opponent and stake.
+- [ ] Check outstanding results, the standalone Lab and Qualifying retain their routes.

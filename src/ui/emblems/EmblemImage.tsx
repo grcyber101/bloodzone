@@ -21,7 +21,8 @@ function inkBounds(image: HTMLCanvasElement) {
   return { left, top, width: right - left + 1, height: bottom - top + 1 };
 }
 
-export function EmblemImage({ value, size, renderer, layer, onReady, fitInk }: {
+export function EmblemImage({ value, size, renderer, layer, onReady, onError, fitInk }: {
+  onError?: () => void;
   fitInk?: boolean; value: Emblem; size: number; renderer?: Renderer; layer?: Layer; onReady?: (ready: boolean) => void;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -50,7 +51,7 @@ export function EmblemImage({ value, size, renderer, layer, onReady, fitInk }: {
           onReady?.(true);
         }
         image.width = 0;
-      }).catch(() => { if (active) fail(true); });
+      }).catch(() => { if (active) { fail(true); onError?.(); } });
     };
     // Only decode carousel tiles as they approach the visible strip.
     const observer = layer && new IntersectionObserver(entries => {
@@ -62,7 +63,7 @@ export function EmblemImage({ value, size, renderer, layer, onReady, fitInk }: {
     if (observer) observer.observe(canvas);
     else paint();
     return () => { active = false; observer?.disconnect(); };
-  }, [draw, fitInk, foundation, background, decoration, insignia, primary, secondary, size, layer, attempt, onReady]);
+  }, [draw, fitInk, foundation, background, decoration, insignia, primary, secondary, size, layer, attempt, onReady, onError]);
   return <>
     <canvas ref={ref} width={size} height={size} aria-hidden="true" style={{width:"100%", height:"100%", objectFit:"contain"}} />
     {failed && layer && <span>!</span>}

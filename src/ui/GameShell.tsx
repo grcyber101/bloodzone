@@ -1,7 +1,10 @@
+import { matchEntry } from "./exhibition/matchEntry";
+import { CollisionBoundary, LiveCollision, type Introduction } from "./broadcast/LiveCollision";
+import { armCollision, type CollisionAudio } from "./broadcast/collision";
 import { deadline } from "./assetPool";
 import { FeedBoundary, SceneGate, Standby } from "./SceneReady";
 import { prepareScene } from "./sceneAssets";
-import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useCallback, useRef, useEffect, useState, useSyncExternalStore } from "react";
 import { createDraftNightSession } from "./draft/draftNightSession";
 import { createDraftSeriesStorage, draftSeriesStorageKey } from "./draft/draftSeriesStorage";
 import type { ManagedArenaContext } from "./App";
@@ -77,6 +80,19 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
   const [registeredId, setRegisteredId] = useState<string | undefined>(playtest && preview === "registrationSuccess" ? teams.at(-1)?.id : undefined);
   const [returning, setReturning] = useState(false);
   const [fixture, setFixture] = useState<ManagedArenaContext>();
+  const [intro, setIntro] = useState<Introduction>();
+  const bus = useRef<CollisionAudio | undefined>(undefined);
+  const closeBus = useCallback(() => {
+    const context = bus.current?.context;
+    bus.current = undefined;
+    if (context && context.state !== "closed") void context.close().catch(() => {});
+  }, []);
+  useEffect(() => closeBus, [closeBus]);
+  const finishIntro = useCallback(() => {
+    if (bus.current === undefined) return; // null is an active, muted take.
+    closeBus();
+    setIntro(undefined);
+  }, [closeBus]);
 
   // Arm the broadcast bus on the arena result gesture before the stadium mounts.
   const stadiumCue = !!coachSave.pendingCelebration || !!coachSave.pendingElimination;
@@ -139,12 +155,15 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
     setScreen("teams");
   }
 
-  function enterExhibition(match: ExhibitionMatch) {
-    const contest = exhibition.getSnapshot().contest;
-    const away = contest?.franchise;
+  function enterExhibition(match: ExhibitionMatch, entry: "new" | "resume") {
+    const presentation = matchEntry(match, exhibition.getSnapshot().contest, draft.getSnapshot().teams, entry);
+    if (presentation.intro) {
+      // Unlock audio on the successful commit gesture, before asynchronous logo decoding.
+      bus.current = armCollision(playtest);
+      setIntro({ ...presentation.intro, audio: bus.current });
+    }
     setFixture({
-      away: away && { name: away.name, coach: away.coach, emblemId: "custom", ...away.logo },
-      home: teams.find(team => team.id === match.teamId), competition: contest?.mode ?? "Pro Match",
+      home: presentation.home, away: presentation.away, competition: presentation.competition,
       matchId: match.id, initial: match.battle, profile: match.opponent.profile, playtest,
       checkpoint: (previous, next) => exhibition.checkpoint(match.id, previous, next),
       onExit: returnToMenu, resultLabel: "Match Result", onResult: () => setFixture(undefined),
@@ -171,7 +190,14 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
     setReturning(true);
     setScreen("main-menu");
   }
-  if (fixture) return <Arena key={fixture.matchId} managed={fixture} />;
+  if (fixture) return <>
+    <Suspense fallback={intro ? null : <Standby />}>
+      <Arena key={fixture.matchId} managed={fixture} preparing={!!intro} />
+    </Suspense>
+    {intro && <CollisionBoundary finish={finishIntro}>
+      <LiveCollision intro={intro} finish={finishIntro} />
+    </CollisionBoundary>}
+  </>;
   if (screen === "farewell") return <SceneGate name="welcome" onExit={returnToMenu}>
     <main className="channel studio-replay">
       <Performance {...farewell} cue={cue} onExit={returnToMenu} onComplete={returnToMenu} />

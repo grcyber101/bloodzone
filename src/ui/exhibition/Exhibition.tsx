@@ -18,7 +18,7 @@ export function Exhibition({ onBack, packs = 0, session, match, notice, teams, r
   teams: readonly ProfessionalTeam[];
   rosterIssues?: readonly string[];
   getPlayableTeam: (id: string) => ProfessionalTeam | undefined;
-  onEnter: (match: ExhibitionMatch) => void;
+  onEnter: (match: ExhibitionMatch, entry: "new" | "resume") => void;
   onMenu: () => void;
   onTeams?: () => void;
   onPacks?: () => void;
@@ -41,15 +41,15 @@ export function Exhibition({ onBack, packs = 0, session, match, notice, teams, r
 
   usePrediction(team && !winner && !unreadable ? "match" : undefined);
 
-  function enter(next: ExhibitionMatch | undefined) {
-    if (next) onEnter(next);
+  function enter(next: ExhibitionMatch | undefined, entry: "new" | "resume") {
+    if (next) onEnter(next, entry);
   }
 
   function play(teamId: string, replayId?: string, stake: Stake = 0) {
     const latest = getPlayableTeam(teamId);
     if (!latest) { setChangedRoster(true); return; }
     setChangedRoster(false);
-    enter(replayId ? session.replay(replayId, latest) : session.compete(latest, stake));
+    enter(replayId ? session.replay(replayId, latest) : session.compete(latest, stake), "new");
   }
 
   function leave() {
@@ -100,7 +100,7 @@ export function Exhibition({ onBack, packs = 0, session, match, notice, teams, r
           <button type="button" disabled={pendingReward} onClick={leave}>Main Menu</button>
         </> : match ? <>
           {!ownsTeam && <p role="status">The registered team for this match is unavailable.</p>}
-          <button type="button" disabled={!ownsTeam || !!notice} onClick={() => enter(match)}>Resume Match</button>
+          <button type="button" disabled={!ownsTeam || !!notice} onClick={() => enter(match, "resume")}>Resume Match</button>
           <button className="bz-control bz-nav bz-danger" data-step="1" type="button" onClick={() => setConfirming(true)}>Abandon Match</button>
           <button type="button" onClick={leave}>Main Menu</button>
         </> : !team && <p>Register a team to play a match.</p>}

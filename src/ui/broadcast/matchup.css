@@ -4,6 +4,8 @@
 }
 .collision-stage { position:absolute; inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); container-type:size; isolation:isolate; }
 .collision[data-ready=false] .collision-stage { visibility:hidden; }
+/* Hold the prepared stadium behind the wipe while both custom marks paint. */
+.collision[data-live=true] .collision-stadium { visibility:visible; }
 .collision-mark button { visibility:visible; }
 .collision-stadium, .collision-stadium::after {
   position:absolute; inset:0; background:url("/assets/ca7/studio/arena-view.webp") center 76% / cover;

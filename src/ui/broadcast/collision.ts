@@ -1,3 +1,4 @@
+import { progressionStorageKey } from "../progressionStorageKey";
 import { audioPreference, readAudioSettings } from "../pixi/matchAudio";
 import { observeVisibility, scenePaused } from "../sceneVisibility";
 import { broadcastFanfare, collision } from "./draftFanfare";
@@ -25,28 +26,40 @@ export function timeline(complete: (reason: Finish) => void) {
   };
 }
 
-function music(silent: boolean) {
-  if (silent) return;
+export function armCollision(playtest = false) {
   let context: AudioContext | undefined;
   try {
-    const settings = readAudioSettings(localStorage.getItem(audioPreference));
-    if (settings.muted || !settings.master || !settings.effects) return;
+    const settings = readAudioSettings(localStorage.getItem(progressionStorageKey(audioPreference, playtest)));
+    if (settings.muted || !settings.master || !settings.effects) return null;
     context = new AudioContext();
+    void context.resume().catch(() => {});
+    return { context, gain: settings.master * settings.effects };
+  } catch {
+    void context?.close().catch(() => {});
+    return null;
+  }
+}
+
+export type CollisionAudio = ReturnType<typeof armCollision>;
+
+function music(bus: CollisionAudio) {
+  if (!bus) return;
+  const { context, gain } = bus;
+  try {
     const source = context.createBufferSource();
     const volume = context.createGain();
-    volume.gain.value = settings.master * settings.effects;
+    volume.gain.value = gain;
     source.buffer = broadcastFanfare(context, "collision");
     source.connect(volume).connect(context.destination);
-    void context.resume().catch(() => {});
     source.start();
     return context;
   } catch {
-    void context?.close();
+    void context.close().catch(() => {});
   }
 }
 
 // Paused Web Animations are sampled together. Only time on air advances the clock.
-export function playCollision(root: HTMLElement, reduced: boolean, silent: boolean, complete: (reason: Finish) => void) {
+export function playCollision(root: HTMLElement, reduced: boolean, silent: boolean, complete: (reason: Finish) => void, bus?: CollisionAudio) {
   const effects: { animation: Animation; delay: number }[] = [];
   function animate(selector: string, delay: number, end: number, frames: Keyframe[]) {
     root.querySelectorAll(selector).forEach(node => {
@@ -79,7 +92,7 @@ export function playCollision(root: HTMLElement, reduced: boolean, silent: boole
       { transform:"scale(.88)", opacity:1, offset:.5 }, { transform:"none", opacity:1 },
     ]);
   }
-  const audio = music(silent);
+  const audio = music(silent ? null : bus === undefined ? armCollision() : bus);
   let frame = 0, last = performance.now();
   let closed = false;
   const clock = timeline(reason => { dispose(); complete(reason); });

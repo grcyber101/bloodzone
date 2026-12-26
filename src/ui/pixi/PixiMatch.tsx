@@ -19,7 +19,8 @@ type Press = {
 };
 const inspectionDelay = 175;
 
-export function PixiMatch({ match, development, onExit, onMenu, qualifying }: {
+export function PixiMatch({ preparing, match, development, onExit, onMenu, qualifying }: {
+  preparing?: boolean;
   match: SceneMatch; development: boolean; onExit?: () => void; onMenu: () => void; qualifying?: boolean;
 }) {
   const host = useRef<HTMLElement>(null);
@@ -258,7 +259,7 @@ export function PixiMatch({ match, development, onExit, onMenu, qualifying }: {
       onPointerCancel={(event) => pointerEnd(event, true)}
       onLostPointerCapture={(event) => pointerEnd(event, true)}
       onContextMenu={(event) => { if (event.target === scene.current?.canvas) event.preventDefault(); }}>
-      {renderer !== "ready" && <Standby onExit={onExit}
+      {!preparing && renderer !== "ready" && <Standby onExit={onExit}
         onFallback={renderer === "failed" ? match.onFallback : undefined}
         retry={renderer === "failed" ? () => { setRenderer("loading"); setAttempt(n => n + 1); } : undefined} />}
       {renderer === "ready" && <>

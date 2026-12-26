@@ -100,7 +100,28 @@ async function check(browser) {
       await tap("Previous competition");
       await tap("Play Scrim");
     }
+    const stage = p.locator(".collision[data-ready=true]");
+    await stage.waitFor();
+    const start = Date.now();
+    const committed = await save();
+    const { franchise, mode, stake, teamId } = committed.competition;
+    const names = [committed.teams.find(t => t.id === teamId).name, franchise.name];
+    assert.deepEqual(await stage.locator(".collision-name").allTextContents(), names);
+    assert.deepEqual(await stage.locator(".collision-coach").allTextContents(), ["Coach","Coach · "+franchise.coach]);
+    assert.equal((await stage.locator(".collision-brand").textContent()).replace(/\s+/g," "), stake ? mode+" "+stake+" Trade Pack"+(stake===1?"":"s") : "Scrim");
+    assert(await p.locator(".pixi-app").evaluate(node => node.inert));
+    if (packs === 1) await stage.evaluate(node => { node.click(); node.click(); });
+    else if (packs === 2) await p.keyboard.press("Escape");
+    else {
+      await p.waitForTimeout(1450);
+      await capture(width+"-collision");
+    }
+    await stage.waitFor({state:"detached", timeout:5000});
+    assert(packs===1 || packs===2 ? Date.now()-start < 2000 : Date.now()-start >= 2600);
     await p.locator(".score-team.red").waitFor({timeout:30000});
+    assert.deepEqual(await p.locator(".score-team .match-name").evaluateAll(nodes => nodes.map(n => n.title)), names);
+    assert.equal((await save()).competition.id, committed.competition.id);
+    await capture(width+"-arena");
     const after = await save();
     assert.equal(after.competition.stake, packs);
     assert.equal(after.competition.mode, packs ? "Skirmish" : "Scrim");

@@ -74,7 +74,7 @@ export async function prepareScene(name: SceneName, cards: readonly Id[] = [], p
 
 // Optional work. No speculative roster generation, WebGL context or audio unlock.
 export type Prediction = "welcome" | "recruitment" | "offers" | "road" | "arena" | "results" | "pack" | "play" | "match";
-export async function predict(next: Prediction) {
+export async function predict(next: Prediction): Promise<unknown> {
   switch (next) {
     case "welcome":
       return Promise.all([prepareScene(next, [], "low"), import("./draft/DraftNight")]);
@@ -92,6 +92,7 @@ export async function predict(next: Prediction) {
     case "play":
       return Promise.all([prepareScene("competition", [], "low"), import("./exhibition/Exhibition")]);
     case "match":
+      return Promise.all([predict("arena"), prepareScene("matchup", [], "low")]);
     case "arena":
       return Promise.all([
         import("./App"), import("./pixi/scene").then(m => m.prepareArena()),
