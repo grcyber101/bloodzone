@@ -49,7 +49,7 @@ export const scenes = {
   desk: ["ca7/draft/max.webp", "ca7/draft/nikki.webp"],
   ceremony: ["broadcast/broadcast-studio.webp"],
   lab: ["broadcast/broadcast-studio.webp", ...Object.values(presenters).map(({ file }) => "broadcast/" + file)],
-  competition: [logo, "ca7/compete-broadcast.webp", "ca7/compete-camera.webp", "ca7/compete-athlete.webp", "ca7/franchise-ink.webp"],
+  competition: [logo, "ca7/scrim.webp", "ca7/skirmish.webp"],
   showcase: [logo, "ca7/franchise-ink.webp", "ca7/emblems/shield.webp"],
   get locker() { return [logo, lockerPlate, "ca7/locker-primary.webp", "ca7/locker-secondary.webp", "ca7/draft/steam.webp"]; },
   franchise: [franchise],

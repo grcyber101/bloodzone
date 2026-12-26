@@ -1,6 +1,6 @@
 # Professional competition · CA.7G.4
 
-Owner accepted G.4A at `85c34f67fabf644535d5dcfca171d3a1ac09f84d` with all eight checks passed. Owner accepted [G.4B.1](../design/FRANCHISES.md) with 8/8 checks at `75a27e0f53e9c3d995853c1fe487d24b131b4830`. Owner accepted G.4B.2 at `5f888e013dcde48ad2d0cdeb06ae520628ab6426` with all eight checks passed. G.4C.1 Competition Selection is active and awaits owner acceptance. G.4C.2 and G.4C.3 remain deferred. The owner accepted CA.7J.5 and completed CA.7J with the [independent verification limits](INTEGRATED_REVIEW.md) retained.
+Owner accepted G.4A at `85c34f67fabf644535d5dcfca171d3a1ac09f84d` with all eight checks passed. Owner accepted [G.4B.1](../design/FRANCHISES.md) with 8/8 checks at `75a27e0f53e9c3d995853c1fe487d24b131b4830`. Owner accepted G.4B.2 at `5f888e013dcde48ad2d0cdeb06ae520628ab6426` with all eight checks passed. The owner rejected the G.4C.1 composition at `ce872b594d9233f745b6ccb4853ad6de05e757fd` and approved the G.4C.1R Competition Carousel direction. G.4C.1R is implemented and awaits owner acceptance. G.4C.2 and G.4C.3 remain deferred. The owner accepted CA.7J.5 and completed CA.7J with the [independent verification limits](INTEGRATED_REVIEW.md) retained.
 
 ## Singleplayer
 
@@ -50,7 +50,11 @@ Automated coverage includes all stake/outcome pairs, duplicate callbacks, failed
 
 ## Competition Selection
 
-CA.7G.4C.1 uses the approved [Concept 3](../design/references/ca7/compete-concept-3.png). The Locker Room predicts the scene and the readiness gate prepares three separate WebPs (broadcast, camera and athlete, 540 KiB combined), the franchise ink texture and master logo. Selection and confirmation are local to the current team and inventory. The existing competition transaction validates and saves before direct arena entry. Suspensions and results retain priority. G.4C.2 will develop the matchup broadcast separately. G.4C.3 will integrate the three-second skippable handoff for new matches only.
+CA.7G.4C.1R starts on SCRIM — Practice Match. Swipe, use the side arrows or press Left or Right to switch to SKIRMISH — Gamble Trade Packs. Modes never rotate automatically. Switching clears the stake and disarms confirmation. Selection and confirmation are local to the current team and inventory. The existing competition transaction validates and saves before direct arena entry. Suspensions and results retain priority. G.4C.2 will develop the matchup broadcast separately. G.4C.3 will integrate the three-second skippable handoff for new matches only.
+
+The [Scrim ensemble](../design/references/ca7/scrim-master.png) and [Skirmish confrontation](../design/references/ca7/skirmish-master.png) are the approved masters. The production WebPs are text-free illustrated edits with reconstructed sky, armour and stadium detail. Scrim puts live type below the group and Skirmish above the rivals. The shared side arrows and bottom action keep their positions. Both 1024 × 1536 plates load through scene prediction and readiness together (1.27 MiB total compressed, approximately 12 MiB decoded RGBA). Only the active poster is visible at rest. Reduced motion skips the crossfade and type entrance.
+
+Local verification passed 525 automated tests and the production build. Edge mobile emulation covered 320 × 568, 360 × 640, 390 × 844 and 430 × 932 with normal and reduced motion across the set. The competition and Locker Room checks exercised gesture safety, keyboard navigation, stakes, confirmation cancellation, Back and suspended recovery. Physical-device review is pending.
 
 ### Owner checklist
 
@@ -58,7 +62,7 @@ CA.7G.4C.1 uses the approved [Concept 3](../design/references/ca7/compete-concep
 
 Choose Load fixture then Replace development save. Only the isolated development save is replaced.
 
-- [ ] Compare the illustrations and live controls with Concept 3 on short and tall screens.
+- [ ] Compare both posters with the ensemble and confrontation masters on short and tall screens. Check swipe, arrows, keyboard, mode changes and stable action placement.
 - [ ] Back returns to the correct Locker Room. Re-enter with no stake selected.
 - [ ] Multiplayer stays locked. Play Scrim starts free practice immediately, including at zero packs.
 - [ ] Check inventory, affordability and gross victory returns for all three stakes.

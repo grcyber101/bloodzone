@@ -198,7 +198,7 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7G.2A | Locker Room artistic development | Accepted |
 | CA.7G.2B | Personalised Locker Room implementation | Accepted, 10/10 owner checks at a1ebd4627f3d9574b294105600aeb740bc0eb7d2 |
 | CA.7G.3 | Team History and Statistics | Retired by owner decision |
-| CA.7G.4 | Professional competition | Owner accepted [G.4A](../docs/PROFESSIONAL_COMPETITION.md) at `85c34f67fabf644535d5dcfca171d3a1ac09f84d` with 8/8 checks. Owner accepted [G.4B.1](FRANCHISES.md) at `75a27e0f53e9c3d995853c1fe487d24b131b4830` with 8/8 checks including all twelve logos. Owner accepted G.4B.2 at `5f888e013dcde48ad2d0cdeb06ae520628ab6426` with all eight checks passed. G.4C.1 Competition Selection is active and awaits owner acceptance. G.4C.2 and G.4C.3 remain deferred. |
+| CA.7G.4 | Professional competition | Owner accepted [G.4A](../docs/PROFESSIONAL_COMPETITION.md) at `85c34f67fabf644535d5dcfca171d3a1ac09f84d` with 8/8 checks. Owner accepted [G.4B.1](FRANCHISES.md) at `75a27e0f53e9c3d995853c1fe487d24b131b4830` with 8/8 checks including all twelve logos. Owner accepted G.4B.2 at `5f888e013dcde48ad2d0cdeb06ae520628ab6426` with all eight checks passed. The owner rejected the G.4C.1 composition at `ce872b594d9233f745b6ccb4853ad6de05e757fd` and approved the G.4C.1R Competition Carousel direction. G.4C.1R is implemented and awaits owner acceptance. G.4C.2 and G.4C.3 remain deferred. |
 | CA.7G | Remaining Play Match and team recruitment work | Planned |
 | CA.7H.1 | Trade Pack artistic development | Accepted |
 | CA.7H.2 | Trade Pack Opening and Professional Trade Experience | Accepted with CA.7H.2R |
@@ -221,6 +221,11 @@ Review each milestone before starting the next. CA.8 is the integrated creative 
 
 CA.7D.1 vocalisations are accepted as functional placeholders through CA.7I, when final audio is due. Current dialogue and caption treatment are sufficient for this stage. Further thematic refinement is deferred until the wider game matures.
 
-## CA.7G.4C.1 · Competition Selection
+## CA.7G.4C.1R · Competition Carousel
 
-The owner approved [Concept 3](references/ca7/compete-concept-3.png) as the AS.03 graphic broadcast master. Frame the angled Compete headline with the floodlit globe. Pair cyan Scrim with the broadcast camera and crimson Skirmish with the helmeted competitor. Retain the official wordmark, Shout, shared foil icons, live quantities and standard arcade buttons. Selection uses a check mark, unaffordable stakes use a slash, and only the final confirmation turns red. See [owner checks](../docs/PROFESSIONAL_COMPETITION.md#competition-selection).
+[Concept 3](references/ca7/compete-concept-3.png) is historical. The stacked panels, Compete headline, globe, camera and helmet graphic are superseded. Each competition gets its own full-height sports campaign combining AS.01 character illustration and AS.03 broadcast graphics.
+
+- **SCRIM** — **Practice Match**. The approved [ensemble master](references/ca7/scrim-master.png) emphasises diverse interstellar competitors and sporting confidence.
+- **SKIRMISH** — **Gamble Trade Packs**. The approved [confrontation master](references/ca7/skirmish-master.png) features two rivals in an atmospheric arena.
+
+Preserve the masters’ detailed ink and palettes. Keep the logo, titles, categories, counts, arrows, stakes and action live. Anchor the shared navigation and action consistently. Protect faces and leave the lower Skirmish field clear for stakes. See [owner checks](../docs/PROFESSIONAL_COMPETITION.md#competition-selection).

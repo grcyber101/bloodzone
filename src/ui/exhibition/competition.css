@@ -1,128 +1,114 @@
 .channel.competition {
-  background: #0b0511;
-  color: var(--bz-paper);
-  text-align: center;
+  background: #0b0711; color: var(--bz-paper);
+  text-align: center; touch-action: pan-y pinch-zoom; user-select: none;
+  outline: none; --campaign-ink: #00c4de;
 }
+.competition[data-mode="Skirmish"] { --campaign-ink: #ec1342; }
 .competition-print {
   position: absolute;
-  inset: env(safe-area-inset-top) 0 max(5px, env(safe-area-inset-bottom));
+  inset: env(safe-area-inset-top) 0 max(5px,env(safe-area-inset-bottom));
   container-type: size;
-  display: grid;
-  grid-template-rows: 25fr 7fr 21fr 47fr;
-  gap: .65cqh;
   font-family: var(--bz-shout);
 }
-.progression-dev-label ~ .competition .competition-print { bottom: calc(24px + env(safe-area-inset-bottom)); }
-.competition-print header {
-  background: url("/assets/ca7/compete-broadcast.webp") center bottom / 100% 91% no-repeat, #210929;
-  position: relative;
-}
+.progression-dev-label ~ .competition .competition-print { bottom: calc(22px + env(safe-area-inset-bottom)); }
 .competition .bz-masthead { padding: 1cqh 3% 0; position: relative; z-index: 1; }
-.competition .bz-mark { width: min(49cqw, 24cqh); }
+.competition .bz-mark { width: min(50cqw, 24cqh); }
 .competition output {
   display: flex; align-items: center; justify-content: center;
   background: #110817; border: 2px solid ivory;
-  padding: .35em; transform: skew(-7deg); font-size: 6cqw; line-height: 1;
-}
-.competition h1 {
-  position: absolute; bottom: 5%; left: 16%; width: 68%; margin: 0;
-  isolation: isolate;
-  font: 400 min(19cqw,9.1cqh)/.93 var(--bz-shout);
-  transform: rotate(-6deg) skew(-10deg);
-  background: radial-gradient(#aa5a092b .7px,transparent 1px) 0 0/3px 3px, var(--ca-yellow);
-  color: #100714; border: 3px solid var(--bz-paper);
-  text-shadow: 1px 2px #ffea9b;
-  box-shadow: 3px 4px #120416;
-}
-.competition-print header::before {
-  content: ""; position: absolute; inset: 33% 3% -5%;
-  background: var(--ca-hatch), #ff103b;
-  clip-path: polygon(0 89%,20% 60%,1% 41%,26% 50%,9% 2%,35% 45%,31% 17%,47% 43%,55% 17%,56% 36%,82% 0,70% 38%,98% 12%,82% 44%,100% 52%,76% 62%,91% 89%,65% 70%,71% 99%,56% 79%,51% 100%,47% 82%,35% 100%,36% 80%,12% 99%,23% 75%);
+  padding: .25em; transform: skew(-7deg); font-size: 6cqw; line-height: 1;
 }
 .competition-modes {
-  display: flex; position: relative; background: var(--bz-paper);
-  clip-path: polygon(4% 0,96% 0,100% 100%,0 100%); padding: 3px;
+  display: flex; width: 73%; margin: .6cqh auto 0; transform: skew(-10deg);
+  font-size: min(4.6cqw,2.55cqh); line-height: 1.45;
 }
-.competition-modes > * {
-  flex: 1; display: flex; align-items: center; justify-content: center;
-  padding: 0; border: none; opacity: 1;
-  font: 400 6cqw/1 var(--bz-shout); background: var(--ca-hatch), #34233d; color: #c9bbcb;
-  clip-path: polygon(0 0,92% 0,100% 100%,8% 100%); margin-left: -3%;
-}
-.competition-modes strong {
-  margin: 0; background: var(--ca-hatch), var(--ca-yellow); color: black;
-  clip-path: polygon(8% 0,92% 0,100% 100%,0 100%); box-shadow: inset 0 -3px #ed1038;
-}
-.competition-modes i { margin-left: .45em; width: .56em; height: .46em; background: currentColor; position: relative; top: .1em; }
+.competition-modes > * { flex: 1; min-height: 0; font: inherit; padding: 0; border: 0; }
+.competition-modes strong { background: var(--ca-yellow); color: #0c0611; }
+.competition-modes button { background: #201822; color: #c4bdc9; opacity: 1; }
+.competition-modes i { display: inline-block; margin-left: .3em; width: .56em; height: .46em; background: currentColor; position: relative; }
 .competition-modes i::before { content: ""; position: absolute; inset: -.33em .07em 50%; border: 2px solid; border-radius: 50% 50% 0 0; }
-
-.competition section {
-  --stock: #00e3e5;
-  position: relative; isolation: isolate; display: grid; align-items: center;
-  border: 2px solid var(--bz-paper);
-  background: radial-gradient(#0008 .8px,transparent 1px) 0 0/4px 4px, var(--stock);
-  clip-path: polygon(3% 0,97% 0,100% 5%,100% 95%,97% 100%,3% 100%,0 95%,0 5%);
+.campaign-art {
+  position: absolute; pointer-events: none; z-index: -1;
+  width: 100%; left: 0; height: min(87%, 151cqw); top: 12%; object-fit: cover;
+  mask-image: linear-gradient(transparent, black 8%, black 83%, transparent);
+  opacity: 0;
 }
-.competition section::before, .competition section::after {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+.campaign-art[data-poster="Skirmish"] {
+  top: 0; height: 82%;
+  mask-image: linear-gradient(black 66%, transparent 100%);
 }
-.competition section::before {
-  background: url("/assets/ca7/franchise-ink.webp") center 25% / 100% 190%;
-  filter: grayscale(1) contrast(1.8) brightness(2);
-  mix-blend-mode: multiply; opacity: .54;
+.campaign-art[data-active=true] { opacity: 1; }
+.competition-arrows { position: absolute; inset: 19.7% 0 auto; }
+.competition-position {
+  position: absolute; inset: 15% 0 auto; display: flex; justify-content: center;
+  gap: 5px; transform: skew(-15deg);
 }
-.competition .scrim { padding: 1cqh 4% 1cqh 37%; grid-template-rows: 1fr auto 1.4fr; }
-.competition .scrim::after {
-  background: url("/assets/ca7/compete-camera.webp") left 1cqw top 1cqh / 39% auto no-repeat,
-    radial-gradient(ellipse 40% 69% at 66% 40%,#090510 45%,transparent);
+.competition-position i { width: 5cqw; height: 4px; background: #796e78; box-shadow: 0 0 0 2px #0b0711; }
+.competition-position [data-active=true] { background: var(--bz-paper); }
+.campaign {
+  position: absolute; inset: auto 0 17.5%; transform: rotate(-9deg);
 }
-.competition .skirmish {
-  --stock: #ff0051;
-  padding: 1.1cqh 3% 1cqh 24%;
-  grid-template-rows: auto auto 1fr auto auto;
+.competition[data-mode="Skirmish"] .campaign { top: 20.5%; bottom: auto; }
+.campaign-copy { isolation: isolate; }
+.campaign-copy::before {
+  position: absolute; z-index: -1; content: ""; inset: -2% -5% 17%;
+  background: #100c15;
+  clip-path: polygon(0 3%,20% 7%,7% 0,97% 1%,89% 9%,100% 8%,97% 51%,88% 58%,100% 55%,100% 83%,68% 85%,95% 89%,15% 100%,2% 96%,11% 83%,0 86%);
 }
-.competition .skirmish::after {
-  background: url("/assets/ca7/compete-athlete.webp") left -10cqw top 1cqh / 43% auto no-repeat,
-    radial-gradient(ellipse 48% 26% at 62% 14%,#0c0611 40%,transparent);
+.campaign-copy::after {
+  content: ""; position: absolute; z-index: -1; inset: -5% -6% 10%;
+  background: #ef1231;
+  clip-path: polygon(0 0,69% 5%,8% 9%,19% 11%,0 19%,0 74%,16% 65%,4% 77%,24% 76%,0 96%,0 100%,100% 88%,76% 84%,100% 79%,100% 58%,86% 52%,100% 52%,100% 17%,79% 10%,100% 7%,100% 100%,0 100%);
 }
-.competition h2, .competition p, .competition small {
-  margin: 0; font: 400 min(5cqw,2.7cqh)/1 var(--bz-shout);
-  text-shadow: 1px 2px black; paint-order: stroke fill; -webkit-text-stroke: 3px #0c0611;
-  transform: rotate(-3deg);
+.campaign-copy h1 {
+  margin: 0; font: 400 min(29cqw,14.6cqh)/.93 var(--bz-shout);
+  transform: scaleX(1.3); color: #ffe6b1; -webkit-text-stroke: .11em #0b0610; paint-order: stroke fill;
+  text-shadow: 0 .07em var(--campaign-ink),0 .12em #070411;
 }
-.competition h2 { font-size: min(15cqw,7.5cqh); transform: rotate(-3deg) scaleX(1.12); line-height: .94; text-shadow: 2px 3px #08030e,3px 4px var(--stock); }
-.competition small { transform: none; font-size: min(4.6cqw,2.55cqh); padding-bottom: 1cqh; }
-.competition .arcade.primary.bz-control,
-.competition.bz-ui .arcade.primary.bz-control:enabled:active {
-  width: 100%; transform: skew(-10deg) rotate(-1deg); min-height: max(44px,7cqh);
-  font-size: min(7cqw,4cqh);
+.campaign-copy p {
+  display: inline-block; margin: .7cqh 0 0; padding: .08em .65em;
+  font: 400 min(7.2cqw,4cqh)/1.1 var(--bz-shout); transform: skew(-9deg);
+  color: var(--bz-paper); background: #100b14;
+  border-block: .85cqw solid var(--campaign-ink); box-shadow: 2px 3px #080610;
 }
-.competition .skirmish .arcade.primary.bz-control { width: 120%; margin-left: -24.4%; font-size: min(8cqw,4.5cqh); }
+.competition[data-mode="Skirmish"] h1 { font-size: min(22cqw,9cqh); transform: scaleX(1.13); }
+.competition[data-mode="Skirmish"] .campaign-copy p { margin-left: 18%; font-size: min(6cqw,3.1cqh); }
+@media (prefers-reduced-motion: no-preference) {
+  .campaign-art { transition: opacity .22s ease-out; }
+  .campaign-copy { animation: campaign-arrive .24s ease-out; }
+  @keyframes campaign-arrive { from { transform: translateX(5%) scale(.95); opacity: .35; } }
+}
+.competition .arcade.primary.bz-control {
+  position: absolute; left: 8%; width: 84%; bottom: 2%;
+  font-size: min(8cqw,4.5cqh);
+}
 .competition .arcade[data-step="1"] { color: ivory; }
 .competition .arcade[data-step="1"]::after { background: var(--ca-hatch), #c60820; box-shadow: inset 0 0 0 2px #ff6868; }
+.competition small {
+  position: absolute; width: 100%; left: 0; bottom: 12.5%;
+  font: 400 min(5.4cqw,2.8cqh)/1.1 var(--bz-shout); text-shadow: 1px 2px black;
+}
 .competition-stakes {
-  display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5cqw; height: 100%;
-  padding: 1.4cqh 0 1cqh; transform: skew(-4deg);
+  position: absolute; inset: 62% 5% 17%; display: grid;
+  grid-template-columns: repeat(3,1fr); gap: 2cqw; transform: skew(-5deg);
 }
 .competition-stakes button {
-  position: relative; display: grid; grid-template-rows: 1fr auto auto;
-  margin: 0; padding: 0; border: 3px solid var(--bz-paper); border-radius: 2cqw;
-  color: var(--bz-paper); background: repeating-conic-gradient(from 8deg at 50% 75%, #47134f 0 3deg, #1b0828 3deg 10deg, #301038 10deg 16deg);
-  box-shadow: 0 2px 0 2px black;
+  position: relative; display: grid; grid-template-rows: 1fr auto;
+  padding: 0; border: 0; border-bottom: 3px solid var(--bz-paper);
+  color: var(--bz-paper); background: #100918a8;
 }
-.competition-stakes span { display: flex; position: relative; align-items: end; justify-content: center; }
-.competition-stakes .pack-icon { position: absolute; height: 88%; width: 62%; bottom: 8%; margin: 0; filter: drop-shadow(1px 1px ivory); }
-.competition-stakes svg:not(:only-child) { width: 52%; }
-.competition-stakes svg:first-child:not(:last-child) { transform: translate(-28%,5%) rotate(-14deg); }
-.competition-stakes svg:nth-child(2) { transform: translate(28%,5%) rotate(14deg); }
-.competition-stakes b { font: 400 9cqw/.91 var(--bz-shout); text-shadow: 1px 2px black; }
-.competition-stakes strong { background: black; color: var(--ca-yellow); font: 400 5.7cqw/1.28 var(--bz-shout); }
-.competition-stakes button[aria-pressed=true] { border-color: var(--ca-yellow); box-shadow: 0 0 0 2px black,inset 0 0 0 2px var(--ca-yellow); }
+.competition-stakes span { display: grid; position: relative; place-items: center; }
+.competition-stakes .pack-icon { position: absolute; height: 82%; width: 50%; margin: 0; filter: drop-shadow(1px 1px ivory); }
+.competition-stakes svg:first-child:not(:last-child) { transform: translate(-30%,5%) rotate(-14deg); }
+.competition-stakes svg:nth-child(2) { transform: translate(30%,5%) rotate(14deg); }
+.competition-stakes b { position: absolute; right: 6%; bottom: 27%; font: 400 8cqw/1 var(--bz-shout); -webkit-text-stroke: 4px black; paint-order: stroke fill; }
+.competition-stakes strong { background: #0a0610; color: var(--ca-yellow); font: 400 6.2cqw/1.25 var(--bz-shout); }
+.competition-stakes button[aria-pressed=true] { border-color: var(--ca-yellow); box-shadow: inset 0 0 0 3px var(--ca-yellow); }
 .competition-stakes [aria-pressed=true] strong { background: var(--ca-yellow); color: black; }
 .competition-stakes [aria-pressed=true]::after {
-  content: "✓"; position: absolute; top: -1cqh; right: -1cqw; border-radius: 50%; background: var(--ca-yellow);
-  color: black; width: 1.35em; font: 900 5cqw/1.35 system-ui;
+  content: "✓"; position: absolute; top: 0; right: 0; background: var(--ca-yellow);
+  color: black; width: 1.3em; font: 900 5cqw/1.3 system-ui;
 }
 .competition-stakes button:disabled { opacity: 1; filter: grayscale(1) brightness(.72); }
-.competition-stakes button:disabled span::after { content: ""; align-self: center; width: 85%; height: 4px; background: ivory; transform: rotate(-43deg); box-shadow: 0 0 0 2px black; }
+.competition-stakes button:disabled span::after { content: ""; width: 85%; height: 4px; background: ivory; transform: rotate(-43deg); box-shadow: 0 0 0 2px black; }
 .competition-stakes button:focus-visible { outline: 3px solid cyan; outline-offset: 1px; }

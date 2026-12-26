@@ -90,3 +90,12 @@
   .bz-ui .arcade.bz-control:enabled:active { transform: rotate(-4deg) skew(-12deg); }
   .bz-ui .bz-control.bz-nav:enabled:active { translate: none; }
 }
+
+:is(.showcase-hero, .competition-arrows) button {
+  position: absolute; z-index: 1; top: 50%; translate: 0 -50%; width: max(44px,11cqw);
+  height: max(60px,18cqw); padding: 0 0 .13em; border: 0; color: ivory; background: #0c0811;
+  font: 900 13cqw/.9 Arial,sans-serif; clip-path: polygon(0 9%,100% 0,80% 88%,0 100%);
+}
+:is(.showcase-hero, .competition-arrows) button:first-child { left: 0; }
+:is(.showcase-hero, .competition-arrows) button:last-child { right: 0; clip-path: polygon(20% 10%,100% 0,100% 89%,0 100%); }
+:is(.showcase-hero, .competition-arrows) button:is(:active,:focus-visible) { color: black; background: #ffda00; }

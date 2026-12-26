@@ -64,8 +64,9 @@ describe("Exhibition", () => {
     const setup = render();
     expect(setup).toContain(teams[0].name);
     expect(setup).toContain("Compete");
-    expect(setup).toContain("Play Skirmish");
-    expect(setup.match(/aria-pressed="false"/g)).toHaveLength(3);
+    expect(setup).toContain("Practice Match");
+    expect(setup).not.toContain("Play Skirmish");
+    expect(setup).toContain("Next competition");
     expect(setup).not.toContain("Difficulty");
     expect(setup).toContain("Play Scrim");
     expect(setup).not.toContain("Exhibition");
