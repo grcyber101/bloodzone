@@ -87,6 +87,27 @@ async function check(browser) {
   assert.equal(await p.evaluate(() => window.seenIntro),false);
   console.log("Reload resumes unchanged committed match directly");
 
+  // Stall only the collision plate. Reload before the artwork is available.
+  const plate = "**/draft/draftBurst.webp";
+  let requested = false;
+  // Leave the request pending until navigation cancels it.
+  await p.route(plate, () => { requested = true; });
+  await load();
+  await commit();
+  await p.locator("#broadcast[open]").waitFor();
+  assert(requested);
+  const preparing = await read();
+  assert.equal(preparing.competition.stake,2);
+  assert.equal(await p.evaluate(() => window.seenIntro),false);
+  await p.reload({waitUntil:"domcontentloaded"});
+  await p.unroute(plate);
+  await open();
+  await tap("Resume Match");
+  await arena.waitFor();
+  assert.deepEqual(await read(),preparing);
+  assert.equal(await p.evaluate(() => window.seenIntro),false);
+  console.log("Interrupted preparation resumes directly with original stake");
+
   await load("rewardProcessed");
   await open();
   await p.locator(".exhibition-options h2").waitFor();

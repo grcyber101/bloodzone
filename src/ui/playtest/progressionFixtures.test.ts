@@ -39,6 +39,7 @@ describe("Progression fixtures", () => {
     ["legacyDraft", "drafting", 1, 0, 0, 0],
     ["legacyQualified", "qualified", 10, 10, 0, 0],
     ["pendingSigning", "qualified", 10, 10, 0, 0],
+    ["proReview", null, 0, 0, 0, 3],
     ["full", null, 0, 0, 0, 3],
     ["partial", "drafting", 4, 0, 0, 0],
     ["opening", "active", 10, 0, 0, 0],

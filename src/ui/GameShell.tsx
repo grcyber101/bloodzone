@@ -124,7 +124,8 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
   function showExhibition(teamId?: string) {
     exhibition.open();
     setReturnSlot(undefined);
-    setPreferredTeam(teamId ?? exhibition.getSnapshot().match?.teamId);
+    // An outstanding match takes priority even when opened from another locker.
+    setPreferredTeam(exhibition.getSnapshot().match?.teamId ?? teamId);
     setScreen("exhibition");
   }
 

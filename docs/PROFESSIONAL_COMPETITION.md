@@ -1,6 +1,6 @@
 # Professional competition · CA.7G.4
 
-Owner accepted G.4A at `85c34f67fabf644535d5dcfca171d3a1ac09f84d` with all eight checks passed. Owner accepted [G.4B.1](../design/FRANCHISES.md) with 8/8 checks at `75a27e0f53e9c3d995853c1fe487d24b131b4830`. Owner accepted G.4B.2 at `5f888e013dcde48ad2d0cdeb06ae520628ab6426` with all eight checks passed. The owner rejected the G.4C.1 composition at `ce872b594d9233f745b6ccb4853ad6de05e757fd` and approved the G.4C.1R Competition Carousel direction. Owner accepted G.4C.1R at `10dfc3e3dd0a2ee7d2629e2751d37af16735f513` with all eight checks passed. [G.4C.2 Collision](#matchup-broadcast-lab) was accepted by the owner at `6c3666bc41df2615732e3ab5bd55faab74d47c4b` with all eight checks passed. G.4C.3 live integration awaits owner acceptance. G.4D Integrated Professional Competition Playtest remains deferred. The owner accepted CA.7J.5 and completed CA.7J with the [independent verification limits](INTEGRATED_REVIEW.md) retained.
+Owner accepted G.4A at `85c34f67fabf644535d5dcfca171d3a1ac09f84d` with all eight checks passed. Owner accepted [G.4B.1](../design/FRANCHISES.md) with 8/8 checks at `75a27e0f53e9c3d995853c1fe487d24b131b4830`. Owner accepted G.4B.2 at `5f888e013dcde48ad2d0cdeb06ae520628ab6426` with all eight checks passed. The owner rejected the G.4C.1 composition at `ce872b594d9233f745b6ccb4853ad6de05e757fd` and approved the G.4C.1R Competition Carousel direction. Owner accepted G.4C.1R at `10dfc3e3dd0a2ee7d2629e2751d37af16735f513` with all eight checks passed. [G.4C.2 Collision](#matchup-broadcast-lab) was accepted by the owner at `6c3666bc41df2615732e3ab5bd55faab74d47c4b` with all eight checks passed. Owner accepted G.4C.3 live integration at `73f7c73f4d8e14955304bf769287631986aa1bd2` with 8/8 checks passed. All preceding professional competition milestones are accepted. [G.4D Integrated Professional Competition Playtest](PROFESSIONAL_REVIEW.md) awaits owner acceptance. The owner accepted CA.7J.5 and completed CA.7J with the [independent verification limits](INTEGRATED_REVIEW.md) retained.
 
 ## Singleplayer
 
@@ -106,13 +106,13 @@ Selection warms the shared artwork and arena. The studio stadium is visible whil
 
 Verification used 532 automated tests, the production build and Edge mobile emulation at 320 × 568, 360 × 640, 390 × 844 and 430 × 932. Run scripts/check-compete.cjs and scripts/check-collision-entry.cjs with Playwright Core. The latter uses isolated development saves, simulated visibility and injected storage, artwork and animation failures. Set VIDEO to an external directory for a silent transition recording instead. Physical device timing and speaker output remain owner checks.
 
-### G.4C.3 owner checks · awaiting acceptance
+### G.4C.3 owner checks · accepted 8/8
 
-- [ ] Start Scrim at zero packs and check the stake-free introduction and automatic arena entry.
-- [ ] Try each Skirmish quantity and verify one deduction and the correct caption.
-- [ ] Compare both names, Coaches, logos and colours with the arena.
-- [ ] Check the wipe, sting, VS impact and uninterrupted handoff.
-- [ ] Skip immediately by touch and keyboard. Check the same match opens once.
-- [ ] Try mute, reduced motion and a background interruption.
-- [ ] Reload during Collision and resume directly with the same opponent and stake.
-- [ ] Check outstanding results, the standalone Lab and Qualifying retain their routes.
+- [x] Start Scrim at zero packs and check the stake-free introduction and automatic arena entry.
+- [x] Try each Skirmish quantity and verify one deduction and the correct caption.
+- [x] Compare both names, Coaches, logos and colours with the arena.
+- [x] Check the wipe, sting, VS impact and uninterrupted handoff.
+- [x] Skip immediately by touch and keyboard. Check the same match opens once.
+- [x] Try mute, reduced motion and a background interruption.
+- [x] Reload during Collision and resume directly with the same opponent and stake.
+- [x] Check outstanding results, the standalone Lab and Qualifying retain their routes.

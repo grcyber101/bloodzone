@@ -1,3 +1,4 @@
+import { validOffer } from "../../engine/teamProgress";
 import { matchEntry } from "./matchEntry";
 import { franchises } from "../../engine/franchises";
 import { franchiseRosters } from "../../engine/franchiseRosters";
@@ -214,7 +215,7 @@ describe("Exhibition reward accounting", () => {
 });
 
 describe("team competition transactions", () => {
-  function setup(fixture: "competition" | "pendingPackReceipt" | "showcase" = "competition") {
+  function setup(fixture: "proReview" | "competition" | "pendingPackReceipt" | "showcase" = "competition") {
     const env = harness(buildProgressionFixture(fixture));
     let day = 23000, serial = 0;
     function boot() {
@@ -224,6 +225,120 @@ describe("team competition transactions", () => {
     }
     return { ...env, boot, later() { day += 40; } };
   }
+
+  it("keeps one Coach intact through three rounds of wagers, trades and repeated resumes", () => {
+    const env = setup("proReview");
+    const initial = env.boot().coach.getSnapshot();
+    expect(new Set(initial.teams.map(t => t.roster.join())).size).toBe(3);
+    const packs = [16, 14, 12];
+    const counts = initial.clubs.map(c => [c.rewards.processed.length, c.record!.defeats, c.record!.draws]);
+    const rosters = initial.teams.map(t => t.roster);
+    const played = new Set<string>();
+    for (const round of [0, 1, 2]) {
+      for (const i of [0, 1, 2]) {
+        const stake = tiers[(i + round) % 3];
+        for (const result of ["blue","draw","red","abandon","practice"] as const) {
+          const { coach } = env.boot();
+          const before = coach.getSnapshot();
+          const team = before.teams[i];
+          const free = result === "practice";
+          const amount = free ? 0 : stake;
+          const opponent = free ? franchises[(round * 3 + i) % franchises.length]
+            : franchises.filter(f => f.initialTier === stake)[(round + ["blue","draw","red","abandon"].indexOf(result)) % 4];
+          const pool = free ? franchises : franchises.filter(f => f.initialTier === stake);
+          const entry = coach.startContest(team.id, amount, undefined, (pool.indexOf(opponent) + .5) / pool.length)!;
+          expect(entry, [round,i,result,amount,packs[i]].join("/")).toBeDefined();
+          expect(entry.opponentId).toBe(opponent.id);
+          played.add(entry.opponentId);
+          expect(entry.roster).toEqual(rosters[i]);
+          const { session, coach: restored } = env.boot();
+          const match = session.getSnapshot().contest!;
+          expect(match).toEqual(entry);
+          expect(restored.getSnapshot().clubs[i].unopened["core-pack"] ?? 0).toBe(packs[i] - amount);
+          expect(restored.openPack(restored.getSnapshot().clubs[i])).toBe(false);
+          expect(restored.disbandTeam(restored.getSnapshot().teams[i])).toBe(false);
+          const settle = result === "abandon" ? () => session.close(match.id, false)
+            : () => session.checkpoint(match.id, match.battle, outcome(match, result === "practice" ? "blue" : result));
+          expect(settle()).toBe(true);
+          expect(settle()).toBe(false);
+          if (result !== "abandon") expect(env.boot().session.close(match.id, true)).toBe(true);
+          const after = env.boot().coach.getSnapshot();
+          expect(after.competition).toBeUndefined();
+          if (free) expect(after.clubs).toEqual(before.clubs);
+          else {
+            counts[i][result === "blue" ? 0 : result === "draw" ? 2 : 1]++;
+            packs[i] += result === "blue" ? stake : result === "draw" ? 0 : -stake;
+          }
+          const club = after.clubs[i];
+          expect(club.unopened["core-pack"] ?? 0).toBe(packs[i]);
+          expect([club.rewards.processed.length,club.record!.defeats,club.record!.draws]).toEqual(counts[i]);
+          expect(after.clubs.filter(c => c !== club)).toEqual(before.clubs.filter(c => c.teamId !== team.id));
+          if (result !== "blue") continue;
+          expect(club.rewards.processed.at(-1)?.packsEarned).toBe(stake * 2);
+          for (const accept of [false,true]) {
+            const opener = env.boot().coach;
+            expect(opener.openPack(opener.getSnapshot().clubs[i])).toBe(true);
+            packs[i]--;
+            const offer = opener.getSnapshot().clubs[i].offer!;
+            const dealer = env.boot().coach;
+            const pending = dealer.getSnapshot().clubs[i].offer!;
+            expect(pending).toEqual(offer);
+            expect(validOffer(pending,team.id,rosters[i],"core-pack")).toBe(true);
+            if (accept) {
+              const incoming = pending.cards.find(id => id !== rosters[i][1])!;
+              const choice = { incoming, position: 1 };
+              expect(dealer.confirmTrade(team.id,pending,choice)).toBe(true);
+              expect(dealer.confirmTrade(team.id,pending,choice)).toBe(false);
+              rosters[i] = rosters[i].map((id,pos) => pos === 1 ? incoming : id);
+              expect(isCoreRoster(rosters[i])).toBe(true);
+            } else expect(dealer.rejectPack(team.id,pending)).toBe(true);
+            const saved = env.boot().coach.getSnapshot();
+            expect(saved.clubs[i].offer).toBeNull();
+            expect(saved.clubs[i].unopened["core-pack"] ?? 0).toBe(packs[i]);
+            expect(saved.teams).toEqual(initial.teams.map((t,j) => ({ ...t, roster:rosters[j] })));
+          }
+        }
+      }
+    }
+    expect(played.size).toBe(12);
+  });
+
+  it("stamps each club across midnight UTC without rerolling any pending offer", () => {
+    const env = harness(buildProgressionFixture("competition"));
+    const midnight = Date.UTC(2027,0,1);
+    const boot = (time: number) => createDraftNightSession(rng, env.adapter, () => time, () => "year-end");
+    const first = boot(midnight - 1);
+    expect(first.sponsor()).toBe(true);
+    for (let i=0; i<3; i++) expect(first.openPack(first.getSnapshot().clubs[i])).toBe(true);
+    const before = first.getSnapshot().clubs;
+    const counts = () => boot(midnight).getSnapshot().clubs.map(c => c.unopened["core-pack"] ?? 0);
+    expect(counts()).toEqual([2,0,2]);
+    const owner = before[0].teamId;
+    const match = first.startContest(owner,2)!;
+    expect(boot(midnight - 1).sponsor()).toBe(true);
+    expect(counts()).toEqual([0,0,2]);
+    for (const time of [midnight,midnight,midnight+1,midnight-1]) {
+      const coach = boot(time);
+      expect(coach.sponsor()).toBe(true);
+      expect(counts()).toEqual([0,1,2]);
+      const save = coach.getSnapshot();
+      expect(save.competition).toEqual(match);
+      expect(save.clubs.map(c => c.offer)).toEqual(before.map(c => c.offer));
+      expect(save.clubs.every(c => c.sponsorDay === midnight / 86400000)).toBe(true);
+    }
+    const coach = boot(midnight+2);
+    const [a,b,c] = coach.getSnapshot().clubs;
+    expect(coach.rejectPack(owner,a.offer!)).toBe(false);
+    expect(coach.rejectPack(b.teamId,c.offer!)).toBe(false);
+    expect(coach.rejectPack(b.teamId,b.offer!)).toBe(true);
+    const saved = coach.getSnapshot().competition!;
+    expect(coach.checkpointContest(match.id,saved.battle,"abandon")).toBe(true);
+    expect(coach.sponsor()).toBe(true);
+    expect(counts()).toEqual([0,1,2]);
+    expect(boot(midnight+86400000).sponsor()).toBe(true);
+    expect(counts()).toEqual([1,1,2]);
+    expect(boot(midnight+86400000).getSnapshot().clubs.map(c => c.offer)).toEqual([a.offer,null,c.offer]);
+  });
 
   it("maps all Scrim and Skirmish draws to the correct snapshot, roster and AI band", () => {
     const { teams, clubs } = buildProgressionFixture("competition");

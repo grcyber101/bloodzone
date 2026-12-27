@@ -73,6 +73,7 @@ export const progressionFixtures = {
   compete1: { label: "Compete · 1 unopened", teams: 1, unopenedPacks: 1 },
   compete2: { label: "Compete · 2 unopened", teams: 1, unopenedPacks: 2 },
   compete3: { label: "Compete · 3 unopened", teams: 1, unopenedPacks: 3 },
+  proReview: { label: "Professional playtest · three stocked teams", teams: 3 },
   competition: { label: "Competition · three teams, sponsor and wagers", teams: 3, unopenedPacks: 3 },
   severalPacks: { label: "Multiple unopened Core Trade Packs", teams: 1, unopenedPacks: 3 },
   teamsAndPacks: { label: "Professional teams + unopened Core Trade Packs", teams: 2, unopenedPacks: 2 },
@@ -186,7 +187,7 @@ export function buildProgressionFixture(id: ProgressionFixture): SeriesSave {
   for (let index = 0; index < (recipe.teams ?? 0); index++) {
     const founding = fixtureSeries(`playtest-founding-${index + 1}`, 420 + index, CORE_DECK_SIZE, DRAFT_SERIES_TARGET.victories, index);
     const modern = id === "registrationSuccess" || id === "registeredTeam";
-    const poster = id.startsWith("showcase") && id !== "showcaseLegacy";
+    const poster = id === "proReview" || (id.startsWith("showcase") && id !== "showcaseLegacy");
     const identity = poster ? posterTeams[index] : id === "showcaseLegacy" && index === 1 ?
       { ...identities[index], name: "Worldwide War Machines" } : modern ? custom : identities[index];
     const team = establishProfessionalTeam(founding, identity, teams,
@@ -204,6 +205,11 @@ export function buildProgressionFixture(id: ProgressionFixture): SeriesSave {
       for (let i = 0; i < [8, 6, 2][index]; i++) {
         ({ rewards, unopened } = applyExhibitionOutcome(rewards, unopened, team.id + "-win-" + i,
           { phase: "complete", winner: "blue" }, true)!);
+      }
+      if (id === "proReview") {
+        clubs.push({ ...newClub(team.id, slot), rewards, unopened: { "core-pack": 16 - index * 2 },
+          record: { defeats: 2 + index, draws: index, partial: false, last: team.id + "-loss" } });
+        continue;
       }
       clubs.unshift({ teamId: team.id, slot, rewards, unopened: index === 1 ? { "core-pack": 1 } : unopened,
         record: { defeats: 2 + index, draws: index, partial: false, last: team.id + "-loss" },
