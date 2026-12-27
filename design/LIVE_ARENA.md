@@ -1,4 +1,8 @@
-# Live Arena — CA.7E.1R
+# Live Arena — CA.7E.1C
+
+The owner approved CA.7E.1A Creative Direction and Artistic Master and CA.7E.1B Production Artwork at the artistic level. CA.7E.1C authorises technical preparation and an isolated Lab only. The approved master and component references are required before implementation. The Lab needs separate owner visual acceptance. Playable matches remain unchanged.
+
+## Historical CA.7E.1R
 
 The owner declined the Artistic Renaissance implementation at `ba541d6`. The owner also declined the header at `af0af56`. The [supplied print](references/ca7/match-header.png) is the authoritative header reference. The new assembly awaits owner review.
 

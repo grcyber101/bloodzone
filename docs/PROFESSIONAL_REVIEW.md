@@ -1,6 +1,6 @@
 # CA.7G.4D · Integrated Professional Competition Playtest
 
-**Awaiting owner acceptance.** The owner accepted G.4C.3 at `73f7c73f4d8e14955304bf769287631986aa1bd2` with all eight checks passed. All preceding Professional Competition milestones are accepted. This review uses the [existing rules and transaction boundaries](PROFESSIONAL_COMPETITION.md).
+CA.7G.4D was accepted by the owner at `86263b238d6e85aa89d9881c564a527713c7c1ba` with 8/8 checks passed. Professional Competition is complete. The owner accepted G.4C.3 at `73f7c73f4d8e14955304bf769287631986aa1bd2` with all eight checks passed. All preceding Professional Competition milestones are accepted. This review uses the [existing rules and transaction boundaries](PROFESSIONAL_COMPETITION.md).
 
 ## Owner playtest
 
@@ -60,11 +60,11 @@ Physical device performance, speaker timing, browser process eviction and simult
 
 ## Owner acceptance checklist
 
-- [ ] Switch among all three teams and check identities, rosters, records and stock.
-- [ ] Repeat Scrim including at zero packs. Confirm no consequences.
-- [ ] Check stake availability, tier, one deduction and the correct Collision caption.
-- [ ] Compare skip and automatic entry, sound, pacing and the arena identities.
-- [ ] Interrupt deployment and combat. Resume the same match without Collision.
-- [ ] Check result acknowledgement, returns, forfeiture, records and return to the owning franchise.
-- [ ] Open, interrupt, decline and accept trades. Field the changed roster and check the other clubs.
-- [ ] Check daily sponsorship, suspended team locks, portrait readability and normal save isolation.
+- [x] Switch among all three teams and check identities, rosters, records and stock.
+- [x] Repeat Scrim including at zero packs. Confirm no consequences.
+- [x] Check stake availability, tier, one deduction and the correct Collision caption.
+- [x] Compare skip and automatic entry, sound, pacing and the arena identities.
+- [x] Interrupt deployment and combat. Resume the same match without Collision.
+- [x] Check result acknowledgement, returns, forfeiture, records and return to the owning franchise.
+- [x] Open, interrupt, decline and accept trades. Field the changed roster and check the other clubs.
+- [x] Check daily sponsorship, suspended team locks, portrait readability and normal save isolation.
