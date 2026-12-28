@@ -67,7 +67,7 @@ export function footprintLayout({ anchor, tiles }: Footprint, board: BoardSize, 
 export function terrainFootprintArt(g: Graphics, preview: Footprint, board: BoardSize, grid: ArenaGeometry) {
   const { visible, overflow, origin } = footprintLayout(preview, board, grid);
   if (!visible.length) return;
-  const tint = preview.valid ? 0x82ff8b : 0xff5c70;
+  const tint = preview.valid ? 0xffda23 : 0xff5c70;
   const dark = 0x140d18;
   const cols = Math.max(...visible.map(t => t.x)) - preview.anchor.x + 1;
   const rows = Math.max(...visible.map(t => t.y)) - preview.anchor.y + 1;
@@ -76,9 +76,10 @@ export function terrainFootprintArt(g: Graphics, preview: Footprint, board: Boar
   g.poly(outline).fill({ color: tint, alpha: .17 });
   for (const tile of visible) {
     const { x, y } = boardTileCentre(tile, grid);
-    g.poly(boardQuad(grid, tile, 2)).stroke({ color: dark, width: 2.5 })
+    if (!preview.valid) g.poly(boardQuad(grid, tile, 2)).stroke({ color: dark, width: 2.5 })
       .stroke({ color: tint, width: 1, alpha: .9 });
     const anchor = x === origin.x && y === origin.y;
+    if (!anchor && preview.valid) continue;
     if (anchor) g.poly([x, y - 10, x + 10, y, x, y + 10, x - 10, y])
       .fill(dark).stroke({ color: 0xfffaf0, width: 1.6 });
     else g.circle(x, y, 7).fill(dark);
@@ -89,6 +90,17 @@ export function terrainFootprintArt(g: Graphics, preview: Footprint, board: Boar
   }
   g.poly(outline).stroke({ color: dark, width: 5 });
   g.poly(outline).stroke({ color: tint, width: 2.8 });
+  if (preview.valid) {
+    // Reinforce the four outer corners even when adjacent anchors are legal.
+    for (const [i,a] of outline.entries()) {
+      for (const offset of [1,3]) {
+        const b=outline[(i+offset)%4];
+        const ratio=12/Math.hypot(b.x-a.x,b.y-a.y);
+        g.moveTo(a.x,a.y).lineTo(a.x+(b.x-a.x)*ratio,a.y+(b.y-a.y)*ratio);
+      }
+    }
+    g.stroke({color:tint,width:5,cap:"square"});
+  }
   // Flag the clipped edges without drawing over the team plates or action dock.
   if (overflow.some((tile) => tile.x >= board.width)) {
     const y = (top + bottom) / 2;

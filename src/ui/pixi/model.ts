@@ -1,3 +1,4 @@
+import type { Tactics } from "./tactics";
 import type { Battle, CardInstance, MatchWinner, Player, Position, ResolutionEvent, Unit } from "../../engine/types";
 import type { TemporaryStatusKind } from "../../engine/statuses";
 import type { FighterTraits } from "../../engine/auras";
@@ -41,6 +42,7 @@ export type CardPeek = { cardId: string; origin: Position };
 export type FighterPeek = { unitId: string; origin: Position };
 
 export type SceneMatch = {
+  tactics?: Tactics;
   tiles: MatchTile[];
   width: number;
   height: number;
@@ -71,6 +73,7 @@ export type SceneMatch = {
   retreatRoute?: Position[];
   attackOrder?: { from: Position; to: Position; index: number; knockouts: Position[] }[];
   activationTag?: string;
+  ranged?: boolean;
   aim?: { from: Position; to: Position; amount?: number; current: number; remaining: number; knockout: boolean; absorbed?: number };
   forecastLines: string[];
   rallyPreview?: Position;

@@ -1,3 +1,4 @@
+import { activationMarks, type Tactics } from "./pixi/tactics";
 import { observeVisibility, scenePaused, sceneTimeout } from "./sceneVisibility";
 import { brandLogo, brandLogoSize } from "./brand";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
@@ -75,28 +76,39 @@ export type ManagedArenaContext = {
   resultLabel: "Qualifying Result" | "Match Result";
 };
 
-export default function App({ managed, preparing = false }: { preparing?: boolean; managed?: ManagedArenaContext }) {
-  const [battle, setBattle] = useState(() => managed?.initial ?? createLabBattle(defaultArenaPreset, matchDeck(initialDeck)));
+export type TacticalDemo = {
+  battle: Battle;
+  draft: EditableDraft | null;
+  card?: {cardId:string;target?:Position};
+  home: HeaderIdentity;
+  away: HeaderIdentity;
+  menu: () => void;
+};
+
+export default function App({ managed, preparing = false, demo }: {
+  preparing?: boolean; managed?: ManagedArenaContext; demo?: TacticalDemo;
+}) {
+  const [battle, setBattle] = useState(() => demo?.battle ?? managed?.initial ?? createLabBattle(defaultArenaPreset, matchDeck(initialDeck)));
   const authoritative = useRef(battle);
   const [deck, setDeck] = useState<MatchDeck>(initialDeck);
   const [arenaPreset, setArenaPreset] = useState<ArenaPreset>(defaultArenaPreset);
   const [activeArena, setActiveArena] = useState<ArenaPreset>(defaultArenaPreset);
   const [activeDeck, setActiveDeck] = useState<MatchDeck>(initialDeck);
   const coreTestActive = !managed && isCoreTestDeck(activeDeck);
-  const [cardDraft, setCardDraft] = useState<{ cardId: string; target?: Position; rallyTargetId?: string } | null>(null);
+  const [cardDraft, setCardDraft] = useState<{ cardId: string; target?: Position; rallyTargetId?: string } | null>(demo?.card ?? null);
   const [resolutionError, setResolutionError] = useState<string>();
   const [cardDrag, setCardDrag] = useState<CardDrag | null>(null);
   const [inspectedUnitId, setInspectedUnitId] = useState<string>();
   const [pendingHandover, setHandover] = useState<{ team: Player; opening: boolean } | null>(null);
   const handover = pendingHandover?.team ?? null;
-  const [draft, setDraft] = useState<EditableDraft | null>(null);
+  const [draft, setDraft] = useState<EditableDraft | null>(demo?.draft ?? null);
   const [editStep, setEditStep] = useState<"move" | number>();
   const [manualPreference, setManual] = useState(false);
   const [pixiPreference, setPixi] = useState(() => !!managed || new URLSearchParams(window.location.search).get("renderer") !== "html");
   const [coreTestFallback, setCoreTestFallback] = useState(false);
   const manual = !managed && (coreTestActive || manualPreference);
   const pixi = coreTestActive ? !coreTestFallback : pixiPreference;
-  const preferences = useMatchPreferences(managed?.playtest);
+  const preferences = useMatchPreferences(managed?.playtest, !!demo);
   const { speed, setSpeed, haptics } = preferences;
   const [playback, setPlayback] = useState<Playback | null>(null);
   const [pendingSave, setPendingSave] = useState<{ result: Resolution; forcePlayback: boolean } | null>(null);
@@ -110,7 +122,7 @@ export default function App({ managed, preparing = false }: { preparing?: boolea
   const lastConfirmation = useRef<object>(undefined);
   const lastImpactSignal = useRef<ResolutionEvent>(undefined);
   const lastAudioEvent = useRef<ResolutionEvent>(undefined);
-  const audio = useMatchAudio(pixi && !preparing, managed?.playtest);
+  const audio = useMatchAudio(pixi && !preparing && !demo, managed?.playtest, !!demo);
   const soundMatch = useRef(battle);
 
   const presentResolution = useCallback((result: Resolution, forcePlayback = false) => {
@@ -442,6 +454,22 @@ export default function App({ managed, preparing = false }: { preparing?: boolea
   const shownUnit = selected ?? shown.units.find((unit) => unit.id === event?.actions[0]?.unitId);
   const columns = { gridTemplateColumns: `repeat(${shown.width}, 1fr)` };
   const showsDeployment = !frozen && (definition ? definition.effect.type === "deploy" : setup);
+  // Before a pick, use a real affordable Player. During Rally the legal set is allies.
+  const deploymentArea = useMemo(() => {
+    if (!pixi || frozen || choosingRally) return;
+    if (activeCardId) return definition?.effect.type === "deploy" || arenaCard || definition?.effect.type === "barricade"
+      ? legalCardTiles : undefined;
+    if (!setup) return;
+    const player = ownResources.hand.find(c => {
+      const d = cardDefinition(c);
+      return d.effect.type === "deploy" && d.cost <= ownResources.actions;
+    });
+    return player && new Set(cardTargets(battle, player.id).map(key));
+  }, [pixi, frozen, choosingRally, activeCardId, definition?.effect.type, arenaCard, legalCardTiles, setup, ownResources, battle]);
+  const tactics: Tactics | undefined = frozen || overlay ? undefined
+    : deploymentArea ? { territory: "deploy" }
+    : selected ? activationMarks(stage==="review" && !shot && activation?.stage==="attack" ? "attack" : stage, !!movement?.size, !!targets.size, !!retreat?.size)
+    : { hostile: hostileCard };
   const cardMessage = proposal?.message ?? definition?.description;
   const specialForecast = proposal?.ready && definition?.confirmOnDrop && !hostileCard
     ? proposal.events.at(-1)?.feedback ?? proposal.message : undefined;
@@ -511,7 +539,7 @@ export default function App({ managed, preparing = false }: { preparing?: boolea
     const surface = feature && arenaCardDefinition(feature.definitionId);
     const unit = shown.units.find((u) => same(p, u));
     const obstacle = obstacles.has(key(p));
-    const deployment = showsDeployment && !obstacle && isHomeRow(shown.height, viewer, p);
+    const deployment = pixi ? !!deploymentArea?.has(key(p)) : showsDeployment && !obstacle && isHomeRow(shown.height, viewer, p);
     const move = (!!movement?.has(key(p)) || !!(pixi && ghost && same(p, ghost))) && !(pixi && selected && same(p, selected));
     const targetNow = !!(stage === "move" && unit && targets.has(unit.id));
     const attack = !!(unit && targets.has(unit.id) && (pixi || stage !== "move"));
@@ -619,8 +647,8 @@ export default function App({ managed, preparing = false }: { preparing?: boolea
 
 
   const livePit = pixi && shown.width === 7 && shown.height === 7;
-  const home = manual ? { role: "Coach 1" } : managed?.home;
-  const away = managed?.away ?? { role: manual ? "Coach 2" : "AI Coach" };
+  const home = demo?.home ?? (manual ? { role: "Coach 1" } : managed?.home);
+  const away = demo?.away ?? managed?.away ?? { role: manual ? "Coach 2" : "AI Coach" };
   return (
     <main inert={preparing} style={preparing ? { position: "absolute", inset: 0, visibility: "hidden" } : undefined}
       className={livePit ? "app pixi-app live-pit" : pixi ? "app pixi-app" : "app"}
@@ -647,9 +675,9 @@ export default function App({ managed, preparing = false }: { preparing?: boolea
           </button>
         </div>}
       </header>}
-      {pixi ? <PixiMatch home={home} away={away} preparing={preparing} onMenu={() => { setCardDrag(null); setOverlay("menu"); }} key={`${shown.width}×${shown.height}`} development={!managed}
+      {pixi ? <PixiMatch home={home} away={away} preparing={preparing} onMenu={demo?.menu ?? (() => { setCardDrag(null); setOverlay("menu"); })} key={`${shown.width}×${shown.height}`} development={!managed}
         onExit={managed?.onExit} qualifying={managed?.resultLabel === "Qualifying Result"} match={{
-        tiles, width: shown.width, height: shown.height, phase: shown.phase, viewer, activeTeam: shown.activeTeam,
+        tactics, tiles, width: shown.width, height: shown.height, phase: shown.phase, viewer, activeTeam: shown.activeTeam,
         ownActions: ownResources.actions, opposingActions: opponentResources.actions,
         opposingCount: opponentResources.hand.length, hand: handover ? [] : ownResources.hand,
         ownUnits: viewer === "blue" ? cyanCount : magentaCount,
@@ -675,6 +703,7 @@ export default function App({ managed, preparing = false }: { preparing?: boolea
         }),
         activationTag: editedAttack ? `EDIT SHOT ${editIndex! + 1}` : editStep === "move" ? "EDIT MOVE"
           : stage === "momentum" ? "MOMENTUM" : choosingRetreat ? "RETREAT" : chargeOnly ? "CHARGE" : undefined,
+        ranged: selected && fighterTraits(shown,selected).attributes.range > 1,
         aim: shot && forecast ? { ...shot, ...forecast, absorbed } : undefined,
         rallyPreview: proposal?.rallyTargets.find((unit) => unit.id === rallyTargetId),
         rallyFocus,

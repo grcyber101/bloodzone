@@ -1,6 +1,10 @@
-# Live Arena — CA.7E.1D
+# Live Arena — CA.7E.2A
 
-The owner accepted E.1A direction and E.1B artwork, then formally accepted E.1C at `f88572328b1a7266a0a00f5938703d1d8f336508` with all eight checks passed. The Lab is the visual authority. **E.1D gameplay integration awaits owner acceptance.**
+The owner accepted E.1A direction and E.1B artwork, then formally accepted E.1C at `f88572328b1a7266a0a00f5938703d1d8f336508` with all eight checks passed. The Lab is the visual authority. The owner formally accepted CA.7E.1D at `446632f333c579fcdfcabb7bfbd7cf67c8dabf27` after all eight checks passed.
+
+## Tactical Foundations · awaiting owner acceptance
+
+[CA.7E.2 tactical language](TACTICAL_VISUAL_LANGUAGE.md) governs tracking, deployment, movement and targeting. Use [interactive rehearsals](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=move) for the same engine, dock and Pixi rendering as playable matches, with session-only state. TV.05–07 remain deferred.
 
 ## Playable review
 
@@ -22,12 +26,12 @@ Run the following scripts with playwright-core, CHROME_PATH and local Vite on po
 - check-arena-lab.cjs covers visual fixtures and storage isolation. check-compete.cjs and check-collision-entry.cjs cover all stake levels, committed identities, interrupted entry, visibility and mute. check-professional.cjs plays through Scrim and Skirmish against AI via accessible controls, including checkpoints, settlement and return to the correct franchise.
 - In a headless Edge 390 × 844 opening scene, a 60-interval animation frame sample had a median of 18 ms before and after six alternating short/tall resizes. Collected JS heap measured 9.11 then 9.63 MiB with one gameplay canvas. This measures browser callbacks and JS heap only. Physical devices, peak GPU usage and every possible ability combination remain unverified.
 
-Tactical redesign, spectacle, living crowds and result artwork remain separate work.
+Further status and statistical presentation, spectacle, living crowds and result artwork remain separate work.
 
 ## Accepted E.1C Lab
 
 
-Open [Live Arena Lab](https://grcyber101.github.io/bloodzone/?dev=arena). Menu reveals fixture controls below the portrait frame or beside it on desktop. Choose a scene and two identities, then use View arena. Reload resets the Lab. End Turn and Confirm illustrate the same dock position without dispatching commands.
+Open [Live Arena Lab](https://grcyber101.github.io/bloodzone/?dev=arena). Menu reveals fixture controls below the portrait frame or beside it on desktop. Choose a scene and two identities, then use View arena. Reload resets the Lab. In the original static scenes, End Turn and Confirm illustrate the same dock position without dispatching commands.
 
 - Compare the default 4–3 scene with [01-master.png](references/ca7/arena-e1c/01-master.png). Check the stadium crop, centred scores, physical card depth and readable Attack and current Defence.
 - Compare empty, opening, dense and pending-action states. Hold and slide across the ten-card hand, release or use Enter and Escape. Check the last card and disabled opponent-turn action.
@@ -41,7 +45,7 @@ The Lab projects 49 individually textured meshes using the existing symmetrical 
 
 ## Runtime budget
 
-Only the Lab loads these WebPs. Shared scene readiness, both rendered emblems and the first Pixi paint gate reveal. The renderer draws on mount and resize without a ticker. Teardown disconnects the observer and destroys the stage and renderer. Pixi retains the finite shared texture set. Estimates below exclude shared cards, fonts, Logos, GPU copies, framebuffers and browser overhead.
+The Lab and playable standard matches share these WebPs. Shared scene readiness, both rendered emblems and the first Pixi paint gate reveal. The renderer draws on mount and resize without a ticker. Teardown disconnects the observer and destroys the stage and renderer. Pixi retains the finite shared texture set. Estimates below exclude shared cards, fonts, Logos, GPU copies, framebuffers and browser overhead.
 
 | WebP | Pixels | File bytes | RGBA8 bytes |
 |---|---|---:|---:|

@@ -1,3 +1,5 @@
+import { brackets, chevron, drawTerritory, vectorPath, yellow } from "./tacticalArt";
+import { tracking, travelPoint } from "./tactics";
 import { loadPit, paintPit, physicalObstacle } from "./pitArt";
 import { printedScale } from "./pitGeometry";
 import { venueLayout, rearRail, frontRail } from "./layout";
@@ -29,6 +31,7 @@ type UnitNode = ReturnType<typeof compactCard> & {
   y: number;
   opacity: number;
   flags: string;
+  acquisition?: number;
   shownDefence: number;
   targetDefence: number;
 };
@@ -134,6 +137,13 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   const auraField = new Graphics();
   const auraInspection = new Graphics();
   const orders = new Graphics();
+  const tracer = new Graphics();
+  chevron(tracer,0,0,0,0xfff9c1);
+  tracer.visible=false;
+  let travel: Position[] = [];
+  let elapsed=0;
+  let territoryKey="";
+  let selectedKey="";
   const orderLabels = new Container();
   const ghosts = new Container();
   const fighters = new Container();
@@ -145,7 +155,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   const rallyShade = new Graphics({ eventMode: "none" });
   const cardAim = new Graphics({ eventMode: "none" });
   const footprint = new Graphics({ eventMode: "none" });
-  root.addChild(environment?.layer ?? new Container(), terrain, atmosphere?.perimeter ?? new Container(), auraField, auraInspection, obstacles, blocks, highlights, orders, ghosts, fighters, orderLabels, broadcast, effects, hands, controls, rallyShade, foreground, cardAim, footprint);
+  root.addChild(environment?.layer ?? new Container(), terrain, atmosphere?.perimeter ?? new Container(), auraField, auraInspection, obstacles, blocks, highlights, orders, ghosts, tracer, fighters, orderLabels, broadcast, effects, hands, controls, rallyShade, foreground, cardAim, footprint);
   app.stage.addChild(root);
   let renderedWidth = 0;
   let renderedHeight = 0;
@@ -185,7 +195,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       placeTeam(bottomTeam, fit.ownPlate);
     }
     result.position.set(sceneWidth / 2, arena.y + arena.height / 2);
-    dimensions = arenaDrawing = previewDrawing = backDrawing = controlDrawing = "";
+    territoryKey = dimensions = arenaDrawing = previewDrawing = backDrawing = controlDrawing = "";
     auraFieldKey = auraInspectionKey = inspectionKey = cardAimKey = "";
     turnGraphicTint = -1;
     if (latest) {
@@ -381,14 +391,20 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       }
       dimensions = size;
     }
-    const state = match.tiles.map((t) => [t.terrain, t.moveHazard, +t.obstacle + 2 * +t.deployment + 4 * +t.move + 8 * +(t.attack || t.previewHit)
-      + 16 * +t.targetLater + 32 * +t.cardTile + 64 * +t.cardPreviewTile + 128 * +t.firingTile + 256 * +t.retreat].join(":")).join(",");
-    const signature = `${match.viewer}:${state}`;
+    const signature = match.tiles.map(t=>t.terrain ?? (t.obstacle?"block":"-")).join(",");
+    const placement = match.terrainPreview?.valid ? match.terrainPreview.tiles : undefined;
+    const key = JSON.stringify([match.viewer,match.tactics,placement,match.tiles.map(t=>[
+      t.moveHazard, t.obstacle, !!t.unit, t.deployment,t.move,t.firingTile,t.retreat
+    ])]);
+    if (territoryKey !== key) {
+      territoryKey = key;
+      highlights.clear();
+      if (match.tactics) drawTerritory(highlights,match.tiles,arena,match.tactics,match.viewer==="blue",placement);
+    }
     if (arenaDrawing === signature) return;
     arenaDrawing = signature;
     for (const block of blocks.removeChildren()) block.destroy({children:true});
     obstacles.clear();
-    highlights.clear();
     for (const t of match.tiles) {
       const p = tileCentre(t.p);
       const size = arena.tile * rowScale(arena, p.y);
@@ -397,35 +413,13 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
           .fill({ color: 0x04030a, alpha: .64 });
         blocks.addChild(coverBlock(p,t.obstacle && t.p.x===5 && t.p.y===4 ? "block":"barricade"));
       } else if (t.terrain) terrainTileArt(obstacles, t.p, arena, t.terrain);
-      const cardTile = t.cardTile;
-      const tint = t.retreat ? 0xc397ff : t.attack || t.previewHit ? 0xff596a : cardTile ? color.ready
-        : t.move || t.deployment ? teamColor[match.viewer] : t.firingTile ? 0xff596a : undefined;
-      if (tint !== undefined) {
-        const shape = highlights.poly(boardQuad(arena, t.p, 2));
-        const emptyFiringTile = t.firingTile && !t.attack && !t.previewHit;
-        shape.fill({ color: tint, alpha: t.cardPreviewTile ? 0.36 : emptyFiringTile || (t.deployment && !cardTile) ? 0.10 : 0.18 });
-        if (cardTile || t.move || t.retreat || t.attack || t.previewHit || t.firingTile)
-          shape.stroke({ color: tint, width: t.cardPreviewTile || t.attack ? 2 : 1, alpha: emptyFiringTile ? 0.48 : t.move ? 0.65 : 0.9 });
-        if (emptyFiringTile) highlights.circle(p.x + (t.move ? 11 : 0), p.y - (t.move ? 11 : 0), 2.5)
-          .stroke({ color: 0xff596a, width: 1, alpha: 0.76 });
-        if (t.move) highlights.circle(p.x, p.y, 3).fill(t.moveHazard ? 0xffad62 : tint);
-        if (t.retreat) highlights.moveTo(p.x - 5, p.y - 2).lineTo(p.x, p.y + 3).lineTo(p.x + 5, p.y - 2)
-          .stroke({ color: t.moveHazard ? 0xffad62 : tint, width: 1.6 });
-        if (cardTile) highlights.poly([p.x, p.y - 5, p.x + 5, p.y, p.x, p.y + 5, p.x - 5, p.y]).fill(tint);
-      }
-      if (t.targetLater) {
-        const [a,,c] = boardQuad(arena, t.p, 2);
-        highlights.moveTo(a.x, a.y + 10).lineTo(a.x, a.y).lineTo(a.x + 10, a.y)
-          .moveTo(c.x, c.y - 10).lineTo(c.x, c.y).lineTo(c.x - 10, c.y)
-          .stroke({ color: 0xff97b8, width: 1.25, alpha: 0.46 });
-      }
     }
   }
 
   function drawPreview(match: SceneMatch) {
     const { ownPlate } = layout;
-    const signature = JSON.stringify([match.ghost, match.ghostReadout, match.cardGhost, match.cardGhostReadout, match.cardObstacle, match.terrainPreview, match.route, match.retreatRoute,
-      match.aim, match.forecastLines, match.rallyPreview, match.attackOrder, match.activationTag]);
+    const signature = JSON.stringify([!!match.tactics,match.ghost, match.ghostReadout, match.cardGhost, match.cardGhostReadout, match.cardObstacle, match.terrainPreview, match.route, match.retreatRoute,
+      match.aim, match.ranged, match.forecastLines, match.rallyPreview, match.attackOrder, match.activationTag]);
     if (previewDrawing === signature) return;
     previewDrawing = signature;
     orders.clear();
@@ -435,40 +429,43 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     abilitySummary.visible = match.forecastLines.length > 0;
     for (const child of ghosts.removeChildren()) child.destroy({ children: true });
     footprint.clear();
+    travel=[];
+    elapsed=0;
+    tracer.visible=false;
+    if (!match.tactics) {
+      forecast.visible=false;
+      abilitySummary.visible=false;
+      return;
+    }
     if (match.terrainPreview) terrainFootprintArt(footprint, match.terrainPreview, match, arena);
     for (const unit of [match.ghost, match.cardGhost]) {
       if (!unit) continue;
       const isOrigin = unit === match.ghost;
       const readout = isOrigin ? match.ghostReadout : match.cardGhostReadout;
       const art = compactCard(textures, unit, readout,standard);
-      if (!isOrigin) updateCompactCard(art, unit, readout);
+      updateCompactCard(art,unit,readout);
+      if (!isOrigin) {
+        brackets(art.ring,"selected",standard);
+        art.node.addChild(art.ring);
+      }
       const ghost = art.node;
       const p = tileCentre(unit);
       ghost.scale.set(deployedScale(p.y));
       ghost.position.set(p.x, p.y);
-      ghost.alpha = isOrigin ? 0.32 : 0.65;
+      if (standard) ghost.rotation=(p.x/sceneWidth-.5)*.13;
+      ghost.alpha = isOrigin ? 1 : .68;
       ghosts.addChild(ghost);
     }
     if (match.cardObstacle) {
       const ghost = coverBlock(tileCentre(match.cardObstacle));
       ghost.alpha = 0.62;
+      terrainFootprintArt(footprint,{anchor:match.cardObstacle,tiles:[match.cardObstacle],valid:true},match,arena);
       ghosts.addChild(ghost);
     }
-    if (match.route?.length) {
-      const [start, ...path] = match.route.map(tileCentre);
-      orders.moveTo(start.x, start.y);
-      for (const p of path) orders.lineTo(p.x, p.y);
-      const tint = teamColor[match.viewer];
-      orders.stroke({ color: tint, width: 2.5, alpha: 0.86 });
-      for (const waypoint of path.slice(0, -1)) orders.circle(waypoint.x, waypoint.y, 3).fill(tint);
-    }
-    if (match.retreatRoute?.length) {
-      const [start, ...path] = match.retreatRoute.map(tileCentre);
-      orders.moveTo(start.x, start.y);
-      for (const p of path) orders.lineTo(p.x, p.y);
-      orders.stroke({ color: 0xc397ff, width: 2.5, alpha: 0.9 });
-      const end = path.at(-1)!;
-      orders.circle(end.x, end.y, 11).stroke({ color: 0xc397ff, width: 2.5 });
+    for (const route of [match.route,match.retreatRoute]) {
+      if (!route || route.length<2) continue;
+      travel=route.map(tileCentre);
+      vectorPath(orders,travel);
     }
     if (match.activationTag || (match.attackOrder?.length ?? 0) > 1) {
       for (const attack of match.attackOrder ?? []) {
@@ -489,8 +486,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     if (match.aim) {
       const a = tileCentre(match.aim.from);
       const b = tileCentre(match.aim.to);
-      orders.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: 0xff596a, width: 2, alpha: 0.8 });
-      orders.circle(b.x, b.y, 17).stroke({ color: 0xff596a, width: 2 });
+      if (match.ranged) vectorPath(orders,[a,b],true);
       const { current, remaining, knockout, amount, absorbed } = match.aim;
       forecast.text = absorbed ? `SHIELD ABSORBS ${absorbed} · DEF ${current} → ${knockout ? "KO" : remaining}`
         : `−${amount ?? 0}   DEF ${current} → ${knockout ? "KO" : remaining}`;
@@ -697,6 +693,9 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
 
   function updateUnits(match: SceneMatch) {
     const present = new Set<string>();
+    const activeId=match.tactics && match.selectedUnit?.id || "";
+    const acquire=activeId!==selectedKey;
+    selectedKey=activeId;
     for (const tile of match.tiles) {
       const unit = tile.unit;
       if (!unit) continue;
@@ -711,33 +710,34 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
         units.set(unit.id, fighter);
       }
       if(standard) fighter.node.rotation=(x/sceneWidth-.5)*.13;
+      const projected = unit.id===match.ghost?.id;
+      if (projected || (!match.resolving && fighter.opacity<1)) fighter.node.position.set(x,y);
       fighter.x = x;
       fighter.y = y;
       const inspected = match.inspectingUnit?.id === unit.id;
-      fighter.opacity = tile.completed ? .93 : 1;
+      fighter.opacity = projected ? .62 : 1;
+      const mark=tracking(tile,match.tactics);
+      if (tile.active && acquire && mark==="selected" && !motion.matches) fighter.acquisition=160;
+      if (mark!=="selected") {fighter.acquisition=0; fighter.ring.scale.set(1);}
       fighter.targetDefence = unit.defence;
       if (match.event?.kind !== "damage" || motion.matches) fighter.shownDefence = unit.defence;
       const flags = `${tile.active}${tile.available}${tile.waiting}${tile.charge}${tile.attack}${tile.previewHit}${inspected}${tile.completed}`;
       const effects = battlefieldEffects(tile.readout, tile.previewStatuses);
-      const statusFlags = JSON.stringify([flags, tile.readout?.attack, tile.readout?.attackChange, effects]);
+      const statusFlags = JSON.stringify([flags, mark, match.tactics?.command, tile.readout?.attack, tile.readout?.attackChange, effects]);
       if (statusFlags === fighter.flags) continue;
       fighter.flags = statusFlags;
       fighter.ring.clear();
       updateCompactCard(fighter, unit, tile.readout, effects, tile.charge);
-      if (tile.active || tile.available || tile.attack || tile.waiting || tile.previewHit || inspected || tile.completed) {
-        const tint = tile.attack || tile.previewHit ? 0xff596a : tile.active || inspected ? teamColor[unit.player] : color.ready;
-        if (tile.active || inspected || tile.attack || tile.previewHit) fighter.ring
-          .moveTo(-23, -12).lineTo(-23, -23).lineTo(-12, -23)
-          .moveTo(12, 23).lineTo(23, 23).lineTo(23, 12)
-          .stroke({ color: tint, width: tile.active ? 2.25 : 1.6 });
+      brackets(fighter.ring,mark,standard,tile.active?match.tactics?.command:undefined);
+      if (!standard) fighter.node.addChild(fighter.ring);
+      if (!tile.active) {
         if (tile.waiting) {
           fighter.trim.rect(-6, -24, 12, 5).fill(color.black)
             .moveTo(-4, -23).lineTo(-1, -20).moveTo(0, -23).lineTo(3, -20).stroke({ color: color.white, width: 1.15 });
         } else if (tile.completed) {
           fighter.trim.rect(-6, -24, 12, 5).fill(color.black)
             .moveTo(-4, -21).lineTo(4, -21).stroke({ color: 0xa5a3a3, width: 1.25 });
-        } else if (tile.active || tile.available) fighter.trim.poly([-6, -19, 0, -25, 6, -19]).fill(0x141210)
-          .stroke({ color: tile.active ? tint : color.ready, width: 1.3 });
+        }
       }
     }
     for (const [id, fighter] of units) {
@@ -809,7 +809,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
 
     const quad = boardQuad(arena, aim.tile, 1);
     if (aim.valid) {
-      cardAim.poly(quad).fill({ color: color.ready, alpha: 0.15 });
+      cardAim.poly(quad).fill({ color: yellow, alpha: 0.15 });
       const corners = () => {
         quad.forEach(({ x, y }, i) => {
           const dx = i === 0 || i === 3 ? 1 : -1;
@@ -818,7 +818,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
         return cardAim;
       };
       corners().stroke({ color: color.black, width: 5, join: "round" });
-      corners().stroke({ color: color.ready, width: 2.4, join: "round" });
+      corners().stroke({ color: yellow, width: 2.4, join: "round" });
     } else {
       const tint = 0xa59aa4;
       const {x: bx, y: by} = quad[2];
@@ -877,12 +877,23 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       diagnostics?.update(reason, latest.resolving || atmosphere.preview === "combat", atmosphere.flashCount, atmosphere.preview);
     }
     const ease = motion.matches ? 1 : 1 - Math.exp(-dt / 58);
+    if (travel.length>1 && !motion.matches) {
+      elapsed=(elapsed+dt)%1250;
+      const p=travelPoint(travel,Math.min(1,elapsed/950));
+      tracer.position.set(p.x,p.y);
+      tracer.rotation=p.angle;
+      tracer.visible=elapsed<950;
+    } else tracer.visible=false;
     const phase = Math.min(1, (eventAge + dt) / latest.eventMs);
     const cue = motion.matches ? undefined : latest.combatCues.find(({ kind }) =>
       kind === "move" || kind === "retreat" || kind === "melee" || kind === "damage");
     const from = cue?.from && tileCentre(cue.from);
     const to = cue && tileCentre(cue.at);
     for (const [id, fighter] of units) {
+      if (fighter.acquisition) {
+        fighter.acquisition=motion.matches ? 0 : Math.max(0,fighter.acquisition-dt);
+        fighter.ring.scale.set(1+.22*(fighter.acquisition/160)**2);
+      }
       if (cue?.unitId === id && from && to) {
         const dx = to.x - from.x;
         const dy = to.y - from.y;

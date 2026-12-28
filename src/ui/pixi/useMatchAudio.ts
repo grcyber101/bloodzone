@@ -4,9 +4,10 @@ import { audioDefaults, audioPreference, MatchAudio, readAudioSettings, type Sou
 import type { CombatCue } from "./combatCues";
 import { progressionStorageKey } from "../progressionStorageKey";
 
-export function useMatchAudio(enabled: boolean, playtest = false) {
+export function useMatchAudio(enabled: boolean, playtest = false, isolated = false) {
   const key = progressionStorageKey(audioPreference, playtest);
   const [settings, setSettings] = useState(() => {
+    if (isolated) return audioDefaults;
     try { return readAudioSettings(localStorage.getItem(key)); }
     catch { return audioDefaults; }
   });
@@ -34,9 +35,10 @@ export function useMatchAudio(enabled: boolean, playtest = false) {
     };
   }, [enabled]);
   useEffect(() => {
+    if (isolated) return;
     manager.current?.configure(settings);
     try { localStorage.setItem(key, JSON.stringify(settings)); } catch { /* Session-only settings. */ }
-  }, [settings, enabled, key]);
+  }, [isolated, settings, enabled, key]);
   function setMuted(muted: boolean) {
     const next = { ...settings, muted };
     manager.current?.configure(next);

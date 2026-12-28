@@ -5,22 +5,26 @@ import type { AudioSettings } from "./pixi/matchAudio";
 
 const speedPreference = "bloodzone.playback-speed";
 
-export function useMatchPreferences(playtest = false) {
+export function useMatchPreferences(playtest = false, isolated = false) {
   const hapticKey = progressionStorageKey(hapticPreference, playtest);
   const speedKey = progressionStorageKey(speedPreference, playtest);
   const [haptics, setHaptics] = useState(() => {
+    if (isolated) return false;
     try { return localStorage.getItem(hapticKey) !== "off"; } catch { return true; }
   });
   const [speed, setSpeed] = useState<"normal" | "fast">(() => {
+    if (isolated) return "normal";
     try { return localStorage.getItem(speedKey) === "fast" ? "fast" : "normal"; } catch { return "normal"; }
   });
   useEffect(() => {
+    if (isolated) return;
     if (!haptics) cancelVibration();
     try { localStorage.setItem(hapticKey, haptics ? "on" : "off"); } catch { /* Session preference still applies. */ }
-  }, [haptics, hapticKey]);
+  }, [isolated,haptics, hapticKey]);
   useEffect(() => {
+    if (isolated) return;
     try { localStorage.setItem(speedKey, speed); } catch { /* Session preference still applies. */ }
-  }, [speed, speedKey]);
+  }, [isolated,speed, speedKey]);
   return { speed, setSpeed, haptics, setHaptics };
 }
 

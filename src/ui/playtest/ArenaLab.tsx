@@ -1,3 +1,5 @@
+import App from "../App";
+import { demos,tacticalDemo,type Demo } from "./tacticalDemo";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { coreCardDefinition } from "../../engine/coreSet";
 import { ArenaFrame } from "../pixi/ArenaFrame";
@@ -46,24 +48,30 @@ const presets = [
 ];
 const index=(id:string)=>sides.findIndex(s=>("id" in s ? s.id : s.name)===id);
 export default function ArenaLab(){
-  const [scene,choose]=useState(0);
+  const requested=new URLSearchParams(location.search).get("tactic");
+  const [scene,choose]=useState(requested && Object.hasOwn(demos,requested)?requested:"0");
+  const tactic=Object.hasOwn(demos,scene)?scene as Demo:undefined;
   const [home,left]=useState(index("neon-saints")), [away,right]=useState(index("bad-company"));
   const [attempt,reset]=useState(0);
   const lab=useRef<HTMLDivElement>(null);
   const controls=useRef<HTMLElement>(null);
   const show=()=>{lab.current!.scrollTop=0;};
+  const menu=()=>{controls.current!.scrollIntoView();controls.current!.querySelector("select")?.focus();};
+  const identity=(index:number)=>({...sides[index].logo,emblemId:"custom" as const,name:sides[index].name,coach:sides[index].coach});
   return <div className="arena-review" ref={lab}>
     <div className="arena-monitor">
-      <Venue key={[scene,home,away,attempt].join("-")} frame={fixtures[scene]} home={sides[home]} away={sides[away]}
-        retry={()=>reset(a=>a+1)} menu={()=>{controls.current!.scrollIntoView();controls.current!.querySelector("select")?.focus();}}/>
+      {tactic ? <App key={[scene,home,away,attempt].join("-")} demo={{...tacticalDemo(tactic),home:identity(home),away:identity(away),menu}}/>
+        : <Venue key={[scene,home,away,attempt].join("-")} frame={fixtures[+scene]} home={sides[home]} away={sides[away]}
+        retry={()=>reset(a=>a+1)} menu={menu}/>}
     </div>
     <aside ref={controls}>
       <h1>Live Arena Lab</h1>
-      <p>Visual preview only. Hold a card and slide across the hand to inspect it.</p>
-      <label>Scene<select value={scene} onChange={e=>choose(+e.target.value)}>{fixtures.map((f,i)=><option key={i} value={i}>{f.name}</option>)}</select></label>
+      <p>{tactic?"Interactive rehearsal. No saves or rewards.":"Visual preview only. Hold a card and slide across the hand to inspect it."}</p>
+      <label>Scene<select value={scene} onChange={e=>choose(e.target.value)}>{fixtures.map((f,i)=><option key={i} value={i}>{f.name}</option>)}<optgroup label="Tactical foundations">{Object.entries(demos).map(([id,title])=><option key={id} value={id}>{title}</option>)}</optgroup></select></label>
       {[home,away].map((value,i)=><label key={i}>{i?"Away":"Home"}<select value={value} onChange={e=>(i?right:left)(+e.target.value)}>
         {sides.map((s,j)=><option key={j} value={j}>{s.name}</option>)}</select></label>)}
       <div className="lab-row">{presets.map(([name,a,b])=><button key={name} onClick={()=>{left(index(a));right(index(b));}}>{name}</button>)}</div>
+      {tactic && <div className="lab-row"><button onClick={()=>{reset(a=>a+1);show();}}>Reset rehearsal</button><button onClick={()=>right(home)}>Identical colours</button></div>}
       <button onClick={show}>View arena</button>
       <a href={import.meta.env.BASE_URL}>Main Menu</a>
     </aside>
