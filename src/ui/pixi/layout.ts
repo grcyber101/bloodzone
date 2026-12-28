@@ -8,7 +8,7 @@ const handOrigin = 724;
 const stripHeight = 38;
 
 export type Bounds = Position & { width: number; height: number };
-export type ArenaGeometry = Bounds & { tile: number };
+export type ArenaGeometry = Bounds & { tile: number; rowHeight?: number };
 
 export function fitScene(width: number, height: number, cols: number = RULES.width, rows: number = RULES.height) {
   // Only very short viewports compress the horizontal HUD scale. Otherwise
@@ -35,7 +35,7 @@ export function fitScene(width: number, height: number, cols: number = RULES.wid
   const turnArea = { ...promptRow, x: 300, width: 116 };
   const handScale = 1 - .24 * compact + extraHand / 172;
   const handY = dockRail.y + dockHeight + 71 - 17 * compact + extraHand / 2;
-  return { scale, x: (width - sceneWidth * scale) / 2, y: 0,
+  return { scale, fanRatio:1, x: (width - sceneWidth * scale) / 2, y: 0,
     arena, opponentPlate, ownPlate: dockRail, dockRail, promptRow, turnArea,
     cycleArea: { ...dockRail, width: turnArea.x - dockRail.x },
     handGap: handY - handOrigin, handScale, opponentScale: 1 - .34 * compact };
@@ -87,7 +87,7 @@ export function rowScale(grid: ArenaGeometry, y: number) {
 }
 
 export function boardPoint(grid: ArenaGeometry, col: number, row: number) {
-  const y = grid.y + row * grid.tile;
+  const y = grid.y + row * (grid.rowHeight ?? grid.tile);
   const x = grid.x + grid.width / 2 + (col * grid.tile - grid.width / 2) * rowScale(grid, y);
   return { x, y };
 }
@@ -104,7 +104,7 @@ export function arenaTile(point: Position, grid: ArenaGeometry, cols: number, ro
   if (point.y < grid.y || point.y >= grid.y + grid.height) return;
   const middle = grid.x + grid.width / 2;
   const x = Math.floor(((point.x - middle) / rowScale(grid, point.y) + grid.width / 2) / grid.tile + 1e-9);
-  const y = Math.floor((point.y - grid.y) / grid.tile + 1e-9);
+  const y = Math.floor((point.y - grid.y) / (grid.rowHeight ?? grid.tile) + 1e-9);
   if (x >= 0 && x < cols && y >= 0 && y < rows) return { x, y };
 }
 
@@ -153,12 +153,12 @@ export function isTap(mode: string, cancelled: boolean, origin: Position, cursor
   return mode === "pending" && !cancelled && tapWithinSlop(origin, cursor);
 }
 
-export function handPlacement(index: number, count: number, handGap = 0, handScale = 1) {
+export function handPlacement(index: number, count: number, handGap = 0, handScale = 1, fanRatio = 1) {
   const offset = index - (count - 1) / 2;
-  const spread = offset * Math.min(56, (300 - Math.max(0, handScale - 1) * 118) / Math.max(count - 1, 1));
+  const spread = offset * Math.min(56, (300 - (fanRatio===1 ? Math.max(0, handScale - 1) * 118 : 0)) / Math.max(count - 1, 1));
   const edge = spread / 150;
   return {
-    x: sceneWidth / 2 + spread,
+    x: sceneWidth / 2 + spread*fanRatio,
     y: handOrigin + edge * edge * 18 * handScale + handGap,
     rotation: edge * 0.32,
     scale: 1.04 * handScale,
@@ -189,10 +189,10 @@ export function cardContains(p: Position, { x, y, rotation, scale }: Position & 
   return contains(cardFace, { x: (dx * cos + dy * sin) / scale, y: (-dx * sin + dy * cos) / scale });
 }
 
-export function skimCardIndex(x: number, count: number, handScale = 1) {
+export function skimCardIndex(x: number, count: number, handScale = 1, fanRatio = 1) {
   // Use the resting fan so that lifting a card cannot steal the next card's hit area.
   for (let index = count - 1; index >= 0; index--) {
-    const card = handPlacement(index, count, 0, handScale);
+    const card = handPlacement(index, count, 0, handScale,fanRatio);
     if (cardContains({ x, y: card.y }, card)) return index;
   }
   return x < sceneWidth / 2 ? 0 : count - 1;
@@ -205,4 +205,28 @@ export function cardGestureDirection(origin: Position, cursor: Position, skimmin
   if (upward >= 9 && (upward >= horizontal / 2 || upward >= 24)) return "drag";
   if (horizontal >= 9 && (upward < 4 || horizontal > upward * 2)) return "skim";
   return "pending";
+}
+
+export const rearRail = 20, frontRail = 24;
+export function pitGrid(height: number, top = 0): ArenaGeometry {
+  const depth = height - rearRail - frontRail;
+  return { x:0, y:top + rearRail, width:sceneWidth, height:depth, tile:sceneWidth/7, rowHeight:depth/7 };
+}
+
+// CSS owns the Lab and live frame. Measure the actual slot, including fractional device pixels.
+export function venueLayout(width:number, height:number, top:number, depth:number, dock:number):MatchLayout {
+  const fit=fitScene(width,height,7,7);
+  const scale=width/sceneWidth;
+  const arena=pitGrid(depth/scale,top/scale);
+  const dockRail={x:0,width:sceneWidth,y:(top+depth)/scale,height:dock/scale};
+  const hand=(height-top-depth-dock)/scale;
+  const fanRatio=Math.min(1,height*.47/width);
+  // Rotated edges and fan rise need 153 logical pixels at unit scale.
+  const handScale=Math.min(fanRatio*1.052,(hand-5)/153);
+  const strip=sceneWidth*.084;
+  return {...fit,scale,x:0,arena,dockRail,ownPlate:dockRail,
+    opponentPlate:{x:0,width:sceneWidth,y:top/scale-strip,height:strip},
+    turnArea:{...dockRail,x:280,width:138},
+    fanRatio, handScale,
+    handGap:dockRail.y+dockRail.height+hand*.5-handScale*12-handOrigin};
 }

@@ -22,4 +22,4 @@ The following eleven images are unverified candidates. They were identified visu
 
 ## Live Arena E.1C
 
-[Original package and manifest](arena-e1c/README.md). Owner confirmed 01-master.png as the definitive composition. E.1A direction and E.1B artwork are artistically approved. The isolated technical assembly awaits separate review.
+[Original package and manifest](arena-e1c/README.md). Owner confirmed 01-master.png as the definitive composition. E.1A direction and E.1B artwork are artistically approved. The owner formally accepted CA.7E.1C at `f88572328b1a7266a0a00f5938703d1d8f336508` with 8/8 checks passed.

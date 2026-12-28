@@ -618,17 +618,20 @@ export default function App({ managed, preparing = false }: { preparing?: boolea
     : setup && hasSetupPlays ? [{ label: "Undo", run: undo }] : [];
 
 
+  const livePit = pixi && shown.width === 7 && shown.height === 7;
+  const home = manual ? { role: "Coach 1" } : managed?.home;
+  const away = managed?.away ?? { role: manual ? "Coach 2" : "AI Coach" };
   return (
     <main inert={preparing} style={preparing ? { position: "absolute", inset: 0, visibility: "hidden" } : undefined}
-      className={pixi ? "app pixi-app" : "app"}
+      className={livePit ? "app pixi-app live-pit" : pixi ? "app pixi-app" : "app"}
       onPointerMove={moveCardPress}
       onPointerUp={(event) => finishCardPress(event, true)}
       onPointerCancel={(event) => finishCardPress(event, false)}
       onLostPointerCapture={(event) => finishCardPress(event, false)}>
-      <header className={rallyFocus ? "match-header rally-focus-header" : "match-header"}>
+      {!livePit && <header className={rallyFocus ? "match-header rally-focus-header" : "match-header"}>
         {pixi ? <MatchScoreboard cyan={cyanCount} magenta={magentaCount} phase={battle.phase} winner={battle.winner}
           competition={managed?.competition ?? (manual ? "Hot Seat" : "Match Lab")}
-          home={manual ? { role: "Coach 1" } : managed?.home} away={managed?.away ?? { role: manual ? "Coach 2" : "AI Coach" }}
+          home={home} away={away}
           openingHandover={pendingHandover?.opening}
           knockoutTeams={event?.kind === "knockout" ? event.knockouts?.map(({ player }) => player) : undefined} /> : <div className="brand">
           <h1 className="wordmark">BLOODZONE</h1>
@@ -643,8 +646,8 @@ export default function App({ managed, preparing = false }: { preparing?: boolea
             </svg>
           </button>
         </div>}
-      </header>
-      {pixi ? <PixiMatch preparing={preparing} onMenu={() => { setCardDrag(null); setOverlay("menu"); }} key={`${shown.width}×${shown.height}`} development={!managed}
+      </header>}
+      {pixi ? <PixiMatch home={home} away={away} preparing={preparing} onMenu={() => { setCardDrag(null); setOverlay("menu"); }} key={`${shown.width}×${shown.height}`} development={!managed}
         onExit={managed?.onExit} qualifying={managed?.resultLabel === "Qualifying Result"} match={{
         tiles, width: shown.width, height: shown.height, phase: shown.phase, viewer, activeTeam: shown.activeTeam,
         ownActions: ownResources.actions, opposingActions: opponentResources.actions,

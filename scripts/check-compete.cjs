@@ -118,8 +118,8 @@ async function check(browser) {
     }
     await stage.waitFor({state:"detached", timeout:5000});
     assert(packs===1 || packs===2 ? Date.now()-start < 2000 : Date.now()-start >= 2600);
-    await p.locator(".score-team.red").waitFor({timeout:30000});
-    assert.deepEqual(await p.locator(".score-team .match-name").evaluateAll(nodes => nodes.map(n => n.title)), names);
+    await p.locator("[data-renderer=ready] .lab-side.away").waitFor({timeout:30000});
+    assert.deepEqual(await p.locator(".lab-side .lab-club").evaluateAll(nodes => nodes.map(n => n.textContent)), names);
     assert.equal((await save()).competition.id, committed.competition.id);
     await capture(width+"-arena");
     const after = await save();
@@ -138,7 +138,7 @@ async function check(browser) {
       assert.equal(await button("Play Scrim").count(), 0);
       assert.deepEqual((await save()).competition, after.competition);
       await tap("Resume Match");
-      await p.locator(".score-team.red").waitFor({timeout:30000});
+      await p.locator("[data-renderer=ready] .lab-side.away").waitFor({timeout:30000});
       assert.equal((await save()).competition.id, after.competition.id);
     }
     console.log(width, after.competition.mode, packs, after.competition.opponentId);

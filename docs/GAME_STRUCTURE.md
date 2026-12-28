@@ -8,6 +8,8 @@ The [CA.7 Creative Bible](../design/CREATIVE_BIBLE_CA7.md) governs Stage 2 prese
 
 ## Entry points
 
+[Live Arena](../design/LIVE_ARENA.md) shares its standard 7 × 7 broadcast frame and pit with the isolated visual Lab at `?dev=arena`. Use `?dev=1` for interaction tests. Nonstandard dimensions retain the prior Pixi venue.
+
 The default URL opens **Draft New Team** (or **Continue Draft**, **Continue Qualifying**, **Continue Registration**) and **My Teams**, with Settings and How to Play. My Teams shows occupied slots and supports recovery. Three registered teams disable starting a draft.
 
 Use `?dev=emblems` for the isolated [Emblem Lab](EMBLEM_LAB.md). It bypasses Coach progression and team storage.

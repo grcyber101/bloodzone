@@ -1,0 +1,96 @@
+.lab-composition {
+  position:absolute; inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  display:grid;
+  grid-template-rows: 19cqw clamp(23cqw,calc(52cqh - 68cqw),45cqw) 8.4cqw 1fr max(44px,11.4cqw) auto;
+  background:#080611 url("/assets/ca7/arena-lab/front.webp") center bottom / auto 43cqw no-repeat;
+}
+.lab-composition::before {
+  content:"";position:absolute;inset:auto 0 0;height:41cqw;
+  background:linear-gradient(#0e0a18e8,#0c091ba6);
+}
+.lab-panorama {position:absolute;inset:0 0 39%;overflow:hidden}
+.lab-panorama>div {position:absolute;top:clamp(6cqw,calc(48cqh - 79cqw),16cqw);width:100%}
+.lab-panorama img:first-child {display:block;width:100%}
+.lab-panorama img:last-child {
+  position:absolute;left:37.1%;width:25.8%;top:39%;height:16.4%;object-fit:contain;
+  background:#100d1d;clip-path:polygon(0 11%,50% 0,100% 11%,100% 100%,50% 92%,0 100%);
+}
+.lab-score {position:relative;grid-row:1;isolation:isolate;background:#080918 url("/assets/ca7/arena-lab/stadium.webp") center top/cover}
+.lab-score>img {position:absolute;left:37%;width:26%;height:53%;top:-1%;object-fit:contain;filter:drop-shadow(1px 2px 1px black)}
+.lab-side {
+  position:absolute;inset:14% auto 0 0;width:41.5%;background:var(--team);
+  clip-path:polygon(0 0,91% 18%,100% 52%,90% 100%,7% 93%);
+}
+.lab-side::before,.lab-side::after {position:absolute;content:"";inset:2px;clip-path:inherit;background:#04040a}
+.lab-side::after {
+  inset:4px; background:radial-gradient(#09031199 .6px,transparent .9px) 0 0/3px 3px,
+    linear-gradient(70deg,var(--trim) -45%,transparent 49%),color-mix(in srgb,var(--team) 38%,#060610);
+  border-bottom:2px solid var(--trim);
+}
+.lab-side.away {left:auto;right:0;transform:scaleX(-1)}
+.lab-side.away>* {transform:scaleX(-1)}
+.lab-mark,.lab-identity {position:absolute;z-index:1}
+.lab-mark {left:4%;width:36%;top:8%;height:87%;filter:drop-shadow(1px 2px 1px #000)}
+.lab-identity {left:39%;top:20%;bottom:8%;width:49%;text-shadow:1px 2px #080411;text-align:center}
+.lab-identity div {display:flex;justify-content:center;align-items:center;line-height:.96}
+.lab-club {height:66%;overflow-wrap:anywhere}
+.lab-coach {height:34%;white-space:nowrap}
+.lab-count {
+  position:absolute;inset:51% 37.5% 0;display:grid;place-items:center;
+  font:italic 900 6.6cqw/1 BloodzoneDisplay,sans-serif;
+  clip-path:polygon(15% 0,85% 0,100% 100%,0 100%);background:#ffbc1d;isolation:isolate;
+}
+.lab-count::before {content:"";position:absolute;inset:1px 2px 4px;background:#100c16;clip-path:inherit;z-index:-1}
+.lab-rival,.lab-turn {
+  position:relative;display:flex;align-items:center;justify-content:space-between;
+  background:repeating-linear-gradient(-48deg,#ffffff06 0 2px,transparent 2px 5px),linear-gradient(#2b2939,#090913 85%);
+  border-block:2px solid #807986;box-shadow:0 2px 0 #030209,0 -2px 0 #030209;
+  font:400 3.6cqw/1 Shout,sans-serif;text-shadow:1px 2px black;z-index:1;
+}
+.lab-rival {grid-row:3;margin:0 7%;padding-inline:3%;border-radius:4cqw}
+.lab-rival>span {width:25%;text-align:center}
+.lab-rival>div:nth-child(2) {position:absolute;left:50%;top:18%}
+.lab-rival img {position:absolute;display:block;width:8.6cqw;max-width:none;filter:drop-shadow(0 2px 2px black)}
+.lab-actions {display:flex;flex-direction:column;align-items:center;gap:.45cqw;font-size:2.95cqw;width:25%}
+.lab-actions span {display:flex;gap:.55cqw;transform:skew(-22deg)}
+.lab-actions i {width:2.7cqw;height:2.4cqw;background:#332b30;box-shadow:0 0 0 1px black}
+.lab-actions i[data-lit=true] {background:#ffce13;border-top:1px solid #fff498}
+.lab-pit {grid-row:4;position:relative;overflow:hidden;min-height:0;background:#110d18}
+.lab-pit canvas {position:absolute;inset:0}
+.lab-turn {grid-row:5;border-color:#68647a;padding-inline:1%;background-color:#0b0c18}
+.lab-composition .lab-turn button {padding:0;margin:0;height:100%;min-height:44px;min-width:44px}
+.lab-composition .lab-turn button:first-child {width:12%;font:700 6cqw/1 system-ui;background:#10101d;color:ivory;border:2px solid #847787;border-radius:6px}
+.lab-turn strong {width:24%;text-align:center;font:400 4.2cqw/.96 Shout,sans-serif}
+.lab-turn .lab-actions {font-size:3.4cqw}
+.lab-turn .lab-actions i {height:3.1cqw;width:3.25cqw}
+.lab-composition .lab-turn button.arcade {width:33%;font:400 5.2cqw/1 Shout,sans-serif;background:transparent;color:#110710;border:0;transform:skew(-6deg);height:100%;min-height:44px}
+.lab-composition>.draft-hand-zone {grid-row:6;width:min(100%,47cqh);margin:auto;z-index:2}
+.lab-turn button:disabled {filter:grayscale(1);opacity:.62}
+.lab-turn .arcade span::before { display:none }
+.lab-composition .draft-hand {height:calc(7px + 35cqw)}
+.lab-composition .draft-hand li {width:20.4%}
+.lab-composition .draft-hand-zone {padding-top:1cqw}
+.lab-composition .draft-hand button {filter:drop-shadow(0 3px 2px #000)}
+.lab-score .lab-identity {text-shadow:1px 1px 1px black,-1px -1px 1px black}
+.lab-score .lab-count {padding-bottom:3px}
+
+.lab-mark :is(svg,img) {height:100%;width:100%;object-fit:contain;color:var(--trim)}
+.app.pixi-app.live-pit {grid-template-rows:minmax(0,1fr);padding-inline:0}
+.live-pit .pixi-host {container-type:size;isolation:isolate;background:#080711;color:#fff3da;font:400 16px/1 Shout,sans-serif}
+.live-pit .lab-composition {inset:0;pointer-events:none}
+.live-pit [data-renderer]:not([data-renderer=ready]) .lab-composition {visibility:hidden}
+.live-pit .lab-turn {pointer-events:auto;z-index:3}
+.live-pit .lab-pit {background:transparent}
+.live-pit .pixi-access {z-index:5}
+.live-pit .lab-composition .draft-hand-zone {background:none}
+.live-pit .lab-score {font:400 4cqw/1 Shout,sans-serif}
+.lab-actions[data-many=true] i {width:1.45cqw}
+.lab-actions[data-many=true] span {gap:.38cqw}
+.live-pit .pixi-host>canvas {position:absolute;inset:0;z-index:2}
+.live-pit .lab-turn button.arcade[data-long=true] {font-size:4cqw}
+.lab-turn .lab-cycle,.lab-turn .lab-edit {width:24%;background:none;color:ivory;font:400 4cqw/1 Shout,sans-serif;border:0}
+.lab-turn .lab-edit {flex:1; background:#373346;border:1px solid #93869a;font-size:3.4cqw}
+.lab-turn small {display:block;font:400 2.7cqw/1 Shout,sans-serif;color:#ffda37}
+.lab-turn .lab-actions i {flex-shrink:1}
+.lab-actions span {max-width:100%}
+.lab-count[data-wide=true] {font-size:4.75cqw;white-space:nowrap}

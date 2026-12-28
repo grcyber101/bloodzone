@@ -1,3 +1,4 @@
+import { printedPlayer } from "./pitArt";
 import { AssetPool, prepareFonts } from "../assetPool";
 import { Assets, Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js";
 import type { CardDefinitionId, CardInstance, Player, PrototypeUnitKind, Unit } from "../../engine/types";
@@ -243,13 +244,14 @@ export function opponentBack(textures: CardTextures, tint: number) {
   return node;
 }
 
-export function compactCard(textures: CardTextures, unit: Unit, readout?: FighterReadout) {
+export function compactCard(textures: CardTextures, unit: Unit, readout?: FighterReadout, printed=false) {
   const node = new Container();
   const ring = new Graphics();
   const trim = new Graphics();
   const status = new Graphics();
   const art = fighterArtwork(textures, unit.kind);
   const portrait = art ? sprite(art.compact, -21, -21, 42, 42) : insignia(new Graphics(), unit.kind, teamColor[unit.player]);
+  if (printed) return printedPlayer(portrait,unit.player==="blue",readout?.attack ?? unit.attack,unit.defence);
   const ink = new Graphics().rect(-22, -22, 44, 44).fill(0x141210);
   const team = teamColor[unit.player];
   const edge = new Graphics().rect(-21, -21, 42, 42).stroke({ color: team, width: 1.5 })

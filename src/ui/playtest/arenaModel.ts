@@ -1,7 +1,7 @@
 import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import { franchises } from "../../engine/franchises";
 import { examples } from "../emblems/examples";
-import { boardPoint, sceneWidth } from "../pixi/layout";
+export { blockers, tiles, pitGeometry } from "../pixi/pitGeometry";
 
 export const sides = [
   ...franchises,
@@ -49,23 +49,3 @@ export function handFor(frame: Frame) {
   return remaining.slice(0,frame.hand);
 }
 export const score = (frame: Frame, side: Side) => frame.units.filter(unit => unit.side === side).length;
-export const blockers = { B3:"barricade", F5:"block" } as const;
-
-export const tiles = Array.from({length:49}, (_,i) => {
-  const x = i % 7, y = Math.floor(i/7);
-  const corner = y===6 && (x===0 || x===6);
-  return { x,y,cell:String.fromCharCode(65+x)+(y+1), texture:corner ? "warning" : "steel"+([8,26,41].includes(i) ? 5 : [12,28].includes(i) ? 2 : [0,1,3,4,1,0,3][(x*3+y*2+Math.floor(i/3))%7]) };
-});
-
-// Project the same square grid as live play, then fit its depth between the two rails.
-export function pitGeometry(height: number) {
-  const tile = sceneWidth / 7;
-  const grid = { x:0,y:0,width:sceneWidth,height:sceneWidth,tile };
-  const rear = 20, front = 24;
-  const depth = (height - rear - front) / sceneWidth;
-  function point(x: number, y: number) {
-    const p = boardPoint(grid,x,y);
-    return { x:p.x, y:rear+p.y*depth };
-  }
-  return { point, rear, front, row:tile*depth };
-}

@@ -1,8 +1,31 @@
-# Live Arena — CA.7E.1C
+# Live Arena — CA.7E.1D
 
-The owner approved E.1A direction and E.1B production artwork at the artistic level. **E.1C awaits owner visual acceptance.** Playable matches, saves and the engine remain unchanged.
+The owner accepted E.1A direction and E.1B artwork, then formally accepted E.1C at `f88572328b1a7266a0a00f5938703d1d8f336508` with all eight checks passed. The Lab is the visual authority. **E.1D gameplay integration awaits owner acceptance.**
 
-## Review
+## Playable review
+
+Open [Match Lab](https://grcyber101.github.io/bloodzone/?dev=1). Inspect the ten-card fan, deploy a Runner and confirm. Commit setup, play the opening turn, then try the Arena, Mechanics and Special test decks through Menu → Match lab. For isolated progression, [load Qualifying](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=opening) or [load three professional teams](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=proReview). Loading a fixture replaces development progress. Check Collision on a new professional match and direct arena entry after resume.
+
+## Integration
+
+- Standard 7 × 7 Pixi matches share ArenaFrame, its responsive grid, pitGeometry and pitArt with the Lab. The live scene measures the grid slot, fits the two rails, and uses the same projected row height for picking, combat, paths, ghosts and terrain. Nonstandard Match Lab dimensions and legacy 8 × 12 saves retain the preceding venue and square tile mapping.
+- App supplies playback counts and existing match identities. Unnamed teams retain side and Coach role fallbacks. Only the opponent hand count reaches the fan. The live Pixi hand keeps its gesture capture, abbreviated labels, affordability shading and deployment previews. Dock controls use the existing command callbacks, with contextual Undo, Cancel, edit and ready fighter selection. Extra Action segments and a numeral handle pools above five.
+- The existing prediction path warms the scene. Standby guards frame assets, both Logos and the first Pixi paint. The existing gameplay ticker handles combat and gestures. Static panels have no independent animation loop. Resize rebuilds the floor and aligns hit mapping. Existing visibility pause, context failure, retry and teardown remain in place. No engine, save format, settlement or AI changes.
+
+## E.1D verification
+
+551 tests across 48 files and the production build passed. venueLayout tests project and pick all 49 cells at three offsets across five sizes and check all 96 legacy centres. Edge automation used 320 × 568, 360 × 800, 390 × 844, 430 × 932 and a portrait stage on 1366 × 900 desktop. Empty Lab and opening live pit dimensions agreed within one CSS pixel. The live side uses real opening hands, setup eligibility and team data.
+
+Run the following scripts with playwright-core, CHROME_PATH and local Vite on port 5173. Set EVIDENCE to a directory outside Git for captures.
+
+- check-live-pit.cjs exercises Match Lab inspection, placement, cancellation, drag, legacy dimensions, a blocked steel texture and retry, Qualifying entry and resume. Browser-only controlled positions exercise movement, melee versus Shield, ranged attacks, Electro Grid, Cryo Blast and reinforcement down to an empty hand. Only the initial state is supplied by the test.
+- check-arena-lab.cjs covers visual fixtures and storage isolation. check-compete.cjs and check-collision-entry.cjs cover all stake levels, committed identities, interrupted entry, visibility and mute. check-professional.cjs plays through Scrim and Skirmish against AI via accessible controls, including checkpoints, settlement and return to the correct franchise.
+- In a headless Edge 390 × 844 opening scene, a 60-interval animation frame sample had a median of 18 ms before and after six alternating short/tall resizes. Collected JS heap measured 9.11 then 9.63 MiB with one gameplay canvas. This measures browser callbacks and JS heap only. Physical devices, peak GPU usage and every possible ability combination remain unverified.
+
+Tactical redesign, spectacle, living crowds and result artwork remain separate work.
+
+## Accepted E.1C Lab
+
 
 Open [Live Arena Lab](https://grcyber101.github.io/bloodzone/?dev=arena). Menu reveals fixture controls below the portrait frame or beside it on desktop. Choose a scene and two identities, then use View arena. Reload resets the Lab. End Turn and Confirm illustrate the same dock position without dispatching commands.
 
@@ -39,7 +62,7 @@ Only the Lab loads these WebPs. Shared scene readiness, both rendered emblems an
 | warning.webp | 160 × 160 | 9448 | 102400 |
 | Total | | 1036814 | 7316768 |
 
-## Verification
+## E.1C verification
 
 545 automated tests passed and the production build succeeded. Run `node scripts/check-arena-lab.cjs` with playwright-core, CHROME_PATH, an optional EVIDENCE directory and Vite on port 5173. Edge checks covered 320 × 568, 360 × 800, 390 × 844, 430 × 932 and 1366 × 900 desktop. Checks include layout, hand bounds, score, fixture changes, touch skimming on emulated phones, keyboard inspection, asset responses and unchanged local storage. The smallest Coach labels merit owner review. Physical device performance and peak GPU memory remain unmeasured.
 

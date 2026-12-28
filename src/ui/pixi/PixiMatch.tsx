@@ -1,3 +1,5 @@
+import { ArenaFrame } from "./ArenaFrame";
+import type { HeaderIdentity } from "./MatchScoreboard";
 import { observeVisibility, scenePaused } from "../sceneVisibility";
 import { Standby, usePrediction } from "../SceneReady";
 import { deadline } from "../assetPool";
@@ -19,8 +21,8 @@ type Press = {
 };
 const inspectionDelay = 175;
 
-export function PixiMatch({ preparing, match, development, onExit, onMenu, qualifying }: {
-  preparing?: boolean;
+export function PixiMatch({ home={},away={},preparing, match, development, onExit, onMenu, qualifying }: {
+  home?:HeaderIdentity; away?:HeaderIdentity; preparing?: boolean;
   match: SceneMatch; development: boolean; onExit?: () => void; onMenu: () => void; qualifying?: boolean;
 }) {
   const host = useRef<HTMLElement>(null);
@@ -34,8 +36,13 @@ export function PixiMatch({ preparing, match, development, onExit, onMenu, quali
   const [accessiblePeek, setAccessiblePeek] = useState<FighterPeek | null>(null);
   const [renderer, setRenderer] = useState<"loading" | "ready" | "failed">("loading");
 
+  const standard=match.width===7 && match.height===7;
+  const [left,setLeft]=useState(false),[right,setRight]=useState(false);
+  const [logoError,setLogoError]=useState(false);
+  const failLogo=useCallback(()=>setLogoError(true),[]);
+  const state=logoError?"failed":renderer==="ready" && standard && !(left && right)?"loading":renderer;
   const [attempt, setAttempt] = useState(0);
-  usePrediction(renderer === "ready" && qualifying ? "results" : undefined);
+  usePrediction(state === "ready" && qualifying ? "results" : undefined);
 
   const abortPress = useCallback(() => {
     const gesture = press.current;
@@ -175,7 +182,7 @@ export function PixiMatch({ preparing, match, development, onExit, onMenu, quali
       if (direction === "pending") return;
       window.clearTimeout(gesture.timer);
       if (direction === "skim") {
-        const instance = match.hand[skimCardIndex(cursor.x, match.hand.length, stage.layout.handScale)];
+        const instance = match.hand[skimCardIndex(cursor.x, match.hand.length, stage.layout.handScale,stage.layout.fanRatio)];
         if (!instance) return;
         gesture.card = instance.id;
         gesture.mode = "skim";
@@ -250,20 +257,25 @@ export function PixiMatch({ preparing, match, development, onExit, onMenu, quali
   const differs = !!projected && JSON.stringify(projected) !== JSON.stringify(fighterTile?.readout);
   const viewport = host.current && { width: host.current.clientWidth, height: host.current.clientHeight };
   const inspectionStyle = inspected && viewport && fighterPreviewPlacement(inspected.origin, viewport,
-    fitScene(viewport.width, viewport.height, match.width, match.height));
+    scene.current?.layout ?? fitScene(viewport.width, viewport.height, match.width, match.height));
 
   return (
-    <section ref={host} className="pixi-host" aria-label="PixiJS match" data-renderer={renderer} data-board-size={`${match.width}x${match.height}`}
+    <section ref={host} className="pixi-host" aria-label="PixiJS match" data-renderer={state} data-board-size={`${match.width}x${match.height}`}
       onPointerDown={pointerDown} onPointerMove={pointerMove}
       onPointerUp={(event) => pointerEnd(event, false)}
       onPointerCancel={(event) => pointerEnd(event, true)}
       onLostPointerCapture={(event) => pointerEnd(event, true)}
       onContextMenu={(event) => { if (event.target === scene.current?.canvas) event.preventDefault(); }}>
-      {!preparing && renderer !== "ready" && <Standby onExit={onExit}
-        onFallback={renderer === "failed" ? match.onFallback : undefined}
-        retry={renderer === "failed" ? () => { setRenderer("loading"); setAttempt(n => n + 1); } : undefined} />}
-      {renderer === "ready" && <>
-        <button className="arena-menu" aria-label="Game menu" aria-haspopup="dialog" onClick={() => { abortPress(); onMenu(); }}>Menu</button>
+      {standard && <ArenaFrame key={attempt} home={home} away={away} live={match}
+        setTop={setLeft} setBottom={setRight} fail={failLogo}
+        menu={()=>{abortPress(); onMenu();}} pit={<div className="lab-pit"/>} hand={<div aria-hidden="true" className="draft-hand-zone"><div className="draft-hand"/></div>}
+        frame={{actions:match.ownActions,opponent:match.opposingActions,backs:match.opposingCount,turn:match.viewer===match.activeTeam}}
+        scoreline={(match.viewer==="blue"?[match.ownUnits,match.opposingUnits]:[match.opposingUnits,match.ownUnits]).join(" – ")} />}
+      {!preparing && state !== "ready" && <Standby onExit={onExit}
+        onFallback={state === "failed" ? match.onFallback : undefined}
+        retry={state === "failed" ? () => { setLeft(false); setRight(false); setLogoError(false); setRenderer("loading"); setAttempt(n => n + 1); } : undefined} />}
+      {state === "ready" && <>
+        {!standard && <button className="arena-menu" aria-label="Game menu" aria-haspopup="dialog" onClick={() => { abortPress(); onMenu(); }}>Menu</button>}
         {development && import.meta.env.DEV && new URLSearchParams(window.location.search).get("combat") === "preview" &&
           <CombatPreview play={(frames, reduced) => scene.current?.previewCombat(frames, match.previewCombatAudio, reduced)}
             sound={match.previewSound} audioStatus={match.audioStatus} />}

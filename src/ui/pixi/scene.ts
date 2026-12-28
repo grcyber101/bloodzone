@@ -1,3 +1,6 @@
+import { loadPit, paintPit, physicalObstacle } from "./pitArt";
+import { printedScale } from "./pitGeometry";
+import { venueLayout, rearRail, frontRail } from "./layout";
 import { loadImage } from "../assetPool";
 import { observeVisibility, scenePaused } from "../sceneVisibility";
 import { Application, Container, Graphics, Sprite } from "pixi.js";
@@ -75,20 +78,25 @@ function updateCompactCard(fighter: ReturnType<typeof compactCard>, unit: Unit, 
   if (chargeReady) drawStatusSymbol(g, "charge", 0, -15, color.ready);
 }
 
-export function prepareArena() {
-  const header = ["orbit", "impact", "viper", "reaper"].map(name =>
-    loadImage(`${import.meta.env.BASE_URL}assets/ca7/arena/${name}.webp`));
-  return Promise.all([loadCardTextures(), loadVenue(), ...header] as const);
+export async function prepareArena(standard=true) {
+  const assets=standard ? ["logo","card-back","arena-lab/stadium","arena/viper","arena/reaper"]
+    : ["arena/orbit","arena/impact","arena/viper","arena/reaper"];
+  const [textures,pit,venue]=await Promise.all([
+    loadCardTextures(),standard?loadPit():undefined,standard?undefined:loadVenue(),
+    ...assets.map(file=>loadImage(import.meta.env.BASE_URL+"assets/ca7/"+file+".webp"))
+  ] as const);
+  return {textures,pit,venue};
 }
 
 export async function createMatchScene(host: HTMLElement, development: boolean, cols: number, rows: number, signal: AbortSignal) {
-  const [textures, venue] = await prepareArena();
+  const standard=cols===7 && rows===7;
+  const {textures,pit,venue}=await prepareArena(standard);
   signal.throwIfAborted();
   const app = new Application();
   try {
     await app.init({
       preference: ["webgl"], antialias: true, autoDensity: true,
-      resolution: Math.min(2, Math.max(1, window.devicePixelRatio || 1)), background: color.black,
+      resolution: Math.min(2, Math.max(1, window.devicePixelRatio || 1)), background: color.black, backgroundAlpha:standard?0:1,
       width: Math.max(1, host.clientWidth), height: Math.max(1, host.clientHeight),
       eventFeatures: { move: false, globalMove: false, click: false, wheel: false },
     });
@@ -102,16 +110,23 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   canvas.setAttribute("aria-hidden", "true");
   host.prepend(canvas);
   const root = new Container();
-  let layout = fitScene(Math.max(1, host.clientWidth), Math.max(1, host.clientHeight), cols, rows);
+  const slot = host.querySelector<HTMLElement>(".lab-pit");
+  const dock = host.querySelector<HTMLElement>(".lab-turn");
+  function measure(w:number,h:number) {
+    if(!slot || !dock) return fitScene(w,h,cols,rows);
+    const box=slot.getBoundingClientRect();
+    return venueLayout(w,h,box.top-host.getBoundingClientRect().top,box.height,dock.getBoundingClientRect().height);
+  }
+  let layout = measure(Math.max(1, host.clientWidth), Math.max(1, host.clientHeight));
   const arena = { ...layout.arena };
   const tileCentre = (tile: Position) => boardTileCentre(tile, arena);
-  const deployedScale = (y: number) => (arena.tile * rowScale(arena, y) - 4) / 44;
-  const restingCard = (index: number, count: number) => handPlacement(index, count, layout.handGap, layout.handScale);
+  const deployedScale = (y: number) => arena.rowHeight ? printedScale(arena.tile*rowScale(arena,y),arena.rowHeight) : (arena.tile * rowScale(arena, y) - 4) / 44;
+  const restingCard = (index: number, count: number) => handPlacement(index, count, layout.handGap, layout.handScale, layout.fanRatio);
   // The last render batch can still reference the lighting textures during resize.
-  const lights = floorLighting();
-  const glow = glowTexture();
-  let environment = arenaEnvironment(layout, venue, Math.max(1, host.clientHeight), glow);
-  let atmosphere = environment.atmosphere;
+  const lights = venue && floorLighting();
+  const glow = venue && glowTexture();
+  let environment = venue && arenaEnvironment(layout, venue, Math.max(1, host.clientHeight), glow);
+  let atmosphere = environment?.atmosphere;
   const terrain = new Container();
   const obstacles = new Graphics();
   const blocks = new Container();
@@ -130,16 +145,16 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   const rallyShade = new Graphics({ eventMode: "none" });
   const cardAim = new Graphics({ eventMode: "none" });
   const footprint = new Graphics({ eventMode: "none" });
-  root.addChild(environment.layer, terrain, environment.atmosphere.perimeter, auraField, auraInspection, obstacles, blocks, highlights, orders, ghosts, fighters, orderLabels, broadcast, effects, hands, controls, rallyShade, foreground, cardAim, footprint);
+  root.addChild(environment?.layer ?? new Container(), terrain, atmosphere?.perimeter ?? new Container(), auraField, auraInspection, obstacles, blocks, highlights, orders, ghosts, fighters, orderLabels, broadcast, effects, hands, controls, rallyShade, foreground, cardAim, footprint);
   app.stage.addChild(root);
   let renderedWidth = 0;
   let renderedHeight = 0;
   const resize = () => {
     const w = Math.max(1, host.clientWidth);
     const h = Math.max(1, host.clientHeight);
-    if (w === renderedWidth && h === renderedHeight) return;
-    const fit = fitScene(w, h, cols, rows);
-    if (renderedWidth) {
+    const fit = measure(w,h);
+    if (w === renderedWidth && h === renderedHeight && fit.arena.y===arena.y && fit.arena.height===arena.height) return;
+    if (renderedWidth && environment && venue) {
       const { layer, atmosphere: before } = environment;
       layer.destroy({ children: true });
       before.perimeter.destroy({ children: true });
@@ -165,8 +180,10 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     host.style.setProperty("--menu-y", (fit.y + (fit.ownPlate.y + fit.ownPlate.height / 2) * fit.scale) + "px");
     host.style.setProperty("--menu-x", (fit.x + 45 * fit.scale) + "px");
     host.style.setProperty("--menu-width", Math.max(44, 72 * fit.scale) + "px");
-    placeTeam(topTeam, fit.opponentPlate);
-    placeTeam(bottomTeam, fit.ownPlate);
+    if (!standard) {
+      placeTeam(topTeam, fit.opponentPlate);
+      placeTeam(bottomTeam, fit.ownPlate);
+    }
     result.position.set(sceneWidth / 2, arena.y + arena.height / 2);
     dimensions = arenaDrawing = previewDrawing = backDrawing = controlDrawing = "";
     auraFieldKey = auraInspectionKey = inspectionKey = cardAimKey = "";
@@ -178,21 +195,23 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   };
   const observer = new ResizeObserver(resize);
   observer.observe(host);
+  if(slot) observer.observe(slot);
 
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let inView = false;
   let floorReflections: Graphics | undefined;
-  const diagnostics = development && import.meta.env.DEV && new URLSearchParams(window.location.search).get("atmosphere") === "preview"
+  const diagnostics = venue && development && import.meta.env.DEV && new URLSearchParams(window.location.search).get("atmosphere") === "preview"
     ? atmospherePreview(host, (effect) => {
       const reason = pauseReason();
       if (reason) return `Paused · ${reason}`;
-      return atmosphere.trigger(effect) ? "" : "Spectator artwork unavailable.";
+      return atmosphere?.trigger(effect) ? "" : "Spectator artwork unavailable.";
     })
     : undefined;
   function pauseReason(): AtmospherePause | undefined {
     return atmospherePause(motion.matches || !!diagnostics?.reduced, scenePaused(), inView);
   }
   const pauseAtmosphere = () => {
+    if (!atmosphere) return;
     const light = atmosphere.update(0, false, false);
     if (floorReflections) floorReflections.alpha = light;
     diagnostics?.update(pauseReason(), false, atmosphere.flashCount);
@@ -332,8 +351,13 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   let auraFieldKey = "";
   let auraInspectionKey = "";
 
-  function coverBlock(p: Position) {
-    const block = new Sprite(venue.block);
+  function coverBlock(p: Position,style="barricade") {
+    if (pit) {
+      const piece=physicalObstacle(pit,style,arena.tile*rowScale(arena,p.y),arena.rowHeight!);
+      piece.position.copyFrom(p);
+      return piece;
+    }
+    const block = new Sprite(venue!.block);
     block.anchor.set(.5);
     const size = arena.tile * rowScale(arena, p.y);
     block.setSize(size * .94, size * .96);
@@ -345,10 +369,16 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     const size = `${match.width}:${match.height}`;
     if (dimensions !== size) {
       for (const child of terrain.removeChildren()) child.destroy({ children: true });
-      const art = arenaArt(match.width, match.height, arena, venue.floor, lights);
-      floorReflections = art.reflections;
-      floorReflections.alpha = atmosphere.staticFloor;
-      terrain.addChild(art.layer);
+      if (pit) {
+        const floor=new Container({y:arena.y-rearRail});
+        paintPit(floor,arena.height+frontRail+rearRail,pit);
+        terrain.addChild(floor);
+      } else if(venue && lights && atmosphere) {
+        const art = arenaArt(match.width, match.height, arena, venue.floor, lights);
+        floorReflections = art.reflections;
+        floorReflections.alpha = atmosphere.staticFloor;
+        terrain.addChild(art.layer);
+      }
       dimensions = size;
     }
     const state = match.tiles.map((t) => [t.terrain, t.moveHazard, +t.obstacle + 2 * +t.deployment + 4 * +t.move + 8 * +(t.attack || t.previewHit)
@@ -356,16 +386,16 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     const signature = `${match.viewer}:${state}`;
     if (arenaDrawing === signature) return;
     arenaDrawing = signature;
-    for (const block of blocks.removeChildren()) block.destroy();
+    for (const block of blocks.removeChildren()) block.destroy({children:true});
     obstacles.clear();
     highlights.clear();
     for (const t of match.tiles) {
       const p = tileCentre(t.p);
       const size = arena.tile * rowScale(arena, p.y);
       if (t.terrain === "solid" || t.obstacle) {
-        obstacles.roundRect(p.x - size * .4, p.y - size * .28, size * .94, size * .89, 4)
+        if(!pit) obstacles.roundRect(p.x - size * .4, p.y - size * .28, size * .94, size * .89, 4)
           .fill({ color: 0x04030a, alpha: .64 });
-        blocks.addChild(coverBlock(p));
+        blocks.addChild(coverBlock(p,t.obstacle && t.p.x===5 && t.p.y===4 ? "block":"barricade"));
       } else if (t.terrain) terrainTileArt(obstacles, t.p, arena, t.terrain);
       const cardTile = t.cardTile;
       const tint = t.retreat ? 0xc397ff : t.attack || t.previewHit ? 0xff596a : cardTile ? color.ready
@@ -410,7 +440,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       if (!unit) continue;
       const isOrigin = unit === match.ghost;
       const readout = isOrigin ? match.ghostReadout : match.cardGhostReadout;
-      const art = compactCard(textures, unit, readout);
+      const art = compactCard(textures, unit, readout,standard);
       if (!isOrigin) updateCompactCard(art, unit, readout);
       const ghost = art.node;
       const p = tileCentre(unit);
@@ -674,12 +704,13 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       present.add(unit.id);
       let fighter = units.get(unit.id);
       if (!fighter) {
-        fighter = { ...compactCard(textures, unit, tile.readout), x, y, opacity: 1, flags: "", shownDefence: unit.defence, targetDefence: unit.defence };
+        fighter = { ...compactCard(textures, unit, tile.readout,standard), x, y, opacity: 1, flags: "", shownDefence: unit.defence, targetDefence: unit.defence };
         fighter.node.position.set(x, y);
         fighter.node.scale.set(motion.matches ? deployedScale(y) : 0.48);
         fighters.addChild(fighter.node);
         units.set(unit.id, fighter);
       }
+      if(standard) fighter.node.rotation=(x/sceneWidth-.5)*.13;
       fighter.x = x;
       fighter.y = y;
       const inspected = match.inspectingUnit?.id === unit.id;
@@ -820,11 +851,11 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     drawTerrain(match);
     drawAuraArea(match, fighterPeek);
     drawPreview(match);
-    drawTeams(match);
+    if (!standard) drawTeams(match);
     updateCards(match, latestPeek);
     updateInspection(match, latestPeek, fighterPeek);
     updateUnits(match);
-    updateControls(match);
+    if (!standard) updateControls(match);
     drawRallyFocus(match);
     drawCardAim(match.cardAim);
     result.visible = !!match.winner;
@@ -837,12 +868,14 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   app.ticker.add((tick) => {
     if (!latest) return;
     const dt = Math.min(40, tick.deltaMS);
-    const reason = pauseReason();
-    const impact = (eventAge === 0 && (event?.kind === "knockout" || latest.combatCues.some(({ kind, value }) =>
-      kind === "aftershock" || kind === "shield-break" || (kind === "damage" && (value ?? 0) >= 6)))) || conclusionAge === 0;
-    const light = atmosphere.update(Math.min(100, tick.elapsedMS), !reason, latest.resolving || conclusionAge < 700, impact);
-    if (floorReflections) floorReflections.alpha = light;
-    diagnostics?.update(reason, latest.resolving || atmosphere.preview === "combat", atmosphere.flashCount, atmosphere.preview);
+    if (atmosphere) {
+      const reason = pauseReason();
+      const impact = (eventAge === 0 && (event?.kind === "knockout" || latest.combatCues.some(({ kind, value }) =>
+        kind === "aftershock" || kind === "shield-break" || (kind === "damage" && (value ?? 0) >= 6)))) || conclusionAge === 0;
+      const light = atmosphere.update(Math.min(100, tick.elapsedMS), !reason, latest.resolving || conclusionAge < 700, impact);
+      if (floorReflections) floorReflections.alpha = light;
+      diagnostics?.update(reason, latest.resolving || atmosphere.preview === "combat", atmosphere.flashCount, atmosphere.preview);
+    }
     const ease = motion.matches ? 1 : 1 - Math.exp(-dt / 58);
     const phase = Math.min(1, (eventAge + dt) / latest.eventMs);
     const cue = motion.matches ? undefined : latest.combatCues.find(({ kind }) =>
@@ -956,6 +989,10 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       if (cardContains(point, restingCard(i, hand.length))) return hand[i].id;
   }
 
+  if(standard) {
+    for(const child of broadcast.children) child.visible=child===result;
+    for(const child of controls.children) child.visible=false;
+  }
   resize();
   return {
     canvas,
@@ -963,6 +1000,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     get layout() { return layout; },
     sync,
     controlAt(point: Position) {
+      if(standard) return;
       const dockControl = controlHits.find((control) => contains(control, point));
       if (dockControl) return dockControl.action;
       const paddedDockControl = controlHits.find((control) => contains(dockHitArea(control, root.scale.x, layout.dockRail.y), point));
@@ -985,7 +1023,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       diagnostics?.destroy();
       app.destroy({ removeView: true }, { children: true });
       glow?.destroy(true);
-      lights.destroy();
+      lights?.destroy();
     },
   };
 }

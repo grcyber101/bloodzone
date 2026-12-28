@@ -13,7 +13,7 @@ async function check(browser) {
   const tap = label => p.getByRole("button", { name: new RegExp(label,"i") }).first().tap();
   const read = () => p.evaluate(() => JSON.parse(localStorage.getItem("bloodzone.dev.progression.draft-series")));
   const stage = p.locator(".collision[data-ready=true]");
-  const arena = p.locator(".pixi-app:not([inert]) .score-team.red");
+  const arena = p.locator(".pixi-app:not([inert]) [data-renderer=ready] .lab-side.away");
   await p.addInitScript(() => {
     localStorage.setItem("bloodzone.draft-series", "untouched");
     window.seenIntro = false;

@@ -231,12 +231,13 @@ cases.receipt=async()=>{
  await go("midway",390,844,"receipt");await campaign();await el(".series-broadcast").waitFor();await snap("F13-qualifying-result",road,2000);
 };
 cases.pitch=async()=>{
- await match("combat");await hit("Resume Match");await el(".arena-menu").waitFor();
+ await match("combat");await hit("Resume Match");await el(".lab-turn button:first-child, .arena-menu").waitFor();
  await snap("F03-populated",arena,2100);
  const pos=await p.evaluate(async()=>{
-   const {fitScene,boardTileCentre}=await import("/src/ui/pixi/layout.ts");
+   const {venueLayout,boardTileCentre}=await import("/src/ui/pixi/layout.ts");
    const r=document.querySelector(".pixi-host").getBoundingClientRect();
-   const fit=fitScene(r.width,r.height);
+   const pit=document.querySelector(".lab-pit").getBoundingClientRect();
+   const fit=venueLayout(r.width,r.height,pit.top-r.top,pit.height,document.querySelector(".lab-turn").getBoundingClientRect().height);
    const point=boardTileCentre({x:3,y:4},fit.arena);
    return [r.left+point.x*fit.scale,r.top+point.y*fit.scale];
  });
@@ -247,7 +248,7 @@ cases.pitch=async()=>{
 };
 cases.setup=async()=>{
  await match("");await snap("G02-suspended",ex);await hit("Abandon Match");await snap("G03-abandon",ex);
- await go("opening");await campaign();await hit("Next Match");await el(".arena-menu").waitFor();await snap("F02-opening",arena,2200);
+ await go("opening");await campaign();await hit("Next Match");await el(".lab-turn button:first-child, .arena-menu").waitFor();await snap("F02-opening",arena,2200);
 };
 cases.recovery=async()=>{
  await go("partial",390,844,"invalid");await campaign();await p.getByText(/save could not be read/).waitFor();await snap("G04-unreadable",draft,1500);await hit("Replace unreadable");await snap("G05-confirm-reset",draft);
@@ -351,7 +352,7 @@ cases.tradeError=async()=>{
  await snap("G14-trade-retry",trade);
 };
 cases.utilities=async()=>{
- await match("combat");await hit("Resume Match");await el(".arena-menu").waitFor();
+ await match("combat");await hit("Resume Match");await el(".lab-turn button:first-child, .arena-menu").waitFor();
  await hit("Game menu");await hit("Settings");await snap("F08-match-settings",arena);
  await el("dialog .dialog-heading button").tap();await hit("How to play");await snap("F09-match-help",arena);
 };
