@@ -181,7 +181,7 @@ Within each commissioned milestone, Codex may create, refine and integrate suppo
 | CA.7D.3R | Draft completion celebration | Owner formally accepted `84e85e5`, 5/5 manual checks passed |
 | CA.7D.4R | [Qualifying refinement](ROAD_TO_PRIME_TIME.md) | Owner formally accepted `9467523`, 8/8 manual checks passed |
 | CA.7E.1 | [Arena Environment](../docs/ARENA_ATMOSPHERE.md) | Owner rejected the visual implementation at `bc2b622` |
-| CA.7E.1A–C | [Live Arena Lab](LIVE_ARENA.md) | Owner approved the artistic master and the production artwork at the artistic level. E.1C is commissioned for isolated preparation and visual review only. |
+| CA.7E.1A–C | [Live Arena Lab](LIVE_ARENA.md) | Owner approved the artistic master and the production artwork at the artistic level. The isolated E.1C Lab follows [the definitive master](references/ca7/arena-e1c/01-master.png) and awaits owner visual acceptance. Keep the stadium panoramic, the steel pit dominant and the cards physical. Playable matches remain unchanged. |
 | CA.7E.1R | [Live Arena — Composition First](LIVE_ARENA.md) | Concept approved. Art at `ba541d6` declined. Historical deferral by the owner until the remaining screens are complete. Preserve the functional venue and all references |
 | CA.7E.2R | Player, terrain and tactical visual refinement | Planned |
 | CA.7E.3 | Combat Spectacle | Planned |

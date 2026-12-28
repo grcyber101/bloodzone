@@ -19,3 +19,7 @@ The following eleven images are unverified candidates. They were identified visu
 - `team-editor.png` — candidate for team editor
 - `draft-series.png` — candidate for draft series
 - `brand-direction.png` — candidate for brand direction
+
+## Live Arena E.1C
+
+[Original package and manifest](arena-e1c/README.md). Owner confirmed 01-master.png as the definitive composition. E.1A direction and E.1B artwork are artistically approved. The isolated technical assembly awaits separate review.

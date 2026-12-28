@@ -1,6 +1,47 @@
 # Live Arena — CA.7E.1C
 
-The owner approved CA.7E.1A Creative Direction and Artistic Master and CA.7E.1B Production Artwork at the artistic level. CA.7E.1C authorises technical preparation and an isolated Lab only. The approved master and component references are required before implementation. The Lab needs separate owner visual acceptance. Playable matches remain unchanged.
+The owner approved E.1A direction and E.1B production artwork at the artistic level. **E.1C awaits owner visual acceptance.** Playable matches, saves and the engine remain unchanged.
+
+## Review
+
+Open [Live Arena Lab](https://grcyber101.github.io/bloodzone/?dev=arena). Menu reveals fixture controls below the portrait frame or beside it on desktop. Choose a scene and two identities, then use View arena. Reload resets the Lab. End Turn and Confirm illustrate the same dock position without dispatching commands.
+
+- Compare the default 4–3 scene with [01-master.png](references/ca7/arena-e1c/01-master.png). Check the stadium crop, centred scores, physical card depth and readable Attack and current Defence.
+- Compare empty, opening, dense and pending-action states. Hold and slide across the ten-card hand, release or use Enter and Escape. Check the last card and disabled opponent-turn action.
+- Compare the twelve franchise identities, complex Logos, similar or identical colours and long multilingual fixtures. The names and Logos are independent of the illustrative rosters. Home and away retain consistent cyan and red card edging even for identical club palettes.
+
+## Composition and preparation
+
+The [eight originals and manifest](references/ca7/arena-e1c/README.md) remain outside the build. With Sharp available, run `node scripts/prepare-arena-lab.cjs` from the repository root. The isolated stadium (03) retains its aspect ratio with a responsive crop and the official wordmark over the central sign. Stadium 02 guides the atmosphere. The narrow portrait frame prioritises playable width over the master’s broad side walls. Mirrored shoulders, repeated wall sections, corners and separate rails from 04 follow the projected tile edges.
+
+The Lab projects 49 individually textured meshes using the existing symmetrical board transform with depth fitted to the available space. Six rectified steel samples and one corner warning from 05 keep the original ink density. Sheet 06 is supplementary. The central painted initials are omitted. The two physical pieces from 07 use traced alpha masks and independent contact shadows at B3 and F5. Sheet 08 guides the thinner live broadcast strips. Shared full card faces and backs replace the master’s illustrative cards. The hand uses the existing inspection hook. Scores derive from deployed Players and current Defence reflects fixture damage.
+
+## Runtime budget
+
+Only the Lab loads these WebPs. Shared scene readiness, both rendered emblems and the first Pixi paint gate reveal. The renderer draws on mount and resize without a ticker. Teardown disconnects the observer and destroys the stage and renderer. Pixi retains the finite shared texture set. Estimates below exclude shared cards, fonts, Logos, GPU copies, framebuffers and browser overhead.
+
+| WebP | Pixels | File bytes | RGBA8 bytes |
+|---|---|---:|---:|
+| barricade.webp | 256 × 169 | 25786 | 173056 |
+| block.webp | 256 × 212 | 33286 | 217088 |
+| corner.webp | 280 × 258 | 29664 | 288960 |
+| front.webp | 1112 × 182 | 68376 | 809536 |
+| rear.webp | 976 × 140 | 51580 | 546560 |
+| shoulder.webp | 348 × 182 | 27274 | 253344 |
+| stadium.webp | 1320 × 743 | 681132 | 3923040 |
+| steel0.webp | 160 × 160 | 9762 | 102400 |
+| steel1.webp | 160 × 160 | 10358 | 102400 |
+| steel2.webp | 160 × 160 | 12056 | 102400 |
+| steel3.webp | 160 × 160 | 10504 | 102400 |
+| steel4.webp | 160 × 160 | 10408 | 102400 |
+| steel5.webp | 160 × 160 | 10058 | 102400 |
+| wall.webp | 212 × 458 | 47122 | 388384 |
+| warning.webp | 160 × 160 | 9448 | 102400 |
+| Total | | 1036814 | 7316768 |
+
+## Verification
+
+545 automated tests passed and the production build succeeded. Run `node scripts/check-arena-lab.cjs` with playwright-core, CHROME_PATH, an optional EVIDENCE directory and Vite on port 5173. Edge checks covered 320 × 568, 360 × 800, 390 × 844, 430 × 932 and 1366 × 900 desktop. Checks include layout, hand bounds, score, fixture changes, touch skimming on emulated phones, keyboard inspection, asset responses and unchanged local storage. The smallest Coach labels merit owner review. Physical device performance and peak GPU memory remain unmeasured.
 
 ## Historical CA.7E.1R
 

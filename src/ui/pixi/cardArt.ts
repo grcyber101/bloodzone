@@ -99,7 +99,7 @@ const draftInsignia: Partial<Record<CardDefinitionId, CardDefinitionId>> = {
   "core-026": "runner", "core-027": "core-024",
 };
 
-function fighterArtwork(textures: CardTextures, id: CardDefinitionId) {
+export function fighterArtwork(textures: CardTextures, id: CardDefinitionId) {
   const artwork = corePortraits[id] ?? id;
   return textures.portraits[artwork];
 }
