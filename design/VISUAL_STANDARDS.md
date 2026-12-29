@@ -29,7 +29,7 @@ When a new requirement conflicts with a protected element, identify the screen, 
 
 ### AS.01 — Character illustration
 
-The four Main Menu personalities (A01–04) are definitive. Differentiate exaggerated personalities and imaginative species through silhouette, anatomy, gesture, attitude and equipment. Use confident black contours, fine crosshatching, illustrated shadows, rich balanced saturation and deliberate print texture. Preserve underground science-fiction comic craftsmanship. Avoid photorealism, generic cyberpunk, anime, smooth digital painting and halftone that overwhelms drawn detail. The [Character Bible](CHARACTER_BIBLE.md) protects individual identities.
+The four Main Menu personalities (A01–04) are definitive. Differentiate exaggerated personalities and imaginative species through silhouette, anatomy, gesture, attitude and equipment. Use confident black contours, fine crosshatching, illustrated shadows, rich balanced saturation and deliberate print texture. Preserve underground science-fiction comic craftsmanship. Avoid photorealism, generic cyberpunk, anime, smooth digital painting and halftone that overwhelms drawn detail. For Player cards use the [four approved paintings](CHARACTER_BIBLE.md#approved-player-benchmarks) as the standard for storytelling and finish. Check the action in the full frame and recognition by silhouette in the fan and rear battlefield row.
 
 ### AS.02 — Environmental illustration
 

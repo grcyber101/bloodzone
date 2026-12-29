@@ -10,6 +10,11 @@ async function run(b) {
  p.setDefaultTimeout(30000);
  const errors=[];
  p.on("pageerror",e=>{console.error(e);errors.push(e.message)});
+ const portraits=new Set();
+ p.on("response",res=>{
+   const file=new URL(res.url()).pathname.match(/\/assets\/cards\/((?:runner|brawler|enforcer)(?:-league)?\.webp)$/);
+   if(file && res.ok())portraits.add(file[1]);
+ });
  const hit=name=>p.getByRole('button',{name}).first().tap();
  const shot=async name=>{await p.waitForTimeout(370);await p.screenshot({path:dir+'/'+name+'.png'});console.log(name)};
  const save=()=>p.evaluate(()=>JSON.parse(localStorage.getItem("bloodzone.draft-series")));
@@ -67,6 +72,8 @@ async function run(b) {
    await (await cheap.count()?cheap:cards).first().tap();await p.waitForTimeout(950);
  }
  await hit(/Begin Qualifying/i);await hit(/Next Match/i);await ready();await shot("setup");
+ // The normal campaign must load the same approved paintings as the arena lab.
+ assert.deepEqual([...portraits].sort(),["brawler-league.webp","enforcer-league.webp","runner-league.webp"]);
  const initial=await save();
  if(process.env.SOFTWARE)assert.equal(await p.locator('.pixi-host>canvas').getAttribute('data-backend'),'canvas');
  const lost=await p.locator(".pixi-host>canvas").evaluate(c=>{

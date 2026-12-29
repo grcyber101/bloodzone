@@ -12,15 +12,17 @@ Compact fighters use simplified, high-contrast Attack and Defence shields with l
 
 The current [CA.7 assets](../public/assets/ca7) include four 240×342 card overlays, a compact frame, five crest SVGs and the master wordmark and card back in WebP. Standard uses red, Elite gold with a star, Arena cyan and Special magenta. The overlays use cut corners, ink hatching and halftone. Keep the 208×160 opening at (16, 32) transparent and preserve the crest number wells. Names, cost, category, abilities and statistics remain live. Arena and Special cards use their rules area without Player attribute crests.
 
-Follow the [Character Bible](../design/CHARACTER_BIBLE.md) and the [CA.7 Creative Bible](../design/CREATIVE_BIBLE_CA7.md#brand-and-shared-ui) for new creative work. The shipped card system uses a full 208×160 window and a square crop that preserves the defining gesture at tile size. Existing square prototype images retain their original upward-biased crop.
+Follow the [Character Bible](../design/CHARACTER_BIBLE.md) and the [CA.7 Creative Bible](../design/CREATIVE_BIBLE_CA7.md#brand-and-shared-ui) for new creative work. The shipped card system uses a full 208×160 window and a square crop that preserves the defining gesture at tile size. [Runner, Brawler, Enforcer and VIPER](../design/CHARACTER_BIBLE.md#approved-player-benchmarks) are the official artistic benchmarks for all remaining Players.
+
+The same loader handles prototype and Core identities in every scene. Runner (001), Brawler (004) and Enforcer (010) use their complete 780 × 600 `-league.webp` paintings on the card. The pit shares each source texture and takes a top-aligned square. In source pixels, Runner starts at x = 192 with a 474 px side, Brawler at x = 261 with a 492 px side, and Enforcer at x = 61 with a 486 px side. Gunner retains the upward-biased crop from the square prototype.
 
 VIPER uses the [approved painting](../design/references/viper.png) encoded at 1040×800 in `public/assets/branding/core-011.webp`. The shared Pixi loader displays the complete painting on full cards and uses the upper-left 72% of the image height as a square subtexture on the battlefield. Each of the other four Elite Players uses its existing illustration in all contexts. The illustration depicts Shield in action. Current protection still comes from authoritative status data.
 
 ## Historical Gunner reference
 
-The reference guides the scratched chrome surround, red hazard bands, overlapping cyan cost crest, portrait framing, illustrated ability rows and Attack–Movement–Range–Defence order. Crossed blades, double chevrons, a crosshair and a shield identify the four attributes. Accessible inspection still names the attributes. The implementation uses a slightly narrower card to fit the existing fan. Neon highlights stay within the card. The concept's values are illustrative. Gunner displays the values for the current deck and board, including the printed 4 Attack. The four portraits are placeholders. Arena and Special cards use equipment emblems and category accents.
+The reference guides the scratched chrome surround, red hazard bands, overlapping cyan cost crest, portrait framing, illustrated ability rows and Attack–Movement–Range–Defence order. Crossed blades, double chevrons, a crosshair and a shield identify the four attributes. Accessible inspection still names the attributes. The implementation uses a slightly narrower card to fit the existing fan. Neon highlights stay within the card. The concept's values are illustrative. Gunner displays the values for the current deck and board, including the printed 4 Attack. The original four portraits were placeholders. Arena and Special cards use equipment emblems and category accents.
 
-## Placeholder artwork prompts
+## Historical placeholder artwork prompts
 
 The portraits were made with the built-in image generation tool. The first generation supplied Runner, Brawler and Enforcer. A second generation used the supplied image as the visual reference for Gunner.
 

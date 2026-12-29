@@ -2,7 +2,7 @@
 
 [Single-player RC2](../docs/RC2.md) supersedes RC1 for opening income, AI calibration, Core tuning, arena recovery and sound. Release approval remains with the owner.
 
-The [post-audit pass](../docs/RC2_REFINEMENT.md) carries the two Collision identities through to the professional result. In play, a cut, a shattered Shield and an illustrated knockout mark have different silhouettes. The alternative Runner, Brawler and Enforcer paintings in the [Character Bible](CHARACTER_BIBLE.md) are provisional.
+The [post-audit pass](../docs/RC2_REFINEMENT.md) carries the two Collision identities through to the professional result. In play, a cut, a shattered Shield and an illustrated knockout mark have different silhouettes.
 
 **CA.7E.2 closed.** Owner accepted 2A (8/8), 2B (9/9) and 2C (9/9 at `3a0717558936175170498db8f48f70aa69a7c095`). Earlier pending gates below are historical. See [single-player RC](../docs/RELEASE_CANDIDATE.md) for subsequent engineering checks.
 CA.7A • 12 December 2026 • Creative specification
@@ -18,7 +18,7 @@ Use this Bible as the authority for new creative work. The [Stage 1 acceptance r
 
 The [Visual Standards](VISUAL_STANDARDS.md) complement this Bible for visual decisions. Use the [refinement register](VISUAL_REFINEMENTS.md) for the 44 agreed changes and the [curated library](references/visual-standards/README.md) for approved qualities. Historical implementation descriptions remain baseline evidence where a numbered refinement specifies a change.
 
-The [CA.7 concept library](references/ca7/README.md) contains candidates unless individually approved. The project owner must explicitly verify each candidate before it is treated as an approved reference. This specification and the authoritative game rules govern any discrepancies in mockup composition, branding, wording, controls or statistics. Previous individual approvals remain documented separately, including [VIPER's identity](CHARACTER_BIBLE.md#viper--011--the-untouchable--approved). Their use in new treatments follows this Bible and the scoped phase brief.
+The [CA.7 concept library](references/ca7/README.md) contains candidates unless individually approved. The project owner must explicitly verify each candidate before it is treated as an approved reference. This specification and the authoritative game rules govern any discrepancies in mockup composition, branding, wording, controls or statistics. The [Character Bible](CHARACTER_BIBLE.md#approved-player-benchmarks) records the approved Player identities. Their use in new treatments follows this Bible and the scoped phase brief.
 
 ## Universe and art
 
@@ -61,7 +61,7 @@ Every depiction of a BLOODZONE arena must reflect the actual tactical sport, inc
 ## Brand and shared UI
 Use the jagged red-to-yellow BLOODZONE lettering alone, with a rough ivory outline, screen-printed shading and heavy black inks. Omit the former target sight from all wordmarks. Bone-white and ink-black form the foundation, with selective magenta, cyan, acid yellow and purple. Official brand, underground culture and sporting spectacle are complementary expressions. No BTV/BZTV or old chrome logo. Illustrations chaotic; interface disciplined. Tactile controls, consistent hierarchy, legibility and restrained distress. Use live text and controls, not baked interface images.
 
-One shared card system across hand, inspection, gallery, editor and arena. Full character poses, action shots and scenes are preferred; closeups only when meaningful. Each card a window into the universe. Same illustration across contexts, intentional compact crop, generous art area, printed Attack/Movement/Range/Defence and accurate live values. Standard and Elite receive equal artistic care. Existing art and mockup statistics are provisional. Hold to inspect, slide to browse, release to dismiss where applicable; preserve existing gesture semantics and accessibility. Individual card redesign and balance belong to Stage 3.
+One shared card system across hand, inspection, gallery, editor and arena. Full character poses, action shots and scenes are preferred; closeups only when meaningful. Each card a window into the universe. Same illustration across contexts, intentional compact crop, generous art area, printed Attack/Movement/Range/Defence and accurate live values. Standard and Elite receive equal artistic care. The official Runner, Brawler, Enforcer and VIPER paintings set the benchmark for every remaining Player. Show the athlete's personality through a decisive sporting action that still reads in the square crop. Other Player briefs and mockup statistics remain provisional. Hold to inspect, slide to browse, release to dismiss where applicable; preserve existing gesture semantics and accessibility. Individual card redesign and balance belong to Stage 3.
 
 ## Approved navigation and terminology
 

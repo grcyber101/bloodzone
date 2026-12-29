@@ -2,6 +2,12 @@
 
 [Standards](../../VISUAL_STANDARDS.md) · [Refinements](../../VISUAL_REFINEMENTS.md) · [Capture method](../../../docs/VISUAL_INVENTORY.md)
 
+## Approved Player artwork · RC2 update
+
+[Runner](../../../public/assets/cards/runner-league.webp), [Brawler](../../../public/assets/cards/brawler-league.webp), [Enforcer](../../../public/assets/cards/enforcer-league.webp) and [VIPER](../viper.png) are the four [Player benchmarks](../../CHARACTER_BIBLE.md#approved-player-benchmarks). Use their paintings for character and action, and the original screen captures for layout.
+
+## Historical screen baseline
+
 All references below use `baa5c71ec471653e4396e3ab4905b89c53a56295`. The CA.7J.1 manifest in the external BLOODZONE-Visual-Audit pack identifies the original PNGs under `03-FULL-SCREENSHOTS/`. Each linked WebP is an uncropped 390 × 844 review copy of a hash-checked 780 × 1688 frame. Use the original PNGs for pixel comparison and the linked production sources for linework. Preview compression and observed measurements do not set tokens.
 
 Approval applies to the named qualities only. Keep this folder out of runtime. No mock-up or screenshot serves as production art. Earlier candidate sheets retain their separate status.

@@ -2,7 +2,7 @@
 
 [Single-player RC2](../docs/RC2.md) supersedes RC1 for opening income, AI calibration, Core tuning, arena recovery and sound. Release approval remains with the owner.
 
-The [RC2 audit follow-up](../docs/RC2_REFINEMENT.md) covers recovery, inspection, professional results and impact feedback. Three [casting studies](CHARACTER_BIBLE.md#interstellar-casting-study--provisional) await owner review. Device and human playtesting remain open.
+The [RC2 audit follow-up](../docs/RC2_REFINEMENT.md) covers recovery, inspection, professional results and impact feedback. The owner approved Runner, Brawler and Enforcer from `9478aee` as official roster artwork. They join VIPER as the [four Player benchmarks](CHARACTER_BIBLE.md#approved-player-benchmarks). Device and human playtesting remain open.
 
 **CA.7E.2 closed.** Owner accepted 2A (8/8), 2B (9/9) and 2C (9/9 at `3a0717558936175170498db8f48f70aa69a7c095`). Earlier pending gates below are historical. See [single-player RC](../docs/RELEASE_CANDIDATE.md) for subsequent engineering checks.
 
