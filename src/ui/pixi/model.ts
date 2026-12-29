@@ -1,6 +1,6 @@
 import type { Tactics } from "./tactics";
 import type { Battle, CardInstance, MatchWinner, Player, Position, ResolutionEvent, Unit } from "../../engine/types";
-import type { TemporaryStatusKind } from "../../engine/statuses";
+import type { Projection } from "./intelligence";
 import type { FighterTraits } from "../../engine/auras";
 import type { FighterReadout } from "./fighterReadout";
 import type { CombatCue } from "./combatCues";
@@ -30,7 +30,6 @@ export type MatchTile = {
   available: boolean;
   active: boolean;
   completed: boolean;
-  previewStatuses: TemporaryStatusKind[];
   traits?: FighterTraits;
   readout?: FighterReadout;
   disabled: boolean;
@@ -43,6 +42,8 @@ export type FighterPeek = { unitId: string; origin: Position };
 
 export type SceneMatch = {
   tactics?: Tactics;
+  prediction: Map<string,Projection>;
+  casualties: Unit[];
   tiles: MatchTile[];
   width: number;
   height: number;

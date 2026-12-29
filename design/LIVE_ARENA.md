@@ -1,10 +1,16 @@
-# Live Arena — CA.7E.2A
+# Live Arena — CA.7E.2B
 
 The owner accepted E.1A direction and E.1B artwork, then formally accepted E.1C at `f88572328b1a7266a0a00f5938703d1d8f336508` with all eight checks passed. The Lab is the visual authority. The owner formally accepted CA.7E.1D at `446632f333c579fcdfcabb7bfbd7cf67c8dabf27` after all eight checks passed.
 
-## Tactical Foundations · awaiting owner acceptance
+## Tactical Foundations
 
-[CA.7E.2 tactical language](TACTICAL_VISUAL_LANGUAGE.md) governs tracking, deployment, movement and targeting. Use [interactive rehearsals](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=move) for the same engine, dock and Pixi rendering as playable matches, with session-only state. TV.05–07 remain deferred.
+The owner formally accepted CA.7E.2A at `e199876b8555788a23ddbc1cf1c9424b4cc7fc71` with 8/8 checks passed.
+
+[CA.7E.2 tactical language](TACTICAL_VISUAL_LANGUAGE.md) governs tracking, deployment, movement and targeting. Use [interactive rehearsals](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=move) for the same engine, dock and Pixi rendering as playable matches, with session-only state. TV.07 remains deferred.
+
+## Tactical Intelligence · awaiting owner review
+
+TV.05–06 use the playable scene and the same isolated rehearsals. Compare [dense status rails](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=stacked) with [Aftershock](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=chain). Confirm to compare the yellow projected wells with the committed values. The [implementation record](TACTICAL_VISUAL_LANGUAGE.md) covers the effect audit, lifecycle, measurements and open checks. The Lab, static arena, team art and live matches retain their existing projection and assets.
 
 ## Playable review
 

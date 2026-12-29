@@ -265,7 +265,9 @@ export function compactCard(textures: CardTextures, unit: Unit, readout?: Fighte
     .roundRect(-22, -14, 44, 40, 3).fill(0x07070a)
     .rect(-20, 21, 40, 3).fill({ color: team, alpha: .31 })
     .rect(-15, 22, 30, 1).fill(0x100d16);
-  node.addChild(base, ring, ink, portrait, edge, status, attack.node, defence.node, trim);
+  node.addChild(base, ring, ink, portrait, edge, status, attack.node, defence.node, trim, attack.number, defence.number);
+  attack.number.position.set(-11,12);
+  defence.number.position.set(11,12);
   return { node, portrait, ring, status, trim, attack: attack.number, defence: defence.number };
 }
 
@@ -282,7 +284,7 @@ function compactCrest(x: number, value: number, edge: number, well: number) {
   return { node, number };
 }
 
-export function updateCompactNumber(text: ReturnType<typeof label>, value: number) {
+export function updateCompactNumber(text: ReturnType<typeof label>, value: number | string) {
   const digits = String(value);
   if (text.text === digits) return;
   text.text = digits;

@@ -50,7 +50,7 @@ export function drawTerritory(g:Graphics,tiles:MatchTile[],grid:ArenaGeometry,st
 }
 
 // Local coordinates inherit the actual card's motion, scale and shallow rotation.
-export function brackets(g:Graphics,mark:ReturnType<typeof tracking>,standard:boolean,command?:CommandMark) {
+export function brackets(g:Graphics,mark:ReturnType<typeof tracking>,standard:boolean,command?:CommandMark, railOccupied=false) {
   g.clear();
   if(!mark) return;
   const ready=mark==="ready", hostile=mark==="enemy"||mark==="lock";
@@ -68,10 +68,12 @@ export function brackets(g:Graphics,mark:ReturnType<typeof tracking>,standard:bo
   if(hostile){
     for(const x of [-1,1]) g.poly([x*w,-6,x*(w-8),-1,x*w,5]).fill(red).stroke({color:ink,width:1.6});
     if(mark==="lock"){
-      const sight=new GraphicsPath().circle(0,-5,10);
+      // Keep the crosshair below active or proposed conditions.
+      const y=railOccupied?-1:-5, radius=railOccupied?5:10;
+      const sight=new GraphicsPath().circle(0,y,radius);
       for(const d of [-1,1]){
-        sight.moveTo(0,-5+d*7).lineTo(0,-5+d*14);
-        sight.moveTo(d*7,-5).lineTo(d*14,-5);
+        if(!railOccupied) sight.moveTo(0,y+d*7).lineTo(0,y+d*14);
+        sight.moveTo(d*(radius-3),y).lineTo(d*(radius+4),y);
       }
       line(g,sight,red,2);
     }

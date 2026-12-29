@@ -1,3 +1,4 @@
+import { predictions, describeProjection } from "./pixi/intelligence";
 import { activationMarks, type Tactics } from "./pixi/tactics";
 import { observeVisibility, scenePaused, sceneTimeout } from "./sceneVisibility";
 import { brandLogo, brandLogoSize } from "./brand";
@@ -22,7 +23,7 @@ import { Symbol } from "./Symbol";
 import { UnitActions } from "./UnitActions";
 import { MatchScoreboard, type HeaderIdentity } from "./pixi/MatchScoreboard";
 import { PixiMatch } from "./pixi/PixiMatch";
-import { abilityForecast, attackForecast, canConfirm, cancelVibration, knockoutVictimIds, nextReadyFighter, playbackFrame, temporaryStatusDetails, vibrate } from "./pixi/matchFeedback";
+import { attackForecast, canConfirm, cancelVibration, knockoutVictimIds, nextReadyFighter, playbackFrame, temporaryStatusDetails, vibrate } from "./pixi/matchFeedback";
 import { fighterReadout } from "./pixi/fighterReadout";
 import type { MatchTile, SceneControl } from "./pixi/model";
 import { arenaCardDefinition } from "../engine/coreSet";
@@ -256,8 +257,12 @@ export default function App({ managed, preparing = false, demo }: {
   const shotTarget = shot && plannedAttack?.before.units.find((unit) => same(unit, shot.to));
   const forecast = attackForecast(draft, shot, plannedAttack);
   const absorbed = plannedAttack?.events.find((entry) => entry.damage?.kind === "direct-attack")?.damage?.absorbed;
-  const projectedShots = draft?.attacks?.flatMap((attack) => attack.events) ?? [];
-  const previewResult = draft?.confirmation ?? (projectedShots.length ? { state: draft!.state, events: projectedShots } : undefined);
+  // Use the already resolved plan. An edit shows only the prefix preceding that step.
+  const projected = !pixi || frozen || overlay || draft?.error ? undefined
+    : activeCard ? proposal?.ready && !proposal.error ? proposal.state : undefined
+    : editStep !== undefined ? editedAttack?.before
+    : draft?.confirmation?.state ?? (draft?.choices ? draft.state : undefined);
+  const prediction = useMemo(() => predictions(visible,projected),[visible,projected]);
   const eventMs = speed === "fast" ? RULES.fastEventMs : RULES.normalEventMs;
   const playbackMs = pixi && event ? Math.round(eventMs * (event.kind === "shot" ? 0.64 : event.kind === "move" ? 0.77 : 1)) : eventMs;
 
@@ -471,8 +476,6 @@ export default function App({ managed, preparing = false, demo }: {
     : selected ? activationMarks(stage==="review" && !shot && activation?.stage==="attack" ? "attack" : stage, !!movement?.size, !!targets.size, !!retreat?.size)
     : { hostile: hostileCard };
   const cardMessage = proposal?.message ?? definition?.description;
-  const specialForecast = proposal?.ready && definition?.confirmOnDrop && !hostileCard
-    ? proposal.events.at(-1)?.feedback ?? proposal.message : undefined;
   const resultLabel = battle.winner === "draw" ? "Draw"
     : battle.winner ? `${teamName(battle.winner)} wins` : null;
   const inspectedUnit = (pixi ? !resolving : !frozen && !activeCard && !draft)
@@ -488,7 +491,6 @@ export default function App({ managed, preparing = false, demo }: {
       : legalCardTiles.size ? "Choose a target" : "No legal targets"
   );
 
-  const predictedStatuses = (previewResult ?? (proposal?.ready ? proposal : undefined))?.events.filter(({ status }) => status) ?? [];
   const inspectedCover = inspectedUnit && inspectedUnit.player !== viewer && selected
     ? fighterTraits(shown, inspectedUnit).protectedBy : undefined;
   const coverNotice = inspectedCover && `Covered by ${D[inspectedCover.kind].name} ${coordinate(inspectedCover)} · Direct attacks blocked`;
@@ -558,15 +560,12 @@ export default function App({ managed, preparing = false, demo }: {
     const completed = !!unit && shown.completed.includes(unit.id);
     const traits = unit && fighterTraits(shown, unit);
     const readout = unit && fighterReadout(shown, unit, traits);
-    const previewStatuses = [...new Set(predictedStatuses.flatMap((entry) =>
-      entry.status && entry.actions.some(({ to }) => same(p, to)) ? [entry.status.kind] : [],
-    ))];
     return {
       p, unit, obstacle, terrain: surface?.effect.type, moveHazard, deployment, move, retreat: retreatTile, charge, attack, firingTile, targetNow, targetLater, previewHit, cardTile, cardPreviewTile, waiting, available, active, completed,
-      previewStatuses, traits, readout,
+      traits, readout,
       disabled: frozen || !!cardDrag || (cardDraft ? !cardTile : !(move || retreatTile || attack ||
         (active && choosingRetreat && !!draft?.choices?.retreat) || (available && !draft?.choices && editStep === undefined))),
-      label: `${coordinate(p)}${surface ? `, ${surface.name}` : obstacle ? ", solid obstacle" : ""}${unit ? `, ${teamName(unit.player)} ${D[unit.kind].name}, Attack ${traits?.attributes.attack}, Defence ${unit.defence}${isFrozen(unit) ? ", Frozen" : ""}${isEnsnared(unit) ? ", Ensnared" : ""}${traits?.protectedBy ? ", protected from direct attacks" : ""}` : ""}${retreatTile ? ", retreat available" : move ? ", move available" : attack ? ", attack available" : previewHit ? `, proposed attack, ${shot?.amount} damage` : targetNow ? ", in range from here" : targetLater ? ", attack possible after moving" : active ? ", active" : completed ? ", completed" : charge ? ", Charge ready" : available ? ", available" : waiting ? ", ready next turn" : ""}${moveHazard ? `, route crosses up to ${moveHazard} hazard damage` : ""}${cardTile ? ", legal card target" : ""}`,
+      label: `${coordinate(p)}${surface ? `, ${surface.name}` : obstacle ? ", solid obstacle" : ""}${unit ? `, ${teamName(unit.player)} ${D[unit.kind].name}, Attack ${traits?.attributes.attack}, Defence ${unit.defence}${pixi && unit.statuses?.some(s=>s.kind==="shield") ? ", Shield" : ""}${isFrozen(unit) ? ", Frozen" : ""}${isEnsnared(unit) ? ", Ensnared" : ""}${traits?.protectedBy ? ", protected from direct attacks" : ""}` : ""}${retreatTile ? ", retreat available" : move ? ", move available" : attack ? ", attack available" : previewHit ? `, proposed attack, ${shot?.amount} damage` : targetNow ? ", in range from here" : targetLater ? ", attack possible after moving" : active ? ", active" : completed ? ", completed" : charge ? ", Charge ready" : available ? ", available" : waiting ? ", ready next turn" : ""}${moveHazard ? `, route crosses up to ${moveHazard} hazard damage` : ""}${cardTile ? ", legal card target" : ""}${unit ? describeProjection(prediction.get(unit.id)) : ""}`,
     };
   });
   function interactTile({ p, unit, move, retreat, attack, cardTile, disabled }: MatchTile) {
@@ -677,6 +676,7 @@ export default function App({ managed, preparing = false, demo }: {
       </header>}
       {pixi ? <PixiMatch home={home} away={away} preparing={preparing} onMenu={demo?.menu ?? (() => { setCardDrag(null); setOverlay("menu"); })} key={`${shown.width}×${shown.height}`} development={!managed}
         onExit={managed?.onExit} qualifying={managed?.resultLabel === "Qualifying Result"} match={{
+        prediction, casualties: projected ? visible.units.filter(u=>!shown.units.some(v=>v.id===u.id)) : [],
         tactics, tiles, width: shown.width, height: shown.height, phase: shown.phase, viewer, activeTeam: shown.activeTeam,
         ownActions: ownResources.actions, opposingActions: opponentResources.actions,
         opposingCount: opponentResources.hand.length, hand: handover ? [] : ownResources.hand,
@@ -707,8 +707,7 @@ export default function App({ managed, preparing = false, demo }: {
         aim: shot && forecast ? { ...shot, ...forecast, absorbed } : undefined,
         rallyPreview: proposal?.rallyTargets.find((unit) => unit.id === rallyTargetId),
         rallyFocus,
-        forecastLines: planError ? [planError] : [coverNotice, draft?.notice, hazardForecast, specialForecast, ...terrainReturns ?? [], ...abilityForecast(previewResult ??
-          (proposal?.ready ? proposal : undefined))].filter((line): line is string => !!line),
+        forecastLines: planError ? [planError] : [coverNotice, draft?.notice, ...terrainReturns ?? []].filter((line): line is string => !!line),
         event, combatCues: effects,
         previewSound: (sound) => audio.manager.current?.play(sound),
         audioStatus: () => audio.manager.current?.status ?? "unavailable",

@@ -1,3 +1,5 @@
+import { rail, type Projection } from "./intelligence";
+import { drawRail, predictedWell } from "./railArt";
 import { brackets, chevron, drawTerritory, vectorPath, yellow } from "./tacticalArt";
 import { tracking, travelPoint } from "./tactics";
 import { loadPit, paintPit, physicalObstacle } from "./pitArt";
@@ -11,7 +13,7 @@ import { cardAllowedInPhase, cardDefinition } from "../../engine/cardDefinitions
 import { otherTeam, teamName } from "../../engine/config";
 import type { CardDefinitionId, Position, ResolutionEvent, Unit } from "../../engine/types";
 import { arenaArt, floorLighting, broadcastPlate, color, displayFont, label, plate, resultPlate, teamColor } from "./art";
-import { attackBadgePosition, boardPoint, boardQuad, rowScale, boardTileCentre, cardContains, cardPreviewPlacement, cardPreviewSize, contains, dockHitArea, fighterCardPlacement, fitScene, handPlacement, liftedCardY, opponentCardPlacement, sceneWidth, type Bounds } from "./layout";
+import { boardPoint, boardQuad, rowScale, boardTileCentre, cardContains, cardPreviewPlacement, cardPreviewSize, contains, dockHitArea, fighterCardPlacement, fitScene, handPlacement, liftedCardY, opponentCardPlacement, sceneWidth, type Bounds } from "./layout";
 import type { CardPeek, FighterPeek, SceneControl, SceneMatch } from "./model";
 import type { FighterReadout } from "./fighterReadout";
 import { compactCard, drawStatusSymbol, fullCard, handCard, loadCardTextures, opponentBack, updateCompactNumber } from "./cardArt";
@@ -32,53 +34,35 @@ type UnitNode = ReturnType<typeof compactCard> & {
   opacity: number;
   flags: string;
   acquisition?: number;
+  predictedDefence?: number | string;
   shownDefence: number;
   targetDefence: number;
 };
 
-function updateCompactCard(fighter: ReturnType<typeof compactCard>, unit: Unit, readout?: FighterReadout,
-  effects = battlefieldEffects(readout), chargeReady = false) {
+function updateCompactCard(fighter: ReturnType<typeof compactCard>, unit: Unit, readout: FighterReadout | undefined,
+  standard:boolean, preview?:Projection, chargeReady = false) {
+  const effects=battlefieldEffects(readout);
   const change = readout?.attackChange ?? 0;
-  updateCompactNumber(fighter.attack, readout?.attack ?? unit.attack);
+  updateCompactNumber(fighter.attack, preview?.attack ?? readout?.attack ?? unit.attack);
   fighter.attack.style.fill = change > 0 ? 0xffdf8b : change < 0 ? 0xe3baff : 0xfff6e9;
   const trim = fighter.trim.clear();
   if (change) trim.moveTo(-15, change > 0 ? 1 : -2).lineTo(-12, change > 0 ? -2 : 1)
     .lineTo(-9, change > 0 ? 1 : -2).stroke({ color: change > 0 ? 0xffdf8b : 0xe3baff, width: 1.5 });
 
   const g = fighter.status.clear();
-  if ("tint" in fighter.portrait) fighter.portrait.tint = effects.freeze ? 0xa1caff : 0xffffff;
-  if (effects.enrage) {
-    for (const side of [-1, 1]) g.poly([
-      side * 19, -13, side * 14, -6, side * 18, -7, side * 12, 4, side * 19, 0, side * 20, 4,
-    ]).fill(0xff832e).stroke({ color: 0x32140e, width: 1 });
+  drawRail(g,preview?.conditions ?? rail(unit),standard);
+  // Conditional abilities use the flanks, leaving the rail for stored conditions.
+  if (effects.enrage) g.poly([-19,-5,-12,-6,-16,-1,-12,-2,-19,5,-17,0,-20,1]).fill(0xff862e).stroke({color:0x180f13,width:1});
+  if (chargeReady) drawStatusSymbol(g,"charge",14,-1,color.ready);
+  if (preview?.attackChanged) predictedWell(trim,-11,false);
+  if (preview?.defenceChanged) predictedWell(trim,11,preview.eliminated);
+  if (preview?.attackChanged) fighter.attack.style.fill=0x100913;
+  fighter.defence.style.fill=preview?.defenceChanged && !preview.eliminated ? 0x100913 : 0xfff6e1;
+  if(standard) {
+    fighter.attack.style.stroke={color:0x080509,width:preview?.attackChanged ? 0 : 1.5};
+    fighter.defence.style.stroke={color:0x080509,width:preview?.defenceChanged && !preview.eliminated ? 0 : 1.5};
+    fighter.node.addChild(fighter.attack,fighter.defence);
   }
-  if (effects.shield) {
-    g.poly([-20, 2, -20, -11, -14, -17, 0, -20, 14, -17, 20, -11, 20, 2, 15, 6, -15, 6])
-      .fill({ color: 0x51ccff, alpha: .14 }).stroke({ color: 0x8cf8ff, width: 1.5, alpha: .9 });
-    g.moveTo(-17, -7).lineTo(-17, -10).lineTo(-12, -15).lineTo(-6, -16)
-      .stroke({ color: 0xecffff, width: 1.4 });
-  }
-  if (effects.freeze || effects.previewFreeze) {
-    const alpha = effects.freeze ? .83 : .35;
-    g.poly([-21, -16, -16, -11, -14, -17, -11, -9, -8, -7, -12, -6, -16, 3, -19, -4, -21, 1])
-      .poly([21, -14, 17, -10, 17, -15, 11, -6, 15, -7, 19, 1, 21, -1])
-      .fill({ color: 0xc6f2ff, alpha }).stroke({ color: 0x508abc, width: .8, alpha });
-    g.moveTo(-18, -10).lineTo(-15, -6).lineTo(-17, -2)
-      .stroke({ color: 0xf5ffff, width: .8, alpha });
-  }
-  if (effects.ensnare || effects.previewEnsnare) {
-    for (const offset of [-16, -10, -4, 2, 8, 14]) {
-      g.ellipse(offset, 1.5 - offset * .1, 3.75, 1.8)
-        .stroke({ color: 0x351b49, width: 2, alpha: .9 })
-        .stroke({ color: 0xe6c2ff, width: 1, alpha: effects.ensnare ? .92 : .42 });
-    }
-  }
-  if (effects.cover) g.moveTo(-22, -15).lineTo(-22, -22).lineTo(-15, -22)
-    .moveTo(15, -22).lineTo(22, -22).lineTo(22, -15).stroke({ color: 0xa9d7ff, width: 1.9 });
-  if (effects.inspire) g.moveTo(12, 0).lineTo(17, -4).lineTo(21, 0)
-    .moveTo(12, 4).lineTo(17, 0).lineTo(21, 4).stroke({ color: 0xffd361, width: 1.7 });
-  if (effects.fear) g.poly([-21, -4, -13, 1, -18, 0, -14, 4, -21, 2]).fill(0xe68cff);
-  if (chargeReady) drawStatusSymbol(g, "charge", 0, -15, color.ready);
 }
 
 export async function prepareArena(standard=true) {
@@ -307,13 +291,11 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   effects.addChild(combat.layer);
   foreground.addChild(turnGraphic, turnText);
   const forecastBacking = new Graphics();
-  const forecast = label("", 12, 0xffc1c6, "900");
-  forecast.anchor.set(0.5);
   const abilitySummary = label("", 11, color.white, "800");
   abilitySummary.style.wordWrap = true;
   abilitySummary.style.wordWrapWidth = 280;
   abilitySummary.anchor.set(0.5);
-  effects.addChild(forecastBacking, forecast, abilitySummary);
+  effects.addChild(forecastBacking, abilitySummary);
   const result = new Container();
   const resultBack = resultPlate(new Graphics());
   const resultKicker = label("BLOODZONE  /  FINAL RESULT", 11, 0xff879a, "900");
@@ -419,13 +401,13 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   function drawPreview(match: SceneMatch) {
     const { ownPlate } = layout;
     const signature = JSON.stringify([!!match.tactics,match.ghost, match.ghostReadout, match.cardGhost, match.cardGhostReadout, match.cardObstacle, match.terrainPreview, match.route, match.retreatRoute,
-      match.aim, match.ranged, match.forecastLines, match.rallyPreview, match.attackOrder, match.activationTag]);
+      match.aim, match.ranged, match.casualties, match.cardGhost && match.prediction.get(match.cardGhost.id), match.forecastLines, match.rallyPreview, match.attackOrder, match.activationTag]);
     if (previewDrawing === signature) return;
     previewDrawing = signature;
     orders.clear();
     for (const child of orderLabels.removeChildren()) child.destroy({ children: true });
     forecastBacking.clear();
-    forecast.visible = !!match.aim;
+
     abilitySummary.visible = match.forecastLines.length > 0;
     for (const child of ghosts.removeChildren()) child.destroy({ children: true });
     footprint.clear();
@@ -433,7 +415,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     elapsed=0;
     tracer.visible=false;
     if (!match.tactics) {
-      forecast.visible=false;
+
       abilitySummary.visible=false;
       return;
     }
@@ -443,7 +425,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       const isOrigin = unit === match.ghost;
       const readout = isOrigin ? match.ghostReadout : match.cardGhostReadout;
       const art = compactCard(textures, unit, readout,standard);
-      updateCompactCard(art,unit,readout);
+      updateCompactCard(art,unit,readout,standard,isOrigin?undefined:match.prediction.get(unit.id));
       if (!isOrigin) {
         brackets(art.ring,"selected",standard);
         art.node.addChild(art.ring);
@@ -455,6 +437,18 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       if (standard) ghost.rotation=(p.x/sceneWidth-.5)*.13;
       ghost.alpha = isOrigin ? 1 : .68;
       ghosts.addChild(ghost);
+    }
+    // A multi-step draft can already omit a victim for picking. Keep its printed
+    // card visible without putting it back into pathfinding or hit testing.
+    for(const unit of match.casualties){
+      const art=compactCard(textures,unit,undefined,standard);
+      updateCompactCard(art,unit,undefined,standard,match.prediction.get(unit.id));
+      updateCompactNumber(art.defence,"KO");
+      const p=tileCentre(unit);
+      art.node.position.set(p.x,p.y);
+      art.node.scale.set(deployedScale(p.y));
+      if(standard) art.node.rotation=(p.x/sceneWidth-.5)*.13;
+      ghosts.addChild(art.node);
     }
     if (match.cardObstacle) {
       const ghost = coverBlock(tileCentre(match.cardObstacle));
@@ -487,16 +481,6 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       const a = tileCentre(match.aim.from);
       const b = tileCentre(match.aim.to);
       if (match.ranged) vectorPath(orders,[a,b],true);
-      const { current, remaining, knockout, amount, absorbed } = match.aim;
-      forecast.text = absorbed ? `SHIELD ABSORBS ${absorbed} · DEF ${current} → ${knockout ? "KO" : remaining}`
-        : `−${amount ?? 0}   DEF ${current} → ${knockout ? "KO" : remaining}`;
-      forecast.style.fill = absorbed ? 0x91defd : knockout ? 0xffa2ad : 0xffd4d7;
-      const width = Math.ceil(forecast.width) + 16;
-      const occupied = match.tiles.flatMap((tile) => tile.unit ? [tileCentre(tile.p)] : []);
-      const badge = attackBadgePosition(b, width, [...occupied, b], arena);
-      forecast.position.set(badge.x, badge.y);
-      plate(forecastBacking, badge.x - width / 2, badge.y - 10, width, 20, 5)
-        .fill(knockout ? 0x551b2b : 0x211821).stroke({ color: knockout ? 0xff596a : 0xb96472, width: 1 });
     }
     if (match.rallyPreview && match.cardGhost) {
       const from = tileCentre(match.cardGhost);
@@ -664,16 +648,15 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
 
   function drawAuraArea(match: SceneMatch, peek: FighterPeek | null) {
     const { width, height, tiles } = match;
-    const fields = battlefieldAuraFields({ width, height, units: tiles.flatMap(({ unit }) => unit ? [unit] : []) });
+    const id = peek?.unitId ?? match.inspectingUnit?.id ?? match.selectedUnit?.id;
+    const source = !match.resolving && id ? tiles.find(tile=>tile.unit?.id===id)?.unit : undefined;
+    const fields = source ? battlefieldAuraFields({width,height,units:[source]}) : [];
     const fieldKey = JSON.stringify(fields);
     if (fieldKey !== auraFieldKey) {
       auraFieldKey = fieldKey;
       drawBattlefieldFields(auraField.clear(), fields, arena);
     }
-    auraField.alpha = match.selectedCardId || match.selectedUnit ? .77 : 1;
-
-    const id = peek?.unitId ?? match.inspectingUnit?.id ?? match.selectedUnit?.id;
-    const source = id ? match.tiles.find((tile) => tile.unit?.id === id)?.unit : undefined;
+    auraField.alpha = match.selectedUnit ? .68 : 1;
     const fear = source && auraSources(source).some(({ kind }) => kind === "fear");
     const area = source && fear && !match.resolving ? auraArea(match, source) : [];
     const vision = source && peek && !match.resolving && !match.selectedCardId && !match.selectedUnit ? match.inspectVision(source) : [];
@@ -691,7 +674,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     }
   }
 
-  function updateUnits(match: SceneMatch) {
+  function updateUnits(match: SceneMatch, sourceId?:string) {
     const present = new Set<string>();
     const activeId=match.tactics && match.selectedUnit?.id || "";
     const acquire=activeId!==selectedKey;
@@ -722,13 +705,20 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       fighter.targetDefence = unit.defence;
       if (match.event?.kind !== "damage" || motion.matches) fighter.shownDefence = unit.defence;
       const flags = `${tile.active}${tile.available}${tile.waiting}${tile.charge}${tile.attack}${tile.previewHit}${inspected}${tile.completed}`;
-      const effects = battlefieldEffects(tile.readout, tile.previewStatuses);
-      const statusFlags = JSON.stringify([flags, mark, match.tactics?.command, tile.readout?.attack, tile.readout?.attackChange, effects]);
+      const preview=match.prediction.get(unit.id);
+      fighter.predictedDefence=preview?.defenceChanged ? preview.eliminated ? "KO" : preview.defence : undefined;
+      const effects = battlefieldEffects(tile.readout);
+      const influences=sourceId ? tile.readout?.effects.filter(e=>e.sourceId===sourceId).map(e=>e.kind) : undefined;
+      const statusFlags = JSON.stringify([flags, mark, match.tactics?.command, tile.readout?.attack, tile.readout?.attackChange, effects, preview, influences]);
       if (statusFlags === fighter.flags) continue;
       fighter.flags = statusFlags;
       fighter.ring.clear();
-      updateCompactCard(fighter, unit, tile.readout, effects, tile.charge);
-      brackets(fighter.ring,mark,standard,tile.active?match.tactics?.command:undefined);
+      updateCompactCard(fighter, unit, tile.readout, standard, preview, tile.charge);
+      const g=fighter.status;
+      if(influences?.includes("inspire")) g.moveTo(9,2).lineTo(14,-3).lineTo(19,2).stroke({color:0xffda23,width:2.6});
+      if(influences?.includes("fear")) g.moveTo(-19,-3).lineTo(-14,2).lineTo(-9,-3).stroke({color:0xf6acff,width:2.6});
+      if(influences?.includes("cover")) g.poly([-5,-5,5,-5,4,0,0,4,-4,0]).fill(0x111529).stroke({color:0x9ce8ff,width:1.6});
+      brackets(fighter.ring,mark,standard,tile.active?match.tactics?.command:undefined,!!(preview?.conditions.length || unit.statuses?.length));
       if (!standard) fighter.node.addChild(fighter.ring);
       if (!tile.active) {
         if (tile.waiting) {
@@ -854,7 +844,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     if (!standard) drawTeams(match);
     updateCards(match, latestPeek);
     updateInspection(match, latestPeek, fighterPeek);
-    updateUnits(match);
+    updateUnits(match,match.resolving ? undefined : fighterPeek?.unitId ?? match.inspectingUnit?.id ?? match.selectedUnit?.id);
     if (!standard) updateControls(match);
     drawRallyFocus(match);
     drawCardAim(match.cardAim);
@@ -913,7 +903,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       fighter.node.scale.set(fighter.node.scale.x + (scale - fighter.node.scale.x) * ease);
       fighter.node.alpha += ((fallen ? 0 : fighter.opacity) - fighter.node.alpha) * ease;
       fighter.shownDefence += (fighter.targetDefence - fighter.shownDefence) * (motion.matches ? 1 : 1 - Math.exp(-dt / 36));
-      updateCompactNumber(fighter.defence, Math.round(fighter.shownDefence));
+      updateCompactNumber(fighter.defence, fighter.predictedDefence ?? Math.round(fighter.shownDefence));
     }
     for (const card of cards.values()) {
       card.node.x += (card.x - card.node.x) * ease;
