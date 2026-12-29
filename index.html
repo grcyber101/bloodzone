@@ -9,8 +9,37 @@
     <meta name="theme-color" content="#100E13" />
     <meta
       name="description"
-      content="BLOODZONE is a corporate-sponsored tactical arena sport in a dystopian 1980s. PRIME TIME. NO MERCY."
+      content="Draft an interstellar team for the bloodiest televised arena sport of the far future. Tactical card battles in retro sci-fi comic style. PRIME TIME. NO MERCY."
     />
+    <!-- The entry module can fail before React can offer its own recovery. -->
+    <script>
+      (() => {
+        let failed = false;
+        function offerRetry() {
+          const retry = document.getElementById("boot-retry");
+          if (!retry) return;
+          retry.querySelector("strong").textContent = failed ? "Signal lost" : "Still connecting…";
+          retry.querySelector("button").onclick = () => location.reload();
+          retry.classList.add("feed-standby");
+          retry.hidden = false;
+          document.getElementById("broadcast").setAttribute("aria-labelledby", "boot-message");
+        }
+        function onError(event) {
+          if (!(event.target instanceof HTMLScriptElement) || event.target.type !== "module") return;
+          failed = true;
+          clearTimeout(timeout);
+          if (document.readyState === "loading") document.addEventListener("readystatechange", offerRetry, { once: true });
+          else offerRetry();
+        }
+        const timeout = setTimeout(offerRetry, 12000);
+        window.addEventListener("error", onError, true);
+        window.addEventListener("bloodzone:mounted", () => {
+          clearTimeout(timeout);
+          window.removeEventListener("error", onError, true);
+          document.getElementById("boot-retry").remove();
+        }, { once: true });
+      })();
+    </script>
     <link rel="preload" href="/assets/ca7/logo.webp" as="image" />
     <link rel="stylesheet" href="/src/ui/standby.css" />
     <title>BLOODZONE</title>
@@ -24,6 +53,10 @@
         <div id="signal-message" role="status">
           <span>Standby...</span>
           <span>Bloodzone only broadcasts in portrait mode</span>
+        </div>
+        <div id="boot-retry" class="bz-ui" role="alert" hidden>
+          <strong id="boot-message"></strong>
+          <button type="button" class="arcade primary bz-control"><span>Retry</span></button>
         </div>
       </div>
       <div class="signal-roll"></div>

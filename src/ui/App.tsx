@@ -982,6 +982,14 @@ export default function App({ managed, preparing = false, demo }: {
                 <button onClick={managed.onExit}>Main Menu</button>
               </> : <button onClick={() => setOverlay("lab")}>Match lab</button>}
               <button onClick={() => setOverlay("help")}>How to play</button>
+              {pixi && <button type="button" onClick={() => {
+                const dialog = dialogRef.current;
+                const controls = dialog?.closest("main")?.querySelector<HTMLDetailsElement>(".pixi-access");
+                if (!dialog || !controls) return;
+                dialog.close();
+                controls.open = true;
+                controls.querySelector("summary")?.focus();
+              }}>Accessible match controls</button>}
               {pixi && <button aria-pressed={audio.settings.muted}
                 onClick={() => audio.setMuted(!audio.settings.muted)}>
                 {audio.settings.muted ? "Unmute audio" : "Mute audio"}

@@ -57,6 +57,7 @@ describe("committed combat cues", () => {
       expect.objectContaining({ at: expect.objectContaining({ id: enemy.id }), points: [expect.objectContaining({ id: "c" }), expect.objectContaining({ id: "c2" })] }),
     ]);
     expect(mapped.at(-1)?.map(({ kind }) => kind)).toEqual(["knockout", "knockout"]);
+    expect(mapped.at(-1)?.map(cue => [cue.from?.x, cue.at.x])).toEqual([[2, 1], [2, 3]]);
     expect(result.state.winner).toBe("draw");
   });
 

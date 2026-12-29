@@ -25,18 +25,21 @@ const legacyIdentity: TeamIdentity = { name: "Iron & Thunder", primary: "brass",
 
 function fixture() {
   let raw: string | null = null;
+  const backups = new Map<string, string>();
   let fails = false;
   let counter = 0;
   const adapter = createDraftSeriesStorage(() => ({
-    getItem: key => key === "bloodzone.draft-series" ? raw : null,
-    setItem: (_key, value) => {
+    getItem: key => key === "bloodzone.draft-series" ? raw : backups.get(key) ?? null,
+    setItem: (key, value) => {
       if (fails) throw new Error("quota");
-      raw = value;
+      if (key === "bloodzone.draft-series") raw = value;
+      else backups.set(key, value);
     },
     removeItem: () => { raw = null; },
   }));
   return {
     adapter,
+    backups,
     raw: () => raw,
     replace: (value: string) => { raw = value; },
     fail: (value: boolean) => { fails = value; },
@@ -219,16 +222,62 @@ describe("Draft Series storage and navigation", () => {
     corrupt.start();
     expect(corrupt.getSnapshot()).toMatchObject({ series: null, notice: "corrupt" });
     expect(saved.raw()).toBe("{");
-    expect(corrupt.resetCorruptSave()).toBe(true);
+    const warning = renderToStaticMarkup(<DraftNight session={corrupt} onExit={() => {}} />);
+    expect(warning).toMatch(/all your teams.*records.*Trade Packs.*Qualifying.*archives/);
+    expect(warning).toMatch(/Keep save.*Download backup.*Replace unreadable save/);
+    expect(warning).not.toContain("Reset all teams");
+    expect(corrupt.corruptSave()).toBe("{");
+    expect(corrupt.resetCorruptSave("{")).toBe(true);
+    expect([...saved.backups.values()]).toEqual(["{"]);
+    expect(corrupt.resetCorruptSave("{")).toBe(false);
     corrupt.start();
     expect(corrupt.getSnapshot().series?.status).toBe("drafting");
     const future = '{"version":11,"series":{}}';
     saved.replace(future);
     const newer = saved.session();
     newer.start();
-    expect(newer.resetCorruptSave()).toBe(false);
+    expect(newer.corruptSave()).toBeNull();
+    expect(newer.resetCorruptSave(future)).toBe(false);
     expect(newer.getSnapshot().notice).toBe("incompatible");
     expect(saved.raw()).toBe(future);
+  });
+
+  it("never clears a save after a stale confirmation or a storage failure", () => {
+    const saved = fixture();
+    saved.replace("damaged");
+    const session = saved.session();
+    saved.fail(true);
+    expect(session.resetCorruptSave("damaged")).toBe(false);
+    expect(saved.raw()).toBe("damaged");
+    expect(session.getSnapshot().notice).toBe("corrupt");
+    saved.fail(false);
+    saved.replace("changed");
+    expect(session.resetCorruptSave("damaged")).toBe(false);
+    session.open();
+    expect(session.resetCorruptSave("damaged")).toBe(false);
+    expect(saved.raw()).toBe("changed");
+    expect(saved.backups.size).toBe(0);
+  });
+
+  it.each(["faulty backup", "concurrent write", "success"])("checks both recovery and source bytes before reset in the isolated namespace (%s)", mode => {
+    const key = "bloodzone.dev.progression.draft-series";
+    const original = "  {🎮\r\n";
+    const entries = new Map([[key, original], ["bloodzone.draft-series", "untouched"], [key + ".recovery.1", "previous"]]);
+    const storage = createDraftSeriesStorage(() => ({
+      getItem: name => entries.get(name) ?? null,
+      setItem: (name, value) => {
+        entries.set(name, mode === "faulty backup" ? "truncated" : value);
+        if (mode === "concurrent write") entries.set(key, "newer");
+      },
+      removeItem: name => entries.delete(name),
+    }), true);
+    const session = createDraftNightSession(zero, storage);
+    expect(session.resetCorruptSave(original)).toBe(mode === "success");
+    expect(entries.get(key)).toBe(mode === "success" ? undefined : mode === "concurrent write" ? "newer" : original);
+    expect(entries.get("bloodzone.draft-series")).toBe("untouched");
+    expect(entries.get(key + ".recovery.1")).toBe("previous");
+    const recovery = [...entries].find(([name]) => name.startsWith(key + ".recovery.") && !name.endsWith(".1"));
+    expect(recovery?.[1]).toBe(mode === "faulty backup" ? "truncated" : original);
   });
 
   it("keeps progress available when saving fails and retries it on re-entry", () => {

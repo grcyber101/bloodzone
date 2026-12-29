@@ -18,3 +18,71 @@
   border: 1px solid #aa637d;
   background: #1a1221;
 }
+
+.channel.pro-result {
+  background: #0c0811;
+  color: #ffefc6;
+  font: 400 20px/.96 var(--bz-shout);
+}
+.result-content {
+  position: absolute;
+  inset: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  overflow: hidden auto;
+  display: grid;
+  grid-template-rows: minmax(360px, 1fr) auto;
+}
+.result-poster { position: relative; container-type: size; }
+.result-poster .collision-brand > img { width: min(55cqw, 30cqh); }
+.result-poster .collision-brand > div { font-size: min(6cqw, 4cqh); }
+.result-poster .collision-side { height: 36%; }
+.result-poster .collision-side.upper { bottom: 44%; }
+.result-poster .collision-side.lower { top: 56%; }
+/* Leave the diagonal result stripe clear, even with a two-line lower name. */
+.result-poster .lower .collision-copy { top: 63%; }
+.result-poster .lower .collision-mark { top: 62%; height: 72%; }
+.result-poster .collision-coach { height: 5.4cqh; }
+.result-outcome {
+  position: absolute;
+  inset: 56% 0 auto;
+  transform: translateY(-50%) rotate(-11deg);
+  z-index: 1;
+  place-items: center;
+  background: url("/assets/ca7/draft/draftBurst.webp") center / 100% 100% no-repeat;
+}
+.result-outcome h2 {
+  font: 400 min(19cqw, 12.5cqh)/1.3 var(--bz-shout);
+  color: var(--bz-paper);
+  -webkit-text-stroke: .1em #0c0811;
+  paint-order: stroke fill;
+  text-shadow: 2px .06em #cf122a, 3px .1em #0c0811;
+  outline: none;
+}
+.result-outcome[data-winner=blue] h2 { color: var(--ca-yellow); }
+/* Historical exhibitions have no stored opponent identity. Never invent one. */
+.result-poster[data-pair=false] .collision-side { height: 52%; bottom: 22%; top: auto; }
+.result-poster[data-pair=false] .result-outcome { top: 78%; }
+.result-dock {
+  position: relative;
+  display: grid;
+  gap: max(16px, 2.2cqh);
+  padding: 0 5% max(10px, 2cqh);
+  text-align: center;
+  background: #0c0811;
+}
+.result-dock p { margin: 0; }
+.result-effect {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  padding: .27em 0;
+  transform: rotate(-3deg);
+  font-size: min(6cqw, 3.35cqh);
+  box-shadow: 0 0 0 3px #0c0811, 0 5px #d6152a;
+  background: #ffefc6;
+  color: #0c0811;
+}
+.result-effect .pack-icon { width: .9em; height: 1.2em; }
+.result-dock .arcade { width: 91%; justify-self: center; }
+.result-links { display: flex; gap: var(--bz-gap); }
+.result-links .bz-control { flex: 1; padding-inline: 3px; }

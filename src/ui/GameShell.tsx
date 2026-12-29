@@ -80,7 +80,7 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
   const [welcome, setWelcome] = useState(false);
   const matchOwner = exhibitionSave.match?.teamId ?? preferredTeam;
   const [registeredId, setRegisteredId] = useState<string | undefined>(playtest && preview === "registrationSuccess" ? teams.at(-1)?.id : undefined);
-  const [returning, setReturning] = useState(false);
+  const [returnFocus, setReturnFocus] = useState<"campaign" | "help" | "settings">();
   const [fixture, setFixture] = useState<ManagedArenaContext>();
   const [intro, setIntro] = useState<Introduction>();
   const bus = useRef<CollisionAudio | undefined>(undefined);
@@ -198,7 +198,7 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
     setPreferredTeam(undefined);
     setRegisteredId(undefined);
     setWelcome(false);
-    setReturning(true);
+    setReturnFocus(screen === "help" || screen === "settings" ? screen : "campaign");
     setScreen("main-menu");
   }
   if (fixture) return <>
@@ -222,7 +222,7 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
     setScreen("teams");
   }} packs={clubs.find(c => c.teamId === matchOwner)?.unopened["core-pack"] ?? 0} session={exhibition} match={exhibitionSave.match} notice={exhibitionSave.notice} teams={teams}
     rewards={exhibitionSave.match && coachSave.rewards.processed.some(r => r.matchId === exhibitionSave.match?.id)
-      ? coachSave.rewards : clubs.find(c => c.teamId === matchOwner)?.rewards} preferredTeamId={preferredTeam} rewardEligible={exhibitionSave.rewardEligible} onPacks={() => { setPreferredTeam(matchOwner); setScreen("teams"); }}
+      ? coachSave.rewards : clubs.find(c => c.teamId === matchOwner)?.rewards} preferredTeamId={preferredTeam} rewardEligible={exhibitionSave.rewardEligible}
     getPlayableTeam={(id) => {
       draft.open();
       const current = draft.getSnapshot();
@@ -288,10 +288,10 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
       <Stadium menu />
       <ChannelTitle />
       <nav className="main-menu-modes bz-poster-rail" aria-label="Game modes">
-        <button type="button" className="arcade primary bz-control" disabled={context.full} autoFocus={returning} aria-describedby={context.draft ? "draft-context" : undefined} onClick={openCampaign}><span className={context.draftLabel.length > 16 ? "qualifying-label" : undefined}>{context.draftLabel}</span></button>
+        <button type="button" className="arcade primary bz-control" disabled={context.full} autoFocus={returnFocus === "campaign" && !context.full} aria-describedby={context.draft ? "draft-context" : undefined} onClick={openCampaign}><span className={context.draftLabel.length > 16 ? "qualifying-label" : undefined}>{context.draftLabel}</span></button>
         {context.draft && <small id="draft-context" hidden>{context.draft}</small>}
         <button type="button" className="arcade secondary franchises bz-control"
-          aria-describedby="teams-context" onClick={showTeams}><span>My Teams</span></button>
+          autoFocus={returnFocus === "campaign" && context.full} aria-describedby="teams-context" onClick={showTeams}><span>My Teams</span></button>
         <small id="teams-context" hidden>{context.exhibition ?? context.teams}</small>
         <div className="main-menu-support">
           <button type="button" className="studio-switch bz-control bz-nav" role="switch" aria-checked={studio} onClick={() => {
@@ -300,8 +300,8 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
           }}>
             Studio broadcasts <span aria-hidden="true">{studio ? "On" : "Off"}</span>
           </button>
-          <button type="button" className="bz-control bz-nav" onClick={() => setScreen("help")}>How to Play</button>
-          <button type="button" className="bz-control bz-nav" onClick={() => setScreen("settings")}>Settings</button>
+          <button type="button" className="bz-control bz-nav" autoFocus={returnFocus === "help"} onClick={() => setScreen("help")}>How to Play</button>
+          <button type="button" className="bz-control bz-nav" autoFocus={returnFocus === "settings"} onClick={() => setScreen("settings")}>Settings</button>
           {openFixtures && <button type="button" className="bz-control bz-nav progression-fixtures-link" onClick={openFixtures}>Progression Fixtures</button>}
         </div>
       </nav>

@@ -2,6 +2,8 @@
 
 [Single-player RC2](../docs/RC2.md) supersedes RC1 for opening income, AI calibration, Core tuning, arena recovery and sound. Release approval remains with the owner.
 
+The [post-audit pass](../docs/RC2_REFINEMENT.md) carries the two Collision identities through to the professional result. In play, a cut, a shattered Shield and an illustrated knockout mark have different silhouettes. The alternative Runner, Brawler and Enforcer paintings in the [Character Bible](CHARACTER_BIBLE.md) are provisional.
+
 **CA.7E.2 closed.** Owner accepted 2A (8/8), 2B (9/9) and 2C (9/9 at `3a0717558936175170498db8f48f70aa69a7c095`). Earlier pending gates below are historical. See [single-player RC](../docs/RELEASE_CANDIDATE.md) for subsequent engineering checks.
 CA.7A • 12 December 2026 • Creative specification
 

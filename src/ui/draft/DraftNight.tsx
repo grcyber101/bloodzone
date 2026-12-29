@@ -16,6 +16,51 @@ import { DraftSeriesOverview } from "./DraftSeriesOverview";
 import { draftedRoster, type DraftCardId, type DraftNightSession } from "./draftNightSession";
 import { draftNightScript } from "./draftNightScript";
 
+function SaveRecovery({ session, onExit }: { session: DraftNightSession; onExit: () => void }) {
+  const [confirmation, setConfirmation] = useState<{ raw: string; armedAt: number }>();
+  const [error, setError] = useState("");
+  const raw = session.corruptSave();
+  if (raw === null) return <p className="utility-error" role="status">This save requires a compatible version of BLOODZONE.</p>;
+  const confirming = confirmation?.raw === raw;
+
+  function download(source: string) {
+    try {
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(new Blob([source], { type: "text/plain;charset=utf-8" }));
+      window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+      link.href = url;
+      link.download = `bloodzone-coach-save-${Date.now()}.txt`;
+      link.click();
+      setError("");
+    } catch {
+      setError("Download unavailable. Keep your save and try again later.");
+    }
+  }
+
+  return <>
+    <p className="utility-error" role="status">The Coach save could not be read.</p>
+    <p id="reset-warning">Resetting clears all your teams, rosters, records, Trade Packs, trades, Qualifying progress, saved competition and archives in this browser.</p>
+    {error ? <p role="alert" className="utility-error">{error}</p> :
+      <p>We’ll back up the file in this browser before reset. Recovery is not guaranteed.</p>}
+    {confirming ? (
+      <div className="draft-series-confirm" role="group" aria-label="Confirm save replacement">
+        <button className="bz-control bz-nav" type="button" autoFocus onClick={() => setConfirmation(undefined)}>Keep save</button>
+        <button className="bz-control bz-nav bz-danger" data-step="2" type="button" aria-describedby="reset-warning" onClick={event => {
+          if (event.detail > 1 || performance.now() - confirmation.armedAt < 400) return;
+          if (session.resetCorruptSave(confirmation.raw)) return onExit();
+          setConfirmation(undefined);
+          setError("Could not verify the save or its backup. Reset stopped. Return to Menu and reload.");
+        }}>Reset all teams</button>
+      </div>
+    ) : <>
+      <button className="bz-control bz-nav" type="button" autoFocus onClick={onExit}>Keep save</button>
+      <button className="bz-control bz-nav" type="button" onClick={() => download(raw)}>Download backup</button>
+      {!error && <button className="bz-control bz-nav bz-danger" data-step="1" type="button" aria-describedby="reset-warning"
+        onClick={() => setConfirmation({ raw, armedAt: performance.now() })}>Replace unreadable save</button>}
+    </>}
+  </>;
+}
+
 
 export function DraftNight({ welcome = false, onIntroduced, onCue, session, onExit, onNextMatch, onRegister, onFarewell }: {
   welcome?: boolean;
@@ -26,7 +71,6 @@ export function DraftNight({ welcome = false, onIntroduced, onCue, session, onEx
   const { series, notice, arenaIssue, resultId, pendingReview } = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
   const [intro, setIntro] = useState(welcome);
   const draft = intro || series?.status === "disbanded" && series.reason === "voluntary" ? null : series?.draft ?? null;
-  const [confirmReset, setConfirmReset] = useState(false);
   const [transition, setTransition] = useState<DraftPickTransition | null>(null);
   const [celebrating, setCelebrating] = useState(false);
   const [lastPick, setLastPick] = useState<TeamDraftState>();
@@ -48,7 +92,7 @@ export function DraftNight({ welcome = false, onIntroduced, onCue, session, onEx
   const betweenPicks = waiting && !failed && !destination && draft === lastPick;
   const review = pendingReview && series && !transition && !waiting && !blocked ? series : undefined;
   const overview = transition || betweenPicks ? undefined : destination;
-  const title = overview?.status === "qualified" ? "Qualified!" : "Qualifying";
+  const title = blocked ? "Coach Save" : overview?.status === "qualified" ? "Qualified!" : "Qualifying";
   const channel = !overview && !blocked;
   const performing = channel && !draft;
   const road = !!overview && !blocked;
@@ -125,18 +169,8 @@ export function DraftNight({ welcome = false, onIntroduced, onCue, session, onEx
       </div>
       {blocked ? (
         <div className="draft-board">
-          <section className="draft-series-overview" aria-label="Qualifying save">
-            <p className="utility-error" role="status">{notice === "incompatible" ? "This save requires a compatible version of BLOODZONE." :
-              "The Qualifying save could not be read."}</p>
-            {notice === "corrupt" && (confirmReset ? (
-              <div className="draft-series-confirm" role="group" aria-label="Confirm save replacement">
-                <button className="bz-control bz-nav" type="button" autoFocus onClick={() => setConfirmReset(false)}>Keep save</button>
-                <button className="bz-control bz-nav bz-danger" data-step="2" type="button" onClick={() => {
-                  session.resetCorruptSave();
-                  setConfirmReset(false);
-                }}>Replace save</button>
-              </div>
-            ) : <button className="bz-control bz-nav bz-danger" data-step="1" type="button" onClick={() => setConfirmReset(true)}>Replace unreadable save</button>)}
+          <section className="draft-series-overview" aria-label="Coach save">
+            <SaveRecovery session={session} onExit={onExit} />
           </section>
         </div>
       ) : !draft ? (

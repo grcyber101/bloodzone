@@ -78,7 +78,11 @@ export function combatCues(event: ResolutionEvent, before: Battle, previous?: Re
       if (event.feedback?.includes("ENRAGE ON")) push("enrage");
     }
   }
-  for (const unit of event.knockouts ?? []) cues.push({ kind: "knockout", at: unit, unitId: unit.id });
+  for (const unit of event.knockouts ?? []) {
+    // A joint knockout can throw victims in opposite directions.
+    const strike = event.actions.find(a => a.to.x === unit.x && a.to.y === unit.y);
+    cues.push({ kind: "knockout", at: unit, from: strike?.from, unitId: unit.id });
+  }
   for (const { from, to, unitId } of event.openingRallies ?? []) cues.push({ kind: "rally", at: to, from, unitId });
   if (event.status) {
     const expired = event.status.change === "expired";

@@ -200,9 +200,11 @@ describe("Exhibition reward accounting", () => {
       expect(env.data.get(exhibitionStorageKey)).toBeUndefined();
       const page = renderToStaticMarkup(<Exhibition session={dev.exhibition} match={match} rewards={state.clubs[0].rewards}
         rewardEligible teams={save.teams} getPlayableTeam={() => save.teams[0]} onEnter={() => {}}
-        onMenu={() => {}} onPacks={() => {}} notice={undefined} />);
+        onMenu={() => {}} onBack={() => {}} notice={undefined} />);
       expect(page).toContain("Core Trade Pack earned");
-      expect(page).toContain("View Trade Packs");
+      expect(page).toContain("Legacy match · No stake");
+      expect(page).toContain("Return to Locker Room");
+      expect(page).not.toContain("View Trade Packs");
     }
   });
 
@@ -225,6 +227,29 @@ describe("team competition transactions", () => {
     }
     return { ...env, boot, later() { day += 40; } };
   }
+
+  it.each([
+    [0, "blue", "Victory", "No record or pack changes"],
+    [1, "red", "Defeat", "Net -1 pack"],
+    [2, "draw", "Draw", "Net 0 packs"],
+    [3, "blue", "Victory", "Net +3 packs"],
+  ] as const)("restores the closing broadcast with both committed teams and the correct settlement for stake %i", (stake, winner, result, effect) => {
+    const env = setup("proReview");
+    const { session, coach } = env.boot();
+    const team = coach.getSnapshot().teams[1];
+    const match = session.compete(team, stake)!;
+    expect(session.checkpoint(match.id, match.battle, outcome(match, winner))).toBe(true);
+    const resumed = env.boot();
+    const { teams, clubs } = resumed.coach.getSnapshot();
+    const settled = resumed.session.getSnapshot().contest!;
+    const page = renderToStaticMarkup(<Exhibition session={resumed.session} match={settled}
+      teams={teams} rewards={clubs.find(c => c.teamId === team.id)!.rewards} getPlayableTeam={() => team}
+      onEnter={() => {}} onMenu={() => {}} onTeams={() => {}} onBack={() => {}} notice={undefined} />);
+    for (const text of [team.name, settled.franchise!.name, settled.franchise!.coach, settled.mode, result, effect, "Return to Locker Room"])
+      expect(page).toContain(text);
+    expect(page).not.toContain("View Trade Packs");
+    expect(resumed.session.getSnapshot().contest).toBe(settled);
+  });
 
   it("keeps one Coach intact through three rounds of wagers, trades and repeated resumes", () => {
     const env = setup("proReview");

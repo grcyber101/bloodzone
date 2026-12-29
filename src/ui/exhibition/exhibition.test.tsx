@@ -158,7 +158,8 @@ describe("Exhibition", () => {
     expect(restored.start(teams[1], "Hard")).toBeUndefined();
     const markup = renderToStaticMarkup(<Exhibition session={restored} match={restored.getSnapshot().match} teams={teams} getPlayableTeam={(id) => teams.find((team) => team.id === id)}
       notice={undefined} onTeams={() => {}} onEnter={() => {}} onMenu={() => {}} />);
-    expect(markup).toContain(`<h2>${exhibitionResult(winner)}</h2>`);
+    // The result heading receives focus on entry, so it carries tabIndex.
+    expect(markup).toMatch(new RegExp(`<h2[^>]*>${exhibitionResult(winner)}</h2>`));
     expect(markup).toContain("Play Scrim");
     expect(markup).toContain("My Teams");
     expect(restored.replay(match.id, teams[1])).toBeUndefined();

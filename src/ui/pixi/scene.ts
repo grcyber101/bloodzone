@@ -9,7 +9,7 @@ import { printedScale } from "./pitGeometry";
 import { venueLayout, rearRail, frontRail } from "./layout";
 import { loadImage } from "../assetPool";
 import { observeVisibility, scenePaused } from "../sceneVisibility";
-import { Application, Container, Graphics, Sprite } from "pixi.js";
+import { Application, Assets, Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { auraArea, auraSources } from "../../engine/auras";
 import { cardAllowedInPhase, cardDefinition } from "../../engine/cardDefinitions";
 import { otherTeam, teamName } from "../../engine/config";
@@ -71,16 +71,17 @@ function updateCompactCard(fighter: ReturnType<typeof compactCard>, unit: Unit, 
 export async function prepareArena(standard=true) {
   const assets=standard ? ["logo","card-back","arena-lab/stadium","arena/viper","arena/reaper"]
     : ["arena/orbit","arena/impact","arena/viper","arena/reaper"];
-  const [textures,pit,venue]=await Promise.all([
+  const [textures,pit,venue,ink]=await Promise.all([
     loadCardTextures(),standard?loadPit():undefined,standard?undefined:loadVenue(),
+    Assets.load<Texture>(import.meta.env.BASE_URL+"assets/ca7/arena/knockout.webp"),
     ...assets.map(file=>loadImage(import.meta.env.BASE_URL+"assets/ca7/"+file+".webp"))
   ] as const);
-  return {textures,pit,venue};
+  return {textures,pit,venue,ink};
 }
 
 export async function createMatchScene(host: HTMLElement, development: boolean, cols: number, rows: number, signal: AbortSignal) {
   const standard=cols===7 && rows===7;
-  const {textures,pit,venue}=await prepareArena(standard);
+  const {textures,pit,venue,ink}=await prepareArena(standard);
   signal.throwIfAborted();
   async function initialize(software: boolean) {
     const app = new Application();
@@ -209,7 +210,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     auraFieldKey = auraInspectionKey = inspectionKey = cardAimKey = "";
     lamps?.layout(arena);
     if (latest) {
-      sync(latest);
+      sync(latest, latestPeek, latestFighterPeek);
       for (const fighter of units.values()) fighter.node.position.set(fighter.x, fighter.y);
     }
   };
@@ -308,7 +309,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   availabilityText.anchor.set(0.5);
   broadcast.addChild(availabilityMarks, availabilityText);
 
-  const combat = combatEffects(arena);
+  const combat = combatEffects(arena,ink);
   let demo: { frames: readonly (readonly CombatCue[])[]; index: number; age: number; reduced: boolean; play: (cues: readonly CombatCue[]) => void } | undefined;
   let conclusionAge = 900;
   let conclusion: CombatCue[] = [];
@@ -358,6 +359,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   let confirmFlash = 0;
   let latest: SceneMatch | undefined;
   let latestPeek: CardPeek | null = null;
+  let latestFighterPeek: FighterPeek | null = null;
   let inspectionKey = "";
   let inspection: Container | undefined;
   let inspectedAlpha = 0;
@@ -885,6 +887,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     drawAuraArea(match, fighterPeek);
     drawPreview(match);
     if (!standard) drawTeams(match);
+    latestFighterPeek = fighterPeek;
     updateCards(match, latestPeek);
     updateInspection(match, latestPeek, fighterPeek);
     updateUnits(match,match.resolving ? undefined : fighterPeek?.unitId ?? match.inspectingUnit?.id ?? match.selectedUnit?.id);
@@ -955,6 +958,17 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
         fighter.node.y += (fighter.y - fighter.node.y) * ease;
       }
       const fallen = latest.defeatedFighters.includes(id);
+      if (fallen && !motion.matches) {
+        const strike = latest.combatCues.find(c => c.kind === "knockout" && c.unitId === id);
+        if (strike?.from) {
+          const source = tileCentre(strike.from);
+          const vx = fighter.x - source.x, vy = fighter.y - source.y;
+          const travel = Math.min(1, phase * 3);
+          const thrust = 17 * travel / (Math.hypot(vx, vy) || 1);
+          fighter.node.position.set(fighter.x + vx * thrust, fighter.y + vy * thrust);
+          fighter.node.rotation = (vx < 0 ? -1 : 1) * travel * .5;
+        }
+      }
       const scale = fallen ? 0.43 : deployedScale(fighter.node.y);
       fighter.node.scale.set(fighter.node.scale.x + (scale - fighter.node.scale.x) * ease);
       fighter.node.alpha += ((fallen ? 0 : fighter.opacity) - fighter.node.alpha) * ease;

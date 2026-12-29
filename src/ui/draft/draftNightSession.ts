@@ -319,8 +319,13 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       return save({ ...snapshot, archive: saved, teams: selected, clubs: selected.map((t, i) => newClub(t.id, i + 1)),
         campaignSlot: reserved(series) ? 3 : undefined }, true);
     },
-    resetCorruptSave() {
-      return snapshot.notice === "corrupt" && save(emptySeriesSave);
+    corruptSave() {
+      return snapshot.notice === "corrupt" ? saved : null;
+    },
+    resetCorruptSave(expected: string) {
+      if (snapshot.notice !== "corrupt" || saved !== expected || !storage?.replaceCorrupt(expected)) return false;
+      restore();
+      return true;
     },
   };
 }

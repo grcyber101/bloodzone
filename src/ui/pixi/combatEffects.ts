@@ -1,4 +1,4 @@
-import { Container, Graphics } from "pixi.js";
+import { Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { color, displayFont, label } from "./art";
 import type { CombatCue, CombatEffect } from "./combatCues";
 import { boardQuad, boardTileCentre, rowScale, sceneWidth, type ArenaGeometry } from "./layout";
@@ -6,7 +6,7 @@ import { boardQuad, boardTileCentre, rowScale, sceneWidth, type ArenaGeometry } 
 const looks: Record<CombatEffect, [number, string]> = {
   restore: [0x94ff9d,"DEF"], boost: [0xffdd63,"ATK"], terrain: [0xffb146,""],
   move: [0x8ad9ed, ""], retreat: [0x8cfadb, "RETREAT"], ranged: [0xffbe77, ""], melee: [0xffa49c, ""],
-  damage: [0xff9b9f, ""], knockout: [0xffbc7a, "KO"], deploy: [0xb6e5ff, ""],
+  damage: [0xff9b9f, ""], knockout: [0xffbc7a, ""], deploy: [0xb6e5ff, ""],
   rally: [0xffcf76, "RALLY"], charge: [0xffbc63, "CHARGE"], aftershock: [0xff9046, "AFTERSHOCK"],
   shield: [0x9eefff, "SHIELD"], "shield-break": [0xa6f4ff, "ABSORBED"], enrage: [0xff7845, "ENRAGE"],
   freeze: [0xb9edff, "FREEZE"], thaw: [0xafdbed, "THAW"], inspire: [0xb9f99b, "INSPIRE"],
@@ -97,20 +97,32 @@ function drawCue(g: Graphics, cue: CombatCue, phase: number, reduced: boolean, a
         .stroke({ color: tint, width: 2, alpha: fade * .65 });
       break;
     case "knockout":
-      if(!reduced) for(let i=0;i<15;i++){
-        const theta=i*2.4, r=(i%3===0?37:24)*Math.sin(Math.PI*phase);
-        const ox=Math.cos(theta),oy=Math.sin(theta);
-        g.poly([x-oy*5,y+ox*5,x+ox*r,y+oy*r,x+oy*5,y-ox*5]).fill({color:i%3?0x140812:0xf53132,alpha:fade});
+    case "damage": {
+      const lethal = cue.kind === "knockout";
+      // Ink travels with the blow. An ordinary hit leaves the stat wells exposed.
+      if (!lethal) {
+        g.moveTo(x - 15, y + 3).lineTo(x + 7, y - 16).lineTo(x + 2, y - 8)
+          .lineTo(x + 17, y - 13).lineTo(x - 6, y + 3).lineTo(x - 1, y - 4)
+          .closePath().fill({ color: 0xffe294, alpha: fade })
+          .stroke({ color: 0x360819, width: 1.6, alpha: fade });
       }
-      g.poly([x - 18, y - 20, x + 19, y - 20, x + 13, y + 19, x - 23, y + 19])
-        .stroke({ color: 0xff67d2, width: 2.5, alpha: fade });
-      if (!reduced) sparks(g, x, y, 12 + motion * 23, 0xffe089, fade, 9);
+      if (reduced) break;
+      const bearing = Math.atan2(ry, rx);
+      const sweep = 1 - (1 - phase) ** 3;
+      for (let i = 0; i < (lethal ? 13 : 7); i++) {
+        const theta = bearing + Math.sin(i * 8) * (lethal ? 1.64 : 1.04);
+        const r = (lethal ? 25 : 12) + sweep * (9 + (i * 13 % 17));
+        const u = Math.cos(theta), v = Math.sin(theta);
+        const bx = x + r * u, by = y - 5 + r * v + (lethal ? 15 : 7) * phase ** 2;
+        const size = 1.1 + (i % 3) * (lethal ? .85 : .55);
+        const ink = i % 5 === 0 ? 0xffc54d : 0xf02035;
+        g.moveTo(bx - u * size * 4, by - v * size * 4)
+          .lineTo(bx + v * size, by - u * size).lineTo(bx + u * size, by + v * size)
+          .lineTo(bx - v * size, by + u * size).closePath()
+          .fill({color: ink, alpha: fade}).stroke({color: 0x190715, width: 1, alpha: fade});
+      }
       break;
-    case "damage":
-      g.circle(x, y, 10 + motion * 6)
-        .fill({ color: tint, alpha: fade * (reduced ? .12 : .25) });
-      if (!reduced) sparks(g, x + dx * 3, y + dy * 3, 11 + motion * 13, tint, fade);
-      break;
+    }
     case "aftershock":
       g.circle(x, y, 8 + motion * 49).stroke({ color: tint, width: 3, alpha: fade });
       if (!reduced) sparks(g, x, y, 12 + motion * 34, tint, fade * .75);
@@ -125,8 +137,20 @@ function drawCue(g: Graphics, cue: CombatCue, phase: number, reduced: boolean, a
         const angle = i * Math.PI / 3;
         g.arc(x, y, radius, angle + .08, angle + .91).stroke({ color: tint, width: 2.7, alpha: fade });
       }
-      if (cue.kind==="shield-break") g.moveTo(x+4,y-16).lineTo(x-4,y-2).lineTo(x+4,y+1).lineTo(x-6,y+16).stroke({color:0xe7fbff,width:3,alpha:fade});
-      if (cue.kind === "shield-break" && !reduced) sparks(g, x, y, radius + 2, 0xe7fbff, fade);
+      if (cue.kind === "shield-break") {
+        // Two broken panes separate around a jagged fault, even without colour.
+        const split = reduced ? 2 : 2 + 11 * motion;
+        for (const side of [-1, 1]) {
+          const edge = x + side * split;
+          g.moveTo(edge + 3, y-16).lineTo(edge + side*14, y-10)
+            .lineTo(edge + side*11, y+3).lineTo(edge+side*3, y+11)
+            .lineTo(edge - 2, y+12).lineTo(edge+4, y)
+            .lineTo(edge - 4, y-3).closePath()
+            .fill({color: 0x158ee2, alpha: fade*.54})
+            .stroke({color: 0xc1ffff, width: 2, alpha: fade});
+        }
+        if (!reduced) sparks(g, x, y, radius + 3, 0xe7fbff, fade);
+      }
       break;
     }
     case "freeze":
@@ -182,7 +206,24 @@ function drawCue(g: Graphics, cue: CombatCue, phase: number, reduced: boolean, a
 
 export const movementProgress = (p: number) => p * p * (3 - 2 * p);
 
-export function combatEffects(arena: ArenaGeometry) {
+// One stamp per simultaneous casualty. Only the transform changes during playback.
+function knockoutStamp(texture: Texture) {
+  const mark = new Container();
+  const burst = new Sprite(texture);
+  burst.anchor.set(.5);
+  burst.setSize(80, 72);
+  const ko = label("KO!", 25, 0x130911, "400");
+  ko.style.fontFamily = "Shout, Impact, sans-serif";
+  ko.style.stroke = {color: 0xfff1bb, width: 2};
+  ko.anchor.set(.5);
+  ko.rotation = -.16;
+  ko.position.set(-1, 0);
+  mark.addChild(burst, ko);
+  return mark;
+}
+
+export function combatEffects(arena: ArenaGeometry, ink: Texture) {
+  const stamps: Container[] = [];
   const layer = new Container({ eventMode: "none" });
   const graphics = new Graphics();
   const labels = Array.from({ length: 5 }, () => {
@@ -199,6 +240,8 @@ export function combatEffects(arena: ArenaGeometry) {
   function draw(cues: readonly CombatCue[], phase: number, reduced: boolean) {
     if ((!cues.length || phase >= 1) && !visible) return;
     graphics.clear();
+    for (const stamp of stamps) stamp.visible = false;
+    let stamped = 0;
     for (const text of labels) text.visible = false;
     visible = cues.length > 0 && phase < 1;
     if (!visible) return;
@@ -208,6 +251,18 @@ export function combatEffects(arena: ArenaGeometry) {
       const p = cue.delayed ? (phase - .43) / .57 : phase;
       if (p < 0) continue;
       drawCue(graphics, cue, p, reduced, arena);
+      if (cue.kind === "knockout") {
+        const stamp = stamps[stamped] ??= layer.addChild(knockoutStamp(ink));
+        stamped++;
+        const { x, y } = boardTileCentre(cue.at, arena);
+        const size = Math.min(1, arena.tile / 60, (arena.rowHeight ?? arena.tile) / 47);
+        const kick = reduced ? 1 : 1 + .2 * Math.sin(Math.min(1, p * 3) * Math.PI);
+        stamp.position.set(x, y);
+        stamp.visible = true;
+        stamp.scale.set(size * kick);
+        stamp.alpha = reduced ? 1 : Math.min(1, (1-p)*5);
+        continue;
+      }
       const [tint, title] = looks[cue.kind];
       const damage = cue.kind === "damage" && cue.value;
       const text = labels[used];
@@ -218,7 +273,7 @@ export function combatEffects(arena: ArenaGeometry) {
       const stacked = labels.some((other) => other.visible && Math.abs(other.x - pos.x) < 45 && Math.abs(other.y - pos.y) < 31);
       text.text = cue.kind==="restore" || cue.kind==="boost" ? "+"+cue.value+" "+title : damage ? `−${cue.value}` : title;
       text.style.fill = tint;
-      text.style.fontSize = damage ? 23 : cue.kind === "knockout" || cue.kind === "momentum" ? 16 : 11;
+      text.style.fontSize = damage ? 23 : cue.kind === "momentum" ? 16 : 11;
       text.position.set(Math.max(36, Math.min(sceneWidth - 36, pos.x)),
         pos.y + (stacked ? 16 : -16) - (reduced ? 0 : p * 6));
       text.alpha = 1 - p * .34;

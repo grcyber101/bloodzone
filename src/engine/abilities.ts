@@ -103,7 +103,7 @@ export function abilityDescription(ability: AbilityDefinition): string {
     case "momentum": return "Momentum · Attack again after a direct KO";
     case "retreat": return `Retreat ${ability.movement} · May move after attacking`;
     case "ensnare": return "Ensnare · Hits cap enemy movement at 1";
-    case "cover": return "Cover · Shields adjacent allies from direct targeting";
+    case "cover": return "Cover · Blocks direct attacks on adjacent allies without Cover";
     case "inspire":
     case "fear": {
       const { aura } = ability;

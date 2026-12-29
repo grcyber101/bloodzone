@@ -63,9 +63,11 @@ export function fighterPreviewPlacement(origin: Position, viewport: { width: num
 export function cardPreviewPlacement(origin: Position, layout?: MatchLayout) {
   const scale = layout ? Math.min(1.12, (layout.dockRail.y - 20) / cardSize.height) : 1.12;
   const halfWidth = cardPreviewSize.width * scale / 2;
+  // The bottom-pivoted card is painted beneath the DOM dock. Keep its stat crests clear.
+  const bottom = layout ? Math.min(origin.y - 72, layout.dockRail.y - 12) : origin.y - 72;
   return {
     x: Math.max(halfWidth + 8, Math.min(sceneWidth - halfWidth - 8, origin.x)),
-    y: Math.max(cardPreviewSize.height * scale + 8, origin.y - 72),
+    y: Math.max(cardPreviewSize.height * scale + 8, bottom),
     scale,
   };
 }

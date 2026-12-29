@@ -6,6 +6,62 @@ const fs=require("node:fs");
 const base=process.env.BASE||"http://127.0.0.1:5173/";
 const dir=process.env.EVIDENCE;
 if(dir) fs.mkdirSync(dir,{recursive:true});
+
+// Sample the composited screen above the real DOM dock. The WebGL canvas alone
+// can contain all four crests even when the dock has covered their numerals.
+async function statRow(p,scene){
+  const {x,width}=await scene.boundingBox();
+  const {y}=await scene.locator(".lab-turn").boundingBox();
+  const height=Math.ceil(width*.26);
+  const png=await p.screenshot({clip:{x,y:Math.floor(y)-height,width,height},scale:"css"});
+  return p.evaluate(async base64=>{
+    const image=new Image();
+    image.src="data:image/png;base64,"+base64;
+    await image.decode();
+    const canvas=document.createElement("canvas");
+    const w=canvas.width=image.width,h=canvas.height=image.height;
+    const ctx=canvas.getContext("2d");
+    ctx.drawImage(image,0,0);
+    const pixels=ctx.getImageData(0,0,w,h).data;
+    const colours=[
+      (r,g,b)=>r>165 && g<125 && b<130,
+      (r,g,b)=>r>170 && g>140 && b<110,
+      (r,g,b)=>r<120 && g>145 && b>145,
+      (r,g,b)=>r>95 && g>145 && b>180 && b-r>45,
+    ];
+    // Look for the paired vertical ink strokes around each ivory numeral.
+    // Allow subpixel shifts, antialiasing and any horizontal card position.
+    function visible(centre,colour){
+      for(const side of [-1,1]){
+        let run=0;
+        const edge=Math.round(centre+side*w*.06);
+        for(let row=0;row<h;row++){
+          let ink=false;
+          for(let x=edge-3;x<=edge+3;x++){
+            const i=(row*w+x)*4;
+            if(colour(pixels[i],pixels[i+1],pixels[i+2])){ink=true;break}
+          }
+          run=ink?run+1:0;
+          if(run>=w*.05)break;
+        }
+        if(run<w*.05)return false;
+      }
+      let ivory=0;
+      for(let row=Math.floor(h-w*.12);row<h;row++){
+        for(let x=Math.round(centre-w*.04);x<centre+w*.04;x++){
+          const i=(row*w+x)*4;
+          if(pixels[i]>195 && pixels[i+1]>175 && pixels[i+2]>145)ivory++;
+        }
+      }
+      return ivory>w*w*.00045;
+    }
+    for(let x=Math.ceil(w*.08);x<w*.46;x++){
+      if(colours.every((colour,i)=>visible(x+i*w*.152,colour)))return x;
+    }
+    return null;
+  },png.toString("base64"));
+}
+
 function fixture(battle,definition) {
   const unit=(player,id,x,y,kind)=>{
     const {attributes,abilities}=definition(kind).effect;
@@ -116,9 +172,20 @@ async function run(browser){
     const x=rect.x+rect.width*.17,y=rect.y+rect.height-rect.width*.16;
     await touch("touchStart",x,y);
     await p.waitForTimeout(370);
-    await p.locator(".pixi-access [role=status]").waitFor({state:"attached"});
+    const peek=p.locator(".pixi-access [role=status]");
+    await peek.filter({hasText:/runner/i}).waitFor({state:"attached"});
+    const held=await statRow(p,scene);
+    assert(held!==null,width+" Runner stat row obscured above dock");
     await capture(width+"-inspect");
+    await touch("touchMove",rect.x+rect.width*.53,y);
+    await peek.filter({hasText:/enforcer/i}).waitFor({state:"attached"});
+    await p.waitForTimeout(200);
+    const skim=await statRow(p,scene);
+    assert(skim!==null && skim-held>width*.1,width+" Enforcer stat row did not follow skim");
+    await capture(width+"-skim");
     await touch("touchEnd");
+    await peek.waitFor({state:"detached"});
+    assert.equal(await statRow(p,scene),null,width+" inspection still visible after release");
     assert((await info()).includes("opening"));
     await p.touchscreen.tap(x,y);
     await tile(0,6);

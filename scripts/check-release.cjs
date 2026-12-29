@@ -79,10 +79,12 @@ async function run(b) {
  const starter=names.find(x=>/ · [12] Actions?$/.test(x))??names.find(x=>/ · \d Actions?$/.test(x));
  await press(new RegExp("^"+starter.split(" · ")[0]));
  await press(/legal card target/);await press(/^Confirm$/);
- if(record){
+ async function startCapture(){
    await client.send("Page.startScreencast",{format:"jpeg",quality:86,everyNthFrame:2});
-   await p.evaluate(()=>{window.audioStart=Date.now()/1000;window.sound.start()});
+   await p.evaluate(()=>{window.audioStart=Date.now()/1000;window.recording=window.sound;window.recording.start()});
  }
+ // A reload destroys the document and its MediaRecorder. Capture the resumed arena instead.
+ if(record && !process.env.INTERRUPT) await startCapture();
  await press(/^Commit setup$/);await toggle();await access.locator("summary").blur();
  if(process.env.INTERRUPT){
    // Wait for the entire AI response to be durable, not for its animation to end.
@@ -104,6 +106,11 @@ async function run(b) {
    await ready();
    assert.deepEqual(await save(),committed);
    console.log("Opening recovered during playback");
+   if(record){
+     // Activate the newly mounted arena audio before attaching to its output.
+     await p.keyboard.press("Shift");
+     await startCapture();
+   }
  }
  await p.waitForFunction(()=>document.querySelector('.lab-turn .primary')?.textContent.includes("End Turn")||document.querySelector('.pit-finish'));
  await shot("combat");await resources();
@@ -119,16 +126,19 @@ async function run(b) {
  await p.locator('.pit-finish').waitFor();await p.waitForTimeout(1280);await shot("finish");await resources();
  console.log(await p.evaluate(()=>{const a=window.framesRC.sort((a,b)=>a-b);return [a.length,a[Math.floor(a.length*.5)],a[Math.floor(a.length*.95)]]}));
  if(record){
-   const [start,data]=await p.evaluate(()=>new Promise(resolve=>{
-     window.sound.ondataavailable=e=>{
+   const [start,data]=await p.evaluate(()=>new Promise((resolve,reject)=>{
+     const timeout=setTimeout(()=>reject(new Error("No audio data from the arena recorder")),10000);
+     window.recording.ondataavailable=e=>{
        const reader=new FileReader();
-       reader.onload=()=>resolve([window.audioStart,reader.result.split(",")[1]]);
+       reader.onload=()=>{clearTimeout(timeout);resolve([window.audioStart,reader.result.split(",")[1]])};
        reader.readAsDataURL(e.data);
      };
-     window.sound.stop();
+     window.recording.stop();
    }));
    await client.send("Page.stopScreencast");
-   fs.writeFileSync(dir+"/pit.webm",Buffer.from(data,"base64"));
+   const sound=Buffer.from(data,"base64");
+   assert(sound.length>1024,"Expected recorded match audio beyond the WebM header");
+   fs.writeFileSync(dir+"/pit.webm",sound);
    fs.writeFileSync(dir+"/frames.txt",frames.map(({file,time},i)=>
      "file "+file+"\nduration "+Math.max(.001,(frames[i+1]?.time??time+.2)-time)).join("\n"));
    console.log("audio offset",start-frames[0].time);

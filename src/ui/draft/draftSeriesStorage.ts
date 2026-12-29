@@ -195,6 +195,21 @@ export function createDraftSeriesStorage(access: () => StorageAccess, playtest =
       } catch { /* Keep the original unreadable data until confirmed replacement. */ }
       return { kind: "corrupt", raw };
     },
+    replaceCorrupt(expected: string): boolean {
+      // Keep the exact unreadable value outside the live save and its migrations.
+      // A requested download alone cannot guarantee that the file was saved.
+      try {
+        const storage = access();
+        const backup = `${key}.recovery.${Date.now()}`;
+        if (storage.getItem(key) !== expected || storage.getItem(backup) !== null) return false;
+        storage.setItem(backup, expected);
+        if (storage.getItem(backup) !== expected || storage.getItem(key) !== expected) return false;
+        storage.removeItem(key);
+        return storage.getItem(key) === null;
+      } catch {
+        return false;
+      }
+    },
     write(save: SeriesSave, expected: string | null) {
       try {
         const storage = access();

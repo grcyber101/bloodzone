@@ -23,6 +23,7 @@ export function requestStandby() {
 
 export function BroadcastInterruption() {
   useLayoutEffect(() => {
+    window.dispatchEvent(new Event("bloodzone:mounted"));
     const signal = document.querySelector<HTMLDialogElement>("#broadcast")!;
     if (signal.open && !signal.matches(":modal")) signal.close();
     const preventDismiss = (event: Event) => event.preventDefault();

@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {arenaTile,boardPoint,boardQuad,boardTileCentre,scenePoint,venueLayout,fitScene,handPlacement,cardFace} from "./layout";
+import {arenaTile,boardPoint,boardQuad,boardTileCentre,scenePoint,venueLayout,fitScene,handPlacement,cardFace,cardPreviewPlacement,cardPreviewSize} from "./layout";
 import {pitGeometry,printedScale} from "./pitGeometry";
 
 describe("approved arena projection and interaction",()=>{
@@ -28,6 +28,12 @@ describe("approved arena projection and interaction",()=>{
     expect(arenaTile(boardPoint(arena,2,-.01),arena,7,7)).toBeUndefined();
     for(const count of [1,5,10])for(let i=0;i<count;i++){
       const card=handPlacement(i,count,layout.handGap,layout.handScale,layout.fanRatio);
+      const held=cardPreviewPlacement(card,layout);
+      // CSS coordinates after the scene transform, with clearance for both edges.
+      expect(held.y*scale).toBeLessThanOrEqual(top+depth-6);
+      expect((held.y-held.scale*cardPreviewSize.height)*scale).toBeGreaterThan(0);
+      expect(held.x-held.scale*cardPreviewSize.width/2).toBeGreaterThanOrEqual(0);
+      expect(held.x+held.scale*cardPreviewSize.width/2).toBeLessThanOrEqual(420);
       const extent=card.scale*(Math.abs(cardFace.y)*Math.cos(card.rotation)+39*Math.abs(Math.sin(card.rotation)));
       expect((card.y-extent)*scale).toBeGreaterThanOrEqual(top+depth+dock-1);
       expect((card.y+extent)*scale).toBeLessThanOrEqual(height+1);

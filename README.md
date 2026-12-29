@@ -2,7 +2,7 @@
 
 **PRIME TIME. NO MERCY.**
 
-A corporate-sponsored, televised tactical arena sport set in an alternate dystopian 1980s. Built with PixiJS, React, TypeScript and Vite for portrait-first play. Cyan and Magenta take alternating team turns on a 7×7 arena. On portrait phones, the arena scales to fit alongside the unit panels, hands, and controls in one screen.
+In the far future, rival species fight for prime time in the bloodiest sport on interstellar television. Draft a team, qualify for the professional circuit and lead your Players in turn-based tactical card battles on a 7×7 arena. BLOODZONE pairs retro sci-fi comic illustration with a portrait-first interface built with PixiJS, React, TypeScript and Vite.
 
 The [BLOODZONE repository](https://github.com/grcyber101/bloodzone) is the source of truth. Play the latest successful [public development build](https://grcyber101.github.io/bloodzone/).
 

@@ -22,6 +22,18 @@ interface CardTextures {
 const corePaintings = ["core-002", "core-005", "core-006", "core-007", "core-008", "core-009", "core-026", "core-027", "core-016", "core-017", "core-028", "core-021", "core-022", "core-023", "core-024", "core-025"] as const;
 const broadcastPlayers = ["core-011", "core-012", "core-013", "core-014", "core-015"] as const;
 
+// Optional casting proof. Use the same painting and crop in the Bay, hand and pit.
+const leagueCrops = {
+  runner: { centre: .55, size: .79 },
+  brawler: { centre: .65, size: .82 },
+  enforcer: { centre: .39, size: .81 },
+} as const;
+function previewLeague() {
+  if (typeof location === "undefined") return false;
+  const params = new URLSearchParams(location.search);
+  return params.get("cast") === "interstellar" && ["1", "arena", "progression"].includes(params.get("dev") ?? "");
+}
+
 async function loadPortrait(kind: PrototypeUnitKind | typeof broadcastPlayers[number] | typeof corePaintings[number]) {
   if (corePaintings.some(id=>id===kind)) {
     const full=await Assets.load<Texture>(assetUrl(kind+".webp"));
@@ -38,6 +50,13 @@ async function loadPortrait(kind: PrototypeUnitKind | typeof broadcastPlayers[nu
     const y = kind === "core-011" ? 0 : (full.height - side) * .35;
     const compact = new Texture({ source: full.source, frame: new Rectangle(x, y, side, side) });
     return [kind, { full, compact }] as const;
+  }
+  if ((kind === "runner" || kind === "brawler" || kind === "enforcer") && previewLeague()) {
+    const full = await Assets.load<Texture>(assetUrl(kind + "-league.webp"));
+    const crop = leagueCrops[kind];
+    const side = Math.round(full.height * crop.size);
+    const frame = new Rectangle(Math.round(full.width * crop.centre - side / 2), 0, side, side);
+    return [kind, { full, compact: new Texture({ source: full.source, frame }) }] as const;
   }
   const compact = await Assets.load<Texture>(assetUrl(kind + ".webp"));
   const height = compact.width * portraitBounds.height / portraitBounds.width;

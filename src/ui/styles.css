@@ -226,7 +226,7 @@ main:is(.channel, .draft-screen, .franchise-screen, .app.pixi-app) {
   overflow: hidden;
   clip-path: inset(50%);
 }
-.pixi-access:focus-within,
+.pixi-access:has(summary:focus-visible),
 .pixi-access[open] {
   width: min(100% - 8px, 375px);
   height: auto;
@@ -236,6 +236,11 @@ main:is(.channel, .draft-screen, .franchise-screen, .app.pixi-app) {
   background: var(--panel);
   padding: 12px;
   border: 1px solid var(--chrome);
+}
+.pixi-access summary {
+  min-height: 44px;
+  padding-block: 12px;
+  cursor: pointer;
 }
 .pixi-access button {
   margin: 3px;

@@ -177,10 +177,33 @@ async function review(browser) {
     }
     await p.locator(".exhibition-options h2").waitFor();
     assert.deepEqual(await read(),result);
-    await tap("My Teams");
-    assert.equal(await p.locator("nav [aria-current=true]").first().getAttribute("aria-label"),"Slot "+n+" · "+team(seed,n).name);
-    await tap("Enter Locker Room");
+    const receipt = p.locator(".pro-result");
+    assert.equal(await receipt.locator("h2").textContent(), "Defeat");
+    assert.deepEqual(await receipt.locator(".collision-name").allTextContents(), [team(seed,n).name, match.franchise.name]);
+    // A visible text node can still be covered by the diagonal result burst.
+    // At the right edge of the lower name, test its top against the rotated stripe.
+    const clearance = await receipt.evaluate(el => {
+      const stripe = el.querySelector(".result-outcome");
+      const box = stripe.getBoundingClientRect();
+      const name = el.querySelector(".lower .collision-name").getBoundingClientRect();
+      const matrix = new DOMMatrix(getComputedStyle(stripe).transform);
+      const x = name.right - (box.left + box.right) / 2;
+      const bottom = (box.top + box.bottom) / 2 + (stripe.offsetHeight / 2 + x * matrix.b) / matrix.a;
+      return name.top - bottom;
+    });
+    assert(clearance > 0, "Outcome covers lower team name");
+    assert.equal(await receipt.locator(".collision-brand").textContent(), match.mode);
+    assert((await receipt.locator(".result-effect").textContent()).includes(stake ? "Net -"+stake : "No record or pack changes"));
+    if (stake) await tap("Return to Locker Room");
+    else {
+      await tap("My Teams");
+      assert.equal(await p.locator("nav [aria-current=true]").first().getAttribute("aria-label"),"Slot "+n+" · "+team(seed,n).name);
+      await tap("Enter Locker Room");
+    }
     await p.locator(".locker-emblem").waitFor();
+    assert((await p.locator(".locker").textContent()).includes(team(seed,n).name));
+    assert(!(await read()).competition);
+    assert.deepEqual((await read()).clubs,result.clubs);
     console.log("Result acknowledged, returned to slot",n);
   }
   async function pack(n,accept) {

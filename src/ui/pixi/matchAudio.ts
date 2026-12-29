@@ -115,7 +115,19 @@ function synthesize(context: AudioContext, kind: Sound | "bed") {
     phase += 2 * Math.PI * pitch / rate;
     const envelope = Math.min(1, t * 400) * (1 - p) ** (notes ? 1.2 : 2.35);
     const tone = Math.sin(phase) * .55 + Math.sin(phase * 2) * .22 + Math.sin(phase * 3) * .10;
-    wave[i] = envelope * ((1 - grit) * tone + grit * (filtered * .95 + noise * .24)) * .67;
+    const voice = ((1 - grit) * tone + grit * (filtered * .95 + noise * .24)) * .67;
+    // Put a short physical transient ahead of the arcade tail, within the same
+    // cached, gain-controlled voice. No extra sources or playback delays.
+    let impact = 0;
+    if (kind === "damage" || kind === "knockout") {
+      const weight = kind === "knockout" ? .51 : .28;
+      const body = Math.sin(2*Math.PI*78*t + 9*(1-Math.exp(-82*t)));
+      impact = weight * body * Math.exp(-15*t) + .26*(noise-filtered)*Math.exp(-64*t);
+    } else if (kind === "shield-break") {
+      const glass = Math.sin(2*Math.PI*2201*t) + .6*Math.sin(2*Math.PI*3463*t);
+      impact = (.15*glass + .23*(noise-filtered))*Math.exp(-35*t);
+    }
+    wave[i] = envelope * (voice + impact);
   }
   return buffer;
 }

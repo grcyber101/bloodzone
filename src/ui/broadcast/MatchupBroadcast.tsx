@@ -50,9 +50,9 @@ function Lettering({ text, coach = false }: { text: string; coach?: boolean }) {
   return <div ref={box} className={coach ? "collision-coach" : "collision-name"}><span dir="auto">{text}</span></div>;
 }
 
-function Side({ team, side, renderer, ready, onFailure }: {
+export function CollisionSide({ team, side, renderer, ready, onFailure }: {
   onFailure?: () => void;
-  team: Challenger; side: string; renderer: ReturnType<typeof createEmblemRenderer>; ready: (ok: boolean) => void;
+  team: Challenger; side: "upper" | "lower"; renderer: ReturnType<typeof createEmblemRenderer>; ready?: (ok: boolean) => void;
 }) {
   const id = useId();
   const primary = identityColour(team, "primary")!.hex;
@@ -106,8 +106,8 @@ export function MatchupBroadcast({ upper, lower, stake, ref, onReady, onComplete
     }}>
     <div className="collision-stage">
       <div className="collision-stadium" />
-      <Side team={upper} side="upper" renderer={renderer} onFailure={onFailure} ready={setTop} />
-      <Side team={lower} side="lower" renderer={renderer} onFailure={onFailure} ready={setBottom} />
+      <CollisionSide team={upper} side="upper" renderer={renderer} onFailure={onFailure} ready={setTop} />
+      <CollisionSide team={lower} side="lower" renderer={renderer} onFailure={onFailure} ready={setBottom} />
       <div className="collision-brand">
         <img src={brandLogo} alt="Bloodzone" />
         <div>{stake ? <>Skirmish <TradePackIcon /> {stake} Trade Pack{stake === 1 ? "" : "s"}</> : "Scrim"}</div>

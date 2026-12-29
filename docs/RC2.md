@@ -1,6 +1,6 @@
 # BLOODZONE v1.0 RC2
 
-The owner extended the single-player mandate from [RC1](RELEASE_CANDIDATE.md) through RC2. This closes the autonomous pass. Release sign-off stays with the owner. [Play](https://grcyber101.github.io/bloodzone/) · [End-to-end audit](RC2_END_TO_END_AUDIT.md) · [Balance ledger](RC2_BALANCE.md) · [Commission](../BLOODZONE-Finish-the-Game.md)
+The owner extended the single-player mandate from [RC1](RELEASE_CANDIDATE.md) through RC2. This closes the autonomous pass. Release sign-off stays with the owner. [Play](https://grcyber101.github.io/bloodzone/) · [End-to-end audit](RC2_END_TO_END_AUDIT.md) · [Post-audit refinements](RC2_REFINEMENT.md) · [Balance ledger](RC2_BALANCE.md) · [Commission](../BLOODZONE-Finish-the-Game.md)
 
 ## Reliability investigation
 

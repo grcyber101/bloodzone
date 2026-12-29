@@ -12,6 +12,18 @@ Imagine the crowd recognising an entrance before the lights come up. Give each P
 
 **Approval key.** VIPER is approved. The other entries preserve existing gameplay roles and identify visual cues from current work. All proposed backstories, acting directions, equipment details, crowd rituals and compositions remain provisional until approved individually. Update this file and the linked master whenever an identity is approved. Keep the established [presenters](../docs/BROADCAST_IDENTITY.md) distinct from the Players.
 
+## Interstellar casting study · provisional
+
+These three alternative performances are for [side-by-side review](../docs/RC2_REFINEMENT.md). Original paintings remain the default. No change to the roster, card identities, kit rules or VIPER's approval.
+
+| Player | Proposed performance | Compact crop |
+|---|---|---|
+| [001 Runner](../public/assets/cards/runner-league.webp) | Sprint at camera height. A turquoise reptilian jaw and cyan crest carry the silhouette. Keep the mirrored orange visor and scarlet harness readable against the speed lines. | 55% horizontal centre, 79% of source height |
+| [004 Brawler](../public/assets/cards/brawler-league.webp) | The polite bow turns into a shoulder charge. A four-eyed, tusked shell and a magenta mohawk lead the battered chrome pad. | 65% centre, 82% height |
+| [010 Enforcer](../public/assets/cards/enforcer-league.webp) | The brass marshal takes a hit on Shield. One glowing lens stays fixed on the action behind the raised gauntlet. | 39% centre, 81% height |
+
+Each 780 × 600 illustration fills the large frame. The square crop starts at its top edge and shares the same texture. Review the projected faces together, then inspect each in the hand. The crop favours the athlete's identity. The full composition tells the action.
+
 ## VIPER · 011 · The Untouchable — approved
 
 [Approved painting](references/viper.png) · [CA.7 card art direction](CREATIVE_BIBLE_CA7.md#brand-and-shared-ui)
