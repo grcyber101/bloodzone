@@ -39,6 +39,28 @@ An underground stunt performer who turned the arena into her personal stage. Arr
 - Preserve the whole slide on the full card. Keep the sweep of hair, eyes, grin and green arc in the square crop. The painted Shield tells her story. The live status treatment alone indicates whether it is still available.
 - This painting supersedes the red-haired figure labelled VIPER in early concepts. Match its storytelling and finish across the set. Give each other Player their own camera angle, gesture and palette.
 
+## Interstellar roster studies — provisional
+
+[Review all 13 Players](https://grcyber101.github.io/bloodzone/?dev=players) · [Preview in the Arena Lab](https://grcyber101.github.io/bloodzone/?dev=arena&cast=studio)
+
+These are alternative interpretations of the earlier performance briefs below. Runner, Brawler, Enforcer and VIPER remain the four approved benchmarks. All thirteen proposals await individual owner review. The current game keeps its existing artwork. Species descriptions are visual directions only.
+
+| Player | Proposed silhouette and sporting moment |
+|---|---|
+| [002 Rogue](https://grcyber101.github.io/bloodzone/?dev=players#002) | A spotted glider with enormous pink ears slips between a rival's legs, flashing a broken cuff and a gold fang. |
+| [003 Gunner](https://grcyber101.github.io/bloodzone/?dev=players#003) | An amphibian's scarlet gills flare under a mirrored blue visor as the rotary cannon spits brass across the front row. |
+| [005 Sniper](https://grcyber101.github.io/bloodzone/?dev=players#005) | An ivory mantis in dress tails holds perfectly still. One huge cobalt eye anchors the diagonal from the rifle down to the running athletes. |
+| [006 Juggernaut](https://grcyber101.github.io/bloodzone/?dev=players#006) | A veteran with basalt skin, a silver topknot and a shift clock walks through a sponsor's hoarding without breaking her bored stare. |
+| [007 Bodyguard](https://grcyber101.github.io/bloodzone/?dev=players#007) | A purple cephalopod in a turquoise dinner jacket intercepts a fist inches from a teammate. Gold rings catch the light on the chin tentacles. |
+| [008 Captain](https://grcyber101.github.io/bloodzone/?dev=players#008) | The silver-crested avian skipper sounds a whistle through her beak and raises a red glove as the derby huddle breaks. |
+| [009 Berserker](https://grcyber101.github.io/bloodzone/?dev=players#009) | A tangerine crest stands on end above the punk's midnight carapace. The close camera catches the roar and splintered armour together. |
+| [026 Spook](https://grcyber101.github.io/bloodzone/?dev=players#026) | A moth athlete in violet racing silks has already landed in front of the camera while the stadium screen still shows the vault. |
+| [027 Medic](https://grcyber101.github.io/bloodzone/?dev=players#027) | From the injured teammate's viewpoint, a frilled amphibian offers a gentle smile and an alarming injector. |
+| [012 SHOWTIME](https://grcyber101.github.io/bloodzone/?dev=players#012) | A golden lionfish showman in green shades and a pink star jacket waves a teammate into the spotlight. |
+| [013 WIDOWMAKER](https://grcyber101.github.io/bloodzone/?dev=players#013) | A many-eyed arachnid diva blows the crowd a kiss across a smoking barrel as the far scoreboard erupts. |
+| [014 DEADLOCK](https://grcyber101.github.io/bloodzone/?dev=players#014) | A horned crustacean goalie absorbs a shot on a battered blue blocker while a smaller teammate ducks under the arm. |
+| [015 OVERKILL](https://grcyber101.github.io/bloodzone/?dev=players#015) | A scarred hammerhead with a red eye stripe spots a fresh dent and tears through the advertising board below the camera. |
+
 ## Other Elite Players — provisional
 
 **012 · SHOWTIME.** Keep the blond mullet, shades, glittering pink star jacket and thousand-watt smile. A lanky ring entertainer who counts the crowd in with a crooked finger. Shoot from behind a teammate as he turns a personal curtain call into their moment in the spotlight. The teammate surges forward to sell Rally.

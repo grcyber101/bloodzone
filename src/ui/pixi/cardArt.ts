@@ -7,6 +7,7 @@ import { cardSize, cardTreatment, handPresentation, portraitBounds, statOrder, t
 import type { FighterReadout } from "./fighterReadout";
 import { cardFace, cardHandScale } from "./layout";
 import { mechanicIcons } from "./mechanicIcons";
+import { playerStudyEnabled, playerStudyFor, playerStudyUrl, type PlayerStudy } from "./playerStudies";
 
 const panels = ["frame-standard", "frame-elite", "frame-arena", "frame-special", "card-back",
   "crest-cost", "crest-attack", "crest-movement", "crest-range", "crest-defence"] as const;
@@ -29,7 +30,12 @@ const leagueCrops = {
   enforcer: { centre: .39, size: .81 },
 } as const;
 
-async function loadPortrait(kind: PrototypeUnitKind | typeof broadcastPlayers[number] | typeof corePaintings[number]) {
+async function loadPortrait(kind: PrototypeUnitKind | typeof broadcastPlayers[number] | typeof corePaintings[number], study?: PlayerStudy) {
+  if (study) {
+    const full = await Assets.load<Texture>(playerStudyUrl(study.id));
+    const frame = new Rectangle(study.x, study.y, study.size, study.size);
+    return [kind, { full, compact: new Texture({ source: full.source, frame }) }] as const;
+  }
   if (corePaintings.some(id=>id===kind)) {
     const full=await Assets.load<Texture>(assetUrl(kind+".webp"));
     const side=full.height;
@@ -65,10 +71,14 @@ const crops = new AssetPool<Awaited<ReturnType<typeof loadPortrait>>>(kinds.leng
 
 export async function loadCardTextures(ids?: readonly CardDefinitionId[]): Promise<CardTextures> {
   const required = ids && new Set(ids.map(id => corePortraits[id] ?? id));
+  const preview = typeof location !== "undefined" && playerStudyEnabled(location.search);
   const [surfaces, portraits] = await Promise.all([
     Promise.all(panels.map(async name => [name, name === "card-back" && ids
       ? Texture.EMPTY : await Assets.load<Texture>(treatmentUrl(name))] as const)),
-    Promise.all(kinds.filter(id => !required || required.has(id)).map(id => crops.load(id, () => loadPortrait(id)))),
+    Promise.all(kinds.filter(id => !required || required.has(id)).map(id => {
+      const study = preview ? playerStudyFor(id) : undefined;
+      return crops.load(study ? playerStudyUrl(study.id) : id, () => loadPortrait(id, study));
+    })),
     prepareFonts(),
   ]);
   return { panels: Object.fromEntries(surfaces) as CardTextures["panels"], portraits: Object.fromEntries(portraits) };

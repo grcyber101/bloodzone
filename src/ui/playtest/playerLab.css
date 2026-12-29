@@ -1,0 +1,120 @@
+/* Diagnostic contact sheet. Each painting and its compact window share a source. */
+.player-lab, .study-detail {
+  --bz-functional: clamp(16px, 4.7vw, 21px);
+  color: var(--bz-paper);
+  background: var(--ca-hatch), #120d19;
+  font: 400 20px/1 var(--bz-shout);
+}
+.player-lab {
+  height: 100dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-tap-highlight-color: transparent;
+}
+.study-page {
+  margin: auto;
+  max-width: 1200px;
+  padding: max(12px, env(safe-area-inset-top)) clamp(12px, 3vw, 36px) max(32px, env(safe-area-inset-bottom));
+}
+.player-lab header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 3px;
+}
+.player-lab header > button { justify-self: start; }
+.player-lab header > img { width: min(44vw, 205px); }
+.player-lab header > span {
+  justify-self: end;
+  color: var(--ca-yellow);
+  font-size: var(--bz-functional);
+}
+.study-page h1 {
+  text-align: center;
+  font: 400 clamp(42px, 9vw, 66px)/1 var(--bz-shout);
+  transform: rotate(-3deg);
+  color: var(--ca-yellow);
+  text-shadow: .04em .07em #c91932;
+  margin: 16px 0 26px;
+}
+.study-page h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 24px 0 12px;
+  font: 400 26px/1 var(--bz-shout);
+}
+.study-page h2::after { content: ""; flex: 1; border-top: 3px solid #cb193c; }
+.study-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 1.6vw, 20px);
+}
+@media (min-width: 720px) {
+  .study-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .study-page section:last-child .study-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.study-grid button {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: #09060e;
+  color: inherit;
+  font: 400 clamp(17px, 5vw, 26px)/1 var(--bz-shout);
+  cursor: pointer;
+}
+.study-grid button:is(:hover,:focus-visible) { outline: 3px solid var(--ca-yellow); }
+.study-grid img { display: block; width: 100%; aspect-ratio: 13 / 10; }
+.study-grid span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  text-align: left;
+}
+.study-crop {
+  width: clamp(32px, 9vw, 46px);
+  height: auto;
+  aspect-ratio: 1;
+  flex: none;
+  border: 1px solid #ffefc8;
+  overflow: hidden;
+}
+.study-grid small { margin-left: auto; color: #ffce28; font-size: .76em; }
+@media (max-width: 379px) { .study-grid small { display: none; } }
+
+.study-detail {
+  width: min(100%, 992px);
+  max-width: 100%;
+  max-height: 100dvh;
+  margin: auto;
+  border: 0;
+  padding: max(14px, env(safe-area-inset-top)) clamp(10px, 2vw, 20px) max(14px, env(safe-area-inset-bottom));
+}
+.study-detail::backdrop { background: #08040cf5; }
+.study-detail h2 { font: 400 clamp(26px, 7.6vw, 44px)/1 var(--bz-shout); margin: 0; }
+.study-stage {
+  height: min(70dvh, 116vw, 714px);
+  margin: 12px auto;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  background: #09060e;
+}
+.study-picture {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.study-detail nav {
+  display: grid;
+  grid-template-columns: 44px repeat(3, minmax(0, 1fr)) 44px;
+  gap: clamp(5px, 1vw, 10px);
+  width: min(100%, 560px);
+  padding: 0 3px;
+  margin: auto;
+}
+.study-detail nav button { padding: 2px 0; }
+.study-detail nav button[aria-pressed=true] { background: var(--ca-yellow); border-color: var(--ca-yellow); color: #0c0610; }
+.study-detail nav button[aria-label] { font: bold 26px/1 system-ui; }

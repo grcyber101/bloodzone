@@ -40,6 +40,7 @@ async function prepareLockerPlate(priority: "high" | "low") {
 
 // Images that must decode before the scene can enter. Pixi textures stay in Pixi Assets.
 export const scenes = {
+  players: [logo],
   menu: [logo, sky, ship, "ca7/menu/stadium.webp", "ca7/menu/assassin.webp"],
   replay: [logo, studio],
   welcome: [logo, studio, "ca7/studio/floor.webp", "ca7/studio/crew.webp", ...poses],

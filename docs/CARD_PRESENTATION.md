@@ -35,6 +35,14 @@ The portraits were made with the built-in image generation tool. The first gener
 
 </details>
 
+## Provisional Player artwork review
+
+[Player studies](https://grcyber101.github.io/bloodzone/?dev=players) pairs each [proposed portrait](../design/CHARACTER_BIBLE.md#interstellar-roster-studies--provisional) with its exact battlefield crop. Open a Player to switch between **Painting**, **Card** (the shared Pixi print) and **Current** (the existing source). Use the arrows to compare consecutive Players in the same view. Each Player has a direct link, e.g. [Medic](https://grcyber101.github.io/bloodzone/?dev=players#027).
+
+The nine Standard and four Elite proposals are standalone 780 × 600 WebPs in `public/assets/cards/studies/` (3.92 MB total, about 23.2 MiB decoded RGBA for all thirteen before card printing). [playerStudies.ts](../src/ui/pixi/playerStudies.ts) records the square sample in source pixels. The sample reuses the full texture. Normal play retains the original artwork. For in-context evaluation append `&cast=studio` to `?dev=arena`, `?dev=progression` or `?dev=1`. These switches affect presentation only, with separate cache keys and no saved art preference.
+
+Verification included the full unit suite (595 passed), production build and [Edge browser check](../scripts/check-player-art.cjs) covering all three views, navigation, save isolation and asset requests. The gallery was checked at 320 × 568, 360 × 800, 390 × 844, 430 × 932 and desktop. A staged battlefield, a ten-pick draft and pack offers were reviewed in browser diagnostics. Physical phone review and owner decisions remain outstanding.
+
 ## Arena surround
 
 The [CA.7E.1R venue](ARENA_ATMOSPHERE.md) replaces the historical [arena plate](../public/assets/arena-surround.webp) in PixiJS. The opponent fan sits in front of the terraces. The Coach’s fan sits on a recessed metal deck below the single action bar.
