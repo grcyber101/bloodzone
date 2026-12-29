@@ -2,7 +2,7 @@
 
 ## Opening setup
 
-- The empty 8×12 arena starts with permanent obstacles at C6 and F7. Cyan’s home row is row 12 at the bottom. Magenta’s home row is row 1 at the top.
+- Standard play uses a 7×7 pit with obstacles at B3 and F5. Home rows are 7 for Cyan and 1 for Magenta. Older 8×12 checkpoints retain their saved geometry and obstacles.
 - Each player starts with five Actions and ten distinct card instances. The entire deck is available from the start and each instance can be used once.
 - Setup plans are private. Confirmed planned cards reserve Actions. Players can undo the last planned card while the plan is open. Each player must deploy at least one character to commit. Specials may target friendly characters already deployed in the same plan.
 - After both commits, the plans resolve and the first combat team is chosen at random. Opening characters are immediately eligible on their first team turn. Unspent Actions and cards carry forward.
@@ -25,7 +25,7 @@
 
 ## Prototype decks
 
-Both teams use this fixed deck. Definitions and costs are provisional.
+Only Match Lab uses this fixed prototype deck. Career matches use the [25-card Core Set](docs/CORE_SET.md) and team-specific rosters. Definitions and costs are provisional.
 
 | Card | Copies | Cost | Movement | Range | Attack | Defence or effect |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |

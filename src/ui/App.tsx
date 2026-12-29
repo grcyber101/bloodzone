@@ -74,6 +74,8 @@ export type ManagedArenaContext = {
   profile: AICoachProfile;
   checkpoint: (previous: Battle, next: Battle) => boolean;
   onExit: () => void;
+  coaching?:boolean;
+  receipt?: () => string | undefined;
   onResult: () => void;
   resultLabel: "Qualifying Result" | "Match Result";
 };
@@ -267,11 +269,12 @@ export default function App({ managed, preparing = false, demo }: {
     : draft?.confirmation?.state ?? (draft?.choices ? draft.state : undefined);
   const prediction = useMemo(() => predictions(visible,projected),[visible,projected]);
   const eventMs = speed === "fast" ? RULES.fastEventMs : RULES.normalEventMs;
-  const playbackMs = pixi && event ? Math.round(eventMs * (event.kind === "shot" ? 0.64 : event.kind === "move" ? 0.77 : 1)) : eventMs;
+  const playbackMs = pixi && event ? Math.round(({move:96,shot:235,damage:225,knockout:555,card:265,ability:255,setup:340})[event.kind] * eventMs / RULES.normalEventMs) : eventMs;
 
   useEffect(() => {
     if (!event || lastAudioEvent.current === event) return;
     lastAudioEvent.current = event;
+    if(event.kind==="setup") audio.manager.current?.play("deploy",playbackMs*.00044);
     playCombatAudio(audio.manager.current, effects, playbackMs);
   }, [audio.manager, effects, event, playbackMs]);
 
@@ -284,7 +287,7 @@ export default function App({ managed, preparing = false, demo }: {
       if (battle.winner === "draw") playerAudio?.play("draw");
       else {
         playerAudio?.play("elimination");
-        playerAudio?.play("victory", .09);
+        playerAudio?.play(battle.winner===viewer ? "victory" : "defeat", .09);
       }
       playerAudio?.play("crowd");
     }
@@ -734,7 +737,11 @@ export default function App({ managed, preparing = false, demo }: {
         previewCombatAudio: (cues) => playCombatAudio(audio.manager.current, cues, 620),
         defeatedFighters, eventMs: playbackMs, fast: speed === "fast", resolving, confirmed: playback?.index === -1 && !aiTurn && !setup,
         handover, status, turnLabel: setup ? "OPENING SETUP" : `ROUND ${shown.turn} / ${teamName(shown.activeTeam)}`,
-        turn: shown.phase === "setup" ? 0 : shown.turn, winner: battle.winner, controls, turnControl, cycleFighter,
+        coachTip: managed?.coaching && !resolving && !aiTurn && !battle.winner && !overlay && !inspectedUnitId
+          ? setup ? setupReady ? undefined : activeCard ? "Choose a lit tile · Confirm to deploy" : "Five Actions · Deploy at least one Player"
+          : battle.turn<=2 ? projected ? "Marked stats forecast the result · Confirm or cancel" : "Cyan marks ready Players · Eliminate all rivals" : undefined
+          : undefined,
+        turn: shown.phase === "setup" ? 0 : shown.turn, winner: battle.winner, receipt:battle.winner ? managed?.receipt?.() : undefined, controls, turnControl, cycleFighter,
         ready: shown.activeTeam === viewer ? ready : 0, manual,
         onTile: interactTile,
         onCard: (cardId) => {

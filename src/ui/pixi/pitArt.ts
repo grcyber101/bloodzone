@@ -58,8 +58,8 @@ export function printedPlayer(portrait:Sprite|Graphics,home:boolean,attack:numbe
   }
 
   const tint = home ? 0x39e5ff : 0xff473b;
-  piece.addChild(new Graphics()
-    .roundRect(-22,-20,49,52,4).fill({color:0x05030c,alpha:.55})
+  const contact=new Graphics().roundRect(-22,-20,49,52,4).fill({color:0x05030c,alpha:.55});
+  piece.addChild(contact,new Graphics()
     .roundRect(-23,-24,46,52,4).fill(0x080609)
     .roundRect(-23,-26,46,50,4).fill(tint).stroke({color:0x07060b,width:2})
     .roundRect(-22,-25,44,48,3).stroke({color:0xffedc5,width:.7}),
@@ -76,5 +76,5 @@ export function printedPlayer(portrait:Sprite|Graphics,home:boolean,attack:numbe
     return text;
   });
   piece.addChild(trim);
-  return {node:piece, portrait, ring, trim, status, attack:numbers[0], defence:numbers[1]};
+  return {node:piece, contact, portrait, ring, trim, status, attack:numbers[0], defence:numbers[1]};
 }

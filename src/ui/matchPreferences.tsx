@@ -44,7 +44,7 @@ export function MatchPreferenceControls({ preferences, audio }: {
         <legend>Audio</legend>
         <label className="check"><input type="checkbox" checked={audio.settings.muted}
           onChange={(event) => audio.setMuted(event.target.checked)} /> Mute all audio</label>
-        {([["master", "Master volume"], ["effects", "Sound effects volume"], ["ambience", "Arena ambience volume"]] as const)
+        {([["master", "Master volume"], ["effects", "Sound effects volume"], ["ambience", "Arena ambience volume"], ["music", "Music volume"]] as const)
           .map(([key, title]) => <label key={key}>{title}<input type="range" min="0" max="100"
             value={Math.round(audio.settings[key] * 100)}
             onChange={(event) => audio.setSettings({ ...audio.settings, [key]: Number(event.target.value) / 100 })} /></label>)}

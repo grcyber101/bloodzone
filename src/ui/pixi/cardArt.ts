@@ -19,9 +19,16 @@ interface CardTextures {
   portraits: Partial<Record<CardDefinitionId, { full: Texture; compact: Texture }>>;
 }
 
+const corePaintings = ["core-002", "core-005", "core-006", "core-007", "core-008", "core-009", "core-026", "core-027", "core-016", "core-017", "core-028", "core-021", "core-022", "core-023", "core-024", "core-025"] as const;
 const broadcastPlayers = ["core-011", "core-012", "core-013", "core-014", "core-015"] as const;
 
-async function loadPortrait(kind: PrototypeUnitKind | typeof broadcastPlayers[number]) {
+async function loadPortrait(kind: PrototypeUnitKind | typeof broadcastPlayers[number] | typeof corePaintings[number]) {
+  if (corePaintings.some(id=>id===kind)) {
+    const full=await Assets.load<Texture>(assetUrl(kind+".webp"));
+    const side=full.height;
+    const compact=new Texture({source:full.source,frame:new Rectangle((full.width-side)/2,0,side,side)});
+    return [kind,{full,compact}] as const;
+  }
   if (kind.startsWith("core-")) {
     const full = await Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/branding/${kind}.webp`);
     // The approved 13:10 painting already fits the full window. Keep her grin,
@@ -39,7 +46,7 @@ async function loadPortrait(kind: PrototypeUnitKind | typeof broadcastPlayers[nu
 }
 
 // Pixi owns the source textures. Share the cropped views too, across every renderer.
-const kinds = ["runner", "brawler", "gunner", "enforcer", ...broadcastPlayers] as const;
+const kinds = ["runner", "brawler", "gunner", "enforcer", ...broadcastPlayers,...corePaintings] as const;
 const crops = new AssetPool<Awaited<ReturnType<typeof loadPortrait>>>(kinds.length);
 
 export async function loadCardTextures(ids?: readonly CardDefinitionId[]): Promise<CardTextures> {
@@ -268,7 +275,7 @@ export function compactCard(textures: CardTextures, unit: Unit, readout?: Fighte
   node.addChild(base, ring, ink, portrait, edge, status, attack.node, defence.node, trim, attack.number, defence.number);
   attack.number.position.set(-11,12);
   defence.number.position.set(11,12);
-  return { node, portrait, ring, status, trim, attack: attack.number, defence: defence.number };
+  return { node, contact:undefined, portrait, ring, status, trim, attack: attack.number, defence: defence.number };
 }
 
 function compactCrest(x: number, value: number, edge: number, well: number) {

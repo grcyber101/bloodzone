@@ -53,3 +53,7 @@ An underground stunt performer who turned the arena into her personal stage. Arr
 ## Review at delivery
 
 Check discovery in a four-card offer, the fanned hand, enlarged inspection and a crowded battlefield. Can a Coach name the Player by silhouette and explain what just happened? Check the focal point against the cost, rarity mark, title, active statuses and both numerical crests. Keep the original painting separate from all of these layers.
+
+## Single-player candidate art
+
+Retain the four existing Standard portraits and five Elite paintings including VIPER. Separate 13:10 paintings in public/assets/cards/core-NNN.webp cover Rogue (002), Sniper through Berserker (005–009), Spook and Medic (026–027), architecture (016, 017, 028) and effects (021–025). New work follows the briefs above, with close action framing for legibility. The middle square is the Player crop. Labels, crests and gameplay feedback remain live. These are candidate illustrations pending release review.

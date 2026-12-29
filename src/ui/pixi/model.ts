@@ -98,6 +98,8 @@ export type SceneMatch = {
   status: string;
   turnLabel: string;
   turn: number;
+  coachTip?:string;
+  receipt?: string;
   winner: MatchWinner | null;
   turnControl: SceneControl;
   cycleFighter?: SceneControl;

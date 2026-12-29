@@ -14,7 +14,7 @@ export function useMatchAudio(enabled: boolean, playtest = false, isolated = fal
   const manager = useRef<MatchAudio>(null);
   useEffect(() => {
     if (!enabled) return;
-    const audio = new MatchAudio(undefined,!isolated);
+    const audio = new MatchAudio(undefined,!isolated,isolated ? undefined : "arena");
     manager.current = audio;
     const unlock = () => audio.unlock();
     const visibility = () => audio.setHidden(scenePaused());
@@ -53,7 +53,7 @@ export function playCombatAudio(audio: MatchAudio | null, cues: readonly CombatC
   const played = new Set<Sound>();
   for (const cue of cues) {
     if (cue.quiet || played.has(cue.kind)) continue;
-    audio.play(cue.kind, cue.delayed ? frameMs * .00043 : 0);
+    audio.play(cue.kind, cue.delayed || cue.kind==="deploy" ? frameMs * .00043 : 0);
     played.add(cue.kind);
   }
   const reaction = cues.find(({ kind, value }) => kind === "knockout" || kind === "momentum" || kind === "victory" ||

@@ -92,3 +92,18 @@ describe("committed combat cues", () => {
     ]);
   });
 });
+
+it("distinguishes physical placement from resolving Specials", () => {
+  for (const [definitionId,kind] of [["core-024","restore"],["core-022","boost"],["core-021","restore"],["core-016","terrain"],["core-002","deploy"]] as const) {
+    const state=field({...cyan,defence:6},magenta);
+    state.activation=null;
+    state.resources.blue={actions:5,hand:[{definitionId,id:"test"}]};
+    const result=resolveAction(state,{type:"play-card",cardId:"test",target:
+      kind==="terrain" || kind==="deploy" ? {x:1,y:6}:cyan});
+    expect(result.error).toBeUndefined();
+    const cues=frames(result,state).flat();
+    expect(cues.map(c=>c.kind)).toContain(kind);
+    if(kind!=="deploy") expect(cues.map(c=>c.kind)).not.toContain("deploy");
+    if(kind==="terrain") expect(cues[0].points).toHaveLength(3);
+  }
+});

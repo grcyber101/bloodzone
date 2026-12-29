@@ -1,3 +1,4 @@
+import { observeVisibility, scenePaused } from "../sceneVisibility";
 import { useLayoutEffect,useRef,useEffect,type CSSProperties,type ReactNode } from "react";
 import { brandLogo } from "../brand";
 import { EmblemImage } from "../emblems/EmblemImage";
@@ -60,13 +61,25 @@ export function ArenaFrame({home,away,frame,scoreline,setTop,setBottom,fail,menu
   home:Team; away:Team; frame:Display; scoreline:string; setTop:(value:boolean)=>void; setBottom:(value:boolean)=>void;
   fail:()=>void; menu:()=>void; pit:ReactNode; hand:ReactNode; live?:SceneMatch;
 }){
+  const frameRef=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const sync=()=>frameRef.current?.classList.toggle("off-air",scenePaused());
+    sync();
+    return observeVisibility(sync);
+  },[]);
+  const outcome=live?.winner && (live.manual ? (live.winner==="draw"?"Draw":live.winner==="blue"?"Cyan wins":"Magenta wins")
+    :live.winner==="draw"?"Draw":live.viewer===live.winner?"Victory":"Defeat");
   const label=live?.turnControl.label ?? (frame.pending?"Confirm":"End Turn");
   const ownership=live?.winner?"Final":live?.handover?"Pass device":live?.phase==="setup"?"Opening setup":
     frame.turn?live?.activationTag??"Your turn":"Opponent’s turn";
   const cycle=live?.cycleFighter;
   return (
-      <div className="lab-composition">
-        <div className="lab-panorama"><div><img src={art+"arena-lab/stadium.webp"} alt=""/><img src={brandLogo} alt=""/></div></div>
+      <div ref={frameRef} className="lab-composition" data-roar={outcome?"final":live?.event?.kind}>
+        <div className="lab-panorama"><div><img src={art+"arena-lab/stadium.webp"} alt=""/><img src={brandLogo} alt=""/>
+          {live && <aside aria-hidden="true" className="pit-gallery">{[-1,1].map(sign=>
+            <div key={sign} style={{transform:"scaleX("+sign+")"}}>{Array.from({length:23},(_,i)=>
+              <i key={i} style={{left:(i*1.37)+"%",top:(54+i*.47+(i%3)*1.25)+"%",animationDelay:(-i*1.137)+"s"}}/>)}</div>
+          )}</aside>}</div></div>
         <header className="lab-score">
           <Territory side="home" team={home} ready={setTop} fail={fail}/>
           <Territory side="away" team={away} ready={setBottom} fail={fail}/>
@@ -83,6 +96,10 @@ export function ArenaFrame({home,away,frame,scoreline,setTop,setBottom,fail,menu
           <Actions count={frame.opponent}/>
         </div>
         {pit}
+        {outcome && <div className="pit-finish" data-result={outcome} role="status"
+          onPointerDown={e=>e.currentTarget.getAnimations({subtree:true}).forEach(a=>a.finish())}>
+          <div><strong>{outcome}</strong>{live?.receipt && <span>{live.receipt}</span>}</div>
+        </div>}
         <div className="lab-turn">
           <button type="button" aria-label={live?"Game menu":"Menu"} aria-haspopup={live?"dialog":undefined} onClick={menu}><span>☰</span></button>
           <Actions count={frame.actions}/>
@@ -93,6 +110,7 @@ export function ArenaFrame({home,away,frame,scoreline,setTop,setBottom,fail,menu
             key={label} onClick={live?.turnControl.run} data-long={label.length>10}><span>{label}{label==="End Turn"?" »":""}</span></button>
         </div>
         {hand}
+        {live?.coachTip && !outcome && <div className="pit-tip">{live.coachTip}</div>}
       </div>
   );
 }

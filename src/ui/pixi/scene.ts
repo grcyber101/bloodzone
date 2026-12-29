@@ -871,7 +871,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     if (!standard) updateControls(match);
     drawRallyFocus(match);
     drawCardAim(match.cardAim);
-    result.visible = !!match.winner;
+    result.visible = !standard && !!match.winner;
     if (match.winner) {
       resultTitle.text = match.winner === "draw" ? "DRAW" : `${teamName(match.winner).toUpperCase()} WINS`;
       resultTitle.style.fill = match.winner === "draw" ? color.white : teamColor[match.winner];
@@ -900,7 +900,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     } else tracer.visible=false;
     const phase = Math.min(1, (eventAge + dt) / latest.eventMs);
     const cue = motion.matches ? undefined : latest.combatCues.find(({ kind }) =>
-      kind === "move" || kind === "retreat" || kind === "melee" || kind === "damage");
+      kind === "move" || kind === "retreat" || kind === "melee" || kind === "ranged" || kind === "deploy" || kind === "damage");
     const from = cue?.from && tileCentre(cue.from);
     const to = cue && tileCentre(cue.at);
     for (const [id, fighter] of units) {
@@ -908,14 +908,25 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
         fighter.acquisition=motion.matches ? 0 : Math.max(0,fighter.acquisition-dt);
         fighter.ring.scale.set(1+.22*(fighter.acquisition/160)**2);
       }
-      if (cue?.unitId === id && from && to) {
+      const dropping = !motion.matches && (event?.kind==="setup" || (cue?.unitId===id && cue.kind==="deploy"));
+      const lift = dropping ? 24*Math.max(0,1-(phase/.48)**2)
+        : cue?.unitId===id && (cue.kind==="move" || cue.kind==="retreat") ? Math.sin(Math.PI*phase)*5 : 0;
+      if(fighter.contact) {
+        fighter.contact.y=lift;
+        fighter.contact.alpha=1-lift/34;
+      }
+      if(dropping) fighter.node.position.set(fighter.x,fighter.y-lift);
+      else if (cue?.unitId === id && from && to) {
         const dx = to.x - from.x;
         const dy = to.y - from.y;
         if (cue.kind === "move" || cue.kind === "retreat") {
           const travel = movementProgress(phase);
-          fighter.node.position.set(from.x + dx * travel, from.y + dy * travel);
+          fighter.node.position.set(from.x + dx * travel, from.y + dy * travel - lift);
         } else {
-          const recoil = Math.sin(Math.PI * phase) * (cue.kind === "melee" ? 9 : cue.recoil ?? 4.5) / (Math.hypot(dx, dy) || 1);
+          const impulse = cue.kind==="melee"
+            ? phase<.22 ? -5*Math.sin(phase/.22*Math.PI/2) : phase<.65 ? -5+23*movementProgress((phase-.22)/.43) : 18*movementProgress((1-phase)/.35)
+            : Math.sin(Math.PI*phase)*(cue.kind==="ranged" ? -6 : cue.recoil ?? 4.5);
+          const recoil = impulse / (Math.hypot(dx, dy) || 1);
           fighter.node.position.set(fighter.x + dx * recoil, fighter.y + dy * recoil);
         }
       } else {

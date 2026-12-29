@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { audioDefaults, MatchAudio, readAudioSettings } from "./matchAudio";
 
-function testAudio(ambience = true) {
+function testAudio(ambience = true, score?: "arena"|"club") {
   const sources: { start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn>; loop: boolean }[] = [];
   const node = () => ({ connect: vi.fn(), disconnect: vi.fn() });
   const context = {
@@ -17,7 +17,7 @@ function testAudio(ambience = true) {
     suspend: vi.fn(async () => { context.state = "suspended"; }),
     close: vi.fn(async () => { context.state = "closed"; }),
   };
-  const audio = new MatchAudio(() => context as unknown as AudioContext, ambience);
+  const audio = new MatchAudio(() => context as unknown as AudioContext, ambience,score);
   return { audio, context, sources };
 }
 
@@ -134,5 +134,15 @@ it("reuses one relay sample and respects silence and suspension",()=>{
   audio.setHidden(true);
   audio.play("turn");
   expect(sources).toHaveLength(2);
+  audio.dispose();
+});
+
+it.each(["arena","club"] as const)("owns one %s loop and stops it at exit",arrangement=>{
+  const {audio,sources}=testAudio(false,arrangement);
+  audio.unlock();
+  audio.unlock();
+  expect(sources.filter(s=>s.loop)).toHaveLength(1);
+  audio.setHidden(true);
+  expect(sources[0].stop).toHaveBeenCalledOnce();
   audio.dispose();
 });

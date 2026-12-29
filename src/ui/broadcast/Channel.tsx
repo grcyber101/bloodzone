@@ -8,22 +8,34 @@ import type { VocalCue } from "./vocalisations";
 
 export type ChannelCue = (sound: "foil" | "switch" | "card" | "deploy" | "start" | "cut" | "recruit" | "draft-complete" | "registered" | "signed" | "qualified" | "eliminated" | "franchise" | "arm" | VocalCue, delay?: number) => void;
 
-// One effects-only bus for the broadcast scenes. Never start arena ambience.
-export function useChannelAudio(enabled: boolean, playtest: boolean) {
+// One bus for the broadcast scenes. Never start arena ambience.
+export function useChannelAudio(enabled: boolean, playtest: boolean, club=false) {
   const bus = useRef<MatchAudio>(null);
   useEffect(() => {
     if (!enabled) return;
-    const audio = new MatchAudio(undefined, false);
+    const audio = new MatchAudio(undefined, false,club ? "club" : undefined);
+    const start=()=>{
+      try {
+        audio.configure(readAudioSettings(localStorage.getItem(progressionStorageKey(audioPreference, playtest))));
+        audio.unlock();
+      } catch { /* storage unavailable */ }
+    };
+    if(club) {
+      document.addEventListener("pointerdown",start,{once:true});
+      document.addEventListener("keydown",start,{once:true});
+    }
     bus.current = audio;
     const visibility = () => audio.setHidden(scenePaused());
     visibility();
     const unsubscribe = observeVisibility(visibility);
     return () => {
       unsubscribe();
+      document.removeEventListener("pointerdown",start);
+      document.removeEventListener("keydown",start);
       audio.dispose();
       bus.current = null;
     };
-  }, [enabled]);
+  }, [enabled,playtest,club]);
   return useCallback<ChannelCue>((sound, delay) => {
     const audio = bus.current;
     if (!audio) return;

@@ -41,10 +41,11 @@ export function TeamGallery({ cue, session, preferredTeamId, registeredId, onBac
     root.current.focus({ preventScroll: true });
     return observeVisibility(sync);
   }, [!!standby, recruiting]);
-  if (standby) return standby;
+  // A roster change can refresh locker assets during the exchange. Keep the trade scene mounted.
   if (recruiting && club && team) return <Recruitment cue={cue} key={team.id} session={session} roster={team.roster}
     club={club} offer={club.offer ?? undefined} onMenu={onMenu} onDone={() => { setRecruiting(false); return true; }} onBack={() => setRecruiting(false)} />;
 
+  if (standby) return standby;
   const packs = club?.unopened["core-pack"] ?? 0;
   const colours = team && {
     "--home": identityColour(team, "primary")!.hex,

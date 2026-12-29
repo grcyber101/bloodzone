@@ -1,3 +1,4 @@
+import { broadcastScore } from "./broadcastScore";
 import { broadcastFanfare } from "../broadcast/draftFanfare";
 import type { CombatEffect } from "./combatCues";
 import { vocalise, type VocalCue } from "../broadcast/vocalisations";
@@ -21,7 +22,7 @@ export function readAudioSettings(saved: string | null): AudioSettings {
   }
 }
 
-export type Sound = CombatEffect | "foil" | "card" | "confirm" | "turn" | "start" | "invalid" | "crowd" | "elimination" | "switch" | "recruit" | "draft-complete" | "registered" | "signed" | "qualified" | "eliminated" | "franchise";
+export type Sound = CombatEffect | "defeat" | "foil" | "card" | "confirm" | "turn" | "start" | "invalid" | "crowd" | "elimination" | "switch" | "recruit" | "draft-complete" | "registered" | "signed" | "qualified" | "eliminated" | "franchise";
 
 // Duration, opening pitch, closing pitch, grit and optional electronic stinger notes.
 type VoiceRecipe = readonly [seconds: number, high: number, low: number, grit: number, notes?: readonly number[]];
@@ -30,6 +31,7 @@ const recipes: Record<Exclude<Sound, "crowd" | "foil" | "draft-complete" | "regi
   recruit: [1.55, 196, 196, .08, [0, 7, 12, 10, 14, 19, 19, 19]],
   move: [.13, 141, 59, .53], retreat: [.19, 320, 96, .37], ranged: [.16, 192, 52, .65],
   melee: [.17, 81, 38, .77], damage: [.19, 122, 49, .58], knockout: [.42, 220, 49, .55, [0, -5, -12]],
+  restore:[.27,392,392,.04,[0,7,12]], boost:[.24,248,490,.08], terrain:[.31,137,42,.64],
   deploy: [.24, 220, 116, .34, [0, 7]], rally: [.30, 359, 305, .14, [0, 5, 12]], charge: [.23, 294, 380, .32, [0, 7]],
   aftershock: [.43, 84, 35, .72], shield: [.26, 466, 630, .08, [0, 4, 9]],
   "shield-break": [.29, 675, 117, .47, [0, -2, -9]], enrage: [.28, 164, 268, .32, [0, 6, 12]],
@@ -39,7 +41,8 @@ const recipes: Record<Exclude<Sound, "crowd" | "foil" | "draft-complete" | "regi
   counter: [.21, 265, 56, .51, [0, -7]], ensnare: [.25, 490, 150, .39, [0, -7]], unbind: [.15, 450, 620, .12],
   card: [.095, 395, 250, .15], confirm: [.14, 420, 530, .12, [0, 7]],
   turn: [.245, 0, 0, 0], start: [.63, 293, 315, .11, [0, 7, 10, 14]],
-  victory: [.85, 329, 344, .14, [0, 5, 9, 14, 17]], draw: [.65, 247, 216, .15, [0, 3, -2, 0]],
+  defeat: [1.14, 220, 196, .12, [7, 3, 0, -5, -5]],
+  victory: [1.18, 329, 344, .14, [0, 5, 9, 14, 17]], draw: [.65, 247, 216, .15, [0, 3, -2, 0]],
   elimination: [.37, 370, 58, .40, [0, -4, -11]],
   invalid: [.12, 142, 107, .12],
 };
@@ -73,6 +76,12 @@ function synthesize(context: AudioContext, kind: Sound | "bed") {
     const noise = seed / 2147483648 - 1;
     filtered += (noise - filtered) * (crowd ? .065 : .24);
     slow += (filtered - slow) * .011;
+    if(kind==="deploy" || kind==="terrain") {
+      const steel=Math.sin(2*Math.PI*817*t)+.52*Math.sin(2*Math.PI*1533*t);
+      wave[i]=Math.min(1,t*950,(1-p)*8)*(.22*steel*Math.exp(-21*t)+.36*noise*Math.exp(-67*t)
+        +.45*Math.sin(2*Math.PI*64*t+9*(1-Math.exp(-44*t)))*Math.exp(-16*t));
+      continue;
+    }
     if (kind==="turn") {
       // Latching relay, rising motor and a short resonant contact at engagement.
       const motor=Math.sin(2*Math.PI*(112*t+570*t*t));
@@ -108,6 +117,8 @@ export class MatchAudio {
   private effects?: GainNode;
   private ambience?: GainNode;
   private music?: GainNode;
+  private score?:AudioBuffer;
+  private loop?:AudioBufferSourceNode;
   private bed?: AudioBufferSourceNode;
   private buffers = new Map<Sound | VocalCue | "bed", AudioBuffer>();
   private playing = new Set<Playing>();
@@ -120,7 +131,7 @@ export class MatchAudio {
   constructor(private readonly createContext = () => {
     const Audio = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     return Audio ? new Audio() : undefined;
-  }, private readonly ambienceEnabled = true) {}
+  }, private readonly ambienceEnabled = true, private readonly arrangement?: "arena" | "club") {}
 
   get status() { return this.settings.muted ? "muted" : this.context?.state ?? "awaiting gesture"; }
 
@@ -135,7 +146,15 @@ export class MatchAudio {
         this.effects = context.createGain();
         this.ambience = context.createGain();
         this.music = context.createGain();
-        this.master.connect(context.destination);
+        if(context.createDynamicsCompressor) {
+          const limiter=context.createDynamicsCompressor();
+          limiter.threshold.value=-8;
+          limiter.knee.value=5;
+          limiter.ratio.value=15;
+          limiter.attack.value=.002;
+          this.master.connect(limiter);
+          limiter.connect(context.destination);
+        } else this.master.connect(context.destination);
         for (const channel of [this.effects, this.ambience, this.music]) channel.connect(this.master);
         this.applyLevels();
       }
@@ -218,6 +237,7 @@ export class MatchAudio {
     this.disposed = true;
     this.clearEffects();
     this.stopBed();
+    this.score=undefined;
     this.buffers.clear();
     if (this.context && this.context.state !== "closed") void this.context.close().catch(() => {});
   }
@@ -239,7 +259,18 @@ export class MatchAudio {
   }
 
   private startBed() {
-    if (!this.ambienceEnabled || this.bed || !this.arena || this.disposed || this.hidden || this.settings.muted) return;
+    if (!this.arena || this.disposed || this.hidden || this.settings.muted) return;
+    if(this.arrangement && !this.loop && this.settings.music) {
+      const ctx=this.context!;
+      this.score ??= broadcastScore(ctx,this.arrangement==="arena");
+      const loop=ctx.createBufferSource();
+      loop.buffer=this.score;
+      loop.loop=true;
+      loop.connect(this.music!);
+      loop.start();
+      this.loop=loop;
+    }
+    if (!this.ambienceEnabled || this.bed) return;
     const source = this.context!.createBufferSource();
     source.buffer = this.buffer("bed");
     source.loop = true;
@@ -249,6 +280,9 @@ export class MatchAudio {
   }
 
   private stopBed() {
+    this.loop?.stop();
+    this.loop?.disconnect();
+    this.loop=undefined;
     if (!this.bed) return;
     this.bed.stop();
     this.bed.disconnect();

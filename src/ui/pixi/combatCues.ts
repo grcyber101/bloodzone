@@ -1,7 +1,7 @@
 import { fighterTraits } from "../../engine/auras";
 import type { Battle, Position, ResolutionEvent } from "../../engine/types";
 
-export type CombatEffect = "move" | "ranged" | "melee" | "damage" | "knockout" | "deploy" |
+export type CombatEffect = "restore" | "boost" | "terrain" | "move" | "ranged" | "melee" | "damage" | "knockout" | "deploy" |
   "rally" | "charge" | "aftershock" | "shield" | "shield-break" | "enrage" | "freeze" | "thaw" |
   "inspire" | "fear" | "cover" | "momentum" | "counter" | "retreat" | "ensnare" | "unbind" | "victory" | "draw";
 
@@ -43,7 +43,20 @@ export function combatCues(event: ResolutionEvent, before: Battle, previous?: Re
       if (event.shot?.charge) push("charge", { at: from });
       push(event.shot?.style ?? "ranged");
     }
-    if (event.kind === "card") push("deploy");
+    if (event.kind === "card") {
+      const terrain = event.state.terrain?.find(t => t.id === unitId);
+      if (terrain || event.state.obstacles.length > before.obstacles.length) push("terrain", {points:terrain?.tiles ?? [at]});
+      else if (event.state.units.some(u=>u.id===unitId) && !before.units.some(u=>u.id===unitId)) push("deploy");
+    }
+    // Compare resolved attributes, including Rally recipients and legacy boosts.
+    if (event.kind === "ability" || event.kind === "card") {
+      for (const u of event.state.units) {
+        const old = before.units.find(v=>v.id===u.id);
+        if (!old) continue;
+        if (u.defence>old.defence) push("restore",{at:u,unitId:u.id,value:u.defence-old.defence});
+        if (u.attack>old.attack) push("boost",{at:u,unitId:u.id,value:u.attack-old.attack});
+      }
+    }
     if (event.trigger === "rally") push("rally", { quiet: sameTrigger(previous) });
     if (event.trigger === "aftershock" && !sameTrigger(previous)) {
       const points = [at];

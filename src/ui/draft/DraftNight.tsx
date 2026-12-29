@@ -189,6 +189,7 @@ export function DraftNight({ welcome = false, onCue, session, onExit, onNextMatc
             {handZone}
           </>}
           {transition && <DraftPickEffect transition={transition} handCard={incomingCard} art={art} onFinish={finishPick} />}
+          {offer && !pickCount && !transition && <p className="draft-first-tip">Hold to inspect · Tap to draft</p>}
           <p className="sr-only" role="status">{roster.length ? `${roster.at(-1)!.card.name} drafted. ${pickCount} of ${CORE_DECK_SIZE}.` : ""}</p>
         </section>
       )}

@@ -1,3 +1,4 @@
+import { contestLine } from "./pixi/contestLine";
 import { matchEntry } from "./exhibition/matchEntry";
 import { CollisionBoundary, LiveCollision, type Introduction } from "./broadcast/LiveCollision";
 import { armCollision, type CollisionAudio } from "./broadcast/collision";
@@ -98,7 +99,7 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
   // Arm the broadcast bus on the arena result gesture before the stadium mounts.
   const stadiumCue = !!coachSave.pendingCelebration || !!coachSave.pendingElimination;
   const cue = useChannelAudio(screen === "farewell" || screen === "registration" || screen === "teams" ||
-    screen === "main-menu" || (screen === "team-draft" && (!fixture || stadiumCue)), playtest);
+    screen === "main-menu" || (screen === "team-draft" && (!fixture || stadiumCue)), playtest, screen==="teams" && !fixture);
 
   const selecting = screen === "exhibition" && !fixture && !exhibitionSave.match && !exhibitionSave.notice;
   useEffect(() => {
@@ -168,6 +169,10 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
       home: presentation.home, away: presentation.away, competition: presentation.competition,
       matchId: match.id, initial: match.battle, profile: match.opponent.profile, playtest,
       checkpoint: (previous, next) => exhibition.checkpoint(match.id, previous, next),
+      receipt: () => {
+        const contest = exhibition.getSnapshot().contest;
+        return contest?.id === match.id ? contestLine(contest) : undefined;
+      },
       onExit: returnToMenu, resultLabel: "Match Result", onResult: () => setFixture(undefined),
     });
   }
@@ -254,9 +259,16 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
           const { arena, profile, resumed } = match;
           if (!resumed) cue("switch");
           setFixture((current) => current ?? {
+            coaching: series?.history.length===0,
             competition: "Qualifying • Match " + String((series?.history.length ?? 0) + 1).padStart(2, "0"),
             matchId: arena.matchId, initial: arena.battle, profile, playtest,
             checkpoint: (previous, next) => draft.commitBattle(arena, previous, next),
+            receipt: () => {
+              const current = draft.getSnapshot();
+              const record = current.series;
+              if (record && current.resultId === arena.matchId)
+                return "Qualifying   •   "+record.victories+" / 10 wins   •   "+record.defeats+" / 3 losses";
+            },
             onExit: returnToMenu, resultLabel: "Qualifying Result",
             onResult: () => {
               if (draft.getSnapshot().pendingCelebration || draft.getSnapshot().pendingElimination) cue("arm");

@@ -94,3 +94,41 @@
 .lab-turn .lab-actions i {flex-shrink:1}
 .lab-actions span {max-width:100%}
 .lab-count[data-wide=true] {font-size:4.75cqw;white-space:nowrap}
+
+/* The gallery sits inside the cropped stadium, behind the opponents' cards. */
+.pit-gallery,.pit-gallery div {position:absolute;inset:0;pointer-events:none}
+.pit-gallery i {position:absolute; width:.65cqw;height:1.6cqw;background:#211025;border-radius:50% 50% 0 0;
+  border-top:.45cqw solid #ffc395;box-shadow:1px 1px #9a3154;transform-origin:bottom}
+.pit-gallery i::after {content:"";position:absolute;width:145%;height:90%;border-inline:1px solid #f58168;left:-68%;bottom:58%;transform:skew(12deg)}
+.pit-gallery div::before {content:"";position:absolute;left:9%;top:23%;width:8%;height:5%;box-shadow:0 0 5cqw 2cqw #ffecd5a8;transform:rotate(22deg)}
+.pit-gallery div::after {content:"";position:absolute;left:38%;top:36%;width:3%;height:1%;background:#ffdeb0;box-shadow:0 0 1cqw #ff6e34}
+.pit-finish {position:relative;z-index:4;grid-row:4;grid-column:1;align-self:center;text-align:center;
+  pointer-events:auto;transform:rotate(-6deg);color:#ffdc31;isolation:isolate}
+.pit-finish::before {content:"";position:absolute;inset:-40% 0;z-index:-1;background:radial-gradient(ellipse, #ff7529a8,transparent 68%)}
+.pit-finish div {padding:3.2cqw 0 4cqw;background:#0c0813f5;border-block:1cqw solid currentColor;
+  box-shadow:0 1cqw #070409,0 -1cqw #070409}
+.pit-finish[data-result=Defeat]{color:#ff6955}
+.pit-finish[data-result=Draw]{color:#83eaff}
+.pit-finish strong {display:block;font:400 18cqw/1 Shout,sans-serif;letter-spacing:.2cqw;
+  text-shadow:0 .55cqw #ffedd6,0 1.6cqw #ba112c,0 2.5cqw #030208}
+.pit-finish span {display:block;color:#fff2ce;font:400 4.6cqw/1.1 Shout,sans-serif;margin-top:2cqw}
+.live-pit .lab-pit {grid-column:1}
+@media (prefers-reduced-motion:no-preference){
+  .pit-gallery i {animation:pit-support 5.3s infinite}
+  .pit-gallery div+div i {animation-duration:6.7s}
+  .pit-gallery div::before {animation:pit-lamps 6s ease-in-out infinite alternate}
+  .pit-gallery div::after {animation:pit-relay 3.7s steps(2) infinite}
+  [data-roar=knockout] .pit-gallery i,[data-roar=final] .pit-gallery i {animation:pit-support .29s 5 alternate}
+  [data-roar=final] .pit-gallery div::before {animation:pit-house 1.4s both}
+  .pit-finish div {animation:pit-sign 1.2s both}
+  .pit-finish span {animation:pit-copy .28s .48s both}
+  .off-air :is(.pit-gallery div::before,.pit-gallery div::after,.pit-gallery i,.pit-finish div,.pit-finish span){animation-play-state:paused}
+}
+@keyframes pit-support {0%,72%,100%{transform:scaleY(.56)}85%{transform:translateY(-.6cqw)}}
+@keyframes pit-lamps {from{opacity:.15}to{opacity:.74}}
+@keyframes pit-relay {0%,82%,100%{opacity:.06}90%{opacity:.9}}
+@keyframes pit-house {20%{box-shadow:0 0 9cqw 7cqw #fff3c1}100%{opacity:.6}}
+@keyframes pit-sign {0%,14%{transform:translateX(-110%)}32%{transform:translateX(3%) scale(1.06)}45%,100%{transform:none}}
+@keyframes pit-copy {from{opacity:0;transform:translateY(1.6cqw)}to{opacity:1;transform:none}}
+
+.pit-tip{grid-row:2;grid-column:1;position:relative;align-self:center;justify-self:center;padding:1.3cqw 3cqw;background:#0a0711ed;color:#ffedbc;font:400 4.3cqw/1 Shout,sans-serif;transform:skew(-6deg);border-bottom:2px solid #ffcf29}

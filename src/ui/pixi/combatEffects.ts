@@ -4,6 +4,7 @@ import type { CombatCue, CombatEffect } from "./combatCues";
 import { boardQuad, boardTileCentre, rowScale, sceneWidth, type ArenaGeometry } from "./layout";
 
 const looks: Record<CombatEffect, [number, string]> = {
+  restore: [0x94ff9d,"DEF"], boost: [0xffdd63,"ATK"], terrain: [0xffb146,""],
   move: [0x8ad9ed, ""], retreat: [0x8cfadb, "RETREAT"], ranged: [0xffbe77, ""], melee: [0xffa49c, ""],
   damage: [0xff9b9f, ""], knockout: [0xffbc7a, "KO"], deploy: [0xb6e5ff, ""],
   rally: [0xffcf76, "RALLY"], charge: [0xffbc63, "CHARGE"], aftershock: [0xff9046, "AFTERSHOCK"],
@@ -75,12 +76,32 @@ function drawCue(g: Graphics, cue: CombatCue, phase: number, reduced: boolean, a
       g.stroke({ color: tint, width: 2.5 + fade, alpha: fade });
       break;
     }
+    case "terrain":
+      for (const tile of cue.points ?? [cue.at]) {
+        g.poly(boardQuad(arena,tile,2)).stroke({color:tint,width:2,alpha:fade});
+        const c=boardTileCentre(tile,arena);
+        if(!reduced) sparks(g,c.x,c.y+9,12+motion*16,tint,fade,6);
+      }
+      break;
+    case "restore":
+    case "boost": {
+      const h=y-3-motion*9;
+      if(cue.kind==="restore") g.rect(x-3,h-9,6,18).rect(x-9,h-3,18,6).fill({color:tint,alpha:fade});
+      else for(const offset of [0,7]) g.moveTo(x-8,h+offset).lineTo(x,h+offset-6).lineTo(x+8,h+offset).stroke({color:tint,width:3,alpha:fade});
+      break;
+    }
     case "deploy":
+      if(!reduced && phase<.44) break;
       g.ellipse(x, y + 12, 14 + motion * 7, 5 + motion * 3).stroke({ color: tint, width: 2, alpha: fade });
       if (!reduced) g.moveTo(x - 16, y - 17).lineTo(x - 16, y + 7).moveTo(x + 16, y - 17).lineTo(x + 16, y + 7)
         .stroke({ color: tint, width: 2, alpha: fade * .65 });
       break;
     case "knockout":
+      if(!reduced) for(let i=0;i<15;i++){
+        const theta=i*2.4, r=(i%3===0?37:24)*Math.sin(Math.PI*phase);
+        const ox=Math.cos(theta),oy=Math.sin(theta);
+        g.poly([x-oy*5,y+ox*5,x+ox*r,y+oy*r,x+oy*5,y-ox*5]).fill({color:i%3?0x140812:0xf53132,alpha:fade});
+      }
       g.poly([x - 18, y - 20, x + 19, y - 20, x + 13, y + 19, x - 23, y + 19])
         .stroke({ color: 0xff67d2, width: 2.5, alpha: fade });
       if (!reduced) sparks(g, x, y, 12 + motion * 23, 0xffe089, fade, 9);
@@ -104,6 +125,7 @@ function drawCue(g: Graphics, cue: CombatCue, phase: number, reduced: boolean, a
         const angle = i * Math.PI / 3;
         g.arc(x, y, radius, angle + .08, angle + .91).stroke({ color: tint, width: 2.7, alpha: fade });
       }
+      if (cue.kind==="shield-break") g.moveTo(x+4,y-16).lineTo(x-4,y-2).lineTo(x+4,y+1).lineTo(x-6,y+16).stroke({color:0xe7fbff,width:3,alpha:fade});
       if (cue.kind === "shield-break" && !reduced) sparks(g, x, y, radius + 2, 0xe7fbff, fade);
       break;
     }
@@ -194,7 +216,7 @@ export function combatEffects(arena: ArenaGeometry) {
       const pos = boardTileCentre(cue.at, arena);
       // Secondary callouts sit below the tile when another cue owns its upper edge.
       const stacked = labels.some((other) => other.visible && Math.abs(other.x - pos.x) < 45 && Math.abs(other.y - pos.y) < 31);
-      text.text = damage ? `−${cue.value}` : title;
+      text.text = cue.kind==="restore" || cue.kind==="boost" ? "+"+cue.value+" "+title : damage ? `−${cue.value}` : title;
       text.style.fill = tint;
       text.style.fontSize = damage ? 23 : cue.kind === "knockout" || cue.kind === "momentum" ? 16 : 11;
       text.position.set(Math.max(36, Math.min(sceneWidth - 36, pos.x)),
