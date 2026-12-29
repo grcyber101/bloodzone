@@ -1,3 +1,4 @@
+import { isCoreBattleCheckpoint } from "./seriesBattle";
 import { describe, expect, it } from "vitest";
 import { hasShield, validAbilityDefinition } from "./abilities";
 import { effectiveAttribute } from "./auras";
@@ -34,16 +35,16 @@ describe("Core Set catalogue", () => {
       ["Gunner", 2, 4, 2, 4, 9, null],
       ["Brawler", 2, 5, 3, 1, 12, null],
       ["Sniper", 3, 6, 1, 6, 8, null],
-      ["Juggernaut", 4, 8, 1, 2, 24, null],
+      ["Juggernaut", 4, 8, 2, 2, 24, null],
       ["Bodyguard", 2, 2, 2, 1, 12, "cover"],
-      ["Captain", 3, 3, 3, 3, 12, "inspire"],
+      ["Captain", 3, 3, 3, 3, 14, "inspire"],
       ["Berserker", 3, 4, 3, 1, 16, "enrage"],
       ["Enforcer", 4, 6, 2, 3, 18, "shield"],
       ["VIPER", 1, 3, 5, 2, 6, "shield"],
       ["SHOWTIME", 2, 5, 3, 3, 10, "rally"],
       ["WIDOWMAKER", 3, 7, 2, 6, 8, null],
       ["DEADLOCK", 4, 5, 3, 3, 20, "cover"],
-      ["OVERKILL", 5, 8, 2, 3, 24, "enrage"],
+      ["OVERKILL", 5, 8, 2, 3, 20, "enrage"],
       ["Spook", 2, 3, 4, 4, 8, null],
       ["Medic", 2, 2, 3, 2, 10, "rally"],
     ]);
@@ -255,4 +256,23 @@ describe("Core Set runtime", () => {
     expect(result.state.units.find(({ id }) => id === runner.id)?.attack).toBe(3);
     expect(battle.units.find(({ id }) => id === runner.id)?.attack).toBe(2);
   });
+});
+
+it("retains already deployed RC1 attributes on a saved board", () => {
+  const core = { blue: ["core-015", ...allRunners.slice(1)], red: allRunners };
+  let state = createBattle(7, 7, { core });
+  for (const team of ["blue", "red"] as const) {
+    state = resolveAction(state, {
+      type: "play-card", cardId: state.resources[team].hand[0].id,
+      target: { x: 3, y: team === "blue" ? 6 : 0 },
+    }).state;
+    state = resolveAction(state, { type: "commit-setup" }, () => "blue").state;
+  }
+  expect(state.units.find(u => u.kind === "core-015")?.maxDefence).toBe(20);
+  const saved = JSON.parse(JSON.stringify(state));
+  const original = saved.units.find((u: {kind:string}) => u.kind === "core-015");
+  original.maxDefence = 24;
+  original.defence = 23;
+  expect(isCoreBattleCheckpoint(core, saved)).toBe(true);
+  expect(original.defence).toBe(23);
 });

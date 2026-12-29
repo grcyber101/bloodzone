@@ -59,7 +59,7 @@ describe("Draft Series lifecycle", () => {
     for (let i = 2; i <= 10; i++) series = play(series, i, "blue");
     expect(series).toMatchObject({ status: "active", victories: 9, defeats: 1, draws: 1 });
     const prepared = prepareSeriesMatch(series, "qualifier", 62, random)!;
-    expect(prepared.currentMatch?.opponent.profile.tacticalIntelligence).toBe(60);
+    expect(prepared.currentMatch?.opponent.profile.tacticalIntelligence).toBe(35);
     const qualified = recordSeriesResult(prepared, "qualifier", complete("blue"), 63)!;
     expect(qualified).toMatchObject({ status: "qualified", victories: 10, defeats: 1, draws: 1, currentMatch: null });
     expect(qualified.roster).toBe(series.roster);

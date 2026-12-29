@@ -4,7 +4,7 @@ import { Application, Graphics } from "pixi.js";
 export async function lightStadium(host: HTMLElement) {
   const app = new Application();
   await app.init({ width: 390, height: 844, backgroundAlpha: 0, resolution: 1,
-    antialias: true, preference: "webgl", autoStart: false });
+    antialias: true, preference: ["webgl","canvas"], autoStart: false });
   if (!host.isConnected) { app.destroy(true); return () => {}; }
   host.appendChild(app.canvas);
   const spark = new Graphics();

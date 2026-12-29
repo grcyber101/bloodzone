@@ -1,4 +1,4 @@
-import { Assets, Container, Graphics, PerspectiveMesh, Sprite, Text, type Texture } from "pixi.js";
+import { Assets, Container, Graphics, PerspectiveMesh, Sprite, Text, Texture } from "pixi.js";
 import { sceneWidth } from "./layout";
 import { blockers, pitGeometry, tiles } from "./pitGeometry";
 
@@ -10,11 +10,44 @@ export async function loadPit():Promise<PitArt> {
   return Object.fromEntries(plates);
 }
 
-export function paintPit(stage:Container,height:number,art:PitArt){
+export function paintPit(stage:Container,height:number,art:PitArt,software=false){
   const {point,rear,front} = pitGeometry(height);
   const w = sceneWidth, floor = height-front;
   const at = (x:number,y:number) => ({x,y});
+  // Pixi Canvas cannot draw PerspectiveMesh. These trapezoids have horizontal
+  // scanlines. Project the same art once per layout, never on the ticker.
+  const ctx = software ? document.createElement("canvas").getContext("2d") : null;
+  const scale = 2;
+  if (ctx) {
+    ctx.canvas.width = w*scale;
+    ctx.canvas.height = Math.ceil(height*scale);
+    const floor = new Sprite(Texture.from(ctx.canvas, true));
+    floor.scale.set(1/scale);
+    floor.once("destroyed", () => floor.texture.destroy(true));
+    stage.addChild(floor);
+  }
   function panel(id:string,a:Point,b:Point,c:Point,d:Point) {
+    if (ctx) {
+      const image=art[id].source.resource as HTMLImageElement;
+      const top=Math.round(a.y*scale), bottom=Math.round(d.y*scale);
+      const rows=Math.abs(bottom-top);
+      const left=(t:number)=>Math.round((a.x+(d.x-a.x)*t)*scale);
+      const right=(t:number)=>Math.round((b.x+(c.x-b.x)*t)*scale);
+      for(let i=0;i<rows;i++){
+        const t=(i+.5)/rows, x=left(t), delta=right(t)-x;
+        const y=bottom>top?top+i:top-i-1;
+        ctx.setTransform(Math.sign(delta),0,0,1,x,y);
+        ctx.drawImage(image,0,image.height*i/rows,image.width,image.height/rows,0,0,Math.abs(delta),1);
+        if(id.startsWith("steel")){
+          ctx.fillStyle="#d3bdb2";
+          ctx.globalCompositeOperation="multiply";
+          ctx.fillRect(0,0,Math.abs(delta),1);
+          ctx.globalCompositeOperation="source-over";
+        }
+      }
+      ctx.resetTransform();
+      return;
+    }
     const mesh = new PerspectiveMesh({texture:art[id],verticesX:3,verticesY:3});
     if (id.startsWith("steel")) mesh.tint = 0xd3bdb2;
     mesh.setCorners(a.x,a.y,b.x,b.y,c.x,c.y,d.x,d.y);

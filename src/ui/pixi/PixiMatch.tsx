@@ -88,8 +88,9 @@ export function PixiMatch({ home={},away={},preparing, match, development, onExi
     const controller = new AbortController();
     const { signal } = controller;
     let created: Scene | undefined;
-    const failed = () => {
+    const failed = (reason: unknown) => {
       if (signal.aborted) return;
+      console.warn("BLOODZONE arena preparation interrupted", created?.canvas.dataset.backend ?? "loading", reason);
       controller.abort();
       scene.current = null;
       created?.canvas.removeEventListener("webglcontextlost", failed);

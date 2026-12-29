@@ -10,8 +10,8 @@ async function prepare(frame:Frame){
   return {cards,art};
 }
 
-function paint(stage:Container,height:number,frame:Frame,{cards,art}:Awaited<ReturnType<typeof prepare>>){
-  paintPit(stage,height,art);
+function paint(stage:Container,height:number,frame:Frame,{cards,art}:Awaited<ReturnType<typeof prepare>>,software:boolean){
+  paintPit(stage,height,art,software);
   const {point,row}=pitGeometry(height);
   for(const {x,y,cell} of tiles) {
     const unit = frame.units.find(u=>u.cell===cell);
@@ -34,7 +34,7 @@ function paint(stage:Container,height:number,frame:Frame,{cards,art}:Awaited<Ret
 export async function mountPit(host:HTMLDivElement, frame:Frame, signal:AbortSignal) {
   const kit=await prepare(frame);
   if(signal.aborted) return;
-  const renderer=await autoDetectRenderer({preference:"webgl",resolution:2,autoDensity:true,
+  const renderer=await autoDetectRenderer({preference:["webgl","canvas"],resolution:2,autoDensity:true,
     antialias:true,background:0x08060d});
   if(signal.aborted) { renderer.destroy(true); return; }
   let stage:Container|undefined;
@@ -47,7 +47,7 @@ export async function mountPit(host:HTMLDivElement, frame:Frame, signal:AbortSig
     stage=new Container();
     stage.scale.set(w/sceneWidth);
     renderer.resize(w,h);
-    paint(stage,h*sceneWidth/w,frame,kit);
+    paint(stage,h*sceneWidth/w,frame,kit,renderer.name==="canvas");
     renderer.render(stage);
   }
   const observer=new ResizeObserver(render);

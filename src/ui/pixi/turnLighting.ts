@@ -10,7 +10,7 @@ export function lampPositions(grid:ArenaGeometry, home:boolean) {
   return (home?[.117,.5,.883]:[.139,.5,.861]).map(u=>({x:a.x+width*u,y,width}));
 }
 
-export function pitLights(texture:Texture,host:HTMLElement) {
+export function pitLights(texture:Texture,host:HTMLElement,software=false) {
   const layer=new Container({eventMode:"none"});
   const ends=[true,false].map(home=>{
     const strip=new Container();
@@ -21,7 +21,8 @@ export function pitLights(texture:Texture,host:HTMLElement) {
       const light=new Sprite(texture);
       light.anchor.set(.5);
       light.tint=colour;
-      light.blendMode="add";
+      // Pixi Canvas can carry additive blending into subsequent card batches.
+      if(!software) light.blendMode="add";
       strip.addChild(light);
       return light;
     };

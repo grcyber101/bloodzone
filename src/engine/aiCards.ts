@@ -121,10 +121,14 @@ export function chooseCardPlay(battle: Battle, coach: CoachEvaluation): CardComm
   for (const instance of hand) {
     const definition = cardDefinition(instance);
     if (definition.cost > actions || !cardAllowedInPhase(definition, visible.phase) || seen.has(definition.id)) continue;
-    seen.add(definition.id);
+    // Novices compare a short list of affordable opening plays. Once a
+    // choice is made the next pass considers the remaining hand afresh.
+    if (opening && best &&
+        seen.size >= 1 + Math.floor(coach.skill * 6) && coach.skill < .5) break;
     const { effect, cost } = definition;
     const isDeploy = effect.type === "deploy";
     if (mustDeploy && !isDeploy) continue;
+    seen.add(definition.id);
     const isTerrain = effect.type === "barricade" || effect.type === "terrain";
     const targets = cardTargets(battle, instance.id);
     const tilesAt = (target: Position) => effect.type === "terrain" ? footprintTiles(effect.definition.footprint, target) : [target];
@@ -187,6 +191,19 @@ export function chooseCardPlay(battle: Battle, coach: CoachEvaluation): CardComm
             readiness * coach.offence + inspiredAttack * coach.skill * weights.inspire -
             repeats * economy.openingDuplicate - Number(saveRally) * (weights.rallyDelay + coach.skill) -
             (opening ? 0 : proximity * weights.distance);
+          if (opening && definition.category === "Player") {
+            // Reward a durable anchor, protection and the full five-Action
+            // Elite investment. Do not consult the unrevealed opponent plan.
+            if (unit.defence >= 16) value += .4;
+            if (coach.skill >= .7 && range >= 4) value += .45;
+            // Split vulnerable shooters across lanes rather than stacking the
+            // entire opening on a single unobstructed centre line.
+            if (visible.height === 7 && unit.defence <= 10 && !hasShield(unit) && coach.skill >= .5)
+              value += Math.min(2, centre) * .42;
+            if (hasShield(unit)) value += .6;
+            if (cost === ACTIONS.starting) value += 1.35;
+            if (abilities.some(a => a.kind === "inspire")) value += .55;
+          }
           if (!opening) value -= directThreat(after, unit) * coach.skill * coach.protection * weights.risk;
           value += Number(!opening && allies.length === 1) * weights.lastAlly;
           if (opening && coach.skill >= thresholds.initiative) {

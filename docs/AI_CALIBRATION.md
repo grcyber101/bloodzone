@@ -20,7 +20,7 @@ The calibrated AI materially changed the result. With both Coaches calibrated, a
 | C | 50.0% | 57.6% |
 | D | 60.4% | 67.4% |
 
-D increased the first-Coach win rate over B by 17.4 points in Core (paired 95% interval 8.3–26.4) and by 22.2 points in tactical comparisons (9.7–34.7). **Production retains B**. Each Coach starts with five Actions. Initial combat income is one for the first Coach and two for the second, then one per team turn with carry-over and a cap of ten. C remains a useful comparator for human playtesting.
+D increased the first-Coach win rate over B by 17.4 points in Core (paired 95% interval 8.3–26.4) and by 22.2 points in tactical comparisons (9.7–34.7). **Historical production retained B. [RC2](RC2.md) now uses one / three income**. Each Coach starts with five Actions. Under historical B initial combat income was one for the first Coach and two for the second, then one per team turn with carry-over and a cap of ten. C remains a useful comparator for human playtesting.
 
 ## AI changes
 

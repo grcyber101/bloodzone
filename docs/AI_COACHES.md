@@ -6,11 +6,11 @@ An AI Coach has an immutable drafting intelligence, tactical intelligence and pl
 
 | Victories | Intelligence range |
 | --- | --- |
-| 0–3 | 10–40 |
-| 4–6 | 30–70 |
-| 7–9 | 60–100 |
+| 0–3 | 10–24 |
+| 4–6 | 20–40 |
+| 7–9 | 35–62 |
 
-A separate roll assigns Aggressive, Defensive, Tactical or Balanced with equal probability. The profile values are internal.
+These are RC2 Foundations First Qualifying ranges. Legacy drafts, exhibition and professional tiers retain 10–40, 30–70 and 60–100. Existing saved profiles remain valid. A separate roll assigns Aggressive, Defensive, Tactical or Balanced with equal probability. The profile values are internal.
 
 ## Drafting
 
@@ -23,6 +23,8 @@ Each pick uses the valuation with probability equal to drafting intelligence div
 ## Provisional valuation
 
 Weights live together in `valuation` in the AI Coach module. Player scoring combines printed attributes, estimated ability strength and Action cost. Arena and Special scores use their catalogue effects and costs. Roster scoring favours coverage across pressure, frontline durability, range and mobility. It modestly discounts repeat picks and rewards pairings such as Cover or walls with ranged Players, Inspire with attackers, and healing with durable Players.
+
+RC2 prioritises shields, endurance and range while discounting redundant heavy purchases. Below tactical 50, opening assessment uses a shortlist of affordable choices. Below 35 the movement scorer examines the top three candidates. Setup values shielded anchors and staggers fragile shooters on the standard board.
 
 The heuristic aims for five Players, including two costing at most two Actions. When remaining picks run short, considered choices prioritise filling those gaps when an eligible Player is offered. These are drafting preferences, not additional deck rules or guaranteed outcomes. The maximum style bonus is 0.8 valuation points. Aggressive weights pressure, Defensive favours protection, Tactical favours positioning, and Balanced primarily favours gaps in role coverage.
 

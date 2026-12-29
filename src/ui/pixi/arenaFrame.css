@@ -11,7 +11,7 @@
 .lab-panorama {position:absolute;inset:0 0 39%;overflow:hidden}
 .lab-panorama>div {position:absolute;top:clamp(6cqw,calc(48cqh - 79cqw),16cqw);width:100%}
 .lab-panorama img:first-child {display:block;width:100%}
-.lab-panorama img:last-child {
+.lab-panorama .stadium-wordmark {
   position:absolute;left:37.1%;width:25.8%;top:39%;height:16.4%;object-fit:contain;
   background:#100d1d;clip-path:polygon(0 11%,50% 0,100% 11%,100% 100%,50% 92%,0 100%);
 }
@@ -114,16 +114,17 @@
 .pit-finish span {display:block;color:#fff2ce;font:400 4.6cqw/1.1 Shout,sans-serif;margin-top:2cqw}
 .live-pit .lab-pit {grid-column:1}
 @media (prefers-reduced-motion:no-preference){
-  .pit-gallery i {animation:pit-support 5.3s infinite}
+  .pit-gallery i {animation:pit-support 5.3s var(--fan-offset) infinite}
   .pit-gallery div+div i {animation-duration:6.7s}
   .pit-gallery div::before {animation:pit-lamps 6s ease-in-out infinite alternate}
   .pit-gallery div::after {animation:pit-relay 3.7s steps(2) infinite}
-  [data-roar=knockout] .pit-gallery i,[data-roar=final] .pit-gallery i {animation:pit-support .29s 5 alternate}
+  [data-roar=knockout] .pit-gallery i,[data-roar=final] .pit-gallery i {animation:pit-cheer .29s var(--cheer-offset) 5 alternate}
   [data-roar=final] .pit-gallery div::before {animation:pit-house 1.4s both}
   .pit-finish div {animation:pit-sign 1.2s both}
   .pit-finish span {animation:pit-copy .28s .48s both}
   .off-air :is(.pit-gallery div::before,.pit-gallery div::after,.pit-gallery i,.pit-finish div,.pit-finish span){animation-play-state:paused}
 }
+@keyframes pit-cheer {from{transform:scaleY(.6)}to{transform:translateY(-.7cqw)}}
 @keyframes pit-support {0%,72%,100%{transform:scaleY(.56)}85%{transform:translateY(-.6cqw)}}
 @keyframes pit-lamps {from{opacity:.15}to{opacity:.74}}
 @keyframes pit-relay {0%,82%,100%{opacity:.06}90%{opacity:.9}}

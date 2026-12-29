@@ -66,7 +66,7 @@ describe("competitive simulation", () => {
           expect(turn?.available).toBe(6 - record.teams[team].openingSpent + openingActionBonus[role]);
           expect(turn?.spent).toBe(turn!.available - record.teams[team].unspentActions[0]);
         }
-        if (openingActionBonus.first === 0 && openingActionBonus.second === 1) {
+        if (openingActionBonus.first === 0 && openingActionBonus.second === 2) {
           expect(record).toEqual({ ...control, openingActionBonus: undefined });
         }
       }

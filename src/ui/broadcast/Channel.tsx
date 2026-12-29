@@ -4,26 +4,25 @@ import { useCallback, useEffect, useRef } from "react";
 import { audioPreference, MatchAudio, readAudioSettings } from "../pixi/matchAudio";
 import { progressionStorageKey } from "../progressionStorageKey";
 import { Spaceport, Traffic } from "./Spaceport";
+import type { Arrangement } from "../pixi/broadcastScore";
 import type { VocalCue } from "./vocalisations";
 
 export type ChannelCue = (sound: "foil" | "switch" | "card" | "deploy" | "start" | "cut" | "recruit" | "draft-complete" | "registered" | "signed" | "qualified" | "eliminated" | "franchise" | "arm" | VocalCue, delay?: number) => void;
 
 // One bus for the broadcast scenes. Never start arena ambience.
-export function useChannelAudio(enabled: boolean, playtest: boolean, club=false) {
+export function useChannelAudio(enabled: boolean, playtest: boolean, score?: Arrangement) {
   const bus = useRef<MatchAudio>(null);
   useEffect(() => {
     if (!enabled) return;
-    const audio = new MatchAudio(undefined, false,club ? "club" : undefined);
+    const audio = new MatchAudio(undefined, false);
     const start=()=>{
       try {
         audio.configure(readAudioSettings(localStorage.getItem(progressionStorageKey(audioPreference, playtest))));
         audio.unlock();
       } catch { /* storage unavailable */ }
     };
-    if(club) {
-      document.addEventListener("pointerdown",start,{once:true});
-      document.addEventListener("keydown",start,{once:true});
-    }
+    document.addEventListener("pointerdown",start,{once:true});
+    document.addEventListener("keydown",start,{once:true});
     bus.current = audio;
     const visibility = () => audio.setHidden(scenePaused());
     visibility();
@@ -35,7 +34,8 @@ export function useChannelAudio(enabled: boolean, playtest: boolean, club=false)
       audio.dispose();
       bus.current = null;
     };
-  }, [enabled,playtest,club]);
+  }, [enabled,playtest]);
+  useEffect(()=>bus.current?.setScore(score),[score,enabled,playtest]);
   return useCallback<ChannelCue>((sound, delay) => {
     const audio = bus.current;
     if (!audio) return;

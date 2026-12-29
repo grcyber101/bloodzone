@@ -99,7 +99,11 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
   // Arm the broadcast bus on the arena result gesture before the stadium mounts.
   const stadiumCue = !!coachSave.pendingCelebration || !!coachSave.pendingElimination;
   const cue = useChannelAudio(screen === "farewell" || screen === "registration" || screen === "teams" ||
-    screen === "main-menu" || (screen === "team-draft" && (!fixture || stadiumCue)), playtest, screen==="teams" && !fixture);
+    screen === "main-menu" || (screen === "team-draft" && (!fixture || stadiumCue)), playtest,
+    fixture || stadiumCue || coachSave.resultId ? undefined :
+    screen==="main-menu" ? "menu" : screen==="teams" ? "club" :
+    screen==="team-draft" && !welcome && !coachSave.pendingReview ?
+      series?.status==="drafting" ? "bay" : series?.status==="active" ? "road" : undefined : undefined);
 
   const selecting = screen === "exhibition" && !fixture && !exhibitionSave.match && !exhibitionSave.notice;
   useEffect(() => {
@@ -250,7 +254,7 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
   }
   if (screen === "team-draft" || screen === "registration") {
     return <>
-      <DraftNight welcome={welcome} onCue={cue} session={draft} onExit={returnToMenu}
+      <DraftNight welcome={welcome} onIntroduced={() => setWelcome(false)} onCue={cue} session={draft} onExit={returnToMenu}
         onFarewell={studio ? () => setScreen("farewell") : returnToMenu}
         onRegister={() => { if (series && draft.beginSigning(series)) { cue("arm"); setWelcome(false); enterRegistration(); } }}
         onNextMatch={() => {

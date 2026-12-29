@@ -1,4 +1,4 @@
-import { createAICoachProfile, draftRoster, type AICoachProfile, type AIPlayingStyle } from "../engine/aiCoach";
+import { qualifyingProfile, createAICoachProfile, draftRoster, type AICoachProfile, type AIPlayingStyle } from "../engine/aiCoach";
 import { validateCoreDeck } from "../engine/coreSet";
 import { otherTeam } from "../engine/config";
 import type { OpeningActionBonus, Player } from "../engine/types";
@@ -147,7 +147,7 @@ function simulateSeries(config: SimulationConfig, records: MatchRecord[], clock:
     const result: SeriesRecord = { group, block, wins: 0, losses: 0, draws: 0, timeouts: 0, status: "incomplete" };
     for (let attempt = 0; attempt < seriesRules.attemptCap && records.length < config.matches; attempt++) {
       const matchId = `${id}/${attempt}`;
-      const profile = createAICoachProfile(result.wins, stream(config.seed, `${matchId}/b/profile`));
+      const profile = qualifyingProfile(result.wins, stream(config.seed, `${matchId}/b/profile`));
       const opponent = entrant(config, profile, config.rosterB ?? "draft", `${matchId}/b`, clock);
       const roll = stream(config.seed, `${matchId}/seating`);
       const blue = roll() < 0.5 ? "a" : "b";

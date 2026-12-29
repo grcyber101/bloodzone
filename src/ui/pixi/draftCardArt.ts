@@ -23,7 +23,7 @@ export function printCards(ids: readonly Id[], faces: Map<Id, HTMLImageElement>)
     if (!missing.length) return;
     const textures = await deadline(loadCardTextures(missing));
     clearTimeout(release);
-    renderer ??= await autoDetectRenderer({ preference: "webgl", width: 1, height: 1, antialias: true });
+    renderer ??= await autoDetectRenderer({ preference: ["webgl","canvas"], width: 1, height: 1, antialias: true });
     const frame = new Rectangle(0, 0, cardSize.width, cardSize.height);
     try {
       for (const id of missing) {

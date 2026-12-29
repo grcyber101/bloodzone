@@ -8,7 +8,7 @@ export const ACTIONS = {
   starting: 5,
   cap: 10,
   income: 1,
-  secondTeamFirstTurn: 2,
+  secondTeamFirstTurn: 3,
 } as const;
 
 type CardEffect =

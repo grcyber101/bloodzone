@@ -29,7 +29,7 @@ Open [Match Lab](https://grcyber101.github.io/bloodzone/?dev=1) or add `?dev=1` 
 
 - Both teams start with ten cards and five Actions. You control Cyan against Magenta AI by default.
 - Drag a card onto a highlighted tile or character and release to play it. You can also select the card and target, then choose **Confirm**. During private opening setup, deploy at least one character on your home row. Use **Undo** to remove the latest planned card or **Commit setup** to lock your plan. Both plans are revealed together, then the game randomly chooses who takes the first combat turn.
-- Actions carry forward up to ten. Teams gain one at the start of their turn. The team going second gains two on its first combat turn.
+- Actions carry forward up to ten. Teams gain one at the start of their turn. The team going second gains three on its first combat turn.
 - Play cards between character activations. Combat reinforcements wait until their team's next turn. Cyan brackets mark readiness. Yellow marks your plan. Check the highlighted predicted stats before using the fixed Confirm control.
 - Segmented red boundaries show threats. Red brackets mark targets. Obstacles and intervening characters block shots. Eliminate the opposing team to win.
 - Open **Game menu** for **How to play** and **Match lab**. Match lab offers manual play with private handover, animation speed, rematch, and a resolution journal. Under **Match deck**, choose **Arena Test Deck** for solid terrain or **Special Test Deck** for all five Core Set Specials. Both presets use two-Coach hot-seat play.
@@ -42,7 +42,7 @@ The [Mechanics Library](docs/MECHANICS.md) records approved design. [Mechanics I
 
 The arena prototype opens in PixiJS, where new arena interface and interaction features are developed. The HTML renderer is a maintenance-only fallback. To switch during a match, turn off **Use PixiJS renderer** in **Game menu → Match lab**. Switching there preserves the current match. To start directly in HTML, use the [HTML fallback link](https://grcyber101.github.io/bloodzone/?dev=1&renderer=html).
 
-The PixiJS scene requires WebGL. Hold a card to preview it above your finger, then slide left or right to browse the hand. Release to dismiss the preview, or pull the previewed card towards the arena and release it onto a highlighted target to play. You can also drag a card directly from the hand. For tap play, tap the card, tap a highlighted target, and confirm. **Accessible match controls** provides keyboard and screen-reader controls and shows stats for the selected or inspected fighter. If the canvas fails to initialise, choose **Use HTML renderer**.
+PixiJS prefers WebGL and falls back to Canvas 2D when unavailable. See the [RC2 report](docs/RC2.md). Hold a card to preview it above your finger, then slide left or right to browse the hand. Release to dismiss the preview, or pull the previewed card towards the arena and release it onto a highlighted target to play. You can also drag a card directly from the hand. For tap play, tap the card, tap a highlighted target, and confirm. **Accessible match controls** provides keyboard and screen-reader controls and shows stats for the selected or inspected fighter. If the canvas fails to initialise, choose **Use HTML renderer**.
 
 The TypeScript engine lives in `src/engine/` and drives both renderers. `src/ui/App.tsx` owns the shared match state, commands and previews. The default PixiJS scene and its React lifecycle wrapper live in `src/ui/pixi/`.
 

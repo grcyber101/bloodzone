@@ -39,7 +39,7 @@ See the [initial balance analysis](BALANCE_BASELINE.md) for the measured baselin
 
 ## Turn-order comparison
 
-`--opening-bonus FIRST,SECOND` supplies extra Actions on each Coach's first combat turn, in turn order. Omit it for the production default of `0,1`. Private deployment starts with five Actions per Coach. Recurring income and the cap still apply. Match records include the revealed formation, private spend, first-round card and damage events, and the first positive damage and elimination with source team and turn.
+`--opening-bonus FIRST,SECOND` supplies extra Actions on each Coach's first combat turn, in turn order. Omit it for the RC2 production default of `0,2`. Private deployment starts with five Actions per Coach. Recurring income and the cap still apply. Match records include the revealed formation, private spend, first-round card and damage events, and the first positive damage and elimination with source team and turn.
 
 Run from the repository root with four new output paths. Each command recreates the same mirrored conditions for a different bonus. The analyzer verifies that conditions match and resamples complete paired blocks.
 

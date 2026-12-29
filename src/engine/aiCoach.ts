@@ -20,12 +20,23 @@ export const aiIntelligenceBands = [
   { through: 9, min: 60, max: 100 },
 ] as const;
 
+// The qualifying ladder is independent of professional matchmaking.
+export const qualifyingBands = [
+  { through: 3, min: 10, max: 24 },
+  { through: 6, min: 20, max: 40 },
+  { through: 9, min: 35, max: 62 },
+] as const;
+
+export function qualifyingProfile(victories: number, random: Random) {
+  return createAICoachProfile(victories, random, qualifyingBands);
+}
+
 // Provisional drafting weights. These do not affect card rules or offer generation.
 const valuation = {
   attributes: { attack: 0.75, movement: 0.45, range: 0.49, defence: 0.14 },
   playerCost: 1.35, supportCost: 0.65,
-  ability: { shield: 1.4, cover: 0.9, enrage: 0.35, inspire: 0.7, rally: 0.65 },
-  support: { arena: 4, heal: 0.65, shield: 4.1, freeze: 4.8, attackBoost: 3.8, defenceBoost: 0.95 },
+  ability: { shield: 2, cover: 0.9, enrage: 0.35, inspire: 0.7, rally: 0.65 },
+  support: { arena: 4, heal: 0.65, shield: 4.1, freeze: 4.8, attackBoost: 3.8, defenceBoost: 1.25 },
   synergy: { ranged: 0.4, frontline: 0.3, pressure: 0.25, cap: 2, area: 0.15 },
   roster: { players: 5, cheapPlayers: 2, cheapCost: 2, playerBonus: 1.1, cheapBonus: 0.7, duplicatePenalty: 0.5 },
   roles: { pressureAttack: 4, anchorDefence: 12, fireSupportRange: 4, mobileMovement: 4, missingRoleBonus: 0.85 },
@@ -50,8 +61,8 @@ function randomUnit(random: Random): number {
   return roll;
 }
 
-export function createAICoachProfile(victories: number, random: Random): AICoachProfile {
-  const band = aiIntelligenceBands.find(({ through }) => victories <= through);
+export function createAICoachProfile(victories: number, random: Random, bands: typeof qualifyingBands | typeof aiIntelligenceBands = aiIntelligenceBands): AICoachProfile {
+  const band = bands.find(({ through }) => victories <= through);
   if (!Number.isInteger(victories) || victories < 0 || !band) {
     throw new RangeError("Qualification victories must be an integer from 0 through 9.");
   }
@@ -139,7 +150,11 @@ function scoreCard(card: CoreCard, roster: Roster, style: AIPlayingStyle): numbe
     weights.positioning * Math.min(1, movement / scale.movement * (1 - rangeShare) + range / scale.range * rangeShare) +
     weights.coverage * (missingRoles / Object.keys(roles).length)
   );
-  return attack * stats.attack + defence * stats.defence + movement * stats.movement + range * stats.range +
+  // Value a firing pair over a hand full of slow anchors.
+  const reach = range + movement >= 6 && range >= 5 ? .55 : 0;
+  const endurance = defence >= 14 ? .4 : 0;
+  const heavy = card.cost >= 4 && roster.cards.some(c => c.cost >= 4) ? 2 : 0;
+  return reach + endurance - heavy + attack * stats.attack + defence * stats.defence + movement * stats.movement + range * stats.range +
     abilityValue(card, roster) - card.cost * valuation.playerCost +
     valuation.roles.missingRoleBonus * missingRoles + styleBonus +
     (roster.players < valuation.roster.players ? valuation.roster.playerBonus : 0) +
@@ -198,6 +213,6 @@ export function draftAICoach(victories: number, random: AICoachRandomness, rules
   profile: AICoachProfile;
   roster: readonly DraftCardId[];
 } {
-  const profile = createAICoachProfile(victories, random.profile);
+  const profile = (rules === "legacy" ? createAICoachProfile : qualifyingProfile)(victories, random.profile);
   return { profile, roster: draftRoster(profile, random, undefined, rules) };
 }

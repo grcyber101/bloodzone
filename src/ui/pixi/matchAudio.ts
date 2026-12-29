@@ -1,4 +1,4 @@
-import { broadcastScore } from "./broadcastScore";
+import { broadcastScore, type Arrangement } from "./broadcastScore";
 import { broadcastFanfare } from "../broadcast/draftFanfare";
 import type { CombatEffect } from "./combatCues";
 import { vocalise, type VocalCue } from "../broadcast/vocalisations";
@@ -52,7 +52,7 @@ function isVocal(kind: Sound | VocalCue | "bed"): kind is VocalCue {
 }
 
 function priority(kind: Sound) {
-  if (["victory", "draw", "elimination", "knockout", "aftershock", "shield-break", "momentum"].includes(kind)) return 3;
+  if (["victory", "defeat", "draw", "elimination", "knockout", "aftershock", "shield-break", "momentum"].includes(kind)) return 3;
   if (["card", "invalid", "move", "turn", "crowd"].includes(kind)) return 0;
   return 1;
 }
@@ -76,6 +76,17 @@ function synthesize(context: AudioContext, kind: Sound | "bed") {
     const noise = seed / 2147483648 - 1;
     filtered += (noise - filtered) * (crowd ? .065 : .24);
     slow += (filtered - slow) * .011;
+    if (kind==="melee" || kind==="ranged" || kind==="move") {
+      const strike = kind==="melee";
+      const thump = Math.sin(2*Math.PI*(strike?59:133)*t+6*(1-Math.exp(-62*t)));
+      const snap = (noise-filtered)*Math.exp(-89*t);
+      const bolt = Math.sin(2*Math.PI*192*t + 32*(1-Math.exp(-108*t)));
+      wave[i] = Math.min(1,t*1700,(1-p)*8)*(
+        kind==="ranged" ? (.34*bolt+.28*filtered)*Math.exp(-18*t)+.26*snap :
+        strike ? (.57*thump+.46*filtered)*Math.exp(-19*t)+.23*snap :
+        (.14*thump+.32*filtered)*Math.exp(-27*t));
+      continue;
+    }
     if(kind==="deploy" || kind==="terrain") {
       const steel=Math.sin(2*Math.PI*817*t)+.52*Math.sin(2*Math.PI*1533*t);
       wave[i]=Math.min(1,t*950,(1-p)*8)*(.22*steel*Math.exp(-21*t)+.36*noise*Math.exp(-67*t)
@@ -131,7 +142,15 @@ export class MatchAudio {
   constructor(private readonly createContext = () => {
     const Audio = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     return Audio ? new Audio() : undefined;
-  }, private readonly ambienceEnabled = true, private readonly arrangement?: "arena" | "club") {}
+  }, private readonly ambienceEnabled = true, private arrangement?: Arrangement) {}
+
+  setScore(next?: Arrangement) {
+    if (this.arrangement === next) return;
+    this.stopBed();
+    this.arrangement = next;
+    this.score = undefined;
+    if(this.context?.state === "running") this.startBed();
+  }
 
   get status() { return this.settings.muted ? "muted" : this.context?.state ?? "awaiting gesture"; }
 
@@ -208,9 +227,9 @@ export class MatchAudio {
       const source = context.createBufferSource();
       source.buffer = this.buffer(kind);
       this.variation = (this.variation + 1) % 7;
-      source.playbackRate.value = kind === "turn" || kind === "foil" || kind === "draft-complete" || kind === "registered" || kind === "signed" || kind === "qualified" || kind === "eliminated" || kind === "franchise" ? 1 : 1 + (this.variation - 3) * (rank === 3 ? .008 : .025);
+      source.playbackRate.value = isVocal(kind) || kind === "turn" || kind === "foil" || kind === "draft-complete" || kind === "registered" || kind === "signed" || kind === "qualified" || kind === "eliminated" || kind === "franchise" ? 1 : 1 + (this.variation - 3) * (rank === 3 ? .008 : .025);
       const gain = context.createGain();
-      gain.gain.value = kind === "crowd" ? .76 : kind === "card" || kind === "invalid" ? .48 : .79;
+      gain.gain.value = isVocal(kind) ? .68 : kind === "crowd" ? .76 : kind === "card" || kind === "invalid" ? .48 : .79;
       gain.connect(kind === "crowd" ? this.ambience! : this.effects!);
       source.connect(gain);
       const voice = { source, rank, turn:kind==="turn", foil: kind === "foil" };
@@ -262,7 +281,7 @@ export class MatchAudio {
     if (!this.arena || this.disposed || this.hidden || this.settings.muted) return;
     if(this.arrangement && !this.loop && this.settings.music) {
       const ctx=this.context!;
-      this.score ??= broadcastScore(ctx,this.arrangement==="arena");
+      this.score ??= broadcastScore(ctx,this.arrangement);
       const loop=ctx.createBufferSource();
       loop.buffer=this.score;
       loop.loop=true;

@@ -75,10 +75,10 @@ export function ArenaFrame({home,away,frame,scoreline,setTop,setBottom,fail,menu
   const cycle=live?.cycleFighter;
   return (
       <div ref={frameRef} className="lab-composition" data-roar={outcome?"final":live?.event?.kind}>
-        <div className="lab-panorama"><div><img src={art+"arena-lab/stadium.webp"} alt=""/><img src={brandLogo} alt=""/>
+        <div className="lab-panorama"><div><img src={art+"arena-lab/stadium.webp"} alt=""/><img className="stadium-wordmark" src={brandLogo} alt=""/>
           {live && <aside aria-hidden="true" className="pit-gallery">{[-1,1].map(sign=>
             <div key={sign} style={{transform:"scaleX("+sign+")"}}>{Array.from({length:23},(_,i)=>
-              <i key={i} style={{left:(i*1.37)+"%",top:(54+i*.47+(i%3)*1.25)+"%",animationDelay:(-i*1.137)+"s"}}/>)}</div>
+              <i key={i} style={{left:(i*1.37)+"%",top:(54+i*.47+(i%3)*1.25)+"%","--fan-offset":(-i*1.137)+"s","--cheer-offset":(i%5)*26+"ms"} as CSSProperties}/>)}</div>
           )}</aside>}</div></div>
         <header className="lab-score">
           <Territory side="home" team={home} ready={setTop} fail={fail}/>

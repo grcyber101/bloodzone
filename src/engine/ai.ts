@@ -93,7 +93,7 @@ function chooseMovement(battle: Battle, unit: Unit, coach: CoachEvaluation): Com
       positionValue(battle, moved, coach) - hazard, hasShot: targets.length > 0 };
   });
   candidates.sort((a, b) => b.priority - a.priority || a.path.length - b.path.length);
-  const limit = aiTuning.movementCandidates.base + Math.round(coach.skill * aiTuning.movementCandidates.extra);
+  const limit = coach.skill < .35 ? 3 : aiTuning.movementCandidates.base + Math.round(coach.skill * aiTuning.movementCandidates.extra);
   const shots: { command: Command; score: number; survivor?: Unit; state: Battle }[] = [];
   for (const candidate of candidates.slice(0, limit)) {
     const { path, tile } = candidate;

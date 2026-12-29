@@ -134,7 +134,7 @@ describe("combat cards and Actions", () => {
     const started = begin(first);
     const second = act(started, end);
     expect(started.resources[first].actions).toBe(5);
-    expect(second.resources[second.activeTeam].actions).toBe(6);
+    expect(second.resources[second.activeTeam].actions).toBe(7);
     expect(act(second, end).resources[first].actions).toBe(started.resources[first].actions + 1);
     let state = second;
     for (let i = 0; i < 20; i++) state = act(state, end);

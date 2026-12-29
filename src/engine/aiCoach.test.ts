@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { draftRoster, chooseAIDraftCard, createAICoachProfile, draftAICoach, type AICoachProfile } from "./aiCoach";
+import { draftRoster, chooseAIDraftCard, qualifyingProfile, createAICoachProfile, draftAICoach, type AICoachProfile } from "./aiCoach";
 import { CORE_DECK_SIZE, coreCardDefinition, validateCoreDeck } from "./coreSet";
 import { createTeamDraft, selectDraftCard, type TeamDraftState } from "./teamDraft";
 
@@ -29,6 +29,18 @@ function runDraft(profile: AICoachProfile, seed: number, selectionRandom = seede
 }
 
 describe("AI Coach profile", () => {
+  it.each([[0, 3, 10, 24], [4, 6, 20, 40], [7, 9, 35, 62]])(
+    "separates Foundations First qualifying at %i–%i from professional tiers",
+    (start, end, min, max) => {
+      for (let wins = start; wins <= end; wins++) {
+        const random = vi.fn().mockReturnValueOnce(0).mockReturnValueOnce(.9999).mockReturnValue(.6);
+        expect(qualifyingProfile(wins, random)).toEqual({
+          draftingIntelligence: min, tacticalIntelligence: max, playingStyle: "Tactical",
+        });
+        expect(createAICoachProfile(wins, () => .9999).tacticalIntelligence).toBeGreaterThan(max);
+      }
+    },
+  );
   it.each([[0, 3, 10, 40], [4, 6, 30, 70], [7, 9, 60, 100]])(
     "uses inclusive bands at %i–%i victories",
     (start, end, min, max) => {

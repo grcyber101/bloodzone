@@ -82,19 +82,37 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   const standard=cols===7 && rows===7;
   const {textures,pit,venue}=await prepareArena(standard);
   signal.throwIfAborted();
-  const app = new Application();
-  try {
-    await app.init({
-      preference: ["webgl"], antialias: true, autoDensity: true,
-      resolution: Math.min(2, Math.max(1, window.devicePixelRatio || 1)), background: color.black, backgroundAlpha:standard?0:1,
-      width: Math.max(1, host.clientWidth), height: Math.max(1, host.clientHeight),
-      eventFeatures: { move: false, globalMove: false, click: false, wheel: false },
-    });
+  async function initialize(software: boolean) {
+    const app = new Application();
+    try {
+      await app.init({
+        preference: software ? ["canvas"] : ["webgl","canvas"], antialias: true, autoDensity: true, autoStart: false,
+        resolution: Math.min(2, Math.max(1, window.devicePixelRatio || 1)), background: color.black, backgroundAlpha:standard?0:1,
+        width: Math.max(1, host.clientWidth), height: Math.max(1, host.clientHeight),
+        eventFeatures: { move: false, globalMove: false, click: false, wheel: false },
+      });
+      signal.throwIfAborted();
+      return app;
+    } catch (error) {
+      if (app.renderer) app.destroy({ removeView: true }, { children: true });
+      throw error;
+    }
+  }
+  const app = await initialize(false).catch(error => {
     signal.throwIfAborted();
+    console.warn("BLOODZONE graphics initialization failed, retrying with Pixi Canvas", error);
+    return initialize(true);
+  });
+  const cleanup: Array<() => void> = [];
+  try {
+    return mount();
   } catch (error) {
-    if (app.renderer) app.destroy({ removeView: true }, { children: true });
+    for (const release of cleanup) release();
+    app.destroy({ removeView: true }, { children: true });
     throw error;
   }
+
+  function mount() {
   const canvas = app.canvas;
   canvas.dataset.backend = app.renderer.name;
   canvas.setAttribute("aria-hidden", "true");
@@ -116,7 +134,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   const lights = venue && floorLighting();
   const glow = glowTexture();
   const activation = new TurnSignal();
-  const lamps = pit && glow ? pitLights(glow,host) : undefined;
+  const lamps = pit && glow ? pitLights(glow,host,app.renderer.name==="canvas") : undefined;
   const homeActions=dock?.querySelector<HTMLElement>(".lab-actions");
   const awayActions=host.querySelector<HTMLElement>(".lab-rival .lab-actions");
   let transferFromOther=false;
@@ -196,6 +214,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     }
   };
   const observer = new ResizeObserver(resize);
+  cleanup.push(() => observer.disconnect());
   observer.observe(host);
   if(slot) observer.observe(slot);
 
@@ -231,8 +250,10 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     inView = entry.isIntersecting;
     syncVisibility();
   });
+  cleanup.push(() => visibility.disconnect());
   visibility.observe(host);
   const unsubscribe = observeVisibility(syncVisibility);
+  cleanup.push(unsubscribe, () => motion.removeEventListener("change", pauseAtmosphere), () => diagnostics?.destroy());
   motion.addEventListener("change", pauseAtmosphere);
   const cards = new Map<string, CardNode>();
   const units = new Map<string, UnitNode>();
@@ -364,7 +385,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       for (const child of terrain.removeChildren()) child.destroy({ children: true });
       if (pit) {
         const floor=new Container({y:arena.y-rearRail});
-        paintPit(floor,arena.height+frontRail+rearRail,pit);
+        paintPit(floor,arena.height+frontRail+rearRail,pit,app.renderer.name==="canvas");
         terrain.addChild(floor);
       } else if(venue && lights && atmosphere) {
         const art = arenaArt(match.width, match.height, arena, venue.floor, lights);
@@ -1036,14 +1057,11 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       activation.settle();
       if(homeActions) homeActions.style.filter="";
       if(awayActions) awayActions.style.filter="";
-      observer.disconnect();
-      visibility.disconnect();
-      unsubscribe();
-      motion.removeEventListener("change", pauseAtmosphere);
-      diagnostics?.destroy();
+      for (const release of cleanup) release();
       app.destroy({ removeView: true }, { children: true });
       glow?.destroy(true);
       lights?.destroy();
     },
   };
+}
 }

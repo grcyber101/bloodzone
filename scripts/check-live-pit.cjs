@@ -162,10 +162,14 @@ async function run(browser){
   await scene.waitFor();
   assert.equal(await p.locator(".collision").count(),0);
   await capture("qualifying");
+  const savedArena=()=>p.evaluate(()=>JSON.parse(localStorage.getItem("bloodzone.dev.progression.draft-series")).arena);
+  const original=await savedArena();
+  assert(original?.battle);
   await p.reload();
   await press(/continue qualifying/i);
-  await press(/resume match/i);
+  await p.getByRole("button",{name:/resume match/i}).click({timeout:30000});
   await scene.waitFor();
+  assert.deepEqual(await savedArena(),original);
   console.log("Qualifying and resume passed");
   assert.deepEqual(errors,[]);
   await p.close();

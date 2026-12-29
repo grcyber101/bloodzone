@@ -17,8 +17,9 @@ import { draftedRoster, type DraftCardId, type DraftNightSession } from "./draft
 import { draftNightScript } from "./draftNightScript";
 
 
-export function DraftNight({ welcome = false, onCue, session, onExit, onNextMatch, onRegister, onFarewell }: {
+export function DraftNight({ welcome = false, onIntroduced, onCue, session, onExit, onNextMatch, onRegister, onFarewell }: {
   welcome?: boolean;
+  onIntroduced?: () => void;
   onCue?: ChannelCue;
   session: DraftNightSession; onExit: () => void; onNextMatch?: () => void; onRegister?: () => void; onFarewell?: () => void;
 }) {
@@ -56,8 +57,9 @@ export function DraftNight({ welcome = false, onCue, session, onExit, onNextMatc
     road && series?.status === "active" ? "arena" : pendingReview || (offer && pickCount >= 8) ? "road" : offer ? "offers" : undefined);
   const finishDesk = useCallback(() => {
     setIntro(false);
+    onIntroduced?.();
     session.start();
-  }, [session]);
+  }, [session,onIntroduced]);
   const finishPick = useCallback(() => {
     setTransition(null);
     // Only the final card flight can trigger the show. Restored reviews start settled.

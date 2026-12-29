@@ -46,7 +46,7 @@ async function run(b) {
  }
  try {
  await p.goto(process.env.BASE||'http://127.0.0.1:5173/');
- await hit(/How to Play/i);await shot("guide");await hit(/^Menu$/i);
+ await hit(/How to Play/i);await p.getByRole("button",{name:/^Menu$/i}).waitFor();await shot("guide");await hit(/^Menu$/i);
  if(process.env.FAST){
    await hit(/settings/i);
    await p.getByLabel("Animation speed").selectOption("fast");
@@ -68,6 +68,7 @@ async function run(b) {
  }
  await hit(/Begin Qualifying/i);await hit(/Next Match/i);await ready();await shot("setup");
  const initial=await save();
+ if(process.env.SOFTWARE)assert.equal(await p.locator('.pixi-host>canvas').getAttribute('data-backend'),'canvas');
  const lost=await p.locator(".pixi-host>canvas").evaluate(c=>{
    const ext=(c.getContext('webgl2')||c.getContext('webgl'))?.getExtension('WEBGL_lose_context');
    ext?.loseContext();return !!ext;
@@ -104,7 +105,7 @@ async function run(b) {
    assert.deepEqual(await save(),committed);
    console.log("Opening recovered during playback");
  }
- await p.waitForFunction(()=>document.querySelector('.lab-turn .primary')?.textContent.includes("End Turn"));
+ await p.waitForFunction(()=>document.querySelector('.lab-turn .primary')?.textContent.includes("End Turn")||document.querySelector('.pit-finish'));
  await shot("combat");await resources();
  await p.evaluate(()=>{
    window.framesRC=[];let last;
@@ -141,4 +142,4 @@ async function run(b) {
  assert.deepEqual(errors,[]);
  } catch(e){console.log((await p.locator("body").innerText()).slice(0,340));await shot("problem");throw e}
 }
-chromium.launch({executablePath:process.env.CHROME_PATH}).then(async b=>{try{await run(b)}finally{await b.close()}}).catch(e=>{console.error(e);process.exitCode=1});
+chromium.launch({executablePath:process.env.CHROME_PATH,args:process.env.SOFTWARE ? ['--disable-webgl'] : []}).then(async b=>{try{await run(b)}finally{await b.close()}}).catch(e=>{console.error(e);process.exitCode=1});

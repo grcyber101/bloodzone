@@ -146,3 +146,23 @@ it.each(["arena","club"] as const)("owns one %s loop and stops it at exit",arran
   expect(sources[0].stop).toHaveBeenCalledOnce();
   audio.dispose();
 });
+
+it("switches location scores without stacking loops or defeating mute", async () => {
+  const { audio, sources } = testAudio(false);
+  audio.setScore("menu");
+  audio.unlock();
+  audio.setScore("bay");
+  audio.setScore("bay");
+  expect(sources).toHaveLength(2);
+  expect(sources[0].stop).toHaveBeenCalledOnce();
+  audio.configure({ ...audioDefaults, muted:true });
+  audio.setScore("road");
+  expect(sources[1].stop).toHaveBeenCalledOnce();
+  expect(sources).toHaveLength(2);
+  audio.configure(audioDefaults);
+  await Promise.resolve();
+  expect(sources).toHaveLength(3);
+  audio.setScore(undefined);
+  expect(sources[2].stop).toHaveBeenCalledOnce();
+  audio.dispose();
+});

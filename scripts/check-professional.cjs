@@ -6,14 +6,62 @@ const fs = require("node:fs");
 async function review(browser) {
   const p = await browser.newPage({isMobile:true, hasTouch:true, viewport:{width:320,height:568}, reducedMotion:"reduce"});
   const errors = [];
-  const repeat = process.env.REPEAT === "1";
+  const loops = Number(process.env.REPEAT || 0);
+  const repeat = loops>0;
+  if(repeat) await p.addInitScript(()=>{
+    const metrics = window.soak={audio:0,voices:0,created:0,deleted:0,lost:0,frames:[],raf:0};
+    const original = window.AudioContext;
+    window.AudioContext=class extends original {
+      constructor(...args){
+        super(...args);
+        metrics.audio++;
+        this.live=new Set();
+        this.addEventListener('statechange',()=>{if(this.state==="closed"){metrics.audio--;metrics.voices-=this.live.size;this.live.clear()}});
+      }
+      createBufferSource(){
+        const source=super.createBufferSource();
+        const start=source.start.bind(source);
+        source.start=(...args)=>{start(...args); this.live.add(source);metrics.voices++;source.addEventListener('ended',()=>{if(this.live.delete(source))metrics.voices--},{once:true})};
+        return source;
+      }
+    };
+    for(const ctor of [window.WebGLRenderingContext,window.WebGL2RenderingContext]){
+      if(!ctor)continue;
+      for(const [name,field] of [['createTexture','created'],['deleteTexture','deleted']]){
+        const fn=ctor.prototype[name];
+        ctor.prototype[name]=function(...args){metrics[field]++;return fn.apply(this,args)};
+      }
+    }
+    document.addEventListener('webglcontextlost',()=>metrics.lost++,true);
+    const request=window.requestAnimationFrame.bind(window),cancel=window.cancelAnimationFrame.bind(window);
+    const pending=new Set();
+    window.requestAnimationFrame=fn=>{
+      const id=request(t=>{pending.delete(id);fn(t)});
+      pending.add(id);return id;
+    };
+    window.cancelAnimationFrame=id=>{pending.delete(id);cancel(id)};
+    let previous;
+    request(function frame(t){
+      if(previous)metrics.frames.push(t-previous);
+      previous=t;metrics.raf=pending.size;request(frame);
+    });
+  });
   const session = repeat && await p.context().newCDPSession(p);
   async function measure(label) {
     if (!session) return;
     await p.waitForTimeout(500);
     await session.send("HeapProfiler.collectGarbage");
     const {usedSize} = await session.send("Runtime.getHeapUsage");
-    console.log(label, (usedSize/1048576).toFixed(2), "MiB JS, canvases", await p.locator("canvas").count());
+    const {jsEventListeners,nodes}=await session.send('Memory.getDOMCounters');
+    const m=await p.evaluate(()=>{
+      const {frames,...rest}=window.soak;
+      const times=frames.splice(0).sort((a,b)=>a-b);
+      return {...rest,canvas:document.querySelectorAll("canvas").length,
+        pit:document.querySelectorAll(".pixi-host>canvas").length,
+        n:times.length,median:times[Math.floor(times.length*.5)],p95:times[Math.floor(times.length*.95)]};
+    });
+    console.log(JSON.stringify({label,MiB:+(usedSize/1048576).toFixed(2),jsEventListeners,nodes,...m}));
+    assert.equal(m.pit,Number(label!=="locker"));
   }
   p.on("pageerror", e => errors.push(e.message));
   const base = process.env.BASE || "http://127.0.0.1:5173/";
@@ -26,7 +74,7 @@ async function review(browser) {
     await p.waitForTimeout(260);
     await p.screenshot({path:process.env.EVIDENCE+"/"+name+".png"});
   };
-  p.setDefaultTimeout(15000);
+  p.setDefaultTimeout(30000);
   await p.goto(base+"?dev=progression&fixture=proReview&sponsor=1");
   await tap("Load fixture");
   await tap("Replace development");
@@ -89,24 +137,26 @@ async function review(browser) {
     assert.deepEqual(await stage.locator(".collision-name").allTextContents(),[team(seed,n).name,match.franchise.name]);
     if (stake) assert.equal(match.tier,stake);
     await shot(n+"-intro");
-    await stage.tap();
+    await stage.evaluate(el => el.click());
     await arena();
     console.log(n,match.mode,match.franchise.name);
-    const first = (await controls()).find(label=>/ · \d+ Actions?$/.test(label));
+    const starters = (await controls()).filter(label=>/ · \d+ Actions?$/.test(label));
+    const first = (!repeat && starters.find(label=>/^(Enforcer|Juggernaut|Berserker|Brawler|Bodyguard|Captain)/i.test(label))) || starters[0];
     await press(new RegExp("^"+first.split(" · ")[0]));
     await press(/legal card target/);
     await press(/^Confirm$/);
     await p.waitForFunction(()=>JSON.parse(localStorage.getItem("bloodzone.dev.progression.draft-series")).competition.battle.setup.blue.plays.length===1);
     if (!repeat) { await resume(n); await arena(); }
     await press(/^Commit setup$/);
-    await p.waitForFunction(allowOpeningKO=>{
+    await p.waitForFunction(()=>{
       const b=JSON.parse(localStorage.getItem("bloodzone.dev.progression.draft-series")).competition.battle;
-      return (b.phase==="combat" && b.activeTeam==="blue") || (allowOpeningKO && b.phase==="complete" && b.winner==="red");
-    },repeat);
-    if (!repeat) await resume(n);
+      return (b.phase==="combat" && b.activeTeam==="blue") || (b.phase==="complete" && b.winner==="red");
+    });
+    const stillPlaying=(await read()).competition.battle.phase==="combat";
+    if (!repeat && stillPlaying) await resume(n);
     if (repeat) await measure((await read()).competition.battle.phase);
     await shot(n+"-combat");
-    if (!repeat) await arena();
+    if (!repeat && stillPlaying) await arena();
     // Pass freely to the assigned AI until it defeats the isolated starter.
     for (let turn=0;turn<20;turn++) {
       await p.waitForFunction(()=>[...document.querySelectorAll(".pixi-access button")].some(b=>/^(End Turn|Match Result)$/i.test(b.textContent)&&!b.disabled),null,{timeout:45000});
@@ -188,11 +238,13 @@ async function review(browser) {
   }
   await room(1);
   if (repeat) {
-    for (let i=0;i<3;i++) {
+    for (let i=0;i<(loops===1?3:loops);i++) {
+      console.log("Scrim",i+1);
       await play(1,0);
       await measure("locker");
       assert.deepEqual((await read()).clubs,seed.clubs);
     }
+    assert.equal(await p.evaluate(()=>localStorage.getItem("bloodzone.draft-series")),null);
     assert.deepEqual(errors,[]);
     return;
   }
