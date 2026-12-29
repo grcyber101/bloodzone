@@ -1,3 +1,5 @@
+import { TurnSignal } from "./turnSignal";
+import { pitLights } from "./turnLighting";
 import { rail, type Projection } from "./intelligence";
 import { drawRail, predictedWell } from "./railArt";
 import { brackets, chevron, drawTerritory, vectorPath, yellow } from "./tacticalArt";
@@ -12,7 +14,7 @@ import { auraArea, auraSources } from "../../engine/auras";
 import { cardAllowedInPhase, cardDefinition } from "../../engine/cardDefinitions";
 import { otherTeam, teamName } from "../../engine/config";
 import type { CardDefinitionId, Position, ResolutionEvent, Unit } from "../../engine/types";
-import { arenaArt, floorLighting, broadcastPlate, color, displayFont, label, plate, resultPlate, teamColor } from "./art";
+import { arenaArt, floorLighting, color, displayFont, label, plate, resultPlate, teamColor } from "./art";
 import { boardPoint, boardQuad, rowScale, boardTileCentre, cardContains, cardPreviewPlacement, cardPreviewSize, contains, dockHitArea, fighterCardPlacement, fitScene, handPlacement, liftedCardY, opponentCardPlacement, sceneWidth, type Bounds } from "./layout";
 import type { CardPeek, FighterPeek, SceneControl, SceneMatch } from "./model";
 import type { FighterReadout } from "./fighterReadout";
@@ -34,6 +36,7 @@ type UnitNode = ReturnType<typeof compactCard> & {
   opacity: number;
   flags: string;
   acquisition?: number;
+  ready?:boolean;
   predictedDefence?: number | string;
   shownDefence: number;
   targetDefence: number;
@@ -111,7 +114,12 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   const restingCard = (index: number, count: number) => handPlacement(index, count, layout.handGap, layout.handScale, layout.fanRatio);
   // The last render batch can still reference the lighting textures during resize.
   const lights = venue && floorLighting();
-  const glow = venue && glowTexture();
+  const glow = glowTexture();
+  const activation = new TurnSignal();
+  const lamps = pit && glow ? pitLights(glow,host) : undefined;
+  const homeActions=dock?.querySelector<HTMLElement>(".lab-actions");
+  const awayActions=host.querySelector<HTMLElement>(".lab-rival .lab-actions");
+  let transferFromOther=false;
   let environment = venue && arenaEnvironment(layout, venue, Math.max(1, host.clientHeight), glow);
   let atmosphere = environment?.atmosphere;
   const terrain = new Container();
@@ -139,7 +147,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   const rallyShade = new Graphics({ eventMode: "none" });
   const cardAim = new Graphics({ eventMode: "none" });
   const footprint = new Graphics({ eventMode: "none" });
-  root.addChild(environment?.layer ?? new Container(), terrain, atmosphere?.perimeter ?? new Container(), auraField, auraInspection, obstacles, blocks, highlights, orders, ghosts, tracer, fighters, orderLabels, broadcast, effects, hands, controls, rallyShade, foreground, cardAim, footprint);
+  root.addChild(environment?.layer ?? new Container(), terrain, atmosphere?.perimeter ?? new Container(), lamps?.layer ?? new Container(), auraField, auraInspection, obstacles, blocks, highlights, orders, ghosts, tracer, fighters, orderLabels, broadcast, effects, hands, controls, rallyShade, foreground, cardAim, footprint);
   app.stage.addChild(root);
   let renderedWidth = 0;
   let renderedHeight = 0;
@@ -181,7 +189,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     result.position.set(sceneWidth / 2, arena.y + arena.height / 2);
     territoryKey = dimensions = arenaDrawing = previewDrawing = backDrawing = controlDrawing = "";
     auraFieldKey = auraInspectionKey = inspectionKey = cardAimKey = "";
-    turnGraphicTint = -1;
+    lamps?.layout(arena);
     if (latest) {
       sync(latest);
       for (const fighter of units.values()) fighter.node.position.set(fighter.x, fighter.y);
@@ -212,6 +220,9 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   };
   const syncVisibility = () => {
     if (scenePaused() || !inView) {
+      latest?.silenceTurn();
+      activation.settle();
+      if(latest) paintSignal(latest);
       app.stop();
       pauseAtmosphere();
     } else app.start();
@@ -280,16 +291,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   let demo: { frames: readonly (readonly CombatCue[])[]; index: number; age: number; reduced: boolean; play: (cues: readonly CombatCue[]) => void } | undefined;
   let conclusionAge = 900;
   let conclusion: CombatCue[] = [];
-  const turnGraphic = new Graphics();
-  turnGraphic.visible = false;
-  let turnGraphicTint = -1;
-  const turnText = label("", 21, color.white, "900");
-  turnText.style.fontFamily = displayFont;
-  turnText.style.fontStyle = "italic";
-  turnText.style.letterSpacing = 2;
-  turnText.anchor.set(0.5);
   effects.addChild(combat.layer);
-  foreground.addChild(turnGraphic, turnText);
   const forecastBacking = new Graphics();
   const abilitySummary = label("", 11, color.white, "800");
   abilitySummary.style.wordWrap = true;
@@ -331,8 +333,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   let previewDrawing = "";
   let event: ResolutionEvent | undefined;
   let eventAge = 0;
-  let roundKey = "";
-  let roundFlash = 0;
+
   let confirmFlash = 0;
   let latest: SceneMatch | undefined;
   let latestPeek: CardPeek | null = null;
@@ -699,7 +700,11 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       fighter.y = y;
       const inspected = match.inspectingUnit?.id === unit.id;
       fighter.opacity = projected ? .62 : 1;
-      const mark=tracking(tile,match.tactics);
+      const normal=tracking(tile,match.tactics);
+      const opponent=match.activeTeam!==match.viewer && !match.handover && !match.interactionBlocked;
+      const eligible=match.readiness.has(unit.id) && !match.winner;
+      const mark=(opponent || match.event?.kind==="setup" && !match.handover) && eligible ? "ready" : normal==="ready" && !eligible ? undefined : normal;
+      fighter.ready=mark==="ready";
       if (tile.active && acquire && mark==="selected" && !motion.matches) fighter.acquisition=160;
       if (mark!=="selected") {fighter.acquisition=0; fighter.ring.scale.set(1);}
       fighter.targetDefence = unit.defence;
@@ -819,6 +824,22 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     }
   }
 
+  function paintSignal(match:SceneMatch){
+    const home=match.activeTeam===match.viewer;
+    const active=match.authority.phase==="combat" && !match.authority.winner;
+    const {transfer,surge,acquire}=activation.sample(performance.now(),motion.matches || !!match.quietTurn,()=>{
+      if(!scenePaused() && inView && !match.turnMuted) match.previewSound("turn");
+    });
+    if(lamps){
+      lamps.layer.visible=active;
+      lamps.paint(home,transfer,surge,transferFromOther);
+    }
+    const emphasis=acquire ? "brightness("+(1+acquire*.9)+") drop-shadow(0 0 "+(acquire*4)+"px #ffcc52)" : "";
+    if(homeActions) homeActions.style.filter=home ? emphasis : "";
+    if(awayActions) awayActions.style.filter=home ? "" : emphasis;
+    for(const fighter of units.values()) if(fighter.ready) fighter.ring.scale.set(1-.14*acquire);
+  }
+
   function sync(match: SceneMatch, peek: CardPeek | null = null, fighterPeek: FighterPeek | null = null) {
     if (match.confirmed && !latest?.confirmed) confirmFlash = 1;
     if (match.winner && !latest?.winner) {
@@ -826,17 +847,18 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       conclusion = [{ kind: match.winner === "draw" ? "draw" : "victory", at: { x: 3, y: 5 } }];
     }
     if (match.resolving) demo = undefined;
+    if(latest?.activeTeam!==match.activeTeam || latest.phase!==match.phase){
+      latest?.silenceTurn();
+      transferFromOther=latest?.phase==="combat" && (latest.activeTeam===latest.viewer) !== (match.activeTeam===match.viewer);
+    }
+    activation.sync(match.authority,performance.now(),scenePaused() || !inView || !!match.handover || match.interactionBlocked,
+      !!(match.selectedUnit || match.selectedCardId || match.drag || peek || fighterPeek || match.inspectingUnit));
     latest = match;
     latestPeek = match.cardsLocked || match.drag ? null : peek;
     if (event !== match.event) {
       event = match.event;
       eventAge = 0;
       combat.draw([], 1, motion.matches);
-    }
-    const turn = `${match.turn}:${match.activeTeam}`;
-    if (roundKey !== turn) {
-      if (roundKey && match.turn) roundFlash = 1;
-      roundKey = turn;
     }
     drawTerrain(match);
     drawAuraArea(match, fighterPeek);
@@ -845,6 +867,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
     updateCards(match, latestPeek);
     updateInspection(match, latestPeek, fighterPeek);
     updateUnits(match,match.resolving ? undefined : fighterPeek?.unitId ?? match.inspectingUnit?.id ?? match.selectedUnit?.id);
+    paintSignal(match);
     if (!standard) updateControls(match);
     drawRallyFocus(match);
     drawCardAim(match.cardAim);
@@ -858,6 +881,7 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
   app.ticker.add((tick) => {
     if (!latest) return;
     const dt = Math.min(40, tick.deltaMS);
+    if(activation.running) paintSignal(latest);
     if (atmosphere) {
       const reason = pauseReason();
       const impact = (eventAge === 0 && (event?.kind === "knockout" || latest.combatCues.some(({ kind, value }) =>
@@ -925,33 +949,13 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       graphics.alpha += (1 - graphics.alpha) * ease;
       text.alpha = graphics.alpha;
     }
-    const { turnArea, opponentPlate: visitorPlate } = layout;
+    const { turnArea } = layout;
     if (confirmFlash > 0 || confirmGlow.visible) {
       confirmFlash = Math.max(0, confirmFlash - dt / 190);
       confirmGlow.clear();
       confirmGlow.visible = confirmFlash > 0;
       if (confirmGlow.visible) plate(confirmGlow, turnArea.x, turnArea.y, turnArea.width, turnArea.height, 8)
         .stroke({ color: 0xffd3d9, width: 2, alpha: motion.matches ? 0.8 : confirmFlash });
-    }
-    if (roundFlash > 0 || turnText.visible) {
-      roundFlash = Math.max(0, roundFlash - dt / (latest.fast ? 175 : 500));
-      turnGraphic.visible = turnText.visible = roundFlash > 0 && !latest.winner;
-      if (turnText.visible) {
-        const tint = teamColor[latest.activeTeam];
-        const x = motion.matches ? 52 : 52 - Math.max(0, roundFlash - 0.78) * 86;
-        if (turnGraphicTint !== tint) {
-          turnGraphicTint = tint;
-          broadcastPlate(turnGraphic.clear(), { x: 0, y: visitorPlate.y - 38, width: 316, height: 33 }, 0x150e1b, tint);
-          turnGraphic.rect(17, visitorPlate.y - 30, 3, 17).fill(tint);
-        }
-        turnGraphic.x = x;
-        turnText.position.set(x + 158, visitorPlate.y - 22);
-        const ownership = latest.manual ? `${teamName(latest.activeTeam).toUpperCase()} TURN`
-          : latest.activeTeam === latest.viewer ? "YOUR TURN" : "OPPONENT TURN";
-        turnText.text = `R${latest.turn}   ${ownership}`;
-        turnText.style.fill = tint;
-        turnGraphic.alpha = turnText.alpha = motion.matches ? 1 : Math.min(1, roundFlash * 4);
-      }
     }
     eventAge += dt;
     if (demo) {
@@ -1017,6 +1021,10 @@ export async function createMatchScene(host: HTMLElement, development: boolean, 
       play(frames[0]);
     },
     destroy() {
+      latest?.silenceTurn();
+      activation.settle();
+      if(homeActions) homeActions.style.filter="";
+      if(awayActions) awayActions.style.filter="";
       observer.disconnect();
       visibility.disconnect();
       unsubscribe();

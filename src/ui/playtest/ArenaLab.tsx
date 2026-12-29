@@ -53,6 +53,11 @@ export default function ArenaLab(){
   const tactic=Object.hasOwn(demos,scene)?scene as Demo:undefined;
   const [home,left]=useState(index("neon-saints")), [away,right]=useState(index("bad-company"));
   const [attempt,reset]=useState(0);
+  const [step,advance]=useState(0);
+  const [reduced,reduce]=useState(false);
+  const [muted,mute]=useState(false);
+  const rehearsal=tactic && ["turns","ranks","kickoff","restored"].includes(tactic)
+    ? {step,reduced,muted} : undefined;
   const lab=useRef<HTMLDivElement>(null);
   const controls=useRef<HTMLElement>(null);
   const show=()=>{lab.current!.scrollTop=0;};
@@ -60,7 +65,7 @@ export default function ArenaLab(){
   const identity=(index:number)=>({...sides[index].logo,emblemId:"custom" as const,name:sides[index].name,coach:sides[index].coach});
   return <div className="arena-review" ref={lab}>
     <div className="arena-monitor">
-      {tactic ? <App key={[scene,home,away,attempt].join("-")} demo={{...tacticalDemo(tactic),home:identity(home),away:identity(away),menu}}/>
+      {tactic ? <App key={[scene,home,away,attempt].join("-")} demo={{...tacticalDemo(tactic),rehearsal,home:identity(home),away:identity(away),menu}}/>
         : <Venue key={[scene,home,away,attempt].join("-")} frame={fixtures[+scene]} home={sides[home]} away={sides[away]}
         retry={()=>reset(a=>a+1)} menu={menu}/>}
     </div>
@@ -71,6 +76,11 @@ export default function ArenaLab(){
       {[home,away].map((value,i)=><label key={i}>{i?"Away":"Home"}<select value={value} onChange={e=>(i?right:left)(+e.target.value)}>
         {sides.map((s,j)=><option key={j} value={j}>{s.name}</option>)}</select></label>)}
       <div className="lab-row">{presets.map(([name,a,b])=><button key={name} onClick={()=>{left(index(a));right(index(b));}}>{name}</button>)}</div>
+      {rehearsal && <div className="lab-row">
+        <button onClick={()=>{show();advance(v=>v+1);}}>Advance turn</button>
+        <button aria-pressed={muted} onClick={()=>mute(!muted)}>{muted?"Unmute":"Mute"}</button>
+        <button aria-pressed={reduced} onClick={()=>reduce(!reduced)}>{reduced?"Use device motion":"Reduce motion"}</button>
+      </div>}
       {tactic && <div className="lab-row"><button onClick={()=>{reset(a=>a+1);show();}}>Reset rehearsal</button><button onClick={()=>right(home)}>Identical colours</button></div>}
       <button onClick={show}>View arena</button>
       <a href={import.meta.env.BASE_URL}>Main Menu</a>

@@ -4,17 +4,17 @@ import { audioDefaults, audioPreference, MatchAudio, readAudioSettings, type Sou
 import type { CombatCue } from "./combatCues";
 import { progressionStorageKey } from "../progressionStorageKey";
 
-export function useMatchAudio(enabled: boolean, playtest = false, isolated = false) {
+export function useMatchAudio(enabled: boolean, playtest = false, isolated = false, rehearsalMute = false) {
   const key = progressionStorageKey(audioPreference, playtest);
   const [settings, setSettings] = useState(() => {
-    if (isolated) return audioDefaults;
+    if (isolated && !enabled) return audioDefaults;
     try { return readAudioSettings(localStorage.getItem(key)); }
     catch { return audioDefaults; }
   });
   const manager = useRef<MatchAudio>(null);
   useEffect(() => {
     if (!enabled) return;
-    const audio = new MatchAudio();
+    const audio = new MatchAudio(undefined,!isolated);
     manager.current = audio;
     const unlock = () => audio.unlock();
     const visibility = () => audio.setHidden(scenePaused());
@@ -33,12 +33,12 @@ export function useMatchAudio(enabled: boolean, playtest = false, isolated = fal
       audio.dispose();
       manager.current = null;
     };
-  }, [enabled]);
+  }, [enabled,isolated]);
   useEffect(() => {
+    manager.current?.configure(rehearsalMute ? {...settings,muted:true} : settings);
     if (isolated) return;
-    manager.current?.configure(settings);
     try { localStorage.setItem(key, JSON.stringify(settings)); } catch { /* Session-only settings. */ }
-  }, [isolated, settings, enabled, key]);
+  }, [isolated, settings, enabled, key, rehearsalMute]);
   function setMuted(muted: boolean) {
     const next = { ...settings, muted };
     manager.current?.configure(next);

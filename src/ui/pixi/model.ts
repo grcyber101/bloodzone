@@ -42,6 +42,11 @@ export type FighterPeek = { unitId: string; origin: Position };
 
 export type SceneMatch = {
   tactics?: Tactics;
+  authority: Pick<Battle,"phase"|"activeTeam"|"teamTurns"|"winner">;
+  readiness: Set<string>;
+  quietTurn?: boolean;
+  turnMuted: boolean;
+  silenceTurn:()=>void;
   prediction: Map<string,Projection>;
   casualties: Unit[];
   tiles: MatchTile[];

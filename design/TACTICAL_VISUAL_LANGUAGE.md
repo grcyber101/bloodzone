@@ -30,9 +30,9 @@ The E.2B audit below establishes the rail requirement.
 
 Temporarily show predicted values in existing battlefield stat positions, visibly distinct from committed values. Include every reliably predictable affected Player, accounting for abilities and conditions, damage, healing, elimination and other supported effects. Never write to battle state before confirmation. Keep contextual Confirm and End Turn in the dock. No floating confirmations or popups.
 
-## TV.07 — Arena lighting and tactical activation (deferred)
+## TV.07 — Arena lighting and tactical activation
 
-Proposed non-blocking timing for an ordinary turn change follows.
+The non-blocking timing for an ordinary turn change follows.
 
 - 0–150 ms — clear previous overlays and update the active Coach.
 - 150–400 ms — surge the active end’s physical lighting briefly with a distinctive electronic cue.
@@ -70,7 +70,9 @@ Append the indicated tactic to `?dev=arena&tactic=`. All eight checks passed.
 - Captures outside Git in Desktop/BLOODZONE-ArenaLab/{tactics,live-pit} cover 320 × 568, 360 × 800, 390 × 844, 430 × 932 and desktop 1366 × 900. Visual review included the rear ranks with identical logos, projected footprint, route, lock and live ranged preview. Strengthened thin corners against matching card trim. Dense adjacent rear cards at 320 remain the most demanding owner check.
 - A local headless Edge route sample at 390 × 844 measured median frame callbacks of 18.1 ms before and after six alternating resizes, one gameplay canvas and collected JS heap of 10.24 then 11.10 MiB. This short sample cannot establish long-session memory stability or GPU costs. No physical phone or exhaustive ability permutation testing. No intended rule or art changes.
 
-## CA.7E.2B — Tactical Intelligence · awaiting owner review
+## CA.7E.2B — Tactical Intelligence
+
+The owner formally accepted CA.7E.2B at `8b9fb10b8ace2ce73dd4d0aff83a4f051715e28a` with 9/9 checks passed.
 
 ### Audit of current mechanics
 
@@ -91,11 +93,11 @@ The maximum simultaneous rail load is **three distinct stored conditions**. The 
 - src/ui/pixi/intelligence.ts joins units by ID and compares effective Attack via fighterTraits, current Defence and condition sets. model.ts carries the comparison separately from legal picking and playback. A multi-step draft may omit a victim from targeting. scene.ts then draws its retained card without reintroducing a blocker. The scoreboard still follows committed playback. Confirmation relinquishes all predicted styles to event snapshots. Cancelling restores the baseline.
 - railArt.ts draws shield, crystal and linked restraints in that order. Gold with a plus means pending application. A red slash keeps an expiring or consumed symbol visible. Yellow cut-corner wells with dark type replace changed numbers. A red KO replaces Defence for a predicted elimination. cardArt.ts keeps legacy digits over the wells. tacticalArt.ts shortens the crosshair only where it would cross the rail. No stat popups, extra textures, new timers, additional input or size changes. The existing scene owns graphics, visibility, reduced motion, resize and teardown.
 - src/ui/playtest/tacticalDemo.ts uses in-memory positions. Counter and Aftershock examples grant existing Mechanics deck abilities to diagnostic targets. These demonstrate engine effects and do not change Core Set definitions. Only selected legal outcomes are forecast. Unchosen Rally recipients, future attack choices, opening reveal interactions with hidden opposing plans, future turns and AI choices are deliberately excluded. Immediate plays retain their existing commitment timing. A status that changes and returns to its initial state within a chain has no net change marker. Playback shows the intermediate events.
-- This work changes tactical display only. The original card illustrations, including existing symbol-only portraits, are unchanged. Combat spectacle and living stadium work are deferred. TV.07 requires a separate E.2C commission.
+- This work changes tactical display only. The original card illustrations, including existing symbol-only portraits, are unchanged. Combat spectacle and living stadium work are deferred. TV.07 was commissioned separately as E.2C.
 
 ### Reproducible review
 
-Use `?dev=arena&tactic=` followed by the indicated name. Menu opens the external controls. Reset rehearsal recreates the original state. The following checks await the owner.
+Use `?dev=arena&tactic=` followed by the indicated name. Menu opens the external controls. Reset rehearsal recreates the original state. All nine checks passed.
 
 | Check | Rehearsal | Inspect |
 | --- | --- | --- |
@@ -115,3 +117,50 @@ Use `?dev=arena&tactic=` followed by the indicated name. Menu opens the external
 - scripts/check-tactics.cjs passed in headless Edge at 320 × 568, 360 × 800 with reduced motion, 390 × 844, 430 × 932 and 1366 × 900 desktop. Checks include changed targets, cancel, commit, unchanged score during KO prediction, save isolation, resize, static reduced-motion route and canvas teardown. Additional confirmations verified Aftershock (5–4 to 5–3, both survivors at 3), Cryo Blast and Medkit. scripts/check-live-pit.cjs passed with real Match Lab input from controlled combat positions, setup, legacy size, renderer retry and Qualifying resume.
 - Full-frame captures outside Git are under Desktop/BLOODZONE-ArenaLab/intelligence, with live gameplay in its live subdirectory. Visual inspection at native browser sizes covered all five viewports. The 320 rear rail is the tightest case. All symbols fit but fine chain and crystal details need physical-phone review. No physical device, exhaustive ability chain, sustained GPU or long-session test was performed.
 - A 390 × 844 local headless Edge Aftershock sample measured median animation-frame intervals of 18 ms before and after six resizes. Collected JS heap measured 10.38 then 10.88 MiB, with one gameplay canvas. This is a short browser sample only.
+
+## CA.7E.2C — Tactical Transitions and Cohesion · awaiting owner acceptance
+
+### TV.07 handoff
+
+App.tsx supplies the committed board or current engine playback frame already used for scoring. The editable prediction never owns the clock. pixi/model.ts carries the authority stamp, readiness set and audio hooks. pixi/turnSignal.ts recognises setup entering combat or a change of active Coach accompanied by an advancing team-turn counter. The first snapshot, private setup changes, repaint, resize, ordinary activation, reset to setup and terminal outcomes do not start a sequence. A renderer rebuilt after context recovery or resume starts settled. The state is local to the Pixi scene and never written to a save.
+
+- **0–150 ms.** The active Coach, Actions and legal controls update with the board. Old indicators follow the existing selection and playback lifecycle. The previous rail gives way to the new one. Ordinary turn banners are retired.
+- **150–400 ms.** Three recessed lamp groups at the new end peak at 300 ms. pixi/turnLighting.ts measures the lamp centres against boardPoint and the front and rear rail depths. The existing radial light texture serves all 18 additive sprites. Each bulb has a warm ivory core, amber halo and a local reflection using the mounted team's primary colour. The layer sits below obstacles, Players, conditions, tactical lines and controls. No stadium texture changes. The legacy nonstandard venue retains its own lighting and Actions displays.
+- **400–700 ms.** The existing cyan readiness corners briefly contract towards their cards and release. Only the active Actions gauge brightens, including counts above five. The underlying number and lit segments are never interpolated. After 700 ms both accents rest and only the active end retains 35% light intensity. No additional animation loop runs.
+- **Input and interruption.** pixi/scene.ts samples elapsed time on its existing ticker. Early inspection, selection or drag settles the decoration. The selected yellow brackets take priority immediately. Rapid handoffs replace the previous timeline and stop any preceding relay voice. Suspension settles outstanding accents and drops the pending cue. Reduced motion uses the final pose immediately while retaining independent sound timing.
+- **Audio.** pixi/matchAudio.ts synthesises a 245 ms relay click, rising motor and damped contact resonance in one cached mono buffer. The first eligible frame at or after 150 ms starts the effect once. It replaces the previous opening and ordinary turn sounds. Existing master, effects, mute, audio unlock and visibility gates apply. There is no deferred unlock queue. pixi/useMatchAudio.ts reads levels without storing Lab changes and omits the ambience bed in isolated rehearsals.
+
+### Cohesion review and adjustments
+
+| Element | Integration check |
+| --- | --- |
+| TV.01 | Check actual isAvailable, attackTargets and movementPaths, including Charge's deployment restriction. An available fighter with neither legal movement nor an attack receives no readiness accent. pixi/matchFeedback.ts cycles through the same set. Input validation remains in the engine. Opponent readiness uses these same corners, independent of touch ownership. |
+| TV.02 | The opening corridor and placement ghosts remain on the tactical layer. Setup receives no ordinary activation until combat starts. |
+| TV.03 | Selecting early settles the light while the cyan contour, route and ghost continue normally. |
+| TV.04 | Red target brackets and segmented coverage remain above the physical spill. The reticle, automatic combat resolution and attack paths are unchanged. |
+| TV.05 | Only the readiness graphic scales. The fixed rail, committed conditions and aura source treatment remain separate. Frozen, waiting and spent units stay unaccented. Ensnared units use their real legal paths. |
+| TV.06 | Proposal wells, condition changes and KO markers retain their existing lifetime. No turn event originates from a preview. |
+| TV.07 | Direction, the lit end and existing ownership text distinguish identical palettes. Only decorative emphasis uses time. No input gate, AI scheduling change or new combat event. |
+
+### Owner checks
+
+Use the [Live Arena Lab](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=turns). playtest/ArenaLab.tsx and playtest/tacticalDemo.ts supply external controls and in-memory fixtures. In these four rehearsals Advance turn uses resolveAction and bypasses the ordinary AI and event playback for repeatable review. The opening chooses the near Coach deterministically. The restored scene supplies an existing combat snapshot. Use the [Match Lab](https://grcyber101.github.io/bloodzone/?dev=1) to exercise actual gameplay.
+
+1. **Physical activation** — alternate turns and check all three lamp groups at each end.
+2. **Tactical activation** — compare spent B7, waiting E7, ensnared C5 and frozen D2 with eligible cards. Check the refreshed Actions total.
+3. **Rhythm** — repeat the handoff, then advance again during a surge.
+4. **Audio** — compare normal, muted and reduced-motion handoffs after a gesture.
+5. **Immediate play** — select C5 as control returns. Check the yellow corners and movement territory persist.
+6. **Ownership** — choose Identical colours in the dense fixture and follow the dock text and lit end.
+7. **Cohesion** — compare dense ranks, placement, route, ranged lock, three conditions and Aftershock.
+8. **Accessibility** — switch on Reduce motion and compare short, tall and desktop portrait framing.
+9. **Integrity** — compare the opening and restored fixtures, then play setup and an AI turn in Match Lab.
+
+CA.7E.2 and E.2C remain open for the owner. Combat Spectacle, Living Arena, result artwork and gameplay changes are outside this work.
+
+### E.2C verification and limitations
+
+- 575 tests passed in 51 files with two workers, including turnSignal.test.ts and matchAudio.test.ts. Production build passed. The Creative Bible, Live Arena, Feature Completeness and this specification record the milestone.
+- Edge automation passed scripts/check-turns.cjs, scripts/check-tactics.cjs and scripts/check-live-pit.cjs. Reviewed rendered captures at 320×568, 360×800, 390×844, 430×932 and desktop 1366×900. Checks included rapid supersession, early input, resize, hidden page, reduced motion, mute, renderer retry, legacy geometry, resume and save isolation. A separate Match Lab deployment and AI cycle produced three cue starts across first activation, opponent and return. Web Audio instrumentation verified onset and cleanup. Subjective sound quality remains for owner review.
+- Dense 390×844 repeated handoffs retained one gameplay canvas and a 16.7 ms median frame interval (p95 up to 16.8 ms). Collected JS heap sampled at 10.16, 12.28, 12.68 and 12.84 MiB. Growth slowed over this short sample. Long-session memory, GPU usage, forced context loss and physical devices remain unverified.
+- Local evidence outside Git in Desktop/BLOODZONE-ArenaLab/transitions includes full frames, cohesion and live captures, and turns.mp4 with four audible handoffs at 390×844.

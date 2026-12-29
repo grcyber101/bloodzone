@@ -4,9 +4,9 @@ import { isFrozen, statusName } from "../../engine/statuses";
 import type { Action, Battle, ResolutionEvent, Unit } from "../../engine/types";
 import type { EditableDraft } from "../../engine/activationPlan";
 
-export function nextReadyFighter(battle: Battle, draft: EditableDraft | null, blocked: boolean) {
+export function nextReadyFighter(battle: Battle, draft: EditableDraft | null, blocked: boolean, eligible?: ReadonlySet<string>) {
   if (blocked || draft?.choices || draft?.confirmation) return undefined;
-  const ready = battle.units.filter((unit) => isAvailable(battle, unit.id));
+  const ready = battle.units.filter((unit) => eligible?.has(unit.id) ?? isAvailable(battle, unit.id));
   if (!ready.length) return undefined;
   const index = ready.findIndex((unit) => unit.id === draft?.state.activation?.unitId);
   return ready[(index + 1) % ready.length];

@@ -1,3 +1,4 @@
+import { hasCommand } from "./pixi/turnSignal";
 import { predictions, describeProjection } from "./pixi/intelligence";
 import { activationMarks, type Tactics } from "./pixi/tactics";
 import { observeVisibility, scenePaused, sceneTimeout } from "./sceneVisibility";
@@ -83,6 +84,7 @@ export type TacticalDemo = {
   card?: {cardId:string;target?:Position};
   home: HeaderIdentity;
   away: HeaderIdentity;
+  rehearsal?: {step:number; muted:boolean; reduced:boolean};
   menu: () => void;
 };
 
@@ -123,7 +125,8 @@ export default function App({ managed, preparing = false, demo }: {
   const lastConfirmation = useRef<object>(undefined);
   const lastImpactSignal = useRef<ResolutionEvent>(undefined);
   const lastAudioEvent = useRef<ResolutionEvent>(undefined);
-  const audio = useMatchAudio(pixi && !preparing && !demo, managed?.playtest, !!demo);
+  const rehearsal=demo?.rehearsal;
+  const audio = useMatchAudio(pixi && !preparing && (!demo || !!rehearsal), managed?.playtest, !!demo, rehearsal?.muted);
   const soundMatch = useRef(battle);
 
   const presentResolution = useCallback((result: Resolution, forcePlayback = false) => {
@@ -284,9 +287,6 @@ export default function App({ managed, preparing = false, demo }: {
         playerAudio?.play("victory", .09);
       }
       playerAudio?.play("crowd");
-    } else if (!battle.winner && battle.phase === "combat") {
-      if (previous.phase === "setup") playerAudio?.play("start");
-      else if (previous.activeTeam !== battle.activeTeam) playerAudio?.play("turn");
     }
     playerAudio?.setArena(!battle.winner);
   }, [audio.manager, battle, pendingHandover, pixi, preparing]);
@@ -314,13 +314,29 @@ export default function App({ managed, preparing = false, demo }: {
   }, [playback, playbackMs, pixi]);
 
   useEffect(() => {
-    if (preparing || !aiTurn || resolving || pendingSave || (managed && overlay)) return;
+    if (rehearsal || preparing || !aiTurn || resolving || pendingSave || (managed && overlay)) return;
     return sceneTimeout(() => {
       const result = setup ? playAISetup(battle, undefined, managed?.profile) : playAIMatchTurn(battle, managed?.profile);
       setResolutionError(result.error);
       presentResolution(result);
     }, 250);
-  }, [preparing, aiTurn, battle, overlay, pendingSave, presentResolution, resolving, managed, setup]);
+  }, [rehearsal, preparing, aiTurn, battle, overlay, pendingSave, presentResolution, resolving, managed, setup]);
+
+  // Only the isolated Arena Lab can request repeated engine handoffs without AI.
+  const step=useRef(rehearsal?.step);
+  useEffect(()=>{
+    if(!rehearsal || step.current===rehearsal.step) return;
+    step.current=rehearsal.step;
+    if(resolving || battle.winner) return;
+    const next=resolveAction(battle,battle.phase==="setup"?{type:"commit-setup"}:{type:"end-turn"},()=>"blue");
+    if(next.state===battle || next.error) return;
+    setDraft(null);
+    setEditStep(undefined);
+    setCardDraft(null);
+    setCardDrag(null);
+    setInspectedUnitId(undefined);
+    setBattle(next.state);
+  },[rehearsal,battle,resolving]);
 
   function command(action: ActivationCommand | Extract<Command, { type: "cancel" }>) {
     if (frozen || activeCard || setup || (pixi && overlay)) return;
@@ -455,7 +471,8 @@ export default function App({ managed, preparing = false, demo }: {
 
   const svgPoint = (p: Position) => `${p.x * 100 + 50},${p.y * 100 + 50}`;
   const obstacles = new Set(solidTiles(shown).map(key));
-  const ready = shown.units.filter((unit) => isAvailable(shown, unit.id)).length;
+  const readiness=useMemo(()=>new Set(counted.units.filter(u=>hasCommand(counted,u)).map(u=>u.id)),[counted]);
+  const ready = pixi ? readiness.size : shown.units.filter((unit) => isAvailable(shown, unit.id)).length;
   const shownUnit = selected ?? shown.units.find((unit) => unit.id === event?.actions[0]?.unitId);
   const columns = { gridTemplateColumns: `repeat(${shown.width}, 1fr)` };
   const showsDeployment = !frozen && (definition ? definition.effect.type === "deploy" : setup);
@@ -617,7 +634,7 @@ export default function App({ managed, preparing = false, demo }: {
     { label: "Cancel", run: () => command({ type: "cancel" }) },
     phaseControl,
   ] : [];
-  const cycleTarget = pixi ? nextReadyFighter(battle, draft, frozen || !!activeCard || !!overlay) : undefined;
+  const cycleTarget = pixi ? nextReadyFighter(battle, draft, frozen || !!activeCard || !!overlay, readiness) : undefined;
   const cycleFighter = cycleTarget ? { label: "Select next fighter", run: () => {
     setInspectedUnitId(undefined);
     command({ type: "select", unitId: cycleTarget.id });
@@ -677,6 +694,9 @@ export default function App({ managed, preparing = false, demo }: {
       {pixi ? <PixiMatch home={home} away={away} preparing={preparing} onMenu={demo?.menu ?? (() => { setCardDrag(null); setOverlay("menu"); })} key={`${shown.width}×${shown.height}`} development={!managed}
         onExit={managed?.onExit} qualifying={managed?.resultLabel === "Qualifying Result"} match={{
         prediction, casualties: projected ? visible.units.filter(u=>!shown.units.some(v=>v.id===u.id)) : [],
+        authority:counted, readiness, quietTurn:rehearsal?.reduced,
+        turnMuted: !!rehearsal?.muted || audio.settings.muted || !audio.settings.master || !audio.settings.effects,
+        silenceTurn:()=>audio.manager.current?.stopTurn(),
         tactics, tiles, width: shown.width, height: shown.height, phase: shown.phase, viewer, activeTeam: shown.activeTeam,
         ownActions: ownResources.actions, opposingActions: opponentResources.actions,
         opposingCount: opponentResources.hand.length, hand: handover ? [] : ownResources.hand,

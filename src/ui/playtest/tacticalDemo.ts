@@ -1,3 +1,4 @@
+import { resolveAction } from "../../engine/resolve";
 import { runtimeCardDefinition } from "../../engine/cardDefinitions";
 import { advanceActivation, type EditableDraft } from "../../engine/activationPlan";
 import { assertValidBattle, createBattle } from "../../engine/battle";
@@ -5,6 +6,10 @@ import { coreCardDefinition } from "../../engine/coreSet";
 import type { Player, Unit } from "../../engine/types";
 
 export const demos = {
+  turns:"Turn handoff · mixed readiness",
+  ranks:"Turn handoff · dense",
+  kickoff:"Opening activation",
+  restored:"Restored opponent turn",
   conditions:"Individual conditions",
   stacked:"Three conditions · rear ranks",
   influence:"Captain · Inspire",
@@ -37,6 +42,13 @@ function player(player:Player,id:string,number:string,x:number,y:number):Unit {
 // demonstration using its ordinary Pixi input and confirmation paths.
 export function tacticalDemo(id:Demo) {
   const b=createBattle();
+  if(id==="kickoff"){
+    const deploy=(state:typeof b,y:number)=>resolveAction(state,{
+      type:"play-card",cardId:state.resources[state.activeTeam].hand[0].id,target:{x:3,y},
+    }).state;
+    const red=resolveAction(deploy(b,6),{type:"commit-setup"}).state;
+    return {battle:deploy(red,0),draft:null,card:undefined};
+  }
   b.phase="combat";
   b.teamTurns={blue:1,red:1};
   b.setup.blue.committed=b.setup.red.committed=true;
@@ -55,7 +67,7 @@ export function tacticalDemo(id:Demo) {
     player("red","rear","003",0,0), player("red","guard","004",6,5),
   ];
   b.completed=["spent"];
-  if(id==="dense" || id==="stacked"){
+  if(id==="dense" || id==="stacked" || id==="ranks"){
     b.units.push(player("blue","press","004",0,1),player("blue","lead","003",1,0),
       player("blue","cover","004",1,1),player("blue","forward","003",2,1),
       player("red","line","003",2,0),player("red","post","004",3,0),
@@ -69,6 +81,14 @@ export function tacticalDemo(id:Demo) {
     {kind:"freeze",expiresAfter:{team:"red",teamTurn:2}},
     {kind:"shield"},
   ];
+  if(["turns","ranks","restored"].includes(id)){
+    far.statuses=[conditions[1],conditions[2]];
+    flank.statuses=[conditions[0]];
+    scout.statuses=[{kind:"ensnared",expiresAfter:{team:"blue",teamTurn:2}}];
+    gun.statuses=[conditions[2]];
+    b.resources.red.actions=4;
+    if(id==="restored") b.activeTeam="red";
+  }
   if(id==="conditions") {
     far.statuses=[conditions[0]];
     flank.statuses=[conditions[1]];

@@ -1,4 +1,4 @@
-# Live Arena — CA.7E.2B
+# Live Arena — CA.7E.2C
 
 The owner accepted E.1A direction and E.1B artwork, then formally accepted E.1C at `f88572328b1a7266a0a00f5938703d1d8f336508` with all eight checks passed. The Lab is the visual authority. The owner formally accepted CA.7E.1D at `446632f333c579fcdfcabb7bfbd7cf67c8dabf27` after all eight checks passed.
 
@@ -6,11 +6,19 @@ The owner accepted E.1A direction and E.1B artwork, then formally accepted E.1C 
 
 The owner formally accepted CA.7E.2A at `e199876b8555788a23ddbc1cf1c9424b4cc7fc71` with 8/8 checks passed.
 
-[CA.7E.2 tactical language](TACTICAL_VISUAL_LANGUAGE.md) governs tracking, deployment, movement and targeting. Use [interactive rehearsals](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=move) for the same engine, dock and Pixi rendering as playable matches, with session-only state. TV.07 remains deferred.
+[CA.7E.2 tactical language](TACTICAL_VISUAL_LANGUAGE.md) governs tracking, deployment, movement and targeting. Use [interactive rehearsals](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=move) for the same engine, dock and Pixi rendering as playable matches, with session-only state.
 
-## Tactical Intelligence · awaiting owner review
+## Tactical Intelligence
+
+The owner formally accepted CA.7E.2B at `8b9fb10b8ace2ce73dd4d0aff83a4f051715e28a` with 9/9 checks passed.
 
 TV.05–06 use the playable scene and the same isolated rehearsals. Compare [dense status rails](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=stacked) with [Aftershock](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=chain). Confirm to compare the yellow projected wells with the committed values. The [implementation record](TACTICAL_VISUAL_LANGUAGE.md) covers the effect audit, lifecycle, measurements and open checks. The Lab, static arena, team art and live matches retain their existing projection and assets.
+
+## Tactical Transitions and Cohesion · awaiting owner review
+
+TV.07 replaces the ordinary round banner with illumination from the active pit rail, a relay cue, and coordinated accents on cyan tracking markers and the existing Actions gauge. The HUD updates on the authoritative snapshot. Play never waits for light or sound. See the [technical record and integrated checks](TACTICAL_VISUAL_LANGUAGE.md).
+
+Open [mixed readiness](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=turns), [crowded ranks](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=ranks), [opening](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=kickoff) or [restored opponent](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=restored). Menu reveals the external controls on phones. Advance turn alternates sides through the engine with automated opponent play suppressed only in these rehearsals. Reset rehearsal recreates the initial position. The sound and motion switches are local to the Lab and respect global mute and device motion preferences.
 
 ## Playable review
 

@@ -38,7 +38,7 @@ const recipes: Record<Exclude<Sound, "crowd" | "foil" | "draft-complete" | "regi
   cover: [.17, 260, 170, .14, [0, -5]], momentum: [.36, 370, 398, .12, [0, 4, 7, 12]],
   counter: [.21, 265, 56, .51, [0, -7]], ensnare: [.25, 490, 150, .39, [0, -7]], unbind: [.15, 450, 620, .12],
   card: [.095, 395, 250, .15], confirm: [.14, 420, 530, .12, [0, 7]],
-  turn: [.19, 350, 280, .09, [0, 5]], start: [.63, 293, 315, .11, [0, 7, 10, 14]],
+  turn: [.245, 0, 0, 0], start: [.63, 293, 315, .11, [0, 7, 10, 14]],
   victory: [.85, 329, 344, .14, [0, 5, 9, 14, 17]], draw: [.65, 247, 216, .15, [0, 3, -2, 0]],
   elimination: [.37, 370, 58, .40, [0, -4, -11]],
   invalid: [.12, 142, 107, .12],
@@ -73,6 +73,15 @@ function synthesize(context: AudioContext, kind: Sound | "bed") {
     const noise = seed / 2147483648 - 1;
     filtered += (noise - filtered) * (crowd ? .065 : .24);
     slow += (filtered - slow) * .011;
+    if (kind==="turn") {
+      // Latching relay, rising motor and a short resonant contact at engagement.
+      const motor=Math.sin(2*Math.PI*(112*t+570*t*t));
+      const latch=Math.max(0,t-.078);
+      const contact=Math.sin(2*Math.PI*725*latch)*Math.exp(-32*latch);
+      const click=(noise-filtered)*Math.exp(-125*t);
+      wave[i]=(.39*motor*Math.exp(-10*t)+.27*contact+.46*click)*Math.min(1,t*900,(1-p)*9);
+      continue;
+    }
     if (!recipe) {
       const rise = kind === "bed" ? .59 + .16 * Math.sin(2 * Math.PI * p) + .11 * Math.sin(6 * Math.PI * p)
         : Math.sin(Math.PI * p) ** 2;
@@ -91,7 +100,7 @@ function synthesize(context: AudioContext, kind: Sound | "bed") {
   return buffer;
 }
 
-type Playing = { foil: boolean; source: AudioBufferSourceNode; rank: number };
+type Playing = { turn:boolean; foil: boolean; source: AudioBufferSourceNode; rank: number };
 
 export class MatchAudio {
   private context?: AudioContext;
@@ -167,6 +176,7 @@ export class MatchAudio {
 
   play(kind: Sound | VocalCue, delay = 0) {
     const context = this.context;
+    if(kind==="turn" && (context?.state!=="running" || !this.settings.effects || !this.settings.master)) return;
     if (!context || this.disposed || this.hidden || this.settings.muted ||
         (context.state !== "running" && !this.arena)) return;
     try {
@@ -179,12 +189,12 @@ export class MatchAudio {
       const source = context.createBufferSource();
       source.buffer = this.buffer(kind);
       this.variation = (this.variation + 1) % 7;
-      source.playbackRate.value = kind === "foil" || kind === "draft-complete" || kind === "registered" || kind === "signed" || kind === "qualified" || kind === "eliminated" || kind === "franchise" ? 1 : 1 + (this.variation - 3) * (rank === 3 ? .008 : .025);
+      source.playbackRate.value = kind === "turn" || kind === "foil" || kind === "draft-complete" || kind === "registered" || kind === "signed" || kind === "qualified" || kind === "eliminated" || kind === "franchise" ? 1 : 1 + (this.variation - 3) * (rank === 3 ? .008 : .025);
       const gain = context.createGain();
       gain.gain.value = kind === "crowd" ? .76 : kind === "card" || kind === "invalid" ? .48 : .79;
       gain.connect(kind === "crowd" ? this.ambience! : this.effects!);
       source.connect(gain);
-      const voice = { source, rank, foil: kind === "foil" };
+      const voice = { source, rank, turn:kind==="turn", foil: kind === "foil" };
       this.playing.add(voice);
       source.onended = () => {
         this.playing.delete(voice);
@@ -194,6 +204,10 @@ export class MatchAudio {
       };
       source.start(context.currentTime + Math.max(0, delay));
     } catch { /* Playback is optional. */ }
+  }
+
+  stopTurn() {
+    for (const voice of this.playing) if (voice.turn) this.stopVoice(voice);
   }
 
   clearEffects() {

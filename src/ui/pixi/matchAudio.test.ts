@@ -118,3 +118,21 @@ describe("match audio", () => {
     expect(sources.at(-1)?.start).toHaveBeenCalledOnce();
   });
 });
+
+it("reuses one relay sample and respects silence and suspension",()=>{
+  const {audio,context,sources}=testAudio(false);
+  audio.unlock();
+  audio.play("turn");
+  audio.stopTurn();
+  expect(sources[0].stop).toHaveBeenCalledOnce();
+  audio.play("turn");
+  expect(context.createBuffer).toHaveBeenCalledTimes(1);
+  for(const setting of [{master:0},{effects:0},{muted:true}]){
+    audio.configure({...audioDefaults,...setting});
+    audio.play("turn");
+  }
+  audio.setHidden(true);
+  audio.play("turn");
+  expect(sources).toHaveLength(2);
+  audio.dispose();
+});
