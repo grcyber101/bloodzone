@@ -1,5 +1,7 @@
 # Feature completeness
 
+**CA.7E.2 closed.** Owner accepted 2A (8/8), 2B (9/9) and 2C (9/9 at `3a0717558936175170498db8f48f70aa69a7c095`). Earlier pending gates below are historical. See [single-player RC](../docs/RELEASE_CANDIDATE.md) for subsequent engineering checks.
+
 FC.1–FC.9 are complete. The [Stage 1 acceptance record](../docs/FRAMEWORK_ACCEPTANCE.md) documents the accepted baseline and its verification. The [CA.7 Creative Bible](CREATIVE_BIBLE_CA7.md) governs Stage 2 and supersedes conflicting Creative Renaissance guidance.
 
 | Stage | Status |

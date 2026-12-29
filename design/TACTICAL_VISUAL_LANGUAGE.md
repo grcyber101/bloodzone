@@ -1,5 +1,7 @@
 # CA.7E.2 — Tactical visual language
 
+**CA.7E.2 closed.** Owner accepted 2A (8/8), 2B (9/9) and 2C (9/9 at `3a0717558936175170498db8f48f70aa69a7c095`). Earlier pending gates below are historical. See [single-player RC](../docs/RELEASE_CANDIDATE.md) for subsequent engineering checks.
+
 The arena is physical. The tactical information is digital. The combat is visceral.
 
 This is the authoritative owner-approved specification. The owner formally accepted CA.7E.2A at `e199876b8555788a23ddbc1cf1c9424b4cc7fc71` with 8/8 checks passed. Preserve the [approved arena](LIVE_ARENA.md), illustrated steel, obstacles, Player art, statistics and physical lighting. Cyan signals possibilities, yellow marks selection and proposals, red identifies hostile targets and offence. These colours are independent of team branding. Pair colour with shape, pattern and direction. Avoid opaque washes, blanket glow, competing fields and instructional clutter.
