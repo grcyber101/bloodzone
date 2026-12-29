@@ -116,3 +116,7 @@ Verification used 532 automated tests, the production build and Edge mobile emul
 - [x] Try mute, reduced motion and a background interruption.
 - [x] Reload during Collision and resume directly with the same opponent and stake.
 - [x] Check outstanding results, the standalone Lab and Qualifying retain their routes.
+
+## Single-player candidate
+
+See the [balance record](RELEASE_CANDIDATE.md) for four revised starting rosters. Previously committed opponents remain in the save. The in-arena finish reads settled competition data before the existing acknowledgement route. Ordinary trades retain their review step while changed locker artwork loads.

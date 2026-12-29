@@ -17,6 +17,8 @@ npm run dev
 
 Open `http://localhost:5173` on the development computer. For a phone on the same local network, use the Network URL printed by Vite. You can find the computer's Wi-Fi or Ethernet IPv4 address using `ipconfig`. If Windows Firewall blocks the connection, allow Node.js on the private network. Vite dev and preview both bind to `0.0.0.0:5173` with a strict port.
 
+See the [release record](docs/RELEASE_CANDIDATE.md) for the single-player verification, balance sample and hardware caveats.
+
 ## Game modes
 
 Choose **Draft New Team**. Take ten cards, then win ten Qualifying matches before three defeats. Exchange a card for an Elite, name your franchise and register it. Use **My Teams → Enter Locker Room** to open Trade Packs or **Compete**. Scrims are free practice. Skirmishes risk one to three packs, pay double on victory and refund draws. Progress stays in this browser. See [Draft Series](docs/DRAFT_SERIES.md) and [Game Structure](docs/GAME_STRUCTURE.md).

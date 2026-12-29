@@ -6,6 +6,15 @@ const fs = require("node:fs");
 async function review(browser) {
   const p = await browser.newPage({isMobile:true, hasTouch:true, viewport:{width:320,height:568}, reducedMotion:"reduce"});
   const errors = [];
+  const repeat = process.env.REPEAT === "1";
+  const session = repeat && await p.context().newCDPSession(p);
+  async function measure(label) {
+    if (!session) return;
+    await p.waitForTimeout(500);
+    await session.send("HeapProfiler.collectGarbage");
+    const {usedSize} = await session.send("Runtime.getHeapUsage");
+    console.log(label, (usedSize/1048576).toFixed(2), "MiB JS, canvases", await p.locator("canvas").count());
+  }
   p.on("pageerror", e => errors.push(e.message));
   const base = process.env.BASE || "http://127.0.0.1:5173/";
   const read = () => p.evaluate(() => JSON.parse(localStorage.getItem("bloodzone.dev.progression.draft-series")));
@@ -88,13 +97,16 @@ async function review(browser) {
     await press(/legal card target/);
     await press(/^Confirm$/);
     await p.waitForFunction(()=>JSON.parse(localStorage.getItem("bloodzone.dev.progression.draft-series")).competition.battle.setup.blue.plays.length===1);
-    await resume(n);
-    await arena();
+    if (!repeat) { await resume(n); await arena(); }
     await press(/^Commit setup$/);
-    await p.waitForFunction(()=>{const b=JSON.parse(localStorage.getItem("bloodzone.dev.progression.draft-series")).competition.battle;return b.phase==="combat" && b.activeTeam==="blue";});
-    await resume(n);
+    await p.waitForFunction(allowOpeningKO=>{
+      const b=JSON.parse(localStorage.getItem("bloodzone.dev.progression.draft-series")).competition.battle;
+      return (b.phase==="combat" && b.activeTeam==="blue") || (allowOpeningKO && b.phase==="complete" && b.winner==="red");
+    },repeat);
+    if (!repeat) await resume(n);
+    if (repeat) await measure((await read()).competition.battle.phase);
     await shot(n+"-combat");
-    await arena();
+    if (!repeat) await arena();
     // Pass freely to the assigned AI until it defeats the isolated starter.
     for (let turn=0;turn<20;turn++) {
       await p.waitForFunction(()=>[...document.querySelectorAll(".pixi-access button")].some(b=>/^(End Turn|Match Result)$/i.test(b.textContent)&&!b.disabled),null,{timeout:45000});
@@ -108,9 +120,11 @@ async function review(browser) {
     assert.equal(club(result,n).record.defeats,club(before,n).record.defeats+Number(stake>0));
     if (!stake) assert.deepEqual(result.clubs,before.clubs);
     await shot(n+"-result");
-    await p.reload();
-    await room(n===1?2:1);
-    await tap("Compete");
+    if (!repeat) {
+      await p.reload();
+      await room(n===1?2:1);
+      await tap("Compete");
+    }
     await p.locator(".exhibition-options h2").waitFor();
     assert.deepEqual(await read(),result);
     await tap("My Teams");
@@ -173,6 +187,15 @@ async function review(browser) {
     console.log(n,accept?"traded":"declined",inventory(after,n));
   }
   await room(1);
+  if (repeat) {
+    for (let i=0;i<3;i++) {
+      await play(1,0);
+      await measure("locker");
+      assert.deepEqual((await read()).clubs,seed.clubs);
+    }
+    assert.deepEqual(errors,[]);
+    return;
+  }
   await shot("short-room");
   await play(1,0);
   await pack(1,true);

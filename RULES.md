@@ -20,7 +20,7 @@
 - Movement uses the shortest valid path, with eight directions and one point per step. Characters can enter only empty floor tiles. Diagonal movement checks the destination of each step.
 - All characters use Chebyshev range, so Range 1 reaches any of the eight adjacent tiles. A legal attack targets an enemy with clear line of sight.
 - Line of sight traces from tile centre to tile centre and is identical in both directions. Solid obstacles and intervening characters from either team block any ray touching their tile, including at a corner.
-- A hit subtracts the attacker's current Attack from the target's Defence. Attack stays the same as Defence falls. There is no accuracy roll, retaliation, or contact damage.
+- An unblocked hit uses current Attack against current Defence without an accuracy roll. Shield absorbs a damaging hit. Cover can prevent direct targeting. Enrage can increase Attack while wounded. See [Mechanics](docs/MECHANICS.md) for modifiers and triggered effects, including test-only abilities.
 - A character at zero Defence is knocked out. After the full resolution, the only surviving team wins. If neither team has a fighter left, the match ends in a draw. Undeployed cards do not prevent elimination.
 
 ## Prototype decks

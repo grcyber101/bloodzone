@@ -1,5 +1,7 @@
 # Live Arena — CA.7E.2C
 
+The [release record](../docs/RELEASE_CANDIDATE.md) covers the subsequent combat, living venue, sound and result work. The in-pit reveal reads the existing receipt after playback. It never settles a match. Standard 7×7 matches use the integrated frame. Legacy boards keep their original framing.
+
 **CA.7E.2 closed.** Owner accepted 2A (8/8), 2B (9/9) and 2C (9/9 at `3a0717558936175170498db8f48f70aa69a7c095`). Earlier pending gates below are historical. See [single-player RC](../docs/RELEASE_CANDIDATE.md) for subsequent engineering checks.
 
 The owner accepted E.1A direction and E.1B artwork, then formally accepted E.1C at `f88572328b1a7266a0a00f5938703d1d8f336508` with all eight checks passed. The Lab is the visual authority. The owner formally accepted CA.7E.1D at `446632f333c579fcdfcabb7bfbd7cf67c8dabf27` after all eight checks passed.

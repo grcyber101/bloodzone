@@ -63,6 +63,14 @@ async function run(b,width,height){
   assert.match(await inspection("D2"),/proposed knockout/);
   assert.equal(await p.locator(".lab-count").innerText(),"5 – 4");
   for(const tile of ["C2","E2"]) assert.match(await inspection(tile),/proposed Defence 3/);
+  if(width===320){
+    await p.locator(".lab-turn .primary").click();
+    await p.waitForFunction(()=>document.querySelector(".lab-count")?.textContent==="5 – 3" &&
+      [...document.querySelectorAll(".pixi-access button")].some(b=>/^Inspect C2,.*Defence 3/.test(b.textContent)));
+    for(const tile of ["C2","E2"]) assert.match(await inspection(tile),/Defence 3/);
+    assert.equal(await p.locator(".pixi-access button").filter({hasText:/^Inspect D2,/}).count(),0);
+    await wait("aftershock");
+  }
   await select("boost");
   assert.match(await inspection("C5"),/proposed Attack 3/);
   await select("heal");

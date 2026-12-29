@@ -47,6 +47,12 @@ async function run(b) {
  try {
  await p.goto(process.env.BASE||'http://127.0.0.1:5173/');
  await hit(/How to Play/i);await shot("guide");await hit(/^Menu$/i);
+ if(process.env.FAST){
+   await hit(/settings/i);
+   await p.getByLabel("Animation speed").selectOption("fast");
+   await hit(/^Menu$/i);
+   assert.equal(await p.evaluate(()=>localStorage.getItem("bloodzone.playback-speed")),"fast");
+ }
  await first();await p.locator(".studio-next").waitFor();await hit(/skip/i);
  for(let n=0;n<10;n++){
    const cards=p.locator(".draft-offer");
@@ -77,6 +83,27 @@ async function run(b) {
    await p.evaluate(()=>{window.audioStart=Date.now()/1000;window.sound.start()});
  }
  await press(/^Commit setup$/);await toggle();await access.locator("summary").blur();
+ if(process.env.INTERRUPT){
+   // Wait for the entire AI response to be durable, not for its animation to end.
+   await p.waitForFunction(()=>{
+     const s=JSON.parse(localStorage.getItem('bloodzone.draft-series'));
+     return (s.resultId || s.arena?.battle.phase==="combat" && s.arena.battle.activeTeam==="blue") &&
+       document.querySelector('.lab-turn .primary')?.textContent==="Resolving";
+   });
+   const committed=await save();
+   await p.reload();await first();
+   if(committed.resultId){
+     assert.deepEqual(await save(),committed);
+     await hit(/^Continue$/i);
+     assert.equal((await save()).resultId,null);
+     console.log("Terminal receipt recovered during playback");
+     return;
+   }
+   await hit(/Resume Match/i);
+   await ready();
+   assert.deepEqual(await save(),committed);
+   console.log("Opening recovered during playback");
+ }
  await p.waitForFunction(()=>document.querySelector('.lab-turn .primary')?.textContent.includes("End Turn"));
  await shot("combat");await resources();
  await p.evaluate(()=>{

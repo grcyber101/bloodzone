@@ -120,7 +120,7 @@ Use `?dev=arena&tactic=` followed by the indicated name. Menu opens the external
 - Full-frame captures outside Git are under Desktop/BLOODZONE-ArenaLab/intelligence, with live gameplay in its live subdirectory. Visual inspection at native browser sizes covered all five viewports. The 320 rear rail is the tightest case. All symbols fit but fine chain and crystal details need physical-phone review. No physical device, exhaustive ability chain, sustained GPU or long-session test was performed.
 - A 390 × 844 local headless Edge Aftershock sample measured median animation-frame intervals of 18 ms before and after six resizes. Collected JS heap measured 10.38 then 10.88 MiB, with one gameplay canvas. This is a short browser sample only.
 
-## CA.7E.2C — Tactical Transitions and Cohesion · awaiting owner acceptance
+## CA.7E.2C — Tactical Transitions and Cohesion · accepted 9/9
 
 ### TV.07 handoff
 
@@ -158,7 +158,7 @@ Use the [Live Arena Lab](https://grcyber101.github.io/bloodzone/?dev=arena&tacti
 8. **Accessibility** — switch on Reduce motion and compare short, tall and desktop portrait framing.
 9. **Integrity** — compare the opening and restored fixtures, then play setup and an AI turn in Match Lab.
 
-CA.7E.2 and E.2C remain open for the owner. Combat Spectacle, Living Arena, result artwork and gameplay changes are outside this work.
+The owner closed CA.7E.2 with E.2C. Subsequent RC presentation work retains all seven tactical elements.
 
 ### E.2C verification and limitations
 

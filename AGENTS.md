@@ -16,5 +16,3 @@
 - Check the GitHub Actions deployment where permissions allow. Report the commit SHA and deployment status. State any authentication, validation, synchronisation or deployment blocker explicitly.
 - Never force-push, publish secrets or knowingly deploy broken code. Keep `node_modules` and generated build output out of Git.
 - Treat Codex usage efficiency as a development constraint. Inspect relevant files, reuse existing components, keep documentation concise and run focused checks.
-
-Temporary exception for BLOODZONE-Finish-the-Game.md only. Use internal stage checks until RC handover. Resume via docs/RELEASE_CANDIDATE.md. Final release acceptance remains with the owner.

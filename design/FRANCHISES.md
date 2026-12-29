@@ -36,7 +36,7 @@ Tier | Franchise | Coach | Colours | Components
 - **The Congregation** — A mysterious religious order that considers arena combat an act of devotion. Defensive synergy and protective formations.
 - **The Last Colony** — A resourceful team representing a remote settlement fighting for recognition. Adaptability and efficient play.
 
-These are creative briefs only. G.4B.2 uses provisional squads and existing tier AI profiles. Revisit detailed roster building and competitive balancing during or after Stage 3 once the Core Set stabilises. Only suspended G.4A matches keep temporary opponents.
+The [candidate balance record](../docs/RELEASE_CANDIDATE.md) supersedes the provisional G.4B.2 lineups, retaining the original tier AI profiles. Only suspended G.4A matches keep temporary opponents.
 
 ## Review notes
 
