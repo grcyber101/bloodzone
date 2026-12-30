@@ -24,7 +24,7 @@ export function playerStudyEnabled(search: string) {
   const params = new URLSearchParams(search);
   const dev = params.get("dev");
   return dev === "players" ||
-    (params.get("cast") === "studio" && (dev === "1" || dev === "arena" || dev === "progression"));
+    (params.get("cast") === "studio" && (dev === "1" || dev === "arena" || dev === "progression" || dev === "cards"));
 }
 
 export function playerStudyFor(kind: CardDefinitionId) {

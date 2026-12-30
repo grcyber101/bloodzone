@@ -22,7 +22,7 @@ describe("provisional Player artwork", () => {
 
   it("requires the review route or an explicit studio cast in supported labs", () => {
     expect(playerStudyEnabled("?dev=players")).toBe(true);
-    for (const dev of ["1", "arena", "progression"]) {
+    for (const dev of ["1", "arena", "progression", "cards"]) {
       expect(playerStudyEnabled("?dev=" + dev + "&cast=studio")).toBe(true);
       expect(playerStudyEnabled("?dev=" + dev)).toBe(false);
     }

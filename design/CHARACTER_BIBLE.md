@@ -87,6 +87,8 @@ These are alternative interpretations of the earlier performance briefs below. R
 
 ## Review at delivery
 
+The [card face comparison](../docs/CARD_PRESENTATION.md#card-face-review--provisional) is a separate design proposal. Compare both prints with identical artwork first. Use the optional interstellar cast for a second pass. Approval of a frame and approval of an athlete's identity are separate decisions.
+
 Check discovery in a four-card offer, the fanned hand, enlarged inspection and a crowded battlefield. Can a Coach name the Player by silhouette and explain what just happened? Check the focal point against the cost, rarity mark, title, active statuses and both numerical crests. Keep the original painting separate from all of these layers.
 
 ## Remaining roster artwork

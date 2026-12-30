@@ -1,0 +1,24 @@
+.card-lab [role="group"], .card-lab nav {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.card-lab [role="group"] .bz-nav { min-width: 27cqw; }
+.card-lab [aria-pressed="true"].bz-nav {
+  color: var(--ca-ink);
+  background: var(--ca-hatch), var(--ca-yellow);
+}
+.card-lab nav {
+  grid-row: 4;
+  justify-self: center;
+  color: var(--bz-paper);
+  font: 400 var(--bz-functional)/1 var(--bz-shout);
+}
+.card-lab nav span {
+  min-width: 4em;
+  padding: .36em;
+  text-align: center;
+  background: #13091c;
+  transform: skew(-7deg);
+}
+.card-lab nav .bz-nav { font: 900 27px/1 sans-serif; }

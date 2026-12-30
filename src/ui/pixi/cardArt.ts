@@ -6,7 +6,7 @@ import { color, insignia, label, plate, teamColor } from "./art";
 import { cardSize, cardTreatment, handPresentation, portraitBounds, statOrder, type CardPresentation, type Crest } from "./cardPresentation";
 import type { FighterReadout } from "./fighterReadout";
 import { cardFace, cardHandScale } from "./layout";
-import { mechanicIcons } from "./mechanicIcons";
+import { mechanicIcons, traceMechanic } from "./mechanicIcons";
 import { playerStudyEnabled, playerStudyFor, playerStudyUrl, type PlayerStudy } from "./playerStudies";
 
 const panels = ["frame-standard", "frame-elite", "frame-arena", "frame-special", "card-back",
@@ -18,6 +18,7 @@ const treatmentUrl = (name: Panel) => `${import.meta.env.BASE_URL}assets/ca7/${n
 interface CardTextures {
   panels: Record<Panel, Texture>;
   portraits: Partial<Record<CardDefinitionId, { full: Texture; compact: Texture }>>;
+  proof?: Awaited<ReturnType<typeof import("./cardPrintStudy").preparePrint>>;
 }
 
 const corePaintings = ["core-002", "core-005", "core-006", "core-007", "core-008", "core-009", "core-026", "core-027", "core-016", "core-017", "core-028", "core-021", "core-022", "core-023", "core-024", "core-025"] as const;
@@ -69,19 +70,26 @@ async function loadPortrait(kind: PrototypeUnitKind | typeof broadcastPlayers[nu
 const kinds = ["runner", "brawler", "gunner", "enforcer", ...broadcastPlayers,...corePaintings] as const;
 const crops = new AssetPool<Awaited<ReturnType<typeof loadPortrait>>>(kinds.length);
 
-export async function loadCardTextures(ids?: readonly CardDefinitionId[]): Promise<CardTextures> {
+export function previewPrint(search: string) {
+  const params = new URLSearchParams(search);
+  return params.get("print") === "proof" && ["1", "arena", "progression", "players"].includes(params.get("dev") ?? "");
+}
+
+export async function loadCardTextures(ids?: readonly CardDefinitionId[],
+  proposed = typeof location !== "undefined" && previewPrint(location.search)): Promise<CardTextures> {
   const required = ids && new Set(ids.map(id => corePortraits[id] ?? id));
   const preview = typeof location !== "undefined" && playerStudyEnabled(location.search);
-  const [surfaces, portraits] = await Promise.all([
+  const [surfaces, portraits, proof] = await Promise.all([
     Promise.all(panels.map(async name => [name, name === "card-back" && ids
       ? Texture.EMPTY : await Assets.load<Texture>(treatmentUrl(name))] as const)),
     Promise.all(kinds.filter(id => !required || required.has(id)).map(id => {
       const study = preview ? playerStudyFor(id) : undefined;
       return crops.load(study ? playerStudyUrl(study.id) : id, () => loadPortrait(id, study));
     })),
+    proposed ? import("./cardPrintStudy").then(m => m.preparePrint()) : undefined,
     prepareFonts(),
   ]);
-  return { panels: Object.fromEntries(surfaces) as CardTextures["panels"], portraits: Object.fromEntries(portraits) };
+  return { panels: Object.fromEntries(surfaces) as CardTextures["panels"], portraits: Object.fromEntries(portraits), proof };
 }
 
 function sprite(texture: Texture, x: number, y: number, width: number, height: number) {
@@ -211,6 +219,21 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
     node.addChild(picture, mask);
     picture.mask = mask;
   }
+  const shorthand = shortNames[card.id] ?? card.name.slice(0, 4).toUpperCase();
+  const { name, code } = textures.proof ? textures.proof(node, card, shorthand) : originalPrint(node, textures, card, shorthand, categoryTint);
+  if (hint) {
+    const note = label(hint, 11, color.ready, "900");
+    note.anchor.set(0.5);
+    note.position.set(width / 2, 154);
+    node.addChild(plate(new Graphics(), width / 2 - note.width / 2 - 7, 145, note.width + 14, 18, 4)
+      .fill(0x21131b).stroke({ color: 0xa86a53, width: 1 }), note);
+  }
+  return { node, name, code };
+}
+
+function originalPrint(node: Container, textures: CardTextures, card: CardPresentation, shorthand: string, categoryTint: number) {
+  const { width, height } = cardSize;
+  const treatment = cardTreatment(card);
   node.addChild(sprite(textures.panels[`frame-${treatment}`], 0, 0, width, height));
   const title = label(card.name.toUpperCase(), 25, 0x141210, "900");
   title.style.fontFamily = "BloodzoneDisplay, Impact, sans-serif";
@@ -219,7 +242,7 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
   title.scale.x = Math.min(1, 177 / title.width);
   title.anchor.set(.5);
   title.position.set(width / 2, 205);
-  const code = label(shortNames[card.id] ?? card.name.slice(0, 4).toUpperCase(), 21, 0x141210, "900");
+  const code = label(shorthand, 21, 0x141210, "900");
   code.anchor.set(0, .5);
   code.position.set(25, 205);
   code.visible = false;
@@ -248,14 +271,7 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
     }
     node.addChild(badge.node);
   });
-  if (hint) {
-    const note = label(hint, 11, color.ready, "900");
-    note.anchor.set(0.5);
-    note.position.set(width / 2, 154);
-    node.addChild(plate(new Graphics(), width / 2 - note.width / 2 - 7, 145, note.width + 14, 18, 4)
-      .fill(0x21131b).stroke({ color: 0xa86a53, width: 1 }), note);
-  }
-  return { node, name: title, code };
+  return { name: title, code };
 }
 
 export function handCard(textures: CardTextures, instance: CardInstance, team: Player) {
@@ -326,13 +342,4 @@ export function updateCompactNumber(text: ReturnType<typeof label>, value: numbe
 export function drawStatusSymbol(g: Graphics, mechanic: keyof typeof mechanicIcons, x: number, y: number, tint: number) {
   g.circle(x, y, 4.8).fill(0x18141e).stroke({ color: tint, width: 0.85 });
   traceMechanic(g, mechanic, x - 3.5, y - 3.5, 7, tint, 1);
-}
-
-function traceMechanic(g: Graphics, mechanic: keyof typeof mechanicIcons, x: number, y: number, size: number, tint: number, width: number) {
-  const scale = size / 16;
-  for (const path of mechanicIcons[mechanic].strokes) {
-    g.moveTo(x + path[0] * scale, y + path[1] * scale);
-    for (let i = 2; i < path.length; i += 2) g.lineTo(x + path[i] * scale, y + path[i + 1] * scale);
-    g.stroke({ color: tint, width, cap: "round", join: "round" });
-  }
 }

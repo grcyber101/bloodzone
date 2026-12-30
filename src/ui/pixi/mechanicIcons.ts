@@ -1,3 +1,4 @@
+import type { Graphics } from "pixi.js";
 import type { AbilityDefinition } from "../../engine/abilities";
 
 // Polylines on a 16 × 16 grid, shared by the arena and the inspection readout.
@@ -18,3 +19,12 @@ export const mechanicIcons = {
 } satisfies Record<AbilityDefinition["kind"], { name: string; strokes: number[][] }>;
 
 export type Mechanic = keyof typeof mechanicIcons;
+
+export function traceMechanic(g: Graphics, mechanic: keyof typeof mechanicIcons, x: number, y: number, size: number, tint: number, width: number) {
+  const scale = size / 16;
+  for (const path of mechanicIcons[mechanic].strokes) {
+    g.moveTo(x + path[0] * scale, y + path[1] * scale);
+    for (let i = 2; i < path.length; i += 2) g.lineTo(x + path[i] * scale, y + path[i + 1] * scale);
+    g.stroke({ color: tint, width, cap: "round", join: "round" });
+  }
+}
