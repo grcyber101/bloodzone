@@ -61,6 +61,27 @@ The owner approved all thirteen paintings from [7de39c5](https://github.com/grcy
 | [014 DEADLOCK](https://grcyber101.github.io/bloodzone/?dev=players#014) | A horned crustacean goalie absorbs a shot on a battered blue blocker while a smaller teammate ducks under the arm. |
 | [015 OVERKILL](https://grcyber101.github.io/bloodzone/?dev=players#015) | A scarred hammerhead with a red eye stripe spots a fresh dent and tears through the advertising board below the camera. |
 
+## Core Set billing study · provisional
+
+These [Core Set proposals](CORE_SET_STUDY.md) build on the approved paintings above. The printed names, shorthand and stories below are open for review. Current in-game names, artwork and IDs remain authoritative. Keep the role in the guide so a Coach can still look up “Gunner”. A Standard can appear more than once in a roster. The billing names identify the cards and confer no new uniqueness rule.
+
+| No. | Live role | Proposed billing | Fan | What the crowd knows |
+|---|---|---|---|---|
+| 001 | Runner | Jett Skarr | JETT | The turquoise sprinter signs the steel with three claw marks on the way past the camera. |
+| 002 | Rogue | Kip Ransom | KIP | The spotted glider slips between a rival’s legs and hands back the broken cuff. The gold fang gives away the grin. |
+| 003 | Gunner | Gill Brass | GILL | A dockside bandleader with scarlet gills. The terraces clap three beats. Gill plays the fourth on the rotary cannon. |
+| 004 | Brawler | Bront | BRON | Three eyes on the hit. The fourth stays on the ringside camera. Fans count the dents in that chrome shoulder after every bout. |
+| 005 | Sniper | Iris Vane | IRIS | The mantis wears ivory tails to every match. When the cobalt eye closes, even the away end goes quiet. |
+| 006 | Juggernaut | Ma Shale | MA | The basalt veteran clocks in, walks through the sponsor’s hoarding and bills the league for overtime. |
+| 007 | Bodyguard | Mr Velvet | VELV | The cephalopod who worked the door at Gill’s old club still wears the dinner jacket. One raised palm ends the argument. |
+| 008 | Captain | Rook Raye | RAYE | Raised in orbital roller derby, the silver-crested skipper plays to the upper galleries. One red glove goes up and the pack breaks. |
+| 009 | Berserker | Feedback | FEED | A punk drummer with a hollow carapace. Every new crack changes the pitch and the crowd drums it back. |
+| 010 | Enforcer | Bell-9 | BELL | A retired timekeeper turned prizefighter. The bell inside the brass casing rings when a shot hits the gauntlet. |
+| 026 | Spook | Luma Lag | LUMA | The silk moth lands before the stadium replay catches up, then waves at her own airborne image. |
+| 027 | Medic | Doc Bliss | DOC | The frilled medic asks for a smile for the close-up. That is usually when the patient spots the injector. |
+
+Keep VIPER, SHOWTIME, WIDOWMAKER, DEADLOCK and OVERKILL as billed. Give the Standards memorable sporting identities without spending the Elite gold treatment on them. Character moments belong in illustration and commentary. Keep the rules strip for a precise account of what the card does.
+
 ## Historical Elite briefs (superseded)
 
 **012 · SHOWTIME.** Keep the blond mullet, shades, glittering pink star jacket and thousand-watt smile. A lanky ring entertainer who counts the crowd in with a crooked finger. Shoot from behind a teammate as he turns a personal curtain call into their moment in the spotlight. The teammate surges forward to sell Rally.
