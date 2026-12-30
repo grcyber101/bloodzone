@@ -1,17 +1,24 @@
-import { describe, expect, it } from "vitest";
+import { Assets, Texture } from "pixi.js";
+import { describe, expect, it, vi } from "vitest";
 import { CORE_SET } from "../../engine/coreSet";
-import { previewPrint } from "./cardArt";
+import { loadCardTextures } from "./cardArt";
 import { draftCardPresentation } from "./cardPresentation";
-import { effectCaption } from "./cardPrintStudy";
+import { effectCaption } from "./cardPrint";
 
-describe("card print review", () => {
-  it("does not enable the proposed renderer in normal play or by default", () => {
-    for (const search of ["", "?print=proof", "?dev=unrelated&print=proof", "?dev=cards"]) {
-      expect(previewPrint(search)).toBe(false);
-    }
-    for (const dev of ["arena", "progression", "players", "1"]) {
-      expect(previewPrint("?dev=" + dev)).toBe(false);
-      expect(previewPrint("?dev=" + dev + "&print=proof")).toBe(true);
+describe("official card print", () => {
+  it("defaults to the single ink plate for all 25 cards without comparison assets or unapproved art", async () => {
+    vi.stubGlobal("document", {});
+    const loader: { load(url: string): Promise<Texture> } = Assets;
+    const load = vi.spyOn(loader, "load").mockResolvedValue(Texture.WHITE);
+    try {
+      const textures = await loadCardTextures(CORE_SET.map(card => card.id));
+      expect(textures.print).toBeTypeOf("function");
+      const urls = load.mock.calls.map(([url]) => url);
+      expect(urls.filter(url => url.endsWith(".svg"))).toEqual([import.meta.env.BASE_URL + "assets/ca7/card-ink.svg"]);
+      expect(urls.some(url => url.includes("/studies/"))).toBe(false);
+    } finally {
+      load.mockRestore();
+      vi.unstubAllGlobals();
     }
   });
 

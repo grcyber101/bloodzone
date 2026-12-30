@@ -8,7 +8,7 @@ const dir=process.env.EVIDENCE;
 if(dir) fs.mkdirSync(dir,{recursive:true});
 
 // Sample the composited screen above the real DOM dock. The WebGL canvas alone
-// can contain all four crests even when the dock has covered their numerals.
+// can contain the whole stat row even when the dock has covered its numerals.
 async function statRow(p,scene){
   const {x,width}=await scene.boundingBox();
   const {y}=await scene.locator(".lab-turn").boundingBox();
@@ -29,34 +29,27 @@ async function statRow(p,scene){
       (r,g,b)=>r<120 && g>145 && b>145,
       (r,g,b)=>r>95 && g>145 && b>180 && b-r>45,
     ];
-    // Look for the paired vertical ink strokes around each ivory numeral.
-    // Allow subpixel shifts, antialiasing and any horizontal card position.
-    function visible(centre,colour){
-      for(const side of [-1,1]){
-        let run=0;
-        const edge=Math.round(centre+side*w*.06);
-        for(let row=0;row<h;row++){
-          let ink=false;
-          for(let x=edge-3;x<=edge+3;x++){
-            const i=(row*w+x)*4;
-            if(colour(pixels[i],pixels[i+1],pixels[i+2])){ink=true;break}
-          }
-          run=ink?run+1:0;
-          if(run>=w*.05)break;
-        }
-        if(run<w*.05)return false;
-      }
-      let ivory=0;
-      for(let row=Math.floor(h-w*.12);row<h;row++){
-        for(let x=Math.round(centre-w*.04);x<centre+w*.04;x++){
+    // The 342-high print sits 12 scene units above the dock at 1.12×.
+    // Require the correct glyph AND both halves of each numeral. Searching
+    // horizontally keeps the skim assertion independent of the hit test.
+    const scale=w/420*1.12, bottom=h-12*w/420;
+    const ivory=(r,g,b)=>r>195 && g>175 && b>145;
+    function count(centre,top,end,colour){
+      let hits=0;
+      for(let row=Math.round(bottom+(top-342)*scale);row<bottom+(end-342)*scale;row++){
+        for(let x=Math.round(centre-15*scale);x<centre+15*scale;x++){
           const i=(row*w+x)*4;
-          if(pixels[i]>195 && pixels[i+1]>175 && pixels[i+2]>145)ivory++;
+          if(colour(pixels[i],pixels[i+1],pixels[i+2]))hits++;
         }
       }
-      return ivory>w*w*.00045;
+      return hits/(scale*scale);
+    }
+    function visible(centre,colour){
+      return count(centre+2*scale,277,297,colour)>48 &&
+        count(centre,300,312,ivory)>42 && count(centre,313,325,ivory)>42;
     }
     for(let x=Math.ceil(w*.08);x<w*.46;x++){
-      if(colours.every((colour,i)=>visible(x+i*w*.152,colour)))return x;
+      if(colours.every((colour,i)=>visible(x+i*52*scale,colour)))return x;
     }
     return null;
   },png.toString("base64"));

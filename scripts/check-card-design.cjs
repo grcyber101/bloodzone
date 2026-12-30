@@ -43,39 +43,40 @@ async function review(browser) {
   await p.goto(base + "?dev=cards");
   await offers.first().waitFor();
   assert.equal(await hand.count(), 10);
+  assert.equal(await button("Official").getAttribute("aria-pressed"), "true");
   assert(!urls.some(u => u.includes("/cards/studies/")));
   for (const [width, height] of sizes) {
     await p.setViewportSize({width, height});
-    await print("Current");
+    await print("Previous");
     const before = await layout();
-    await snapshot("current-" + width);
-    await print("Proposed");
+    await snapshot("previous-" + width);
+    await print("Official");
     assert.deepEqual(await layout(), before);
     for (const [x,y,w,h] of before) {
       assert(x >= -1 && y >= 0 && x+w <= width+1 && y+h <= height+1, "Clipped card at " + width);
     }
-    await snapshot("proposed-" + width);
+    await snapshot("official-" + width);
     await offers.nth(1).tap();
     await peek.waitFor();
     const src = await peek.locator("img").getAttribute("src");
-    await print("Current");
+    await print("Previous");
     assert.notEqual(await peek.locator("img").getAttribute("src"), src);
-    await print("Proposed");
+    await print("Official");
     assert.equal(await peek.locator("img").getAttribute("src"), src);
     await snapshot("inspection-" + width);
     await p.keyboard.press("Escape");
     await peek.waitFor({state:"hidden"});
   }
 
-  const seen = new Set();
+  const seen = new Map();
   for (let i=1; i<=7; i++) {
-    await print("Current");
+    await print("Previous");
     const original = await prints();
-    await print("Proposed");
-    const candidate = await prints();
-    assert.equal(candidate.length, 4);
-    candidate.forEach(([name,w,h,url], index) => {
-      seen.add(name);
+    await print("Official");
+    const official = await prints();
+    assert.equal(official.length, 4);
+    official.forEach(([name,w,h,url], index) => {
+      seen.set(url, name);
       assert.deepEqual([name,w,h], original[index].slice(0,3));
       assert(w > 0 && h > 0 && url !== original[index][3]);
     });
@@ -83,6 +84,8 @@ async function review(browser) {
     await frame.locator("nav span").filter({hasText: (i%7+1) + " / 7"}).waitFor();
   }
   assert.equal(seen.size, 25);
+  assert.equal(new Set(seen.values()).size, 25);
+  assert(!urls.some(u => u.includes("/cards/studies/")));
   await button("Previous group").tap();
   await frame.locator("nav span").filter({hasText: "7 / 7"}).waitFor();
   await p.keyboard.press("ArrowRight");
@@ -112,6 +115,27 @@ async function review(browser) {
   assert.deepEqual(errors, []);
   await p.close();
   console.log("25 pairs, four fan and offer layouts, inspection, navigation and save isolation passed");
+
+  // A fresh normal draft must use the same print as the Official toggle.
+  const game = await browser.newPage({ isMobile: true, hasTouch: true, deviceScaleFactor: 2,
+    reducedMotion: "reduce", viewport: { width: 390, height: 844 } });
+  const requests = [];
+  game.on("request", req => requests.push(new URL(req.url()).pathname));
+  game.on("pageerror", e => errors.push(e.message));
+  await game.goto(base);
+  await game.getByRole("switch", { name: "Studio broadcasts" }).tap();
+  await game.getByRole("button", { name: "Draft New Team" }).tap();
+  const draft = game.locator(".draft-offer img");
+  await draft.first().waitFor();
+  assert.equal(await draft.count(), 4);
+  for (const src of await draft.evaluateAll(images => images.map(img => img.src))) {
+    assert(seen.has(src), "Draft offer differs from the official print");
+  }
+  assert(requests.some(s => s.endsWith("/ca7/card-ink.svg")));
+  assert(!requests.some(s => /\/cards\/studies\/|\/ca7\/(frame-|crest-)/.test(s)));
+  assert.deepEqual(errors, []);
+  await game.close();
+  console.log("Default draft matches the official faces and loads no comparison assets");
 }
 
 (async () => {

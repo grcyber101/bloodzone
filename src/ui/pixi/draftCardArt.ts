@@ -2,6 +2,7 @@ import { autoDetectRenderer, Rectangle } from "pixi.js";
 import { coreCardDefinition, type CoreCard } from "../../engine/coreSet";
 import { deadline, decodeImage } from "../assetPool";
 import { fullCard, loadCardTextures } from "./cardArt";
+import type { preparePrint } from "./cardPrint";
 import { cardSize, draftCardPresentation } from "./cardPresentation";
 
 type Id = CoreCard["id"];
@@ -17,11 +18,11 @@ function dispose() {
 
 // Serialise WebGL extraction. Recheck after the previous batch, including strict-mode
 // remounts and rapid changes of team. The cache is bounded by the 25 Core Set IDs.
-export function printCards(ids: readonly Id[], faces: Map<Id, HTMLImageElement>, proposed?: boolean) {
+export function printCards(ids: readonly Id[], faces: Map<Id, HTMLImageElement>, prepare?: typeof preparePrint) {
   const print = queue.then(async () => {
     const missing = ids.filter(id => !faces.has(id));
     if (!missing.length) return;
-    const textures = await deadline(loadCardTextures(missing, proposed));
+    const textures = await deadline(loadCardTextures(missing, prepare));
     clearTimeout(release);
     renderer ??= await autoDetectRenderer({ preference: ["webgl","canvas"], width: 1, height: 1, antialias: true });
     const frame = new Rectangle(0, 0, cardSize.width, cardSize.height);

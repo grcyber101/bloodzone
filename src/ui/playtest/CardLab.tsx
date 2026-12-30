@@ -4,6 +4,7 @@ import { CORE_SET, coreCardDefinition, type CoreCard } from "../../engine/coreSe
 import { Stadium } from "../broadcast/Channel";
 import { OfferStage } from "../draft/OfferStage";
 import { CardPeek, useRosterHand } from "../draft/useRosterHand";
+import { preparePreviousPrint } from "./previousCardPrint";
 import { printCards } from "../pixi/draftCardArt";
 import { sceneWidth } from "../pixi/layout";
 import { prepareScene } from "../sceneAssets";
@@ -22,20 +23,20 @@ const roster = [...mixed, "core-004", "core-022", "core-017", "core-010", "core-
   .map((id, index) => ({ card: coreCardDefinition(id)!, position: index + 1 }));
 
 // Both prints use the same illustrations. Neither writes to the game's card cache.
-const current = new Map<Id, HTMLImageElement>();
-const proposed = new Map<Id, HTMLImageElement>();
+const previous = new Map<Id, HTMLImageElement>();
+const official = new Map<Id, HTMLImageElement>();
 
 function preparePair(cards: Id[]) {
-  return Promise.all([printCards(cards, current, false), printCards(cards, proposed, true)]);
+  return Promise.all([printCards(cards, previous, preparePreviousPrint), printCards(cards, official)]);
 }
 
 export default function CardLab() {
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [page, setPage] = useState(0);
   const [requested, request] = useState(0);
-  const [candidate, setCandidate] = useState(true);
+  const [showOfficial, setShowOfficial] = useState(true);
   const [offer, setOffer] = useState<{ id: Id; x: number }>();
-  const art = candidate ? proposed : current;
+  const art = showOfficial ? official : previous;
   const { handRef, handZone, setInspected } = useRosterHand(roster, art);
 
   useEffect(() => {
@@ -89,8 +90,8 @@ export default function CardLab() {
       <header className="recruitment-bar bz-masthead">
         <button className="bz-nav bz-control" onClick={exit}>Menu</button>
         <div role="group" aria-label="Card design">
-          <button className="bz-nav bz-control" aria-pressed={!candidate} onClick={() => setCandidate(false)}>Current</button>
-          <button className="bz-nav bz-control" aria-pressed={candidate} onClick={() => setCandidate(true)}>Proposed</button>
+          <button className="bz-nav bz-control" aria-pressed={!showOfficial} onClick={() => setShowOfficial(false)}>Previous</button>
+          <button className="bz-nav bz-control" aria-pressed={showOfficial} onClick={() => setShowOfficial(true)}>Official</button>
         </div>
       </header>
       <div className="draft-board">

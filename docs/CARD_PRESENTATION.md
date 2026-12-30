@@ -8,11 +8,11 @@ Draft Night renders offers and enlarged hand previews with the same PixiJS full-
 
 Compact fighters use simplified, high-contrast Attack and Defence shields with live numerals. Status and availability marks sit inside the tile footprint, and the damage forecast looks for open space beside its target before using an edge of the board.
 
-## Card face review · provisional
+## Official card faces
 
-[Compare the two prints](https://grcyber101.github.io/bloodzone/?dev=cards) in the Recruitment Bay. Begin with the ten-card fan at arm's length. Compare **Current** and **Proposed** without moving the cards. Tap a card to keep its inspection open while switching. Hold and slide to browse. Use the arrows to see all 25 playable cards. The [alternative cast](https://grcyber101.github.io/bloodzone/?dev=cards&cast=studio) keeps the same comparison with the thirteen provisional paintings.
+The owner approved the [d72ede3 print](https://github.com/grcyber101/bloodzone/commit/d72ede326ba806cb386b286c491a4e225fedd312) across all 25 playable Core Set cards. The thirteen alternative Player paintings remain under separate review.
 
-The current fan hides the upper-right label. Its hatched colour rim narrows to about 1.5 CSS pixels at the smallest offer review size when cards are fanned. The study moves the first recognition cue to the exposed Action corner. A second cue sits at the start of the name ribbon. Both remain visible with ten cards.
+The coloured Action corner stays visible in the overlapping fan. Its silhouette and the stamp at the start of the name ribbon identify the category even when a neighbouring card covers the type line. Inspect the card to read the full rules.
 
 | Print | Ink and stamp | Reading order below the painting |
 | --- | --- | --- |
@@ -21,13 +21,15 @@ The current fan hides the upper-right label. Its hatched colour rim narrows to a
 | Arena | Cyan, wall | Name, occupied squares and dimensions, rule |
 | Special | Orchid, bolt | Name, effect, full targeting and timing text |
 
-The [Pixi study](../src/ui/pixi/cardPrintStudy.ts) uses the shared card renderer, original portrait window and a single [transparent ink layer](../public/assets/ca7/card-ink.svg). The category ink, lettering, symbols, values and footprint diagram are rendered separately. Both prints use the same art and data. The [lab](../src/ui/playtest/CardLab.tsx) uses separate face caches, prepares the ten visible cards first and warms the following page. It creates no draft or match. For in-context checks append `&print=proof` to `?dev=arena`, `?dev=1`, `?dev=progression` or `?dev=players`. This leaves normal play, deployed card geometry, tactical and team indicators, card backs and all saves unchanged.
+The [official Pixi print](../src/ui/pixi/cardPrint.ts) combines one [transparent ink layer](../public/assets/ca7/card-ink.svg) with the category colour, live lettering, symbols, costs and values. The Arena diagram and Special caption use the game definition. The back, deployed card geometry, team colours and tactical indicators retain their independent treatments.
 
-The [browser check](../scripts/check-card-design.cjs) compares all pairs, the offer and hand bounds, keyboard and pointer inspection, navigation and save isolation. Edge mobile emulation covered 320 × 568, 360 × 640, 390 × 844 and 430 × 932 at DPR 2. Rule text still requires inspection in the overlapping fan. Check physical phone legibility and obtain owner approval before adopting the design.
+[Compare Previous and Official](https://grcyber101.github.io/bloodzone/?dev=cards) with identical art in the Recruitment Bay. Tap to inspect and toggle the print in place. Use the arrows to browse all 25 cards. The [Lab](../src/ui/playtest/CardLab.tsx) alone loads the previous four frame overlays and five crest SVGs into a separate cache. The [alternative cast](https://grcyber101.github.io/bloodzone/?dev=cards&cast=studio) opts into the provisional paintings for both prints.
+
+[Browser verification](../scripts/check-card-design.cjs) checks all pairs, the normal draft, inspection, navigation, layout and save isolation. [Live Arena verification](../scripts/check-live-pit.cjs) checks all four stat glyphs and numerals above the action dock during inspection and skimming.
 
 ## Replacing graphical assets
 
-The current [CA.7 assets](../public/assets/ca7) include four 240×342 card overlays, a compact frame, five crest SVGs and the master wordmark and card back in WebP. Standard uses red, Elite gold with a star, Arena cyan and Special magenta. The overlays use cut corners, ink hatching and halftone. Keep the 208×160 opening at (16, 32) transparent and preserve the crest number wells. Names, cost, category, abilities and statistics remain live. Arena and Special cards use their rules area without Player attribute crests.
+Keep the 208×160 opening at (16, 32) transparent in the 240×342 template. Keep the illustration separate from all lettering and statistics.
 
 Follow the [Character Bible](../design/CHARACTER_BIBLE.md) and the [CA.7 Creative Bible](../design/CREATIVE_BIBLE_CA7.md#brand-and-shared-ui) for new creative work. The shipped card system uses a full 208×160 window and a square crop that preserves the defining gesture at tile size. [Runner, Brawler, Enforcer and VIPER](../design/CHARACTER_BIBLE.md#approved-player-benchmarks) are the official artistic benchmarks for all remaining Players.
 
