@@ -30,8 +30,7 @@ async function check(browser) {
     await hit("Load fixture");
     await hit("Replace development save");
     if(id==="packInterrupted"){
-      await hit("My Teams");
-      await hit("Enter Locker Room");
+      await p.locator(".main-menu-team").tap();
       await hit("Trade Packs");
     } else await p.locator(".main-menu-modes button").first().tap();
     await offer.waitFor();

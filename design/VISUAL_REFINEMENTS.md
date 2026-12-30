@@ -8,7 +8,7 @@ Owner accepted J.4A at `c376b8edc4116125c7b7475751f44acd87395c8c`. [J.4B impleme
 
 ID | Gate | Screens and intent | Protect | Acceptance evidence
 ---|---|---|---|---
-MM.01 | J.4A | Main Menu · change My Teams to dark secondary with ivory lettering and outline | Draft priority and team access | Compare fresh and full slots. No magenta button face or border. My Teams remains usable in both.
+MM.01 | J.4A and direct team access | Dark secondary buttons with ivory names, team logos and two franchise inks | Draft priority and direct Locker Room entry | Show registered teams only, in slot order. Keep the right-hand rail and check long names, archive access and disabled drafting at capacity.
 MM.02 | J.4A | Main Menu · derive action geometry from Draft New Team | Existing successful primary silhouette and contextual labels | Overlay normal, continue and disabled variants. Corners, bevel and border follow the same family and bounds stay fixed.
 MM.03 | J.4A | Main Menu · align broadcast switch, How to Play and Settings spacing, borders and type | Existing toggle and support destinations | Compare on, off and keyboard focus. Utility gaps follow one measured spacing rule, with no reflow or clipped labels.
 MM.04 | J.4A | Main Menu · confine navigation to the existing right-hand region, visually separate utilities and route future expansion through appropriate submenus | Rotating character showcase and navigation depth today | Overlay A01–04 with each candidate. No extension into protected figures, no extra primary destinations and no new submenu in this pass.
@@ -64,6 +64,8 @@ PR.04 | J.4D | Team Brand and Team Registered · protect large logo preview and 
 PR.05 | J.4D | Signing and registration · retain registration as the emotional climax | Existing shorter Elite beat and major registration celebration | Compare both recorded sequences and cue timings to baseline. Signing remains shorter, registration retains its full flourish and neither adds a new stop.
 
 ## My Teams · MT.01–06
+
+The former Franchise Showcase remains a development reference. The current Main Menu follows MM.01 and opens the selected Locker Room directly.
 
 Keep D01–03 graphic prints, carousel, team identities and roster-free layout.
 

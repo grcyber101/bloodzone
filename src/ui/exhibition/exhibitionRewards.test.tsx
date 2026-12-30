@@ -244,7 +244,7 @@ describe("team competition transactions", () => {
     const settled = resumed.session.getSnapshot().contest!;
     const page = renderToStaticMarkup(<Exhibition session={resumed.session} match={settled}
       teams={teams} rewards={clubs.find(c => c.teamId === team.id)!.rewards} getPlayableTeam={() => team}
-      onEnter={() => {}} onMenu={() => {}} onTeams={() => {}} onBack={() => {}} notice={undefined} />);
+      onEnter={() => {}} onMenu={() => {}} onBack={() => {}} notice={undefined} />);
     for (const text of [team.name, settled.franchise!.name, settled.franchise!.coach, settled.mode, result, effect, "Return to Locker Room"])
       expect(page).toContain(text);
     expect(page).not.toContain("View Trade Packs");

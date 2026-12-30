@@ -189,12 +189,11 @@ async function check(browser) {
   assert.deepEqual(result.teams[0].roster, expected);
   assert.deepEqual(result.teams[0].foundingRoster, edited.series.roster);
   await hit("^Continue$");
-  await hit("My Teams");
-  await hit("Enter Locker Room");
+  const registered = page.locator(".main-menu-team").filter({ hasText: result.teams[0].name });
+  await registered.tap();
   await page.locator(".locker-emblem canvas").waitFor();
   await page.reload();
-  await hit("My Teams");
-  await hit("Enter Locker Room");
+  await registered.tap();
   await page.locator(".locker-emblem canvas").waitFor();
   assert.deepEqual((await save()).teams, result.teams);
 
@@ -226,8 +225,7 @@ async function check(browser) {
   await page.locator('[data-phase="review"]').waitFor();
 
   await fixture("severalPacks");
-  await hit("My Teams");
-  await hit("Enter Locker Room");
+  await page.locator(".main-menu-team").tap();
   await hit("Trade Packs");
   await hit("Open Trade Pack");
   await incoming(0);

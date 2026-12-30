@@ -95,11 +95,10 @@ async function check(browser) {
   });
   const archived = await save();
   await p.reload();
-  await tap("My Teams");
   await p.getByLabel("View archived progress").tap();
   await p.getByText(/Your original save/).waitFor();
   await p.keyboard.press("Escape");
-  assert.equal(await p.locator(".showcase-archive").evaluate(el => el.open), false);
+  assert.equal(await p.getByLabel("View archived progress").evaluate(el => el.closest("details").open), false);
   assert.deepEqual(await save(),archived);
   await room("showcase",2);
   const before = await save();
@@ -124,7 +123,7 @@ async function check(browser) {
   await tap("Permanently disband?");
   await p.waitForTimeout(450);
   await tap("Confirm");
-  await p.locator(".showcase").waitFor();
+  await p.locator("main.showcase").waitFor();
   assert.equal((await save()).teams.length,2);
   assert.equal(await p.evaluate(() => localStorage.getItem("bloodzone.draft-series")), null);
   assert.deepEqual(errors, []);

@@ -21,7 +21,8 @@ function inkBounds(image: HTMLCanvasElement) {
   return { left, top, width: right - left + 1, height: bottom - top + 1 };
 }
 
-export function EmblemImage({ value, size, renderer, layer, onReady, onError, fitInk }: {
+export function EmblemImage({ value, size, renderer, layer, onReady, onError, fitInk, fallback }: {
+  fallback?: string;
   onError?: () => void;
   fitInk?: boolean; value: Emblem; size: number; renderer?: Renderer; layer?: Layer; onReady?: (ready: boolean) => void;
 }) {
@@ -67,6 +68,6 @@ export function EmblemImage({ value, size, renderer, layer, onReady, onError, fi
   return <>
     <canvas ref={ref} width={size} height={size} aria-hidden="true" style={{width:"100%", height:"100%", objectFit:"contain"}} />
     {failed && layer && <span>!</span>}
-    {failed && !layer && <button type="button" onClick={() => { fail(false); retry(n => n+1); }}>Retry logo</button>}
+    {failed && !layer && (fallback ?? <button type="button" onClick={() => { fail(false); retry(n => n+1); }}>Retry logo</button>)}
   </>;
 }

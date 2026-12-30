@@ -25,14 +25,32 @@ describe("main menu context", () => {
     expect(homeContext(buildProgressionFixture("full"), noExhibition).full).toBe(true);
   });
 
+  it("shows registered franchises in permanent order, skipping vacancies and active campaigns", () => {
+    const gap = buildProgressionFixture("showcaseGap");
+    const menu = homeContext({ ...gap, teams: [...gap.teams].reverse() }, noExhibition);
+    expect(menu.registered.map(({ slot, team }) => [slot, team.name])).toEqual([[1, "Void Reapers"], [3, "Iron Vipers"]]);
+    expect(menu.full).toBe(false);
+    expect(menu.recovery).toBe(false);
+    expect(homeContext(emptySeriesSave, noExhibition).registered).toEqual([]);
+    for (const id of ["showcaseDraft", "showcaseQualifying", "showcaseRegistration"] as const) {
+      const context = homeContext(buildProgressionFixture(id), noExhibition);
+      expect(context.registered.map(({ slot }) => slot)).toEqual([1]);
+      expect(context.draftLabel).toMatch(/^Continue /);
+    }
+    const full = homeContext(buildProgressionFixture("proReview"), noExhibition);
+    expect(full.registered).toHaveLength(3);
+    expect(full.full).toBe(true);
+  });
+
   it("keeps an Exhibition result or unreadable save reachable without a registered team", () => {
     const coach = buildProgressionFixture("rewardPending");
     const match = buildRewardExhibitionFixture("rewardPending", coach)!;
+    expect(homeContext(coach, { match, rewardEligible: true }).recovery).toBe(false);
     expect(homeContext(emptySeriesSave, { ...noExhibition, notice: "corrupt" })).toMatchObject({
-      exhibitionAvailable: true, exhibition: "Save needs attention",
+      recovery: true, exhibition: "Save needs attention",
     });
     expect(homeContext(emptySeriesSave, { match, rewardEligible: true })).toMatchObject({
-      exhibitionAvailable: true, exhibition: "Reward pending",
+      recovery: true, exhibition: "Reward pending",
     });
   });
 });
@@ -40,7 +58,7 @@ describe("main menu context", () => {
 it("describes the Core Set and production progression in the shared rules guide", () => {
   const page = renderToStaticMarkup(<HowToPlay />);
   for (const label of ["Player Cards", "Arena Cards", "Special Cards", "Shield", "Cover", "Inspire", "Enrage", "Rally",
-    "Cryo Blast", "Continue Draft", "My Teams", "Enter Locker Room and Compete", "resume a match", "if broadcasts are off", "Continue Registration",
+    "Cryo Blast", "Continue Draft", "registered team on the Main Menu", "Locker Room", "Compete", "resume a match", "if broadcasts are off", "Continue Registration",
     "permanent trade", "three team slots", "Win 10 matches before 3 defeats", "Daily Sponsorship"]) {
     expect(page).toContain(label);
   }

@@ -162,7 +162,7 @@ export function Recruitment(props: Props) {
     openingPack.current = true;
     if (!session.openPack(props.club)) {
       openingPack.current = false;
-      setError("Pack not opened. Retry or reopen My Teams to check your save.");
+      setError("Pack not opened. Retry or reopen the Locker Room to check your save.");
       return;
     }
     const saved = session.getSnapshot().clubs.find(c => c.teamId === props.club!.teamId)?.offer;

@@ -135,8 +135,9 @@ async function check(browser) {
   await capture("legacy");
   await fixture("showcaseEmpty");
   await tap("Menu");
-  await tap("My Teams");
-  await expectSlot(1);
+  await button("Draft New Team").waitFor();
+  assert.equal(await p.locator(".main-menu-team").count(), 0);
+  assert.equal(await button("My Teams").count(), 0);
   assert.equal(await p.evaluate(() => localStorage.getItem("bloodzone.draft-series")), null);
   assert.deepEqual(errors, []);
   console.log("Showcase browser checks passed");

@@ -54,7 +54,7 @@ The static composition must work on its own. Light nearby surfaces from credible
 | Family | Role and treatment |
 | --- | --- |
 | Primary | Yellow face with bold black lettering. Normally one visually dominant action. A01 Draft New Team supplies the geometry reference. |
-| Secondary | Dark face, ivory outline and lettering. Includes My Teams under MM.01. |
+| Secondary | Dark face, ivory outline and lettering. Under MM.01 each registered team adds its own logo and two ink accents to this treatment. |
 | Navigation | Compact dark metallic treatment. A10 Menu supplies the control reference. |
 | Destructive confirmation | Red identifies consequential confirmation. Preserve the existing number of decisions. |
 | Disabled | Desaturate the entire control, maintain readable labels and prevent activation. See A15 in the audit. |

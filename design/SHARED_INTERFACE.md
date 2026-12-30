@@ -2,6 +2,10 @@
 
 Owner accepted J.4A at `c376b8edc4116125c7b7475751f44acd87395c8c`. Implements [MM.01–04](VISUAL_REFINEMENTS.md) only. [Visual Standards](VISUAL_STANDARDS.md) remain authoritative. Original [audit](../docs/VISUAL_INVENTORY.md) revision baa5c71. The before captures were repeated at 420e235 with identical production sources to permit matching shots for every size.
 
+## Main Menu team access
+
+The current poster replaces the single My Teams control in the J.4A measurements below. Each occupied professional slot gets one angled secondary button at least 48 px high with a fitted name, an upright crest and both team inks. Keep the primary campaign action and utility controls separate. The original three-slot carousel remains available in development fixtures.
+
 ## Reference measurements
 
 Mobile Chromium, DPR 2. Dimensions in CSS pixels. The DOM layout size excludes transforms. The visible envelope includes skew and rotation. At 390 × 844, [A01](references/visual-standards/A01.webp) measures x169.4, y304.8, 209.8 × 84.9 for the primary action. [A10](references/visual-standards/A10.webp) measures x9, y6, 63.1 × 44 for Menu and x312, y6, 69 × 44 for Skip. Both have 4 × 10 padding, a 2 px ivory edge, dark hatch on #13091c, −7° skew, and Shout 19.5 px at line height 1. The studio masthead uses 3% horizontal insets and a minimum 6 px top clearance plus safe-area handling.

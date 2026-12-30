@@ -53,15 +53,6 @@
 .showcase-copy p { margin: auto; font-size: min(5.3cqw,2.65cqh); text-shadow: 1px 2px 0 #000; }
 .showcase-copy strong { color: #ffdb23; font-weight: inherit; }
 .showcase-archive { position: absolute; z-index: 2; top: calc(1.6cqh + 11cqw); right: 6%; }
-.showcase-archive summary {
-  display: grid; place-items: center; width: 44px; height: 44px;
-  color: ivory; background: #180816; border: 1px solid; cursor: pointer;
-}
-.showcase-archive summary::-webkit-details-marker { display: none; }
-.showcase-archive div {
-  position: absolute; top: 100%; right: 0; width: 80cqw; padding: 1em;
-  background: #100b13; border: 1px solid; font: 16px/1.35 sans-serif; text-align: left;
-}
 .showcase .arcade.showcase-enter {
   position: absolute; width: 83%; left: 8.5%; bottom: max(8.4cqh,48px);
   font-size: min(7.6cqw,4cqh);

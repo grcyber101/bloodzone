@@ -13,7 +13,7 @@ import "../teams/franchise.css";
 import "./exhibition.css";
 import type { ExhibitionSession } from "./exhibitionSession";
 
-export function Exhibition({ onBack, packs = 0, session, match, notice, teams, rosterIssues, getPlayableTeam, onEnter, onMenu, onTeams, preferredTeamId, rewards = emptyExhibitionRewards, rewardEligible = false }: {
+export function Exhibition({ onBack, packs = 0, session, match, notice, teams, rosterIssues, getPlayableTeam, onEnter, onMenu, preferredTeamId, rewards = emptyExhibitionRewards, rewardEligible = false }: {
   onBack?: () => void; packs?: number;
   session: ExhibitionSession;
   match: ExhibitionMatch | null;
@@ -23,7 +23,6 @@ export function Exhibition({ onBack, packs = 0, session, match, notice, teams, r
   getPlayableTeam: (id: string) => ProfessionalTeam | undefined;
   onEnter: (match: ExhibitionMatch, entry: "new" | "resume") => void;
   onMenu: () => void;
-  onTeams?: () => void;
   preferredTeamId?: string;
   rewards?: ExhibitionRewards;
   rewardEligible?: boolean;
@@ -59,7 +58,7 @@ export function Exhibition({ onBack, packs = 0, session, match, notice, teams, r
   }
 
   if (!match && !notice && team && !blockedRoster && !changedRoster) {
-    const back = onBack ?? onTeams ?? onMenu;
+    const back = onBack ?? onMenu;
     return <SceneGate name="competition" onExit={back}>
       <CompetitionSelection key={team.id + ":" + packs} name={team.name} packs={packs} onBack={back}
         onPlay={stake => play(team.id, undefined, stake)} />
@@ -78,7 +77,7 @@ export function Exhibition({ onBack, packs = 0, session, match, notice, teams, r
     }}><span>Reload save</span></button>}
     {match && preferredTeamId && match.teamId !== preferredTeamId &&
       <p role="status">Finish the previous match or resolve its result before playing with another team.</p>}
-    {(blockedRoster || changedRoster) && <p role="status">Review this team’s active roster in My Teams before starting a new match.</p>}
+    {(blockedRoster || changedRoster) && <p role="status">Review this team’s active roster in the Locker Room before starting a new match.</p>}
   </>;
 
   if (match && winner && !unreadable) {
@@ -105,8 +104,6 @@ export function Exhibition({ onBack, packs = 0, session, match, notice, teams, r
       <div className="result-links">
         <button type="button" className="bz-control bz-nav" disabled={pendingReward || !ownsTeam || blockedRoster || !!notice}
           onClick={() => play(match.teamId, match.id)}>Play Scrim</button>
-        {onTeams && <button type="button" className="bz-control bz-nav" disabled={pendingReward}
-          onClick={() => acknowledge(onTeams)}>My Teams</button>}
         <button type="button" className="bz-control bz-nav" onClick={pendingReward || notice ? onMenu : leave}>Main Menu</button>
       </div>
     </ProfessionalResult>;
@@ -124,7 +121,6 @@ export function Exhibition({ onBack, packs = 0, session, match, notice, teams, r
           <button type="button" onClick={leave}>Main Menu</button>
         </> : !team && <p>Register a team to play a match.</p>}
     </div>
-    {onTeams && !winner && !confirming && <button type="button" onClick={onTeams}>My Teams</button>}
     {confirming && <div className="exhibition-confirm" role="group" aria-label="Confirm match removal">
       <p>{unreadable ? "Clear this match save?" : contest?.stake ? "Forfeit the stake and record a defeat?" : "Abandon this match? Its progress will be lost."}</p>
       <button className="bz-control bz-nav" type="button" autoFocus onClick={() => setConfirming(false)}>Cancel</button>

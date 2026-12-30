@@ -131,8 +131,7 @@ async function check(browser) {
     assert.equal(await p.evaluate(() => localStorage.getItem("bloodzone.draft-series")), null);
     if (packs === 3) {
       await p.reload();
-      await tap("My Teams");
-      await tap("Enter Locker Room");
+      await p.locator(".main-menu-team").tap();
       await tap("Compete");
       await button("Resume Match").waitFor();
       assert.equal(await button("Play Scrim").count(), 0);

@@ -8,6 +8,17 @@ if (root) fs.mkdirSync(root,{recursive:true});
 const sizes = [[390,844],[320,568],[360,640],[430,932]];
 const local = "http://127.0.0.1:5173/";
 const metrics = {};
+// Parallel slanted buttons can share part of their bounding boxes while their
+// actual touch targets remain separate. Check both transformed edge normals.
+function separated(a,b) {
+  const [x,y,w,h]=a.box, [left,top,ow,oh]=b.box;
+  if(x+w<=left || left+ow<=x || y+h<=top || top+oh<=y)return true;
+  const dx=x+w/2-left-ow/2, dy=y+h/2-top-oh/2;
+  return [...a.edges,...b.edges].some(([u,v])=>{
+    const extent=button=>button.edges.reduce((sum,[i,j])=>sum+Math.abs(i*v-j*u)/2,0);
+    return Math.abs(dx*v-dy*u)>=extent(a)+extent(b);
+  });
+}
 async function capture(p,key,all=true) {
   for (const [width,height] of all ? sizes : [[p.viewportSize().width,p.viewportSize().height]]) {
     await p.setViewportSize({width,height});
@@ -24,25 +35,31 @@ async function capture(p,key,all=true) {
       await new Promise(requestAnimationFrame);
       return [...document.querySelectorAll("button,.guest,.channel-title img")].map(e=>{
         const r=e.getBoundingClientRect(),s=getComputedStyle(e);
-        return {label:e.innerText||e.alt,box:[r.x,r.y,r.width,r.height].map(v=>+v.toFixed(1)),
-          size:[e.offsetWidth,e.offsetHeight],padding:s.padding,font:s.fontSize,line:s.lineHeight,
+        const {a,b,c,d}=new DOMMatrix(s.transform);
+        const edges=[[a*e.offsetWidth,b*e.offsetWidth],[c*e.offsetHeight,d*e.offsetHeight]];
+        return {label:e.innerText||e.alt,control:e.matches(".main-menu-modes button"),slot:e.dataset.slot,box:[r.x,r.y,r.width,r.height].map(v=>+v.toFixed(1)),
+          size:[e.offsetWidth,e.offsetHeight],edges,padding:s.padding,font:s.fontSize,line:s.lineHeight,
           overflow:e.scrollWidth-e.clientWidth,focus:e.matches(":focus-visible")};
       });
     });
     if(mode==="after"){
-      const controls=metrics[name].slice(-5);
+      const controls=metrics[name].filter(item=>item.control);
+      const slots=key==="showcase"?["1","2","3"]:key==="showcaseGap"?["1","3"]:[];
+      assert.deepEqual(controls.filter(item=>item.slot).map(item=>item.slot),slots);
+      assert.equal(controls.length,4+slots.length);
       if(key==="keyboard")assert.ok(controls[0].focus);
       for(const [i,control] of controls.entries()){
         const [x,y,w,h]=control.box;
         assert.ok(x>=0 && y>=0 && x+w<=width && y+h<=height,name+" viewport");
         assert.ok(control.size.every(size=>size>=44) && control.overflow<=1,name+" label");
         for(const other of controls.slice(0,i)){
-          const [left,top,ow,oh]=other.box;
-          assert.ok(x+w<=left || left+ow<=x || y+h<=top || top+oh<=y,name+" overlap");
+          assert.ok(separated(control,other),name+" overlap: "+control.label+" and "+other.label);
         }
       }
-      const boxes=items=>items.slice(-5).map(item=>item.box);
-      assert.deepEqual(boxes(metrics[name]),boxes(metrics[width+"-assassin"]),name+" position");
+      // The number of franchise buttons changes the height of the menu.
+      // Equal counts should keep the layout stable across guest and campaign states.
+      const boxes=items=>items.filter(item=>item.control).map(item=>item.box);
+      if(!slots.length)assert.deepEqual(boxes(metrics[name]),boxes(metrics[width+"-assassin"]),name+" position");
     }
     if(root) await p.screenshot({path:root+"/"+name+".png"});
     console.log(name);
@@ -217,9 +234,13 @@ async function checks(p) {
   const before=await saved();
   await first.evaluate(e=>e.click());
   assert.equal(await saved(),before);
-  await button("My Teams").press("Enter");
-  await p.locator("main.showcase").waitFor();
-  await tap("Menu");
+  const team=p.locator('.main-menu-team[data-slot="2"]');
+  await team.press("Enter");
+  await p.locator(".locker-stage > h2").waitFor();
+  assert.equal(await p.locator(".locker-stage > h2").textContent(),"Iron Vipers");
+  await tap("Back");
+  await team.waitFor();
+  assert.equal(await saved(),before);
   await tap("How to Play");
   await p.locator(".how-to").waitFor();
   await tap("Menu");

@@ -1,7 +1,17 @@
+import { slots } from "../engine/teamProgress";
 import { CORE_DECK_SIZE } from "../engine/coreSet";
 import { rewardForMatch } from "../engine/exhibitionRewards";
+import type { SeriesSave } from "./draft/draftSeriesStorage";
 import type { DraftNightSession } from "./draft/draftNightSession";
 import type { ExhibitionSession } from "./exhibition/exhibitionSession";
+
+export function franchiseSlots(save: SeriesSave) {
+  return slots.map(slot => {
+    const club = save.clubs.find(c => c.slot === slot);
+    const team = save.teams.find(t => t.id === club?.teamId);
+    return { slot, team, club, reserved: slot === save.campaignSlot };
+  });
+}
 
 export function homeContext(coach: ReturnType<DraftNightSession["getSnapshot"]>, exhibition: ReturnType<ExhibitionSession["getSnapshot"]>) {
   const { series, teams, clubs, notice, arenaIssue } = coach;
@@ -25,6 +35,8 @@ export function homeContext(coach: ReturnType<DraftNightSession["getSnapshot"]>,
   const draftLabel = !continuing ? "Draft New Team"
     : series?.status === "qualified" ? "Continue Registration"
     : series?.status === "drafting" || coach.pendingReview ? "Continue Draft" : "Continue Qualifying";
-  return { draftLabel, draft, exhibitionAvailable, exhibition: exhibitionStatus, full: !continuing && teams.length >= 3,
-    teams: teams.length ? `${teams.length} registered` : undefined };
+  const registered = franchiseSlots(coach).flatMap(({ slot, team }) => team ? [{ slot, team }] : []);
+  const recovery = exhibitionAvailable && (match ? !registered.some(({ team }) => team.id === match.teamId) : !!exhibition.notice);
+  return { draftLabel, draft, exhibitionAvailable, exhibition: exhibitionStatus, registered, recovery,
+    full: !continuing && teams.length >= slots.length };
 }

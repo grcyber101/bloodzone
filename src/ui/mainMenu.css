@@ -260,6 +260,53 @@
 .arcade:disabled span::before { background: currentColor; clip-path: polygon(0 40%,14% 40%,14% 15%,30% 0,70% 0,86% 15%,86% 40%,68% 40%,68% 22%,57% 15%,43% 15%,32% 22%,32% 40%,100% 40%,100% 100%,0 100%); }
 .arcade:enabled:is(:hover,:focus-visible) { filter: brightness(1.2) drop-shadow(0 0 4px #fff); }
 .arcade:enabled:active { transform: translateY(3px) skew(-12deg) rotate(-4deg) scale(.95); }
+/* One registered franchise per line. The left half of the poster belongs to the guest. */
+.menu-teams {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  gap: max(9px, 1.35cqh); margin-left: -7%;
+}
+.main-menu-team.arcade {
+  height: max(48px, min(7.8cqh, 17cqw));
+  display: grid; grid-template-columns: 32% minmax(0, 1fr); align-items: center;
+  grid-template-rows: 100%;
+}
+.arcade.bz-control.secondary.main-menu-team::after {
+  background: radial-gradient(circle, #10091377 .7px, transparent .9px) 0 0 / 3px 3px,
+    linear-gradient(113deg, var(--team-a) 0 23%, #0b0610 23% 25%, var(--team-b) 25% 30%,
+      #0b0610 30% 32%, transparent 32% 91%, var(--team-a) 91% 94%, #0b0610 94% 96%, var(--team-b) 96%),
+    var(--ca-hatch), #170f1d;
+  box-shadow: inset 0 2px var(--team-a), inset 0 -2px var(--team-b);
+}
+.main-menu-team i {
+  display: grid; place-items: center; height: 84%; width: 91%; margin-left: 6%;
+  grid-template-rows: 100%; grid-template-columns: 100%;
+  transform: skew(12deg) rotate(4deg); font-style: normal;
+  filter: drop-shadow(-1px -1px #fff2cd) drop-shadow(1px 1px #fff2cd) drop-shadow(1px 2px #090611);
+}
+.main-menu-team i > * { grid-area: 1 / 1; }
+.main-menu-team svg { width: 82%; height: 82%; color: var(--bz-paper); stroke: #100916; stroke-width: 3; }
+.main-menu-team b {
+  width: 86%; height: 78%; display: grid; grid-template-columns: minmax(0, 1fr);
+  align-items: center; transform: skew(9deg); font-weight: 400;
+}
+.main-menu-team b span {
+  display: block; text-wrap: balance; overflow-wrap: anywhere; white-space: pre-wrap;
+  text-shadow: 1px 2px #030105; line-height: 1;
+}
+.main-menu-team b span::before, .main-menu-team b span::after { content: none; }
+.main-menu .showcase-archive {
+  position: absolute; z-index: 2; top: max(20cqh, 39cqw); right: 4%; color: ivory;
+}
+.showcase-archive summary {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  color: ivory; background: #180816; border: 1px solid; cursor: pointer;
+}
+.showcase-archive summary::-webkit-details-marker { display: none; }
+.showcase-archive div {
+  position: absolute; top: 100%; right: 0; width: 80cqw; padding: 1em;
+  background: #100b13; border: 1px solid; font: 16px/1.35 sans-serif; text-align: left;
+}
+
 .main-menu-support {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
@@ -291,6 +338,10 @@
 @media (max-height: 710px) {
   .main-menu-modes { margin-top: max(0px, 30cqh - 37cqw); }
   .spacecraft { width: 32%; }
+  .main-menu-modes:has(.main-menu-team:nth-child(3)) { gap: 11px; }
+  .progression-dev-label ~ .main-menu .main-menu-modes:has(.main-menu-team:nth-child(3)):not(.showcase-archive + nav) {
+    margin-top: max(12px, 26cqh - 37cqw);
+  }
 }
 .game-loading { min-height: 100dvh; display: grid; place-items: center; }
 .channel-paused *, .channel-paused *::after { animation-play-state: paused !important; }

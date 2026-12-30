@@ -39,7 +39,7 @@ Storage is device and browser local. Clearing data, changing the clock or editin
 
 Open [competition diagnostics](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=competition&sponsor=1). Choose Load fixture and Replace development save. This replaces only the isolated development state. Reload without the fixture parameter to resume. The sponsor flag keeps daily checks enabled in diagnostics after refresh. Other visual fixtures keep their authored counts by default.
 
-- [ ] My Teams shows three clubs with 3, 1 and 3 packs after the empty second club receives sponsorship. Reopening adds nothing.
+- [ ] Open each team from the Main Menu. The three Locker Rooms show 3, 1 and 3 packs after the empty second club receives sponsorship. Reopening adds nothing.
 - [ ] Enter Locker Room → Compete. Check the second club can stake only one pack. Play a free Scrim and check the record and inventory.
 - [ ] Wager three with the first club. Leave and reload. Check zero unopened, the same opponent ID and stake, and locked roster. Resume or confirm abandonment and verify a defeat.
 - [ ] Check a win, draw and loss against the payout table above. Reopen each result and confirm the other clubs remain unchanged.

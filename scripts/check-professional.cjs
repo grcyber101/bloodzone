@@ -78,7 +78,8 @@ async function review(browser) {
   await p.goto(base+"?dev=progression&fixture=proReview&sponsor=1");
   await tap("Load fixture");
   await tap("Replace development");
-  await button("My Teams").waitFor();
+  const teamButton = n => p.locator('.main-menu-team[data-slot="' + n + '"]');
+  await teamButton(1).waitFor();
   const seed = await read();
   const club = (s,n) => s.clubs.find(c=>c.slot===n);
   const team = (s,n) => s.teams.find(t=>t.id===club(s,n).teamId);
@@ -87,10 +88,10 @@ async function review(browser) {
   assert(await button("Draft New Team").isDisabled());
 
   async function room(n) {
-    await tap("My Teams");
-    await tap("Slot "+n);
-    if (n===3) await shot("showcase");
-    await tap("Enter Locker Room");
+    await teamButton(n).waitFor();
+    assert((await teamButton(n).textContent()).includes(team(seed,n).name));
+    if (n===3) await shot("team-menu");
+    await teamButton(n).tap();
     await p.locator(".locker-emblem").waitFor();
     assert((await p.locator(".locker").textContent()).includes(team(seed,n).name));
   }
@@ -196,9 +197,8 @@ async function review(browser) {
     assert((await receipt.locator(".result-effect").textContent()).includes(stake ? "Net -"+stake : "No record or pack changes"));
     if (stake) await tap("Return to Locker Room");
     else {
-      await tap("My Teams");
-      assert.equal(await p.locator("nav [aria-current=true]").first().getAttribute("aria-label"),"Slot "+n+" · "+team(seed,n).name);
-      await tap("Enter Locker Room");
+      await tap("Main Menu");
+      await room(n);
     }
     await p.locator(".locker-emblem").waitFor();
     assert((await p.locator(".locker").textContent()).includes(team(seed,n).name));

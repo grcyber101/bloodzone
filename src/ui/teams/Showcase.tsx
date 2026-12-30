@@ -8,7 +8,8 @@ import { useScene } from "../SceneReady";
 import { observeVisibility, scenePaused } from "../sceneVisibility";
 import type { ChannelCue } from "../broadcast/Channel";
 import type { DraftNightSession } from "../draft/draftNightSession";
-import { hasArchive, type SeriesSave } from "../draft/draftSeriesStorage";
+import { franchiseSlots } from "../menuContext";
+import { ArchivedProgress } from "./ArchivedProgress";
 import { EmblemImage } from "../emblems/EmblemImage";
 import { createEmblemRenderer } from "../emblems/renderEmblem";
 import { FranchiseName, ProfessionalRecord, TeamEmblem } from "./FranchiseIdentity";
@@ -21,14 +22,6 @@ type Props = {
   onExhibition: (id: string) => void; onMenu: () => void; onDraft: () => void;
   draftLabel: string; cue: ChannelCue;
 };
-
-export function franchiseSlots(save: SeriesSave) {
-  return slots.map(slot => {
-    const club = save.clubs.find(c => c.slot === slot);
-    const team = save.teams.find(t => t.id === club?.teamId);
-    return { slot, team, club, reserved: slot === save.campaignSlot };
-  });
-}
 
 export function RecordLine({ club }: { club: Club }) {
   const count = club.unopened["core-pack"] ?? 0;
@@ -126,19 +119,7 @@ export default function Showcase(props: Props) {
         <button className="bz-control bz-nav" onClick={onMenu}>Menu</button>
         <h1><img className="bz-mark" src={brandLogo} alt="BLOODZONE" /><span>My Teams</span></h1>
       </header>
-      {hasArchive(save) && <details className="showcase-archive" onPointerDown={e => e.stopPropagation()}
-        onKeyDown={e => { if (e.key === "Escape") e.currentTarget.open = false; }}>
-        <summary aria-label="View archived progress">
-          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M2 4h20v5H2zM4 9v11h16V9M9 13h6" />
-          </svg>
-        </summary>
-        <div>
-          <strong>Archive</strong>
-          <p>Your former shared resources are archived on this device. They have not been assigned to a team.</p>
-          {save.archive && <p>Your original save, including inactive teams, is also preserved.</p>}
-        </div>
-      </details>}
+      <ArchivedProgress save={save} />
       <section className="showcase-hero" aria-label="Franchise logo">
         <button aria-label="Previous franchise" onClick={() => move(-1)}>‹</button>
         {entries.map(entry => <div className="showcase-mark" hidden={entry.slot !== slot} key={entry.team?.id ?? entry.slot}>

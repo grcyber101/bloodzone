@@ -19,8 +19,7 @@ async function check(browser) {
     if (process.env.CAPTURE) await p.screenshot({path:process.env.CAPTURE + "/foil-" + name + ".png"});
   };
   async function locker() {
-    await tap("My Teams");
-    await tap("Enter Locker Room");
+    await p.locator(".main-menu-team").tap();
     await inventory.waitFor();
   }
   async function fixture(id) {

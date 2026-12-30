@@ -62,11 +62,11 @@ async function check(browser) {
   await p.goto(base + "?dev=progression&fixture=showcase");
   await button("Load fixture").tap();
   await button("Replace development save").tap();
-  await p.locator(".showcase").waitFor();
+  await p.locator("main.showcase").waitFor();
   await button("Menu").tap();
   await menu();
   assert(await button("Draft New Team").isDisabled());
-  assert(await button("My Teams").evaluate(el => el === document.activeElement));
+  assert(await p.locator(".main-menu-team").first().evaluate(el => el === document.activeElement));
   await returnFrom("Settings");
   await returnFrom("How to Play");
   console.log("Settings and Help return focus with empty and full slots");

@@ -56,11 +56,11 @@ describe("Exhibition", () => {
     },
   );
 
-  it("uses the My Teams selection unless a suspended match already owns the slot", () => {
+  it("uses the selected Locker Room unless a suspended match already owns the slot", () => {
     const session = harness().session();
     const render = () => renderToStaticMarkup(<Exhibition session={session} match={session.getSnapshot().match}
       teams={teams} preferredTeamId={teams[0].id} notice={undefined} getPlayableTeam={() => teams[0]}
-      onEnter={() => {}} onMenu={() => {}} onTeams={() => {}} />);
+      onEnter={() => {}} onMenu={() => {}} />);
     const setup = render();
     expect(setup).toContain(teams[0].name);
     expect(setup).toContain("Compete");
@@ -157,11 +157,12 @@ describe("Exhibition", () => {
     expect(restored.close(match.id, false)).toBe(false);
     expect(restored.start(teams[1], "Hard")).toBeUndefined();
     const markup = renderToStaticMarkup(<Exhibition session={restored} match={restored.getSnapshot().match} teams={teams} getPlayableTeam={(id) => teams.find((team) => team.id === id)}
-      notice={undefined} onTeams={() => {}} onEnter={() => {}} onMenu={() => {}} />);
+      notice={undefined} onEnter={() => {}} onMenu={() => {}} />);
     // The result heading receives focus on entry, so it carries tabIndex.
     expect(markup).toMatch(new RegExp(`<h2[^>]*>${exhibitionResult(winner)}</h2>`));
     expect(markup).toContain("Play Scrim");
-    expect(markup).toContain("My Teams");
+    expect(markup).toContain("Main Menu");
+    expect(markup).not.toContain("My Teams");
     expect(restored.replay(match.id, teams[1])).toBeUndefined();
     const rematch = restored.replay(match.id, teams[0])!;
     expect(rematch.id).not.toBe(match.id);

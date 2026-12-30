@@ -5,7 +5,7 @@ CA.7G.4D was accepted by the owner at `86263b238d6e85aa89d9881c564a527713c7c1ba`
 ## Owner playtest
 
 1. Open [three stocked franchises](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=proReview&sponsor=1). Select **Load fixture**, then **Replace development save**. This replaces the isolated progression and match slots only. It does erase earlier development playtest progress.
-2. Choose My Teams → Enter Locker Room → Compete. Each club has a distinct ten-card roster with an Elite. The records below are fixture data.
+2. Choose a registered team on the Main Menu, then Compete in its Locker Room. Each club has a distinct ten-card roster with an Elite. The records below are fixture data.
 3. Use [resume development play](https://grcyber101.github.io/bloodzone/?dev=progression&sponsor=1) in the same browser and origin between sessions. Keep the sponsor parameter for daily checks. To reset, repeat step 1. For a quick empty-inventory check use [the sponsorship fixture](https://grcyber101.github.io/bloodzone/?dev=progression&fixture=competition&sponsor=1), which replaces the stocked fixture.
 
 | Slot | Franchise | Victories / defeats / draws | Packs |
@@ -41,7 +41,7 @@ Browser interruption tests blocked a commitment write, stalled Collision artwork
 
 **Functional defect corrected.** Recovering slot 1’s result via slot 2 then choosing My Teams selected slot 2. GameShell now gives the outstanding match owner priority when opening competition. The browser regression checks the selected slot after acknowledgement in both directions. No saved record or inventory correction was needed.
 
-**Presentation.** The short and tall Locker Rooms kept the cabinet clear, actions readable and fan accessible. The carousel, team colours and two-sided Collision art remained recognisable through arena entry. Motion, reduced motion, immediate skip and natural handoff were exercised across 320 × 568, 360 × 640, 390 × 844 and 430 × 932. No critical defect or presentation regression was observed. The result returns via My Teams → Enter Locker Room. That extra navigation step is a non-blocking observation.
+**Presentation.** The short and tall Locker Rooms kept the cabinet clear, actions readable and fan accessible. The carousel, team colours and two-sided Collision art remained recognisable through arena entry. Motion, reduced motion, immediate skip and natural handoff were exercised across 320 × 568, 360 × 640, 390 × 844 and 430 × 932. No critical defect or presentation regression was observed. The earlier extra My Teams step has since been removed. Results offer return to the Locker Room or Main Menu.
 
 ## Reproduction and limits
 

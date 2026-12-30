@@ -54,14 +54,14 @@ export function FranchiseFrame({ title, onMenu, children, back, utility }: {
   </main>;
 }
 
-export function FranchiseName({ name }: { name: string }) {
-  const ref = useRef<HTMLHeadingElement>(null);
+export function useFranchiseName<T extends HTMLElement>(name: string, widthRatio = .16) {
+  const ref = useRef<T>(null);
   useLayoutEffect(() => {
     const title = ref.current!;
     const fit = () => {
       const text = title.firstElementChild as HTMLElement;
       let low = 10;
-      let high = Math.floor(Math.min(title.clientWidth * .16, title.clientHeight * .89));
+      let high = Math.floor(Math.min(title.clientWidth * widthRatio, title.clientHeight * .89));
       while (low < high) {
         const size = Math.ceil((low + high) / 2);
         text.style.fontSize = size + "px";
@@ -74,7 +74,12 @@ export function FranchiseName({ name }: { name: string }) {
     const observer = new ResizeObserver(fit);
     observer.observe(title);
     return () => observer.disconnect();
-  }, [name]);
+  }, [name, widthRatio]);
+  return ref;
+}
+
+export function FranchiseName({ name }: { name: string }) {
+  const ref = useFranchiseName<HTMLHeadingElement>(name);
   return <h2 ref={ref}><span dir="auto">{name}</span></h2>;
 }
 

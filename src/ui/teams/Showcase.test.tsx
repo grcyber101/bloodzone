@@ -4,7 +4,8 @@ import { validClub } from "../../engine/teamProgress";
 import { TeamGallery } from "./TeamGallery";
 import { createDraftNightSession } from "../draft/draftNightSession";
 import { buildProgressionFixture, buildRewardExhibitionFixture } from "../playtest/progressionFixtures";
-import { franchiseSlots, RecordLine } from "./Showcase";
+import { franchiseSlots } from "../menuContext";
+import { RecordLine } from "./Showcase";
 
 describe("Franchise showcase", () => {
   it("preserves permanent slots across gaps and storage order", () => {

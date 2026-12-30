@@ -10,7 +10,7 @@ The [CA.7 Creative Bible](../design/CREATIVE_BIBLE_CA7.md) governs Stage 2 prese
 
 [Live Arena](../design/LIVE_ARENA.md) shares its standard 7 × 7 broadcast frame and pit with the isolated visual Lab at `?dev=arena`. Use `?dev=1` for interaction tests. Nonstandard dimensions retain the prior Pixi venue.
 
-The default URL opens **Draft New Team** (or **Continue Draft**, **Continue Qualifying**, **Continue Registration**) and **My Teams**, with Settings and How to Play. My Teams shows occupied slots and supports recovery. Three registered teams disable starting a draft.
+The default URL opens **Draft New Team** (or **Continue Draft**, **Continue Qualifying**, **Continue Registration**) and up to three team buttons, with Settings and How to Play. Each team opens its own Locker Room. Three registered teams disable starting a draft.
 
 Use `?dev=emblems` for the isolated [Emblem Lab](EMBLEM_LAB.md). It bypasses Coach progression and team storage.
 
@@ -44,13 +44,13 @@ Both locations use one inspectable fan with the shared card textures. Tap or use
 
 See [Live Arena](../design/LIVE_ARENA.md) for the arena assets, scoreboard timing and presentation lifecycle.
 
-## My Teams
+## Professional teams
 
-[Team-centric Progression](TEAM_PROGRESSION.md) is authoritative. My Teams opens the three-slot Franchise Showcase even for a new Coach. Enter Locker Room opens the selected franchise’s War Room for record review, roster inspection, team pack opening, permanent trades and disbandment. Trade Packs opens a sealed wrapper or resumes an outstanding offer in the recruitment bay. Only activating the wrapper spends inventory. Compete opens the Competition Carousel on Scrim or restores an outstanding match or result. Back from selection restores the selected Locker Room. Reserved and vacant slots use the same campaign entry as the main menu. New [Singleplayer competitions](PROFESSIONAL_COMPETITION.md) save the match and team inventory together in Coach v10. Scrim commits free practice immediately. New professional commitments introduce both saved identities through the skippable three-second Collision broadcast before arena play. Resuming bypasses Collision. Outstanding matches and results take priority even from another Locker Room. My Teams returns to the match owner after acknowledgement. See the [integrated playtest](PROFESSIONAL_REVIEW.md). Skirmish commits one to three unopened team packs only after a separate confirmation. Multiplayer is reserved. Older matches retain their separate checkpoint. Former shared resources are archived.
+[Team-centric Progression](TEAM_PROGRESSION.md) is authoritative. Select the team name and logo on the Main Menu to open its Locker Room for record review, roster inspection, team pack opening, permanent trades and disbandment. Trade Packs opens a sealed wrapper or resumes an outstanding offer in the recruitment bay. Only activating the wrapper spends inventory. Compete opens the Competition Carousel on Scrim or restores an outstanding match or result. Back from selection restores the selected Locker Room. The campaign button handles drafting and continuation. Unregistered slots have no separate button. New [Singleplayer competitions](PROFESSIONAL_COMPETITION.md) save the match and team inventory together in Coach v10. Scrim commits free practice immediately. New professional commitments introduce both saved identities through the skippable three-second Collision broadcast before arena play. Resuming bypasses Collision. Outstanding matches and results take priority even from another Locker Room. Match Results can return directly to the match owner’s Locker Room or to the Main Menu. See the [integrated playtest](PROFESSIONAL_REVIEW.md). Skirmish commits one to three unopened team packs only after a separate confirmation. Multiplayer is reserved. Older matches retain their separate checkpoint. Former shared resources are archived.
 
 ## Navigation and support
 
-The main menu keeps status hints in accessible button descriptions without visible captions. My Teams leads to suspended matches, results and pending rewards. The gallery initially selects the suspended team. Play Match prioritises the saved match and preserves its original roster even if the Coach selects a different team. If the team list cannot load, My Teams still routes to match recovery. Starting a new match requires a registered team.
+The main menu keeps status hints in accessible button descriptions without visible captions. Open a team’s Locker Room and choose Compete for suspended matches, results and pending rewards. Compete prioritises the saved match and preserves its original roster even if the Coach selects a different team. If a saved match lacks a team button or the match save is unreadable, Match Recovery provides an independent route. Starting a new match requires a registered team.
 
 How to Play and Settings are available from the main menu and in the arena. They share the same rules guide and presentation preferences. The main menu can refresh saved progress when another tab writes or the page becomes visible. Trade and match writes retain their existing stale-save checks.
 

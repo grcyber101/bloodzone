@@ -37,8 +37,7 @@ async function check(browser) {
     await tap("Confirm");
   }
   async function open() {
-    await tap("My Teams");
-    await tap("Enter Locker Room");
+    await p.locator(".main-menu-team").tap();
     await tap("Compete");
   }
   const hide = value => p.evaluate(hidden => {

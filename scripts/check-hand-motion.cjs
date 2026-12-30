@@ -17,8 +17,7 @@ async function check(browser) {
     await hit("Load fixture");
     await hit("Replace development save");
     if(id==="severalPacks"){
-      await hit("My Teams");
-      await hit("Enter Locker Room");
+      await p.locator(".main-menu-team").tap();
     } else if(id!=="eliminated") await el(".main-menu-modes button").tap();
   }
   async function sequence(name){

@@ -36,7 +36,7 @@ async function check(browser, journey) {
   const hit=name=>page.getByRole("button",{name:new RegExp(name,"i")}).first().tap();
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("bloodzone.draft-series")));
   const first=()=>el(".main-menu-modes button").tap();
-  const locker=async()=>{await hit("Enter Locker Room");await el(".locker-actions").waitFor()};
+  const locker=async()=>{await page.locator(".main-menu-team").tap();await el(".locker-actions").waitFor()};
   const fixture=async id=>{
     await page.goto("http://127.0.0.1:5173/");
     if(id){
@@ -113,20 +113,20 @@ async function check(browser, journey) {
       await el('[data-registered=true]').waitFor();await wait(3800);
       const team=(await saved()).teams[0];
       assert.equal(team.name,"星雲 Midnight Raiders");assert.equal(team.roster.length,10);
-      await hit("^Continue$");await hit("My Teams");mark("Carousel");await wait(900);
-      await hit("Next franchise");await wait(900);await hit("Previous franchise");await wait(800);
+      await hit("^Continue$");await el(".main-menu-team").waitFor();mark("Team menu");await wait(900);
+      assert((await el(".main-menu-team").textContent()).includes(team.name));
       await locker();mark("Locker");await wait(2500);
       assert.equal(await el(".locker-stage h2").textContent(),team.name);
       assert.deepEqual((await saved()).teams[0],team);
     }
     if(journey==="B"){
-      await fixture("severalPacks");await hit("My Teams");await locker();mark("Locker");await wait(1500);
+      await fixture("severalPacks");await locker();mark("Locker");await wait(1500);
       const open=async()=>{await hit("Trade Packs");await hit("Open Trade Pack");await el(".trade-showcase button").waitFor()};
       mark("Foil");await open();mark("Offers");const offer=(await saved()).clubs[0].offer;
       await trade();mark("Complete");await wait(2300);await hit("Return to Team");await el(".locker").waitFor();
       assert.equal((await saved()).teams[0].roster[3],offer.cards[0]);
       await open();const pending=await saved();mark("Resume");
-      await page.reload();await hit("My Teams");await locker();await el(".locker-packs").tap();
+      await page.reload();await locker();await el(".locker-packs").tap();
       await el(".trade-showcase button").waitFor();assert.deepEqual(await saved(),pending);
       mark("Decline");await hit("Decline Transfer");await wait(550);await hit("Really decline");await wait(550);await hit("^Confirm$");
       await el(".locker").waitFor();const end=await saved();assert.equal(end.clubs[0].offer,null);
@@ -135,8 +135,10 @@ async function check(browser, journey) {
     if(journey==="C"){
       await fixture("lastChance");await first();await el(".series-broadcast").waitFor();mark("Last chance");await wait(850);
       await stage(["red"]);await el('[data-tone="eliminated"]').waitFor();mark("Eliminated");await wait(2900);
-      await hit("^Continue$");await broadcast("Farewell");await hit("My Teams");await el(".showcase").waitFor();
-      mark("Vacant");assert.equal((await saved())?.series??null,null);await hit("Slot 1");await wait(900);
+      await hit("^Continue$");await broadcast("Farewell");await el(".main-menu").waitFor();
+      mark("Vacant");assert.equal((await saved())?.series??null,null);
+      assert.equal(await page.locator(".main-menu-team").count(),0);
+      assert(await page.getByRole("button",{name:"Draft New Team"}).isEnabled());await wait(900);
     }
     if(journey==="D"){
       let blocked=true;
