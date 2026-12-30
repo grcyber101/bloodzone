@@ -6,6 +6,7 @@
 .arena-review aside :is(select,button) {background:#241a32;color:ivory;border:1px solid #ad998e;min-height:44px;padding:5px 9px;font:inherit}
 .arena-review aside select {width:76%}
 .arena-review aside .lab-row {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.arena-review aside .core-comparison [aria-pressed=true] {background:#ffdb21;color:#100e19;font-weight:bold}
 .arena-review aside>button {width:100%;background:#ffdb21;color:#100e19;font-weight:bold}
 .arena-review aside a {display:block;color:ivory;padding:14px 0}
 @media(min-width:810px) and (orientation:landscape) {

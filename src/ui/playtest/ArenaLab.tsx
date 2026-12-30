@@ -1,5 +1,6 @@
 import App from "../App";
 import { demos,tacticalDemo,type Demo } from "./tacticalDemo";
+import { coreRehearsal, coreRehearsals, type CoreRehearsal } from "./coreRehearsal";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { coreCardDefinition } from "../../engine/coreSet";
 import { ArenaFrame } from "../pixi/ArenaFrame";
@@ -47,10 +48,14 @@ const presets = [
   ["Long names",sides.at(-2)!.name,sides.at(-1)!.name],["Complex logos","heavy-industry","iron-borough"]
 ];
 const index=(id:string)=>sides.findIndex(s=>("id" in s ? s.id : s.name)===id);
+const isCoreTrial = (id:string): id is CoreRehearsal => Object.hasOwn(coreRehearsals,id);
 export default function ArenaLab(){
   const requested=new URLSearchParams(location.search).get("tactic");
-  const [scene,choose]=useState(requested && Object.hasOwn(demos,requested)?requested:"0");
+  const [scene,choose]=useState(requested && (Object.hasOwn(demos,requested) || isCoreTrial(requested))?requested:"0");
+  const [proposed, setProposed]=useState(true);
   const tactic=Object.hasOwn(demos,scene)?scene as Demo:undefined;
+  const trial=isCoreTrial(scene)?scene:undefined;
+  const position=trial?coreRehearsal(trial,proposed):tactic?tacticalDemo(tactic):undefined;
   const [home,left]=useState(index("neon-saints")), [away,right]=useState(index("bad-company"));
   const [attempt,reset]=useState(0);
   const [step,advance]=useState(0);
@@ -61,18 +66,31 @@ export default function ArenaLab(){
   const lab=useRef<HTMLDivElement>(null);
   const controls=useRef<HTMLElement>(null);
   const show=()=>{lab.current!.scrollTop=0;};
+  const replay=()=>{reset(a=>a+1);show();};
   const menu=()=>{controls.current!.scrollIntoView();controls.current!.querySelector("select")?.focus();};
   const identity=(index:number)=>({...sides[index].logo,emblemId:"custom" as const,name:sides[index].name,coach:sides[index].coach});
   return <div className="arena-review" ref={lab}>
     <div className="arena-monitor">
-      {tactic ? <App key={[scene,home,away,attempt].join("-")} demo={{...tacticalDemo(tactic),rehearsal,home:identity(home),away:identity(away),menu}}/>
+      {position ? <App key={[scene,home,away,attempt].join("-")} demo={{...position,rehearsal,home:identity(home),away:identity(away),menu,replay}}/>
         : <Venue key={[scene,home,away,attempt].join("-")} frame={fixtures[+scene]} home={sides[home]} away={sides[away]}
         retry={()=>reset(a=>a+1)} menu={menu}/>}
     </div>
     <aside ref={controls}>
       <h1>Live Arena Lab</h1>
-      <p>{tactic?"Interactive rehearsal. No saves or rewards.":"Visual preview only. Hold a card and slide across the hand to inspect it."}</p>
-      <label>Scene<select value={scene} onChange={e=>choose(e.target.value)}>{fixtures.map((f,i)=><option key={i} value={i}>{f.name}</option>)}<optgroup label="Tactical foundations">{Object.entries(demos).map(([id,title])=><option key={id} value={id}>{title}</option>)}</optgroup></select></label>
+      <p>{position?"Interactive rehearsal. No saves or rewards.":"Visual preview only. Hold a card and slide across the hand to inspect it."}</p>
+      <label>Scene<select value={scene} onChange={e=>choose(e.target.value)}>
+        {fixtures.map((f,i)=><option key={i} value={i}>{f.name}</option>)}
+        <optgroup label="Core Set trials">{Object.entries(coreRehearsals).map(([id,{title}])=><option key={id} value={id}>{title}</option>)}</optgroup>
+        <optgroup label="Tactical foundations">{Object.entries(demos).map(([id,title])=><option key={id} value={id}>{title}</option>)}</optgroup>
+      </select></label>
+      {trial && <>
+        <div className="lab-row core-comparison" role="group" aria-label="Compare card rules">
+          {[true,false].map(value=><button key={String(value)} aria-pressed={proposed===value}
+            onClick={()=>{setProposed(value);replay();}}>{value?"Trial cards":"Live cards"}</button>)}
+        </div>
+        <p aria-live="polite">{proposed ? coreRehearsals[trial].hint :
+          "Same starting positions and conditions. The Gunner, Brawler and Spook have their live stats and no innate abilities."}</p>
+      </>}
       {[home,away].map((value,i)=><label key={i}>{i?"Away":"Home"}<select value={value} onChange={e=>(i?right:left)(+e.target.value)}>
         {sides.map((s,j)=><option key={j} value={j}>{s.name}</option>)}</select></label>)}
       <div className="lab-row">{presets.map(([name,a,b])=><button key={name} onClick={()=>{left(index(a));right(index(b));}}>{name}</button>)}</div>
@@ -81,7 +99,7 @@ export default function ArenaLab(){
         <button aria-pressed={muted} onClick={()=>mute(!muted)}>{muted?"Unmute":"Mute"}</button>
         <button aria-pressed={reduced} onClick={()=>reduce(!reduced)}>{reduced?"Use device motion":"Reduce motion"}</button>
       </div>}
-      {tactic && <div className="lab-row"><button onClick={()=>{reset(a=>a+1);show();}}>Reset rehearsal</button><button onClick={()=>right(home)}>Identical colours</button></div>}
+      {position && <div className="lab-row"><button onClick={replay}>Reset rehearsal</button><button onClick={()=>right(home)}>Identical colours</button></div>}
       <button onClick={show}>View arena</button>
       <a href={import.meta.env.BASE_URL}>Main Menu</a>
     </aside>

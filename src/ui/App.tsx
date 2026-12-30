@@ -88,6 +88,7 @@ export type TacticalDemo = {
   away: HeaderIdentity;
   rehearsal?: {step:number; muted:boolean; reduced:boolean};
   menu: () => void;
+  replay: () => void;
 };
 
 export default function App({ managed, preparing = false, demo }: {
@@ -610,7 +611,12 @@ export default function App({ managed, preparing = false, demo }: {
     : selected ? (stage === "review" ? "Preview" : stage === "move" ? "Movement" : stage === "momentum" ? "Momentum" : stage === "retreat" ? "Retreat" : "Attack")
     : `${ready} available`;
   const toggleSpeed = () => setSpeed(speed === "normal" ? "fast" : "normal");
-  const endOrRestart = () => battle.winner ? (managed ? managed.onResult() : restart(activeDeck)) : applyMatchCommand({ type: "end-turn" });
+  const endOrRestart = () => {
+    if (!battle.winner) return applyMatchCommand({ type: "end-turn" });
+    if (managed) return managed.onResult();
+    if (demo) return demo.replay();
+    restart(activeDeck);
+  };
   const undo = () => applyMatchCommand({ type: "undo-setup" });
   const commit = () => applyMatchCommand({ type: "commit-setup" });
   const cancelCard = () => setCardDraft(null);
