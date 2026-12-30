@@ -4,7 +4,7 @@
 
 ## Approved Player artwork · RC2 update
 
-[Runner](../../../public/assets/cards/runner-league.webp), [Brawler](../../../public/assets/cards/brawler-league.webp), [Enforcer](../../../public/assets/cards/enforcer-league.webp) and [VIPER](../viper.png) are the four [Player benchmarks](../../CHARACTER_BIBLE.md#approved-player-benchmarks). Use their paintings for character and action, and the original screen captures for layout.
+[Runner](../../../public/assets/cards/runner-league.webp), [Brawler](../../../public/assets/cards/brawler-league.webp), [Enforcer](../../../public/assets/cards/enforcer-league.webp) and [VIPER](../viper.png) are the four [Player benchmarks](../../CHARACTER_BIBLE.md#approved-player-benchmarks). The [other thirteen approved Players](../../CHARACTER_BIBLE.md#approved-interstellar-players) complete the roster. Follow the official paintings for each identity and the original screen captures for layout.
 
 ## Historical screen baseline
 

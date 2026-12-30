@@ -2,29 +2,29 @@ import { useEffect, useRef, useState } from "react";
 import { CORE_SET, type CorePlayerCard } from "../../engine/coreSet";
 import { brandLogo } from "../brand";
 import { useScene } from "../SceneReady";
-import { playerStudies, playerStudyUrl, type PlayerStudy } from "../pixi/playerStudies";
+import { interstellarCrops, playerArtUrl, playerCrops } from "../pixi/playerArtwork";
 import "./playerLab.css";
 
-const players = playerStudies.map(study => {
-  const card = CORE_SET.find((c): c is CorePlayerCard => c.id === study.id)!;
-  return { ...study, card };
-}).sort((a, b) => Number(a.card.classification === "Elite") - Number(b.card.classification === "Elite"));
+const players = CORE_SET.filter((card): card is CorePlayerCard =>
+  card.category === "Player" && card.id in interstellarCrops)
+  .map(card => ({ ...playerCrops[card.id], id: card.id, card }))
+  .sort((a, b) => Number(a.card.classification === "Elite") - Number(b.card.classification === "Elite"));
 const ids = players.map(p => p.id);
 const exit = () => location.assign(import.meta.env.BASE_URL);
-const views = ["Painting", "Card", "Current"] as const;
+const views = ["Painting", "Card", "Previous"] as const;
 type View = typeof views[number];
 
-function currentArt(card: CorePlayerCard) {
+function previousArt(card: CorePlayerCard) {
   const file = card.classification === "Elite" ? "branding/" + card.id :
     card.id === "core-003" ? "cards/gunner" : "cards/" + card.id;
   return import.meta.env.BASE_URL + "assets/" + file + ".webp";
 }
 
 // Show the exact square sampled in Pixi without allocating another texture.
-function Crop({ study }: { study: PlayerStudy }) {
-  return <svg className="study-crop" aria-label="Proposed battlefield crop" role="img"
-    viewBox={[study.x, study.y, study.size, study.size].join(" ")}>
-    <image href={playerStudyUrl(study.id)} width="780" height="600" />
+function Crop({ entry }: { entry: typeof players[number] }) {
+  return <svg className="study-crop" aria-label="Official battlefield crop" role="img"
+    viewBox={[entry.x, entry.y, entry.size, entry.size].join(" ")}>
+    <image href={playerArtUrl(entry.id)} width="780" height="600" />
   </svg>;
 }
 
@@ -48,24 +48,24 @@ export default function PlayerLab() {
   if (standby) return standby;
   const cycle = (step: number) => setIndex(i => (i + step + players.length) % players.length);
   const face = selected && art?.get(selected.id)?.src;
-  const source = selected && (view === "Current" ? currentArt(selected.card) :
-    view === "Card" && face ? face : playerStudyUrl(selected.id));
+  const source = selected && (view === "Previous" ? previousArt(selected.card) :
+    view === "Card" && face ? face : playerArtUrl(selected.id));
 
   return <main className="player-lab bz-ui">
     <div className="study-page">
       <header>
         <button className="bz-nav bz-control" onClick={exit}>Menu</button>
         <img src={brandLogo} alt="Bloodzone" />
-        <span>For review</span>
+        <span>Official</span>
       </header>
-      <h1>Player studies</h1>
+      <h1>Player artwork</h1>
       {(["Standard", "Elite"] as const).map(group => <section key={group}>
         <h2>{group}</h2>
         <div className="study-grid">
           {players.map((entry, i) => entry.card.classification === group && <button key={entry.id}
             onClick={() => { setView("Painting"); setIndex(i); }}>
-            <img src={playerStudyUrl(entry.id)} alt="" />
-            <span><Crop study={entry} />{entry.card.name}<small>{entry.card.number}</small></span>
+            <img src={playerArtUrl(entry.id)} alt="" />
+            <span><Crop entry={entry} />{entry.card.name}<small>{entry.card.number}</small></span>
           </button>)}
         </div>
       </section>)}

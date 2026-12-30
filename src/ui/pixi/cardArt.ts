@@ -2,13 +2,14 @@ import { preparePrint } from "./cardPrint";
 import { printedPlayer } from "./pitArt";
 import { AssetPool, prepareFonts } from "../assetPool";
 import { Assets, Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js";
-import type { CardDefinitionId, CardInstance, Player, PrototypeUnitKind, Unit } from "../../engine/types";
+import type { CardDefinitionId, CardInstance, Player, Unit } from "../../engine/types";
 import { color, insignia, label, plate, teamColor } from "./art";
 import { cardSize, cardTreatment, handPresentation, portraitBounds, type CardPresentation } from "./cardPresentation";
 import type { FighterReadout } from "./fighterReadout";
 import { cardFace, cardHandScale } from "./layout";
 import { mechanicIcons, traceMechanic } from "./mechanicIcons";
-import { playerStudyEnabled, playerStudyFor, playerStudyUrl, type PlayerStudy } from "./playerStudies";
+import { CORE_SET, type CoreCard, type CorePlayerId } from "../../engine/coreSet";
+import { playerArtUrl, playerCrops } from "./playerArtwork";
 
 const assetUrl = (name: string) => `${import.meta.env.BASE_URL}assets/cards/${name}`;
 
@@ -18,64 +19,29 @@ interface CardTextures {
   print: Awaited<ReturnType<typeof preparePrint>>;
 }
 
-const corePaintings = ["core-002", "core-005", "core-006", "core-007", "core-008", "core-009", "core-026", "core-027", "core-016", "core-017", "core-028", "core-021", "core-022", "core-023", "core-024", "core-025"] as const;
-const broadcastPlayers = ["core-011", "core-012", "core-013", "core-014", "core-015"] as const;
+// Earlier matches can refer to the same Player by prototype name.
+const corePortraits: Partial<Record<CardDefinitionId, CorePlayerId>> = {
+  runner: "core-001", gunner: "core-003", brawler: "core-004", enforcer: "core-010",
+};
 
-// Approved 13:10 paintings. Reuse the full texture for each top-aligned pit crop.
-const leagueCrops = {
-  runner: { centre: .55, size: .79 },
-  brawler: { centre: .65, size: .82 },
-  enforcer: { centre: .39, size: .81 },
-} as const;
-
-async function loadPortrait(kind: PrototypeUnitKind | typeof broadcastPlayers[number] | typeof corePaintings[number], study?: PlayerStudy) {
-  if (study) {
-    const full = await Assets.load<Texture>(playerStudyUrl(study.id));
-    const frame = new Rectangle(study.x, study.y, study.size, study.size);
-    return [kind, { full, compact: new Texture({ source: full.source, frame }) }] as const;
-  }
-  if (corePaintings.some(id=>id===kind)) {
-    const full=await Assets.load<Texture>(assetUrl(kind+".webp"));
-    const side=full.height;
-    const compact=new Texture({source:full.source,frame:new Rectangle((full.width-side)/2,0,side,side)});
-    return [kind,{full,compact}] as const;
-  }
-  if (kind.startsWith("core-")) {
-    const full = await Assets.load<Texture>(`${import.meta.env.BASE_URL}assets/branding/${kind}.webp`);
-    // The approved 13:10 painting already fits the full window. Keep her grin,
-    // streaks and the arc of Shield together above the two battlefield crests.
-    const side = Math.min(full.width, full.height) * (kind === "core-011" ? .72 : 1);
-    const x = kind === "core-011" ? 0 : (full.width - side) / 2;
-    const y = kind === "core-011" ? 0 : (full.height - side) * .35;
-    const compact = new Texture({ source: full.source, frame: new Rectangle(x, y, side, side) });
-    return [kind, { full, compact }] as const;
-  }
-  if (kind === "runner" || kind === "brawler" || kind === "enforcer") {
-    const full = await Assets.load<Texture>(assetUrl(kind + "-league.webp"));
-    const crop = leagueCrops[kind];
-    const side = Math.round(full.height * crop.size);
-    const frame = new Rectangle(Math.round(full.width * crop.centre - side / 2), 0, side, side);
-    return [kind, { full, compact: new Texture({ source: full.source, frame }) }] as const;
-  }
-  const compact = await Assets.load<Texture>(assetUrl(kind + ".webp"));
-  const height = compact.width * portraitBounds.height / portraitBounds.width;
-  const frame = new Rectangle(0, (compact.height - height) * 0.28, compact.width, height);
-  return [kind, { compact, full: new Texture({ source: compact.source, frame }) }] as const;
+async function loadPortrait(card: CoreCard) {
+  const url = card.category === "Player" ? playerArtUrl(card.id) : assetUrl(card.id + ".webp");
+  const full = await Assets.load<Texture>(url);
+  const { x, y, size } = card.category === "Player" ? playerCrops[card.id] :
+    { x: (full.width - full.height) / 2, y: 0, size: full.height };
+  const frame = new Rectangle(x, y, size, size);
+  return [card.id, { full, compact: new Texture({ source: full.source, frame }) }] as const;
 }
 
 // Pixi owns the source textures. Share the cropped views too, across every renderer.
-const kinds = ["runner", "brawler", "gunner", "enforcer", ...broadcastPlayers,...corePaintings] as const;
-const crops = new AssetPool<Awaited<ReturnType<typeof loadPortrait>>>(kinds.length);
+const crops = new AssetPool<Awaited<ReturnType<typeof loadPortrait>>>(CORE_SET.length);
 
 export async function loadCardTextures(ids?: readonly CardDefinitionId[], prepare = preparePrint): Promise<CardTextures> {
   const required = ids && new Set(ids.map(id => corePortraits[id] ?? id));
-  const preview = typeof location !== "undefined" && playerStudyEnabled(location.search);
   const [back, portraits, print] = await Promise.all([
     ids ? Texture.EMPTY : Assets.load<Texture>(import.meta.env.BASE_URL + "assets/ca7/card-back.webp"),
-    Promise.all(kinds.filter(id => !required || required.has(id)).map(id => {
-      const study = preview ? playerStudyFor(id) : undefined;
-      return crops.load(study ? playerStudyUrl(study.id) : id, () => loadPortrait(id, study));
-    })),
+    Promise.all(CORE_SET.filter(card => !required || required.has(card.id)).map(card =>
+      crops.load(card.id, () => loadPortrait(card)))),
     prepare(),
     prepareFonts(),
   ]);
@@ -91,10 +57,6 @@ function sprite(texture: Texture, x: number, y: number, width: number, height: n
 const shortNames: Partial<Record<CardDefinitionId, string>> = {
   runner: "RUN", brawler: "BRW", gunner: "GUN", enforcer: "ENF",
   barricade: "WALL", armour: "ARM", firepower: "FIRE", "cryo-blast": "CRYO",
-};
-
-const corePortraits: Partial<Record<CardDefinitionId, PrototypeUnitKind>> = {
-  "core-001": "runner", "core-003": "gunner", "core-004": "brawler", "core-010": "enforcer",
 };
 
 const draftInsignia: Partial<Record<CardDefinitionId, CardDefinitionId>> = {

@@ -4,7 +4,7 @@
 
 This is the identity reference for every Player in the [Core Set](../src/engine/coreSet.ts). Game data owns the rules. The scenes below are art direction. A theatrical stunt never confers a new ability.
 
-Use the [CA.7 Creative Bible](CREATIVE_BIBLE_CA7.md) for the setting, illustration treatment and branding. Earlier scene briefs remain provisional and any conflicting creative direction is superseded.
+Use the [CA.7 Creative Bible](CREATIVE_BIBLE_CA7.md) for the setting, illustration treatment and branding. The approved paintings take precedence over earlier scene briefs.
 
 ## Editorial standard
 
@@ -16,7 +16,7 @@ The owner approved **Runner, Brawler and Enforcer** from the [RC2 artwork review
 
 Give each athlete an unmistakable silhouette and a specific moment in the sport. Runner shows speed through posture, Brawler brings the impact towards the lens, Enforcer makes the force of a shot visible, and VIPER plays to the cameras under fire. Match their expressive ink, texture, character acting and clarity at tile size. Vary anatomy, culture, equipment and camera angle across the league. Preserve each approved identity in future cards and promotions.
 
-Other Player briefs remain provisional. Keep the [presenters](../docs/BROADCAST_IDENTITY.md) distinct from the Players.
+The [thirteen interstellar Players](#approved-interstellar-players) complete the official cast. Keep the [presenters](../docs/BROADCAST_IDENTITY.md) distinct from the Players.
 
 ### Approved Standard Players
 
@@ -39,13 +39,13 @@ An underground stunt performer who turned the arena into her personal stage. Arr
 - Preserve the whole slide on the full card. Keep the sweep of hair, eyes, grin and green arc in the square crop. The painted Shield tells her story. The live status treatment alone indicates whether it is still available.
 - This painting supersedes the red-haired figure labelled VIPER in early concepts. Match its storytelling and finish across the set. Give each other Player their own camera angle, gesture and palette.
 
-## Interstellar roster studies — provisional
+## Approved interstellar Players
 
-[Review all 13 Players](https://grcyber101.github.io/bloodzone/?dev=players) · [Preview in the Arena Lab](https://grcyber101.github.io/bloodzone/?dev=arena&cast=studio)
+[View the 13 paintings](https://grcyber101.github.io/bloodzone/?dev=players) · [Preview in the Arena Lab](https://grcyber101.github.io/bloodzone/?dev=arena)
 
-These are alternative interpretations of the earlier performance briefs below. Runner, Brawler, Enforcer and VIPER remain the four approved benchmarks. All thirteen proposals await individual owner review. The current game keeps its existing artwork. Species descriptions are visual directions only.
+The owner approved all thirteen paintings from [7de39c5](https://github.com/grcyber101/bloodzone/commit/7de39c5543aa4900dfaed534991314b50fa0cb63) for live play. These nine Standard and four Elite identities supersede the original briefs below. Runner, Brawler, Enforcer and VIPER remain the four artistic benchmarks. Species descriptions guide illustration only.
 
-| Player | Proposed silhouette and sporting moment |
+| Player | Approved silhouette and sporting moment |
 |---|---|
 | [002 Rogue](https://grcyber101.github.io/bloodzone/?dev=players#002) | A spotted glider with enormous pink ears slips between a rival's legs, flashing a broken cuff and a gold fang. |
 | [003 Gunner](https://grcyber101.github.io/bloodzone/?dev=players#003) | An amphibian's scarlet gills flare under a mirrored blue visor as the rotary cannon spits brass across the front row. |
@@ -61,7 +61,7 @@ These are alternative interpretations of the earlier performance briefs below. R
 | [014 DEADLOCK](https://grcyber101.github.io/bloodzone/?dev=players#014) | A horned crustacean goalie absorbs a shot on a battered blue blocker while a smaller teammate ducks under the arm. |
 | [015 OVERKILL](https://grcyber101.github.io/bloodzone/?dev=players#015) | A scarred hammerhead with a red eye stripe spots a fresh dent and tears through the advertising board below the camera. |
 
-## Other Elite Players — provisional
+## Historical Elite briefs (superseded)
 
 **012 · SHOWTIME.** Keep the blond mullet, shades, glittering pink star jacket and thousand-watt smile. A lanky ring entertainer who counts the crowd in with a crooked finger. Shoot from behind a teammate as he turns a personal curtain call into their moment in the spotlight. The teammate surges forward to sell Rally.
 
@@ -71,7 +71,7 @@ These are alternative interpretations of the earlier performance briefs below. R
 
 **015 · OVERKILL.** Keep the bald head, red eye stripe and spiked shoulder harness. A barrel-chested heavyweight whose most marketable trait is a spectacularly short temper. Looking up through a buckled advertising board, catch the instant a dent in his armour turns a grin into a roar. The crowd points at the dent to provoke Enrage.
 
-## Other Standard Players — provisional scene briefs
+## Historical Standard briefs (superseded)
 
 | Player | Silhouette and performance | Card moment |
 | --- | --- | --- |
@@ -87,10 +87,10 @@ These are alternative interpretations of the earlier performance briefs below. R
 
 ## Review at delivery
 
-The owner approved the [official card faces](../docs/CARD_PRESENTATION.md#official-card-faces) for all 25 cards at review commit `d72ede3`. The thirteen interstellar Player studies remain provisional. Review each in the official print and square crop before changing the roster artwork.
+The owner approved the [official card faces](../docs/CARD_PRESENTATION.md#official-card-faces) for all 25 cards at review commit `d72ede3`. Preserve the approved full paintings and square battlefield crops across all card views.
 
 Check discovery in a four-card offer, the fanned hand, enlarged inspection and a crowded battlefield. Can a Coach name the Player by silhouette and explain what just happened? Check the focal point against the cost, rarity mark, title, active statuses and both numerical crests. Keep the original painting separate from all of these layers.
 
-## Remaining roster artwork
+## Production artwork
 
-Gunner retains the square prototype portrait. SHOWTIME, WIDOWMAKER, DEADLOCK and OVERKILL retain their individual paintings. Separate 13:10 paintings in public/assets/cards/core-NNN.webp cover Rogue (002), Sniper through Berserker (005–009), Spook and Medic (026–027), architecture (016, 017, 028) and effects (021–025). New work follows the briefs above, with close action framing for legibility. The centred square crop applies to those numbered Standard paintings. Labels, crests and gameplay feedback remain live. These are candidate illustrations pending release review.
+The [shared Player artwork register](../src/ui/pixi/playerArtwork.ts) specifies all 17 battlefield crops. The [thirteen paintings](../public/assets/cards/players/) use the same 13:10 window as the benchmarks. The existing Arena (016, 017, 028) and Special (021–025) paintings in `public/assets/cards/` retain their centred square crops. Labels, crests and gameplay feedback remain live.

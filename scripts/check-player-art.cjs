@@ -10,8 +10,8 @@ const players = [
   ["007", "Bodyguard"], ["008", "Captain"], ["009", "Berserker"], ["026", "Spook"],
   ["027", "Medic"], ["012", "Showtime"], ["013", "Widowmaker"], ["014", "Deadlock"], ["015", "Overkill"],
 ];
-const study = number => "cards/studies/core-" + number + ".webp";
-const current = number => number === "003" ? "cards/gunner.webp"
+const paintingPath = number => "cards/players/core-" + number + ".webp";
+const previous = number => number === "003" ? "cards/gunner.webp"
   : (Number(number) >= 12 && Number(number) <= 15 ? "branding/" : "cards/") + "core-" + number + ".webp";
 const saves = [
   { name: "bloodzone.draft-series", value: "isolated Coach probe" },
@@ -66,7 +66,7 @@ async function gallery(p) {
   async function painting(index) {
     const [number, name] = players[index];
     await detail.locator("h2").filter({ hasText: new RegExp(name, "i") }).waitFor();
-    await ready(study(number), 780);
+    await ready(paintingPath(number), 780);
     await fits(".study-detail");
   }
   await fits(".player-lab");
@@ -84,8 +84,8 @@ async function gallery(p) {
     await painting(index);
     await button("Card").tap();
     await ready("card");
-    await button("Current").tap();
-    await ready(current(number));
+    await button("Previous").tap();
+    await ready(previous(number));
     await button("Painting").tap();
     await painting(index);
   }
@@ -100,7 +100,7 @@ async function gallery(p) {
     await p.keyboard.press("Escape");
     await detail.waitFor({ state: "hidden" });
   }
-  console.log("13 full paintings, printed cards, current artwork, navigation and four portrait sizes passed");
+  console.log("13 full paintings, printed cards, previous artwork, navigation and four portrait sizes passed");
 }
 
 chromium.launch({ executablePath: process.env.CHROME_PATH }).then(async browser => {
@@ -111,9 +111,9 @@ chromium.launch({ executablePath: process.env.CHROME_PATH }).then(async browser 
       const query = preview ? "?dev=1&cast=studio" : "?dev=1";
       await check(browser, query, async (p, files) => {
         await p.locator(".pixi-host[data-renderer=ready]").waitFor();
-        assert.deepEqual([...files].filter(file => file.startsWith("cards/studies/")).sort(),
-          preview ? players.map(([number]) => study(number)).sort() : []);
-        if (!preview) for (const [number] of players) assert(files.has(current(number)), current(number));
+        assert.deepEqual([...files].filter(file => file.startsWith("cards/players/")).sort(),
+          players.map(([number]) => paintingPath(number)).sort());
+        for (const [number] of players) assert(!files.has(previous(number)), previous(number));
         for (const file of ["cards/runner-league.webp", "cards/brawler-league.webp",
           "cards/enforcer-league.webp", "branding/core-011.webp"]) assert(files.has(file), file);
         console.log(query, "artwork requests passed");

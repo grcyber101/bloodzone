@@ -10,7 +10,7 @@ Compact fighters use simplified, high-contrast Attack and Defence shields with l
 
 ## Official card faces
 
-The owner approved the [d72ede3 print](https://github.com/grcyber101/bloodzone/commit/d72ede326ba806cb386b286c491a4e225fedd312) across all 25 playable Core Set cards. The thirteen alternative Player paintings remain under separate review.
+The owner approved the [d72ede3 print](https://github.com/grcyber101/bloodzone/commit/d72ede326ba806cb386b286c491a4e225fedd312) across all 25 playable Core Set cards. All 17 Players use their approved paintings in normal play.
 
 The coloured Action corner stays visible in the overlapping fan. Its silhouette and the stamp at the start of the name ribbon identify the category even when a neighbouring card covers the type line. Inspect the card to read the full rules.
 
@@ -23,7 +23,7 @@ The coloured Action corner stays visible in the overlapping fan. Its silhouette 
 
 The [official Pixi print](../src/ui/pixi/cardPrint.ts) combines one [transparent ink layer](../public/assets/ca7/card-ink.svg) with the category colour, live lettering, symbols, costs and values. The Arena diagram and Special caption use the game definition. The back, deployed card geometry, team colours and tactical indicators retain their independent treatments.
 
-[Compare Previous and Official](https://grcyber101.github.io/bloodzone/?dev=cards) with identical art in the Recruitment Bay. Tap to inspect and toggle the print in place. Use the arrows to browse all 25 cards. The [Lab](../src/ui/playtest/CardLab.tsx) alone loads the previous four frame overlays and five crest SVGs into a separate cache. The [alternative cast](https://grcyber101.github.io/bloodzone/?dev=cards&cast=studio) opts into the provisional paintings for both prints.
+[Compare Previous and Official](https://grcyber101.github.io/bloodzone/?dev=cards) with identical art in the Recruitment Bay. Tap to inspect and toggle the print in place. Use the arrows to browse all 25 cards. The [Lab](../src/ui/playtest/CardLab.tsx) alone loads the previous four frame overlays and five crest SVGs into a separate cache. Both prints use the same official roster.
 
 [Browser verification](../scripts/check-card-design.cjs) checks all pairs, the normal draft, inspection, navigation, layout and save isolation. [Live Arena verification](../scripts/check-live-pit.cjs) checks all four stat glyphs and numerals above the action dock during inspection and skimming.
 
@@ -31,11 +31,11 @@ The [official Pixi print](../src/ui/pixi/cardPrint.ts) combines one [transparent
 
 Keep the 208×160 opening at (16, 32) transparent in the 240×342 template. Keep the illustration separate from all lettering and statistics.
 
-Follow the [Character Bible](../design/CHARACTER_BIBLE.md) and the [CA.7 Creative Bible](../design/CREATIVE_BIBLE_CA7.md#brand-and-shared-ui) for new creative work. The shipped card system uses a full 208×160 window and a square crop that preserves the defining gesture at tile size. [Runner, Brawler, Enforcer and VIPER](../design/CHARACTER_BIBLE.md#approved-player-benchmarks) are the official artistic benchmarks for all remaining Players.
+Follow the [Character Bible](../design/CHARACTER_BIBLE.md) and the [CA.7 Creative Bible](../design/CREATIVE_BIBLE_CA7.md#brand-and-shared-ui) for new creative work. The shipped card system uses a full 208×160 window and a square crop that preserves the defining gesture at tile size. [Runner, Brawler, Enforcer and VIPER](../design/CHARACTER_BIBLE.md#approved-player-benchmarks) are the official artistic benchmarks for the complete roster.
 
-The same loader handles prototype and Core identities in every scene. Runner (001), Brawler (004) and Enforcer (010) use their complete 780 × 600 `-league.webp` paintings on the card. The pit shares each source texture and takes a top-aligned square. In source pixels, Runner starts at x = 192 with a 474 px side, Brawler at x = 261 with a 492 px side, and Enforcer at x = 61 with a 486 px side. Gunner retains the upward-biased crop from the square prototype.
+The same loader handles prototype and Core identities in every scene. Runner (001), Brawler (004) and Enforcer (010) use their complete 780 × 600 `-league.webp` paintings on the card. The pit shares each source texture and takes a top-aligned square. In source pixels, Runner starts at x = 192 with a 474 px side, Brawler at x = 261 with a 492 px side, and Enforcer at x = 61 with a 486 px side. The prototype Gunner and Core 003 now share the amphibian painting and its 430 px crop at (85, 0).
 
-VIPER uses the [approved painting](../design/references/viper.png) encoded at 1040×800 in `public/assets/branding/core-011.webp`. The shared Pixi loader displays the complete painting on full cards and uses the upper-left 72% of the image height as a square subtexture on the battlefield. Each of the other four Elite Players uses its existing illustration in all contexts. The illustration depicts Shield in action. Current protection still comes from authoritative status data.
+VIPER uses the [approved painting](../design/references/viper.png) encoded at 1040×800 in `public/assets/branding/core-011.webp`. The shared Pixi loader displays the complete painting on full cards and uses the upper-left 72% of the image height as a square subtexture on the battlefield. The illustration depicts Shield in action. Current protection still comes from authoritative status data.
 
 ## Historical Gunner reference
 
@@ -54,13 +54,13 @@ The portraits were made with the built-in image generation tool. The first gener
 
 </details>
 
-## Provisional Player artwork review
+## Official Player artwork
 
-[Player studies](https://grcyber101.github.io/bloodzone/?dev=players) pairs each [proposed portrait](../design/CHARACTER_BIBLE.md#interstellar-roster-studies--provisional) with its exact battlefield crop. Open a Player to switch between **Painting**, **Card** (the shared Pixi print) and **Current** (the existing source). Use the arrows to compare consecutive Players in the same view. Each Player has a direct link, e.g. [Medic](https://grcyber101.github.io/bloodzone/?dev=players#027).
+The [Player gallery](https://grcyber101.github.io/bloodzone/?dev=players) pairs each of the [thirteen promoted paintings](../design/CHARACTER_BIBLE.md#approved-interstellar-players) with its battlefield crop. Open a Player to switch between **Painting**, **Card** (the shared Pixi print) and **Previous** (the superseded source, loaded only on request). The arrows browse Players in the same view. Direct links such as [Medic](https://grcyber101.github.io/bloodzone/?dev=players#027) still work.
 
-The nine Standard and four Elite proposals are standalone 780 × 600 WebPs in `public/assets/cards/studies/` (3.92 MB total, about 23.2 MiB decoded RGBA for all thirteen before card printing). [playerStudies.ts](../src/ui/pixi/playerStudies.ts) records the square sample in source pixels. The sample reuses the full texture. Normal play retains the original artwork. For in-context evaluation append `&cast=studio` to `?dev=arena`, `?dev=progression` or `?dev=1`. These switches affect presentation only, with separate cache keys and no saved art preference.
+The nine Standard and four Elite paintings are standalone 780 × 600 WebPs in [cards/players](../public/assets/cards/players/). The thirteen sources total 3.92 MB versus 1.74 MB previously. If all thirteen are resident, decoded RGBA is about 23.2 MiB versus 12.4 MiB before printing. [playerArtwork.ts](../src/ui/pixi/playerArtwork.ts) defines every Player's square in source pixels. Each crop shares the full texture. Normal play and diagnostics use identical art without a URL switch or saved preference.
 
-Verification included the full unit suite (595 passed), production build and [Edge browser check](../scripts/check-player-art.cjs) covering all three views, navigation, save isolation and asset requests. The gallery was checked at 320 × 568, 360 × 800, 390 × 844, 430 × 932 and desktop. A staged battlefield, a ten-pick draft and pack offers were reviewed in browser diagnostics. Physical phone review and owner decisions remain outstanding.
+The default Pixi output matched the reviewed versions of all 25 printed cards byte for byte and all 17 Player crop rectangles exactly. The [browser check](../scripts/check-player-art.cjs) covers the three gallery views, navigation, four portrait sizes, save isolation and artwork requests in the arena.
 
 ## Arena surround
 
