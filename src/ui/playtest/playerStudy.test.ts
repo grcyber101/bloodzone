@@ -5,19 +5,20 @@ import { openingView } from "../../engine/cards";
 import { CORE_SET } from "../../engine/coreSet";
 import { resolveAction } from "../../engine/resolve";
 import { draftCardPresentation, statOrder } from "../pixi/cardPresentation";
-import { profiles, studyPrint } from "./playerStudy";
+import { profiles } from "../coreProfiles";
+import { studyPrint } from "./playerStudy";
 
 describe("individual Player review", () => {
   it("prints all 17 identities without changing the live rules, prices or art keys", () => {
     const before = structuredClone(CORE_SET);
     const players = CORE_SET.filter(card => card.category === "Player");
-    expect(new Set(Object.values(profiles).map(p => p.name)).size).toBe(17);
+    expect(new Set(players.map(p => p.name)).size).toBe(17);
     expect(new Set(Object.values(profiles).map(p => p.code)).size).toBe(17);
     const trials = [];
     for (const card of players) {
       const live = draftCardPresentation(card);
       const study = studyPrint(live);
-      expect(study.name).toBe(card.classification === "Elite" ? live.name : profiles[card.id].name);
+      expect(study.name).toBe(card.classification === "Elite" ? live.name : profiles[card.id].role);
       expect(study.id).toBe(card.id);
       expect(study.abilities).toEqual(live.abilities);
       if (study.cost !== live.cost || statOrder.some(field => study.attributes![field] !== live.attributes![field]))

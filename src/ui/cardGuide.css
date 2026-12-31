@@ -1,0 +1,91 @@
+.first-match {
+  background: linear-gradient(92deg, #0c0813 3%, #0c0813e8 54%, transparent 98%) top / 100% 67% no-repeat,
+    linear-gradient(transparent 15%, #0c0813 63%),
+    url("/assets/cards/players/core-005.webp") top right / 90% auto no-repeat, #0c0813;
+  border-block: 2px solid var(--bz-paper);
+  margin: 0 0 14px;
+  padding: 4%;
+}
+.first-match h2, .card-guide h2 {
+  margin: 0;
+  font: 400 clamp(24px, 8cqw, 44px)/1.05 var(--bz-shout);
+  color: var(--ca-yellow);
+  text-shadow: 1px 2px #aa1227, 2px 4px #080510;
+}
+.first-match p, .card-guide p {
+  font: 400 var(--bz-support)/1.4 system-ui, sans-serif;
+  margin: .6em 0;
+}
+.first-match p:first-of-type { width: 69%; text-shadow: 1px 1px 2px black; }
+.first-match b { color: var(--ca-yellow); }
+.first-match > div, .card-guide nav {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 3%;
+  padding: 3% 1% 0;
+}
+.first-match button.bz-control {
+  min-width: 0;
+  min-height: 46px;
+  padding-inline: 2%;
+  font-size: clamp(18px, 5.5cqw, 30px);
+}
+.card-guide nav {
+  padding: 0 1%;
+  grid-template-columns: 1.2fr .83fr .91fr 1fr;
+  gap: 1.5%;
+}
+.card-guide button.bz-nav {
+  min-width: 0;
+  padding: 2px;
+  font-size: clamp(15px, 4.9cqw, 25px);
+  height: clamp(44px, 12cqw, 64px);
+}
+.card-guide nav button[aria-pressed=true] {
+  color: #0c0813;
+  background: var(--ca-hatch), var(--ca-yellow);
+  border-color: var(--ca-yellow);
+}
+.guide-stage {
+  display: grid;
+  grid-template-columns: 44px minmax(0,1fr) 44px;
+  align-items: center;
+  gap: 1.5%;
+  margin: 3% auto;
+}
+.guide-stage button.bz-nav { font: 800 36px/1 system-ui, sans-serif; padding-bottom: 10px; }
+.guide-print {
+  height: clamp(215px, min(45dvh, 104cqw), 510px);
+  display: grid;
+  place-items: center;
+  grid-template: 100% / 100%;
+  touch-action: pan-y;
+  user-select: none;
+  font: 400 6cqw/1 var(--bz-shout);
+}
+.guide-print img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 1px #080510);
+}
+.card-guide article { border-top: 2px solid var(--bz-paper); padding-top: 3%; }
+.card-guide h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .2em;
+  font-size: clamp(22px, 7.4cqw, 40px);
+}
+.card-guide small {
+  white-space: nowrap;
+  color: var(--bz-paper);
+  font-size: .66em;
+  text-shadow: none;
+}
+.card-guide p:last-child { color: #ffe588; }
+@media (max-height: 660px) {
+  .card-guide p { font-size: 14px; }
+  .guide-stage { margin-block: 8px; }
+}

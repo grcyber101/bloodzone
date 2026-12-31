@@ -51,7 +51,7 @@ describe("battlefield intelligence",()=>{
     const preview=predictions(battle,plan.state);
     expect(battle).toEqual(original);
     expect(preview).toEqual(predictions(battle,playCard(battle,play).state));
-    if(id==="heal") expect(preview.get("scout")).toMatchObject({attack:4,defence:16,attackChanged:true,defenceChanged:true});
+    if(id==="heal") expect(preview.get("scout")).toMatchObject({attack:5,defence:16,attackChanged:true,defenceChanged:true});
     if(id==="apply") expect(preview.get("far")?.conditions).toEqual([{kind:"freeze",change:"add"}]);
     if(id==="boost") expect(preview.get("scout")?.attack).toBe(3);
   });

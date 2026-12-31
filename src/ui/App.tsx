@@ -77,7 +77,7 @@ export type ManagedArenaContext = {
   coaching?:boolean;
   receipt?: () => string | undefined;
   onResult: () => void;
-  resultLabel: "Qualifying Result" | "Match Result";
+  resultLabel: "Qualifying Result" | "Match Result" | "How to Play";
 };
 
 export type TacticalDemo = {
@@ -501,16 +501,19 @@ export default function App({ managed, preparing = false, demo }: {
     : battle.winner ? `${teamName(battle.winner)} wins` : null;
   const inspectedUnit = (pixi ? !resolving : !frozen && !activeCard && !draft)
     ? shown.units.find((unit) => unit.id === inspectedUnitId) : undefined;
-  const cardStatus = definition && (
+  const unavailableCard = definition && (
     !cardAllowedInPhase(definition, battle.phase) ? "Combat only"
     : definition.cost > ownResources.actions ? "Not enough Actions"
-    : terrainPreview && !terrainPreview.valid ? "Illegal footprint"
+    : !legalCardTiles.size && !proposal?.ready ? "No legal targets" : undefined
+  );
+  const cardStatus = unavailableCard ?? (definition && (
+    terrainPreview && !terrainPreview.valid ? "Illegal footprint"
     : cardDrag ? (proposal?.rallyTargets.length ? "Release to choose a Rally target"
       : proposal?.ready ? definition.confirmOnDrop || arenaCard ? "Release to preview" : "Release to play" : "Drag to a target")
       : choosingRally && !proposal?.ready ? "Choose a friendly Rally target"
       : proposal?.ready ? "Card preview"
-      : legalCardTiles.size ? "Choose a target" : "No legal targets"
-  );
+      : "Choose a target"
+  ));
 
   const inspectedCover = inspectedUnit && inspectedUnit.player !== viewer && selected
     ? fighterTraits(shown, inspectedUnit).protectedBy : undefined;
@@ -671,6 +674,36 @@ export default function App({ managed, preparing = false, demo }: {
     : setup && hasSetupPlays ? [{ label: "Undo", run: undo }] : [];
 
 
+  function coachTip() {
+    if (frozen || overlay || inspectedUnitId || cardDrag || planError) return;
+    if (unavailableCard) return unavailableCard;
+    if (!managed?.coaching) return;
+    const training = managed.matchId === "training";
+    if (setup) {
+      if (activeCard) return proposal?.ready ? "Confirm or cancel your placement" : "Choose a lit tile · Confirm to deploy";
+      if (!training) return setupReady ? undefined : "Five Actions · Deploy at least one Player";
+      if (!hasSetupPlays) return "Try Iris Vane on your back row";
+      if (!setupReady) return "Deploy a Player before you commit";
+      if (!ownResources.actions) return "Commit setup to reveal both teams";
+      if (ownResources.actions === 2 && shown.units.some(u => u.kind === "core-005")) return "Add Velvet or Rook beside Iris";
+      return "Add a teammate or commit setup";
+    }
+    if (battle.turn > 2) return;
+    if (projected) return "Marked stats forecast the result · Confirm or cancel";
+    if (training) {
+      if (activeCard) return proposal?.ready ? "Confirm to play the card" : "Choose a lit target";
+      if (draft) {
+        if (stage === "review") return "Confirm your plan or cancel";
+        if (stage === "retreat") return "Retreat to a lit tile or choose Stay";
+        if (targets.size) return "Red brackets mark targets";
+        if (stage === "move") return "Choose a lit tile or hold position";
+        return;
+      }
+      if (!ready) return "Play a card or end your turn";
+    }
+    return "Cyan marks ready Players · Eliminate all rivals";
+  }
+
   const livePit = pixi && shown.width === 7 && shown.height === 7;
   const home = demo?.home ?? (manual ? { role: "Coach 1" } : managed?.home);
   const away = demo?.away ?? managed?.away ?? { role: manual ? "Coach 2" : "AI Coach" };
@@ -743,10 +776,7 @@ export default function App({ managed, preparing = false, demo }: {
         previewCombatAudio: (cues) => playCombatAudio(audio.manager.current, cues, 620),
         defeatedFighters, eventMs: playbackMs, fast: speed === "fast", resolving, confirmed: playback?.index === -1 && !aiTurn && !setup,
         handover, status, turnLabel: setup ? "OPENING SETUP" : `ROUND ${shown.turn} / ${teamName(shown.activeTeam)}`,
-        coachTip: managed?.coaching && !resolving && !aiTurn && !battle.winner && !overlay && !inspectedUnitId
-          ? setup ? setupReady ? undefined : activeCard ? "Choose a lit tile · Confirm to deploy" : "Five Actions · Deploy at least one Player"
-          : battle.turn<=2 ? projected ? "Marked stats forecast the result · Confirm or cancel" : "Cyan marks ready Players · Eliminate all rivals" : undefined
-          : undefined,
+        coachTip: coachTip(),
         turn: shown.phase === "setup" ? 0 : shown.turn, winner: battle.winner, receipt:battle.winner ? managed?.receipt?.() : undefined, controls, turnControl, cycleFighter,
         ready: shown.activeTeam === viewer ? ready : 0, manual,
         onTile: interactTile,

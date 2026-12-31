@@ -6,6 +6,8 @@ Three numbered slots exist per local Coach. Vacancies are implicit. One campaign
 
 ## Save and trade contract
 
+A legacy exhibition victory can lose its original owner if the two browser records diverge. Offer **Archive** only for a stranded result after confirming the team and its receipt are absent. Require three deliberate presses. Verify both stored snapshots again and preserve an exact copy under `bloodzone.exhibition.recovery.<timestamp>` before clearing the active result. A write failure, changed snapshot, unreadable Coach save or current contest blocks the action. No packs or record entries transfer to a replacement team.
+
 The existing Coach key now writes v10. The campaign owns its slot and stable ID. For new promotions the ID becomes the professional team ID. Each professional record retains immutable founding history and original roster separately from its ten active cards. A matching club record holds the slot, unopened inventory, processed victory receipts, historical reward counter, UTC sponsorship day and optional outstanding offer.
 
 The tenth win stores four distinct Elite offers with the result. Acknowledge the result and choose **Register This Team!** to enter the **Register Your Team** broadcast. A confirmed exchange stores only the incoming Elite and outgoing position until identity registration promotes the resulting roster in the same slot. No extra signing follows.

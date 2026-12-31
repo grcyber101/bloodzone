@@ -4,7 +4,7 @@ import { createExhibitionMatch, isExhibitionMatch, isExhibitionTeam, type Exhibi
 import type { ProfessionalTeam } from "../../engine/professionalTeam";
 import { isCoreBattleCheckpoint } from "../../engine/seriesBattle";
 import type { Battle } from "../../engine/types";
-import { progressionStorageKey } from "../progressionStorageKey";
+import { archiveSave, progressionStorageKey } from "../progressionStorageKey";
 
 export const exhibitionStorageKey = "bloodzone.exhibition";
 export const exhibitionSaveVersion = 2;
@@ -114,6 +114,12 @@ export function createExhibitionSession(access: () => Access, playtest = false,
     return false;
   }
 
+  function canArchiveResult(shown: ExhibitionMatch) {
+    return shown === snapshot.match && !!expected && !snapshot.contest && !snapshot.notice &&
+      snapshot.rewardEligible && shown.battle.phase === "complete" && shown.battle.winner === "blue" &&
+      !!coach?.missingRewardOwner(shown.teamId, shown.id);
+  }
+
   function sync(success: boolean) {
     if (success) restore();
     else publish({ ...snapshot, notice: coach?.getSnapshot().notice === "changed" ? "changed" : "unavailable" });
@@ -138,6 +144,13 @@ export function createExhibitionSession(access: () => Access, playtest = false,
       return () => { listeners.delete(listener); };
     },
     refresh: restore,
+    canArchiveResult,
+    archiveResult(shown: ExhibitionMatch) {
+      if (!coach || !expected || !canArchiveResult(shown)) return false;
+      if (!archiveSave(access, key, expected, () => coach.missingRewardOwner(shown.teamId, shown.id, true))) return false;
+      restore();
+      return true;
+    },
     open() {
       coach?.open();
       restore();

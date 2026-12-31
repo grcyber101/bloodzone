@@ -60,6 +60,93 @@ function outcome(match: ExhibitionMatch, winner: MatchWinner) {
 }
 
 describe("Exhibition reward accounting", () => {
+  function orphanFixture() {
+    const env = harness();
+    const original = env.data.get(coachKey)!;
+    const legacy = env.open().exhibition.start(contest.teams[0], "Normal")!;
+    const raw = JSON.stringify({ version: 2, rewardEligible: true, match: { ...legacy, battle: outcome(legacy, "blue") } });
+    env.data.set(exhibitionStorageKey, raw);
+    env.data.delete(coachKey);
+    function open(access = env.access) {
+      const coach = createDraftNightSession(rng, createDraftSeriesStorage(access));
+      const session = createExhibitionSession(access, false, randomness, undefined, {
+        record: coach.recordExhibitionReward, recorded: id => !!coach.durableExhibitionReward(id),
+      }, coach);
+      session.open();
+      return { coach, session, shown: session.getSnapshot().match! };
+    }
+    return { ...env, original, raw, open };
+  }
+
+  it("requires explicit archival before an ownerless legacy win releases the competition slot", () => {
+    const env = orphanFixture();
+    const { coach, session, shown } = env.open();
+    expect(session.processReward()).toBe(false);
+    expect(coach.getSnapshot().teams).toEqual([]);
+    expect(session.canArchiveResult(shown)).toBe(true);
+    const page = renderToStaticMarkup(<Exhibition session={session} match={shown} rewardEligible teams={[]}
+      getPlayableTeam={() => undefined} onEnter={() => {}} onMenu={() => {}} notice={undefined} />);
+    expect(page).toContain("Archive result");
+    expect(page).not.toContain("Retry Reward");
+    expect(session.archiveResult({ ...shown })).toBe(false);
+    expect(env.data.get(exhibitionStorageKey)).toBe(env.raw);
+    expect(session.archiveResult(shown)).toBe(true);
+    expect(session.archiveResult(shown)).toBe(false);
+    expect(env.data.has(exhibitionStorageKey)).toBe(false);
+    expect(env.data.has(coachKey)).toBe(false);
+    expect([...env.data]).toEqual([[expect.stringMatching(/^bloodzone\.exhibition\.recovery\.\d+$/), env.raw]]);
+    expect(env.open().session.getSnapshot().match).toBeNull();
+  });
+
+  it("never offers archival for a real owner's pending victory even when crediting it fails", () => {
+    const env = orphanFixture();
+    env.data.set(coachKey, env.original);
+    env.blocked.add(coachKey);
+    const { session, shown } = env.open();
+    expect(session.canArchiveResult(shown)).toBe(false);
+    expect(session.archiveResult(shown)).toBe(false);
+    expect(env.data.get(exhibitionStorageKey)).toBe(env.raw);
+    env.blocked.clear();
+    expect(session.processReward()).toBe(true);
+    expect(session.close(shown.id, true)).toBe(true);
+  });
+
+  it.each(["corrupt", "future", "restored", "read failure", "changed during backup", "backup failure", "new match"])(
+    "preserves a legacy victory when archival becomes unsafe (%s)", scenario => {
+      const env = orphanFixture();
+      let confirm = false;
+      const { session, shown } = env.open(() => ({
+        ...env.access(),
+        getItem(key) {
+          if (confirm && key === coachKey && scenario === "read failure") throw new Error("unavailable");
+          return env.data.get(key) ?? null;
+        },
+        setItem(key, value) {
+          if (scenario === "backup failure") throw new Error("quota");
+          if (scenario === "changed during backup") env.data.set(coachKey, env.original);
+          env.data.set(key, value);
+        },
+      }));
+      expect(session.canArchiveResult(shown)).toBe(true);
+      confirm = true;
+      if (scenario === "corrupt") env.data.set(coachKey, "damaged");
+      if (scenario === "future") env.data.set(coachKey, JSON.stringify({ version: 999 }));
+      if (scenario === "restored") env.data.set(coachKey, env.original);
+      if (scenario === "new match") env.data.set(exhibitionStorageKey, "new checkpoint");
+      expect(session.archiveResult(shown)).toBe(false);
+      expect(env.data.get(exhibitionStorageKey)).toBe(scenario === "new match" ? "new checkpoint" : env.raw);
+      if (scenario === "corrupt" || scenario === "future") {
+        const pending = env.open();
+        expect(pending.session.canArchiveResult(pending.shown)).toBe(false);
+      }
+      if (scenario === "restored" || scenario === "changed during backup") {
+        const recovered = env.open();
+        expect(recovered.session.canArchiveResult(recovered.shown)).toBe(false);
+        expect(recovered.coach.getSnapshot().clubs[0].rewards.processed).toHaveLength(1);
+        expect(recovered.session.close(shown.id, true)).toBe(true);
+      }
+    });
+
   it("keeps validated receipts and makes repeated outcomes idempotent", () => {
     const win = { phase: "complete", winner: "blue" } as const;
     const first = applyExhibitionOutcome(emptyExhibitionRewards, {}, "first", win)!;

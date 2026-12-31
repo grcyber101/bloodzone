@@ -74,10 +74,10 @@ async function run(b,width,height){
   await select("boost");
   assert.match(await inspection("C5"),/proposed Attack 3/);
   await select("heal");
-  assert.match(await inspection("C5"),/proposed Attack 4, Defence 16/);
+  assert.match(await inspection("C5"),/proposed Attack 5, Defence 16/);
   await p.locator(".lab-edit").click();
   await wait("restored-stats");
-  assert.match(await inspection("C5"),/Attack 7, Defence 12/);
+  assert.match(await inspection("C5"),/Attack 8, Defence 12/);
   assert.doesNotMatch(await inspection("C5"),/proposed/);
   await select("apply");
   assert.match(await inspection("D2"),/proposed add freeze/);

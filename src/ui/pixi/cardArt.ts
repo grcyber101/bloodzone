@@ -1,3 +1,5 @@
+import { profiles } from "../coreProfiles";
+import { filterIllustration } from "./inkTexture";
 import { preparePrint } from "./cardPrint";
 import { printedPlayer } from "./pitArt";
 import { AssetPool, prepareFonts } from "../assetPool";
@@ -25,8 +27,8 @@ const corePortraits: Partial<Record<CardDefinitionId, CorePlayerId>> = {
 };
 
 async function loadPortrait(card: CoreCard) {
-  const url = card.category === "Player" ? playerArtUrl(card.id) : assetUrl(card.id + ".webp");
-  const full = await Assets.load<Texture>(url);
+  const url = card.category === "Player" ? playerArtUrl(card.id) : assetUrl((card.id === "core-028" ? "" : "effects/") + card.id + ".webp");
+  const full = filterIllustration(await Assets.load<Texture>(url));
   const { x, y, size } = card.category === "Player" ? playerCrops[card.id] :
     { x: (full.width - full.height) / 2, y: 0, size: full.height };
   const frame = new Rectangle(x, y, size, size);
@@ -39,7 +41,7 @@ const crops = new AssetPool<Awaited<ReturnType<typeof loadPortrait>>>(CORE_SET.l
 export async function loadCardTextures(ids?: readonly CardDefinitionId[], prepare = preparePrint): Promise<CardTextures> {
   const required = ids && new Set(ids.map(id => corePortraits[id] ?? id));
   const [back, portraits, print] = await Promise.all([
-    ids ? Texture.EMPTY : Assets.load<Texture>(import.meta.env.BASE_URL + "assets/ca7/card-back.webp"),
+    ids ? Texture.EMPTY : Assets.load<Texture>(import.meta.env.BASE_URL + "assets/ca7/card-back.webp").then(filterIllustration),
     Promise.all(CORE_SET.filter(card => !required || required.has(card.id)).map(card =>
       crops.load(card.id, () => loadPortrait(card)))),
     prepare(),
@@ -97,7 +99,7 @@ export function fullCard(textures: CardTextures, card: CardPresentation, hint?: 
     node.addChild(picture, mask);
     picture.mask = mask;
   }
-  const shorthand = shortNames[card.id] ?? card.name.slice(0, 4).toUpperCase();
+  const shorthand = shortNames[card.id] ?? profiles[card.id as CorePlayerId]?.code ?? card.name.slice(0, 4).toUpperCase();
   const { name, code } = textures.print(node, card, shorthand);
   if (hint) {
     const note = label(hint, 11, color.ready, "900");

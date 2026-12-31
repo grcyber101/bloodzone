@@ -37,7 +37,7 @@ export const aiTuning = {
   approach: { alternatives: 10, detour: 2, progress: 1.4, replyRisk: 1.0, hazard: 2 },
   cards: {
     deployment: { base: 2, attack: 0.55, defence: 0.08, range: 0.46, movement: 0.1, shield: 0.75,
-      centre: 0.25, counter: 0.7, inspire: 0.6, distance: 0.08, risk: 0.35, lastAlly: 2, rallyDelay: 0.8 },
+      centre: 0.25, counter: 0.7, inspire: 0.6, enrageAttack: 0.2, distance: 0.08, risk: 0.35, lastAlly: 2, rallyDelay: 0.8 },
     boost: { setupFactor: 0.6, attack: 2, finisher: 2, expertFinisher: 3, readyHealth: 0.2, idleShield: 1.4 },
     freeze: { base: 0.45, extra: 0.45, redundant: 5, threatOfKO: 4, approachDiscount: 0.75 },
     terrain: { screen: 0.8, blockThreat: 0.65, expertBlockThreat: 0.4 },

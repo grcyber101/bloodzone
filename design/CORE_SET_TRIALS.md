@@ -1,6 +1,6 @@
 # Core Set · abilities and draft review
 
-**Owner decision following [a4b3f18](https://github.com/grcyber101/bloodzone/commit/a4b3f18fa60bb34e4ba5f529924c6e5980144ef0).** Keep the [25 cards](../docs/CORE_SET.md), adopt all three abilities at the stat prices below and replace the second blocker in fresh offers with a Special. The study tables retain their historical labels. “Live” in those tables refers to the previous baseline. “Recommended” with all three abilities is now in play. See the [individual proposals](PLAYER_REVIEW.md) for further price and identity decisions.
+**Owner decision following [a4b3f18](https://github.com/grcyber101/bloodzone/commit/a4b3f18fa60bb34e4ba5f529924c6e5980144ef0).** Keep the [25 cards](../docs/CORE_SET.md), adopt all three abilities at the stat prices below and replace the second blocker in fresh offers with a Special. The study tables retain their historical labels. “Live” in those tables refers to the previous baseline. “Recommended” with all three abilities is now in play. See the [current line-up](PLAYER_REVIEW.md) for the updated costs and identities.
 
 ## Play the decision
 

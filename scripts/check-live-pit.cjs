@@ -162,6 +162,27 @@ async function run(browser){
     assert(live.target>=44 && live.backs===10);
     await capture(width+"-live");
     const rect=await scene.boundingBox();
+    if(width===320){
+      const card=label=>scene.locator(".pixi-access button").filter({hasText:label}).first().evaluate(b=>b.click());
+      const tip=scene.locator(".pit-tip");
+      await card(/^Armour/);
+      assert.match(await tip.innerText(),/No legal targets/i);
+      assert(await dock.isDisabled());
+      await capture(width+"-no-targets");
+      await scene.locator(".lab-edit").tap();
+      assert.equal(await tip.count(),0);
+      await card(/^Enforcer/);
+      await tile(3,6);
+      await act("confirm");
+      await card(/^Brawler/);
+      assert.match(await tip.innerText(),/Not enough Actions/i);
+      assert(await dock.isDisabled());
+      await capture(width+"-unaffordable");
+      await scene.locator(".lab-edit").tap();
+      await scene.locator(".lab-edit").filter({hasText:/undo/i}).tap();
+      await p.waitForTimeout(380);
+      assert.equal(await scene.locator(".lab-count").textContent(),"0 – 0");
+    }
     const x=rect.x+rect.width*.17,y=rect.y+rect.height-rect.width*.16;
     await touch("touchStart",x,y);
     await p.waitForTimeout(370);

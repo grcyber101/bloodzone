@@ -16,6 +16,10 @@ describe("official card print", () => {
       const urls = load.mock.calls.map(([url]) => url);
       expect(urls.filter(url => url.endsWith(".svg"))).toEqual([import.meta.env.BASE_URL + "assets/ca7/card-ink.svg"]);
       expect(urls.some(url => url.includes("/studies/"))).toBe(false);
+      for (const card of CORE_SET.filter(c => c.category !== "Player")) {
+        const folder = card.id === "core-028" ? "cards" : "cards/effects";
+        expect(urls).toContain(import.meta.env.BASE_URL + "assets/" + folder + "/" + card.id + ".webp");
+      }
     } finally {
       load.mockRestore();
       vi.unstubAllGlobals();

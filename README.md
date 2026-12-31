@@ -21,7 +21,9 @@ See the [release record](docs/RELEASE_CANDIDATE.md) for the single-player verifi
 
 ## Game modes
 
-Choose **Draft New Team**. Take ten cards, then win ten Qualifying matches before three defeats. Exchange a card for an Elite, name your franchise and register it. Use **My Teams → Enter Locker Room** to open Trade Packs or **Compete**. Scrims are free practice. Skirmishes risk one to three packs, pay double on victory and refund draws. Progress stays in this browser. See [Draft Series](docs/DRAFT_SERIES.md) and [Game Structure](docs/GAME_STRUCTURE.md).
+For a first match, choose **How to Play → Train now**. Try Iris Vane beside Mr Velvet or Rook Raye. The loan team lasts one match. **Card guide** shows every print and a play to try. See the [single-player notes](docs/SINGLE_PLAYER_FINISH.md).
+
+Choose **Draft New Team**. Take ten cards, then win ten Qualifying matches before three defeats. Exchange a card for an Elite, name your franchise and register it. Select a team on the main menu to enter its Locker Room, open Trade Packs or **Compete**. Scrims are free practice. Skirmishes risk one to three packs, pay double on victory and refund draws. Progress stays in this browser. See [Draft Series](docs/DRAFT_SERIES.md) and [Game Structure](docs/GAME_STRUCTURE.md).
 
 ## Arena development
 

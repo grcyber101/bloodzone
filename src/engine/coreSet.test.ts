@@ -30,23 +30,23 @@ describe("Core Set catalogue", () => {
   it("uses the approved costs, base attributes and innate abilities for all Players", () => {
     expect(players.map(({ name, cost, effect: { attributes: { attack, movement, range, defence }, abilities } }) =>
       [name, cost, attack, movement, range, defence, abilities[0]?.kind ?? null])).toEqual([
-      ["Runner", 1, 2, 4, 2, 6, null],
-      ["Rogue", 1, 4, 2, 1, 8, null],
-      ["Gunner", 2, 4, 2, 4, 8, "ensnare"],
-      ["Brawler", 2, 4, 3, 1, 12, "counter"],
-      ["Sniper", 3, 6, 1, 6, 8, null],
-      ["Juggernaut", 4, 8, 2, 2, 24, null],
-      ["Bodyguard", 2, 2, 2, 1, 12, "cover"],
-      ["Captain", 3, 3, 3, 3, 14, "inspire"],
-      ["Berserker", 3, 4, 3, 1, 16, "enrage"],
-      ["Enforcer", 4, 6, 2, 3, 18, "shield"],
-      ["VIPER", 1, 3, 5, 2, 6, "shield"],
+      ["Jett Skarr", 1, 2, 4, 2, 6, null],
+      ["Kip Ransom", 1, 4, 2, 1, 8, null],
+      ["Gill Brass", 2, 4, 2, 4, 8, "ensnare"],
+      ["Bront", 2, 4, 3, 1, 12, "counter"],
+      ["Iris Vane", 3, 6, 1, 6, 8, null],
+      ["Ma Shale", 4, 8, 2, 2, 24, null],
+      ["Mr Velvet", 2, 2, 2, 1, 12, "cover"],
+      ["Rook Raye", 2, 2, 3, 2, 10, "inspire"],
+      ["Feedback", 3, 5, 3, 1, 16, "enrage"],
+      ["Bell-9", 4, 6, 2, 3, 18, "shield"],
+      ["VIPER", 1, 3, 5, 2, 5, "shield"],
       ["SHOWTIME", 2, 5, 3, 3, 10, "rally"],
-      ["WIDOWMAKER", 3, 7, 2, 6, 8, null],
+      ["WIDOWMAKER", 3, 7, 2, 6, 7, null],
       ["DEADLOCK", 4, 5, 3, 3, 20, "cover"],
       ["OVERKILL", 5, 8, 2, 3, 20, "enrage"],
-      ["Spook", 2, 3, 4, 3, 7, "retreat"],
-      ["Medic", 2, 2, 3, 2, 10, "rally"],
+      ["Luma Lag", 2, 3, 4, 3, 7, "retreat"],
+      ["Doc Bliss", 2, 2, 3, 2, 10, "rally"],
     ]);
     for (const { effect: { abilities } } of players) {
       expect(abilities.length).toBeLessThanOrEqual(1);
@@ -207,7 +207,7 @@ describe("Core Set runtime", () => {
     expect(openingView(result.state, "red").units).toEqual([]);
   });
 
-  it.each([[2, 16, 4], [6, 14, 7]])(
+  it.each([[2, 16, 5], [6, 14, 8]])(
     "heals a wounded friendly Berserker missing %i DEF by up to four and recalculates Enrage",
     (missing, defence, attack) => {
       let battle = coreBattle(["core-027", "core-009", ...copies("core-001", 8)]);

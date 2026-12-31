@@ -11,12 +11,14 @@ The [Core Set catalogue](../src/engine/coreSet.ts) defines 25 active cards: 12 S
 
 A **Player** is an individual combatant in the arena. A **Coach** controls a team. An **AI Coach** is a computer-controlled opponent. Player Card attributes are listed in Attack, Movement, Range, Defence order. Core Set Players have zero or one innate ability. SHOWTIME uses the existing Rally flow to give another friendly deployed Player +1 permanent Attack. In opening setup, it can target a friendly Player already in the same private formation. If there is no eligible Player, SHOWTIME can deploy without a Rally target.
 
-- **Gunner** costs 2 Actions and has 4 ATK, 2 MOV, 4 RNG and 8 DEF. Ensnare limits the target's Movement and Retreat to one tile through its next team turn.
-- **Brawler** costs 2 Actions and has 4 ATK, 3 MOV, 1 RNG and 12 DEF. Counter 2 hits back against a positive-power attack if Brawler survives.
-- **Spook** costs 2 Actions and has 3 ATK, 4 MOV, 3 RNG and 7 DEF. Retreat 2 allows an optional move after attacking.
-- **Medic** costs 2 Actions and has 2 ATK, 3 MOV, 2 RNG and 10 DEF. A hardened underground medic with battered white and red sporting armour, industrial medical equipment and a compact sidearm. On deployment, choose another wounded friendly Player to restore up to 4 lost Defence. If none is eligible, Medic deploys without a Rally target. Full recovery ends Enrage.
+- **Gill Brass** costs 2 Actions and has 4 ATK, 2 MOV, 4 RNG and 8 DEF. Ensnare limits the target's Movement and Retreat to one tile through its next team turn.
+- **Bront** costs 2 Actions and has 4 ATK, 3 MOV, 1 RNG and 12 DEF. Counter 2 hits back against a positive-power attack if Bront survives.
+- **Luma Lag** costs 2 Actions and has 3 ATK, 4 MOV, 3 RNG and 7 DEF. Retreat 2 allows an optional move after attacking.
+- **Doc Bliss** costs 2 Actions and has 2 ATK, 3 MOV, 2 RNG and 10 DEF. On deployment, choose another wounded friendly Player to restore up to 4 lost Defence. If none is eligible, Doc Bliss deploys without a Rally target. Full recovery ends Enrage.
 
 All three attack interactions can trigger through Shield. See [mechanics](MECHANICS.md) and the [individual Player review](../design/PLAYER_REVIEW.md). Previous combat saves retain each deployed instance's attributes, damage and abilities. Opening plans and new deployments use the current catalogue. Stable card IDs, roster ownership and the save format are unchanged.
+
+Rook Raye costs 2 Actions at 2/3/2/10. Deploy her beside Iris Vane for a seven-damage opening shot. Feedback has 5 Attack and reaches 8 while wounded. VIPER has 5 Defence behind Shield. WIDOWMAKER has 7 Defence. See [all Player stats](../design/PLAYER_REVIEW.md#the-individual-decisions) and **How to Play → Card Guide**.
 
 ## Deck construction
 
@@ -69,7 +71,7 @@ Electro Grid (`core-018`), Power Station (`core-019`) and Launch Pad (`core-020`
 
 ### Arena Test Deck
 
-In the public or local game, open **Game menu → Match lab**, select **Arena Test Deck** under **Match deck**, then choose **Start Arena Test Deck**. Each Coach gets two Runners and one copy each of Gunner, Brawler, Berserker, Spook, Medic, Blast Wall, Gambit and Bunker. Hot-seat play gives both Coaches a private handover during setup and between turns. Return to Match lab and choose **Restart Arena Test** for a fresh match.
+At `?dev=1`, open **Game menu → Match lab**, select **Arena Test Deck** under **Match deck**, then choose **Start Arena Test Deck**. Each Coach gets two copies of Jett Skarr and one each of Gill Brass, Bront, Feedback, Luma Lag, Doc Bliss, Blast Wall, Gambit and Bunker. Hot-seat play gives both Coaches a private handover during setup and between turns. Return to Match lab and choose **Restart Arena Test** for a fresh match.
 
 ## Special Cards
 
@@ -85,4 +87,4 @@ During private setup the eligible targets are Players already deployed in the sa
 
 ### Special Test Deck
 
-Choose **Game menu → Match lab → Match deck → Special Test Deck**, then **Start Special Test Deck**. Both Coaches receive Runner, Berserker, Enforcer, Medic, Bodyguard and one of each Core Set Special. Setup and turns use the same pass-device handovers as the Arena Test Deck. Choose **Restart Special Test** for a fresh match.
+Choose **Game menu → Match lab → Match deck → Special Test Deck**, then **Start Special Test Deck**. Both Coaches receive Jett Skarr, Feedback, Bell-9, Doc Bliss, Mr Velvet and one of each Core Set Special. Setup and turns use the same pass-device handovers as the Arena Test Deck. Choose **Restart Special Test** for a fresh match.

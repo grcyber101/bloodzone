@@ -7,27 +7,27 @@ import { rehearsalEffect } from "./coreHistory";
 export const coreRehearsals = {
   wings: {
     title: "Cover or Inspire?",
-    hint: "Move the Sniper one tile left for Cover or right for Inspire. Shoot the Spook in the centre of the back row. Reset to try the other side.",
+    hint: "Move Iris Vane one tile left for Cover or right for Inspire. Shoot Luma Lag in the centre of the back row. Reset to try the other side.",
   },
   pin: {
     title: "Ensnare vs Shield",
-    hint: "Shoot D3 with the selected Gunner. Check Shield, Ensnare and Counter before confirming.",
+    hint: "Shoot D3 with Gill Brass. Check Shield, Ensnare and Counter before confirming.",
   },
   retreat: {
     title: "Retreat into Cover",
-    hint: "Shoot D3 with Spook, then retreat to F6 beside the Bodyguard or choose Stay.",
+    hint: "Shoot D3 with Luma Lag, then retreat to F6 beside Mr Velvet or choose Stay.",
   },
   snared: {
     title: "Retreat while Ensnared",
-    hint: "Shoot D3 again. Spook can reach E6 but cannot make it back to Cover at F6.",
+    hint: "Shoot D3 again. Luma Lag can reach E6 but cannot make it back to Cover at F6.",
   },
   cover: {
     title: "Cover vs Cryo Blast",
-    hint: "The frozen Bodyguard still protects D3. Shoot E3 from D5 or play Cryo Blast on the Sniper at D3.",
+    hint: "Frozen Mr Velvet still protects D3. Shoot E3 from D5 or play Cryo Blast on Iris Vane at D3.",
   },
   finish: {
     title: "Beat Counter",
-    hint: "Shoot the wounded Brawler at D3. Compare the Gunner’s Defence with the shielded encounter.",
+    hint: "Shoot wounded Bront at D3. Compare Gill Brass’s Defence with the shielded encounter.",
   },
 };
 export type CoreRehearsal = keyof typeof coreRehearsals;

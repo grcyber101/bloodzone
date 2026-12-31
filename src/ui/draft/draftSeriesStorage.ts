@@ -6,7 +6,7 @@ import { emptyExhibitionRewards, immutableExhibitionRewards, isExhibitionRewards
 import { isRegistrationDraft, restoreProfessionalTeam, type ProfessionalTeam, type RegistrationDraft } from "../../engine/professionalTeam";
 import { isSeriesBattle, type SeriesArena } from "../../engine/seriesBattle";
 import { foundingRules, isEliteOffer, type TeamDraftState } from "../../engine/teamDraft";
-import { progressionStorageKey } from "../progressionStorageKey";
+import { archiveSave, progressionStorageKey } from "../progressionStorageKey";
 import { isCoreRoster } from "../../engine/coreSet";
 import { newClub, professionalRoster, reserved, slots, validClub, validOffer, type Club, type SigningStage } from "../../engine/teamProgress";
 import { createExhibitionSession } from "../exhibition/exhibitionSession";
@@ -196,19 +196,7 @@ export function createDraftSeriesStorage(access: () => StorageAccess, playtest =
       return { kind: "corrupt", raw };
     },
     replaceCorrupt(expected: string): boolean {
-      // Keep the exact unreadable value outside the live save and its migrations.
-      // A requested download alone cannot guarantee that the file was saved.
-      try {
-        const storage = access();
-        const backup = `${key}.recovery.${Date.now()}`;
-        if (storage.getItem(key) !== expected || storage.getItem(backup) !== null) return false;
-        storage.setItem(backup, expected);
-        if (storage.getItem(backup) !== expected || storage.getItem(key) !== expected) return false;
-        storage.removeItem(key);
-        return storage.getItem(key) === null;
-      } catch {
-        return false;
-      }
+      return archiveSave(access, key, expected);
     },
     write(save: SeriesSave, expected: string | null) {
       try {

@@ -61,11 +61,11 @@ The owner approved all thirteen paintings from [7de39c5](https://github.com/grcy
 | [014 DEADLOCK](https://grcyber101.github.io/bloodzone/?dev=players#014) | A horned crustacean goalie absorbs a shot on a battered blue blocker while a smaller teammate ducks under the arm. |
 | [015 OVERKILL](https://grcyber101.github.io/bloodzone/?dev=players#015) | A scarred hammerhead with a red eye stripe spots a fresh dent and tears through the advertising board below the camera. |
 
-## Core Set billing study · provisional
+## Core Set billing
 
-The [individual Player review](PLAYER_REVIEW.md) pairs these names with the approved paintings, playing styles and a signature moment for every athlete. Compare the [live and proposed prints](https://grcyber101.github.io/bloodzone/?dev=players&review=core). The printed names, shorthand and stories below are open for review. Current in-game names, artwork and IDs remain authoritative. Keep the role in the guide so a Coach can still look up “Gunner”. A Standard can appear more than once in a roster. The billing names identify the cards and confer no new uniqueness rule.
+The [starting line-up](PLAYER_REVIEW.md) uses all twelve sporting names. Keep the former role and the athlete together in **How to Play → Card Guide**. Fan codes fit the existing hand treatment. The [Player Lab](https://grcyber101.github.io/bloodzone/?dev=players&review=core) compares live prints with their predecessors. Duplicates remain legal for Standards.
 
-| No. | Live role | Proposed billing | Fan | What the crowd knows |
+| No. | Role | Billing | Fan | What the crowd knows |
 |---|---|---|---|---|
 | 001 | Runner | Jett Skarr | JETT | The turquoise sprinter signs the steel with three claw marks on the way past the camera. |
 | 002 | Rogue | Kip Ransom | KIP | The spotted glider slips between a rival’s legs and hands back the broken cuff. The gold fang gives away the grin. |
@@ -114,4 +114,8 @@ Check discovery in a four-card offer, the fanned hand, enlarged inspection and a
 
 ## Production artwork
 
-The [shared Player artwork register](../src/ui/pixi/playerArtwork.ts) specifies all 17 battlefield crops. The [thirteen paintings](../public/assets/cards/players/) use the same 13:10 window as the benchmarks. The existing Arena (016, 017, 028) and Special (021–025) paintings in `public/assets/cards/` retain their centred square crops. Labels, crests and gameplay feedback remain live.
+The [shared Player artwork register](../src/ui/pixi/playerArtwork.ts) specifies all 17 battlefield crops. The [thirteen paintings](../public/assets/cards/players/) use the same 13:10 window as the benchmarks.
+
+## Supporting prints
+
+[Seven new match illustrations](../public/assets/cards/effects/) carry those identities into the rest of the set. Jett dives beneath Blast Wall, Kip escapes across Gambit, Feedback locks into Armour, Gill fires a burst for Firepower, Bront braces inside Energy Shield, Doc opens Medkit and Luma is caught in Cryo Blast. Keep the existing Bunker for 028. All are standalone prints with live labels and stats. These are production choices made during the autonomous pass. Owner review of the new illustrations remains open.

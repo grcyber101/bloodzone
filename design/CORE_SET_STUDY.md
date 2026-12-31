@@ -11,7 +11,7 @@ You have Iris Vane, the three-Action mantis sharpshooter. Which teammate gets yo
 - **Mr Velvet** stands beside her. The opponent must deal with Cover before directly targeting Iris. She fires at 6.
 - **Rook Raye** raises her glove. Iris fires at 7 while adjacent, enough to drop the proposed 7-Defence Luma Lag in one unshielded hit. Both Players are exposed.
 
-Same shooter, same five Actions, different reasons to want the next card. This is the benchmark for a Standard. See the [provisional cast and fan codes](CHARACTER_BIBLE.md#core-set-billing-study--provisional).
+Same shooter, same five Actions, different reasons to want the next card. This is the benchmark for a Standard. See the [current cast and fan codes](CHARACTER_BIBLE.md#core-set-billing).
 
 ![Twelve provisional Standards printed with the official renderer and approved illustrations](references/ca7/core-set-study/first-team.webp)
 

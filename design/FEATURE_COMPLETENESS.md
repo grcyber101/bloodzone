@@ -6,7 +6,9 @@ The [RC2 audit follow-up](../docs/RC2_REFINEMENT.md) covers recovery, inspection
 
 [Main Menu team access](../docs/TEAM_PROGRESSION.md#main-menu-team-access) replaces the My Teams step with up to three personalised Locker Room buttons. The accepted franchise poster remains a diagnostic reference.
 
-**Core Set.** The owner adopted the [ability and distribution recommendations](CORE_SET_TRIALS.md) reviewed at `a4b3f18`. Keep 12 Standards, five Elites, three Arenas and five Specials. Gunner, Brawler and Spook now have Ensnare, Counter 2 and Retreat 2 respectively. New Foundations offers contain at most one Arena. The [17 individual Player reviews](PLAYER_REVIEW.md) propose names and four further stat trials for separate review. Approved paintings and permanent IDs remain in use.
+**Core Set.** The owner adopted the [ability and distribution recommendations](CORE_SET_TRIALS.md) reviewed at `a4b3f18`. Keep 12 Standards, five Elites, three Arenas and five Specials. Gill Brass pins, Bront counters and Luma Lag can withdraw. New mixed offers contain at most one Arena. The [17 Players](PLAYER_REVIEW.md) now use the named line-up and all four tuning changes. Approved Player paintings and permanent IDs remain in use.
+
+**Single-player finishing pass.** [Implementation and verification](../docs/SINGLE_PLAYER_FINISH.md) covers loan-team training, all 25 guide entries, seven supporting illustrations, AI pairing, match controls and legacy recovery. Human difficulty testing and real mobile hardware remain open. No new owner sign-off is recorded.
 
 **CA.7E.2 closed.** Owner accepted 2A (8/8), 2B (9/9) and 2C (9/9 at `3a0717558936175170498db8f48f70aa69a7c095`). Earlier pending gates below are historical. See [single-player RC](../docs/RELEASE_CANDIDATE.md) for subsequent engineering checks.
 

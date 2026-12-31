@@ -47,6 +47,8 @@ describe("official Player artwork", () => {
       const art = fighterArtwork(official, id)!;
       const { x, y, size } = playerCrops[id];
       expect(art.compact.source).toBe(art.full.source);
+      expect(art.compact.source.autoGenerateMipmaps).toBe(true);
+      expect(art.compact.source.mipmapFilter).toBe("linear");
       expect(art.compact.frame).toMatchObject({ x, y, width: size, height: size });
     }
     for (const [alias, id] of [["gunner", "core-003"], ["runner", "core-001"],

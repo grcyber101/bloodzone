@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hasShield, type AbilityDefinition } from "./abilities";
 import { playAIMatchTurn, playAISetup, playAITurn } from "./ai";
 import { createAICoachProfile, type AICoachProfile } from "./aiCoach";
+import { fighterTraits } from "./auras";
 import { assertValidBattle, createBattle } from "./battle";
 import { openingView } from "./cards";
 import { canAttack } from "./combat";
@@ -152,6 +153,31 @@ describe("profiled tactical AI", () => {
 });
 
 describe("Core Set tactical support", () => {
+  function opening(ids: string[], style: AICoachProfile["playingStyle"]) {
+    const deck = [...ids, ...Array<string>(10 - ids.length).fill("core-024")];
+    const start = createBattle(7, 7, { core: { blue: deck, red: deck } });
+    return openingView(playAISetup(start, () => "blue", coach(55, style)).state, "blue");
+  }
+
+  it("can open with a durable guard then put the second Player in Cover", () => {
+    const pair = opening(["core-014", "core-010", "core-002"], "Defensive");
+    expect(pair.resources.blue.actions).toBe(0);
+    expect(pair.units.map(u => u.kind)).toEqual(["core-014", "core-002"]);
+    expect(fighterTraits(pair, pair.units[1]).protectedBy?.id).toBe(pair.units[0].id);
+    // A second guard costs too much and cannot benefit from Cover.
+    const guards = opening(["core-014", "core-010", "core-007"], "Defensive");
+    expect(guards.units.map(u => u.kind)).toEqual(["core-010"]);
+  });
+
+  it("weighs Enrage against a shielded pair without treating a future bonus as active", () => {
+    const options = ["core-015", "core-010", "core-002"];
+    const star = opening(options, "Aggressive");
+    expect(star.resources.blue.actions).toBe(0);
+    expect(star.units).toMatchObject([{ kind: "core-015", attack: 8 }]);
+    expect(fighterTraits(star, star.units[0]).enraged).toBe(false);
+    expect(opening(options, "Defensive").units.map(u => u.kind)).toEqual(["core-010", "core-002"]);
+  });
+
   it("saves toward a named expensive reinforcement, then deploys it once the earned Action arrives", () => {
     const ally = fighter("ally", "blue", 3, 9);
     const enemy = fighter("enemy", "red", 0, 0);

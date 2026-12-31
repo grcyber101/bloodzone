@@ -43,7 +43,7 @@ export function FranchiseFrame({ title, onMenu, children, back, utility }: {
   return <main className={utility ? "franchise-screen utility bz-ui" : "franchise-screen bz-ui"} aria-label={title}
     style={{ "--franchise-art": `url("${import.meta.env.BASE_URL}assets/broadcast/draft-night.webp")` } as CSSProperties}>
     {utility ? <header className="bz-masthead">
-      <button className="bz-control bz-nav" type="button" onClick={onMenu}>Menu</button>
+      <button className="bz-control bz-nav" type="button" onClick={onMenu}>{back ? "Back" : "Menu"}</button>
       <h1 ref={heading} tabIndex={-1}>{title}</h1>
     </header> : <header className="draft-header">
       <span className="live-bug"><i aria-hidden="true" /> LIVE</span>

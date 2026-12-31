@@ -12,7 +12,7 @@ export const demos = {
   restored:"Restored opponent turn",
   conditions:"Individual conditions",
   stacked:"Three conditions · rear ranks",
-  influence:"Captain · Inspire",
+  influence:"Rook Raye · Inspire",
   absorption:"Shield · Counter",
   chain:"Aftershock · elimination",
   heal:"Medkit · Enrage",

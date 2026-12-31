@@ -13,7 +13,7 @@ import type { Battle, CardInstance, Command, Position, Unit } from "./types";
 
 type CardCommand = Extract<Command, { type: "play-card" }>;
 type CardEffect = ReturnType<typeof cardDefinition>["effect"];
-type Recruit = { instance: CardInstance; cost: number; value: number };
+type Recruit = { instance: CardInstance; cost: number; value: number; cover: boolean };
 
 function recruits(hand: CardInstance[], coach: CoachEvaluation): Recruit[] {
   return hand.flatMap((instance) => {
@@ -23,7 +23,7 @@ function recruits(hand: CardInstance[], coach: CoachEvaluation): Recruit[] {
     const value = attack * 0.6 * coach.offence + defence * 0.16 * coach.protection +
       range * 0.4 * coach.position + movement * 0.15 +
       (effect.abilities?.length ?? 0) * 0.4;
-    return [{ instance, cost, value }];
+    return [{ instance, cost, value, cover: !!effect.abilities?.some(a => a.kind === "cover") }];
   });
 }
 
@@ -129,6 +129,10 @@ export function chooseCardPlay(battle: Battle, coach: CoachEvaluation): CardComm
     const isDeploy = effect.type === "deploy";
     if (mustDeploy && !isDeploy) continue;
     seen.add(definition.id);
+    // An opening guard can shelter an affordable second recruit. Two guards
+    // cannot shelter each other. Subsequent plays use the actual formation.
+    const futureCover = mustDeploy && isDeploy && effect.abilities?.some(a => a.kind === "cover") &&
+      investments.some(other => !other.cover && other.cost + cost <= actions);
     const isTerrain = effect.type === "barricade" || effect.type === "terrain";
     const targets = cardTargets(battle, instance.id);
     const tilesAt = (target: Position) => effect.type === "terrain" ? footprintTiles(effect.definition.footprint, target) : [target];
@@ -169,7 +173,7 @@ export function chooseCardPlay(battle: Battle, coach: CoachEvaluation): CardComm
         let urgent = false;
         if (isDeploy && play.plan.unit) {
           const unit = after.units.find(({ id }) => id === play.plan.unit!.id) ?? play.plan.unit;
-          const { attack, range, movement } = fighterTraits(after, unit).attributes;
+          const { attributes: { attack, range, movement }, protectedBy } = fighterTraits(after, unit);
           const centre = Math.abs(unit.x - (visible.width - 1) / 2);
           const protectedAllies = allies.filter((ally) => fighterTraits(after, ally).protectedBy?.id === unit.id).length;
           const proximity = Math.min(visible.height, ...enemies.map((enemy) => movementDistance(unit, enemy)));
@@ -184,9 +188,17 @@ export function chooseCardPlay(battle: Battle, coach: CoachEvaluation): CardComm
             effectiveAttribute(after, after.units.find(({ id }) => id === ally.id) ?? ally, "attack") -
             effectiveAttribute(visible, ally, "attack"), 0);
           const weights = cards.deployment;
+          const cover = protectedAllies + Number(!!futureCover) + Number(!!protectedBy);
+          // Value durability once for a working screen and discount potential
+          // Enrage damage because the recruit must survive a hit to earn it.
+          const enrage = abilities.find(a => a.kind === "enrage");
+          const bonus = enrage?.modifier.type === "attribute" && enrage.modifier.attribute === "attack"
+            ? enrage.modifier.amount : 0;
           value += weights.base + attack * weights.attack * coach.offence + unit.defence * weights.defence * coach.protection +
             range * weights.range * coach.position + movement * weights.movement + (hasShield(unit) ? weights.shield : 0) -
-            centre * weights.centre + protectedAllies * coach.skill * coach.protection +
+            centre * weights.centre + cover * coach.skill * coach.protection +
+            (protectedAllies || futureCover ? unit.defence * weights.defence * coach.skill * coach.protection : 0) +
+            bonus * weights.enrageAttack * coach.skill * coach.offence +
             Number(abilities.some(({ kind }) => kind === "counter")) * weights.counter +
             readiness * coach.offence + inspiredAttack * coach.skill * weights.inspire -
             repeats * economy.openingDuplicate - Number(saveRally) * (weights.rallyDelay + coach.skill) -

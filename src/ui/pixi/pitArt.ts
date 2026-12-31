@@ -1,12 +1,16 @@
 import { Assets, Container, Graphics, PerspectiveMesh, Sprite, Text, Texture } from "pixi.js";
 import { sceneWidth } from "./layout";
+import { filterIllustration } from "./inkTexture";
 import { blockers, pitGeometry, tiles } from "./pitGeometry";
 
 const parts = [...new Set(["rear","front","shoulder","corner","wall",...Object.values(blockers),...tiles.map(t=>t.texture)])];
 type Point = {x:number; y:number};
 export type PitArt = Record<string,Texture>;
 export async function loadPit():Promise<PitArt> {
-  const plates=await Promise.all(parts.map(async id => [id,await Assets.load<Texture>(import.meta.env.BASE_URL+"assets/ca7/arena-lab/"+id+".webp")] as const));
+  const plates = await Promise.all(parts.map(async id => {
+    const texture = await Assets.load<Texture>(import.meta.env.BASE_URL + "assets/ca7/arena-lab/" + id + ".webp");
+    return [id, filterIllustration(texture)] as const;
+  }));
   return Object.fromEntries(plates);
 }
 

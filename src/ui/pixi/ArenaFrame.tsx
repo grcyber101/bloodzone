@@ -73,6 +73,8 @@ export function ArenaFrame({home,away,frame,scoreline,setTop,setBottom,fail,menu
   const ownership=live?.winner?"Final":live?.handover?"Pass device":live?.phase==="setup"?"Opening setup":
     frame.turn?live?.activationTag??"Your turn":"Opponent’s turn";
   const cycle=live?.cycleFighter;
+  const cancel=live?.selectedUnit && !live.turnControl.disabled && !live.resolving && !live.winner && !live.handover
+    ? live.onDismiss : undefined;
   return (
       <div ref={frameRef} className="lab-composition" data-roar={outcome?"final":live?.event?.kind}>
         <div className="lab-panorama"><div><img src={art+"arena-lab/stadium.webp"} alt=""/><img className="stadium-wordmark" src={brandLogo} alt=""/>
@@ -100,12 +102,13 @@ export function ArenaFrame({home,away,frame,scoreline,setTop,setBottom,fail,menu
           onPointerDown={e=>e.currentTarget.getAnimations({subtree:true}).forEach(a=>a.finish())}>
           <div><strong>{outcome}</strong>{live?.receipt && <span>{live.receipt}</span>}</div>
         </div>}
-        <div className="lab-turn">
+        <div className="lab-turn" data-editing={cancel && (live?.controls.length === 2 ? "multi" : cycle ? "cycle" : "player")}>
           <button type="button" aria-label={live?"Game menu":"Menu"} aria-haspopup={live?"dialog":undefined} onClick={menu}><span>☰</span></button>
           <Actions count={frame.actions}/>
+          {cancel && <button type="button" className="lab-edit" onClick={cancel}>Cancel</button>}
           {live?.controls.length ? live.controls.map(c=><button className="lab-edit" key={c.label} disabled={c.disabled} onClick={c.run}>{c.label}</button>)
-            : cycle ? <button className="lab-cycle" aria-label={cycle.label} onClick={cycle.run}>{ownership}<small>{live.ready} ready ›</small></button>
-            : <strong>{ownership}</strong>}
+            : cycle ? <button className="lab-cycle" aria-label={cycle.label} onClick={cycle.run}>{cancel ? live.activationTag : ownership}<small>{live.ready} ready ›</small></button>
+            : !cancel && <strong>{ownership}</strong>}
           <button className="bz-control arcade primary" type="button" disabled={live?live.turnControl.disabled:!frame.turn} aria-disabled={live?undefined:true}
             key={label} onClick={live?.turnControl.run} data-long={label.length>10}><span>{label}{label==="End Turn"?" »":""}</span></button>
         </div>

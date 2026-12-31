@@ -6,7 +6,8 @@ import { preparePrint } from "../pixi/cardPrint";
 import { statOrder } from "../pixi/cardPresentation";
 import { printCards } from "../pixi/draftCardArt";
 import { interstellarCrops, playerArtUrl, playerCrops } from "../pixi/playerArtwork";
-import { profiles, studyPrint } from "./playerStudy";
+import { profiles } from "../coreProfiles";
+import { earlier, studyPrint } from "./playerStudy";
 import "./playerLab.css";
 
 const review = new URLSearchParams(location.search).get("review") === "core";
@@ -16,9 +17,9 @@ const players = CORE_SET.filter((card): card is CorePlayerCard =>
   .sort((a, b) => Number(a.card.classification === "Elite") - Number(b.card.classification === "Elite"));
 const ids = players.map(p => p.id);
 const exit = () => location.assign(import.meta.env.BASE_URL);
-const views = review ? ["Live", "Trial", "Both"] as const : ["Painting", "Card", "Previous"] as const;
+const views = review ? ["Live", "Prior", "Both"] as const : ["Painting", "Card", "Previous"] as const;
 type View = typeof views[number];
-const initialView = review ? "Trial" : "Painting";
+const initialView = review ? "Live" : "Painting";
 
 // Keep study prints separate from the scene's shared face cache.
 const studies = new Map<CoreCard["id"], HTMLImageElement>();
@@ -28,12 +29,12 @@ const prepareStudy: typeof preparePrint = async () => {
 };
 
 function changeList(card: CorePlayerCard) {
-  const { stats, cost } = profiles[card.id];
-  const changes = cost ? [`Cost ${card.cost} → ${cost}`] : [];
+  const { stats, cost } = earlier[card.id] ?? {};
+  const changes = cost ? [`Cost ${cost} → ${card.cost}`] : [];
   for (const key of statOrder) {
-    if (stats?.[key] !== undefined) changes.push(`${key} ${card.effect.attributes[key]} → ${stats[key]}`);
+    if (stats?.[key] !== undefined) changes.push(`${key} ${stats[key]} → ${card.effect.attributes[key]}`);
   }
-  return changes.length ? changes.join(" · ") : "Keep stats and abilities";
+  return changes.length ? changes.join(" · ") : "Same stats and abilities";
 }
 
 function previousArt(card: CorePlayerCard) {
@@ -94,15 +95,15 @@ export default function PlayerLab() {
         <span>{review ? "Study" : "Official"}</span>
       </header>
       <h1>{review ? "The starting line-up" : "Player artwork"}</h1>
-      {review && <p className="study-intro">Pick a Player to compare the live card with the proposal.</p>}
+      {review && <p className="study-intro">Pick a Player to compare the live card with the previous edition.</p>}
       {(["Standard", "Elite"] as const).map(group => <section key={group}>
         <h2>{group}</h2>
         <div className="study-grid">
           {players.map((entry, i) => entry.card.classification === group && <button key={entry.id}
             onClick={() => { setView(initialView); setIndex(i); }}>
             <img src={playerArtUrl(entry.id)} alt="" />
-            <span><Crop entry={entry} />{review ? <b>{profiles[entry.id].name}
-              <em>{entry.card.classification === "Elite" ? "Elite" : entry.card.name}{profiles[entry.id].stats && " · Stat trial"}</em>
+            <span><Crop entry={entry} />{review ? <b>{entry.card.name}
+              <em>{profiles[entry.id].role}{earlier[entry.id] && " · Updated"}</em>
             </b> : entry.card.name}<small>{entry.card.number}</small></span>
           </button>)}
         </div>
@@ -117,15 +118,15 @@ export default function PlayerLab() {
       {selected && <>
         <header>
           <button className="bz-nav bz-control" onClick={() => setIndex(-1)}>Gallery</button>
-          <h2 id="study-name" aria-live="polite">{review ? profile.name : selected.card.name}</h2>
+          <h2 id="study-name" aria-live="polite">{selected.card.name}</h2>
           <span>{index + 1} / {players.length}</span>
         </header>
         <div className="study-stage" data-pair={view === "Both"}>
           {review ? <>
-            {view !== "Trial" && <img src={face || source} className="study-picture" data-view="Live"
+            {view !== "Prior" && <img src={face || source} className="study-picture" data-view="Live"
               alt={selected.card.name + " · Live"} />}
-            {view !== "Live" && <img src={studies.get(selected.id)?.src} className="study-picture" data-view="Proposal"
-              alt={profile.name + " · Proposal"} />}
+            {view !== "Live" && <img src={studies.get(selected.id)?.src} className="study-picture" data-view="Prior"
+              alt={profile.role + " · Prior"} />}
           </> : <img key={source} src={source} className="study-picture" data-view={view}
             alt={selected.card.name + " · " + view} />}
         </div>
@@ -136,10 +137,10 @@ export default function PlayerLab() {
           <button className="bz-nav bz-control" aria-label="Next Player" onClick={() => cycle(1)}>›</button>
         </nav>
         {review && <section className="study-profile">
-          <h3>#{selected.card.number} · {selected.card.classification === "Elite" ? "Elite" : selected.card.name + " · " + profile.code}</h3>
+          <h3>#{selected.card.number} · {selected.card.classification === "Elite" ? "Elite" : profile.role + " · " + profile.code}</h3>
           <p>{profile.story}</p>
-          <h3>{view === "Live" ? "Live tactics" : changeList(selected.card)}</h3>
-          <p>{view === "Live" ? profile.livePlay ?? profile.play : profile.play}</p>
+          <h3>{view === "Prior" ? "Prior tactics" : changeList(selected.card)}</h3>
+          <p>{view === "Prior" ? earlier[selected.id]?.play ?? profile.play : profile.play}</p>
         </section>}
       </>}
     </dialog>

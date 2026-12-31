@@ -12,6 +12,8 @@ The [CA.7 Creative Bible](../design/CREATIVE_BIBLE_CA7.md) governs Stage 2 prese
 
 The default URL opens **Draft New Team** (or **Continue Draft**, **Continue Qualifying**, **Continue Registration**) and up to three team buttons, with Settings and How to Play. Each team opens its own Locker Room. Three registered teams disable starting a draft.
 
+**How to Play** opens a [25-card reference and loan-team training](SINGLE_PLAYER_FINISH.md). Training mounts a disposable managed arena using the shared engine, its own hands and the usual AI. The match ends on exit or reload. No campaign checkpoint, team inventory, competition receipt or professional record is involved.
+
 Use `?dev=emblems` for the isolated [Emblem Lab](EMBLEM_LAB.md). It bypasses Coach progression and team storage.
 
 Use `?dev=1` to boot directly into the arena prototype and its existing Game menu. Match Lab, test decks, hot-seat play and the Broadcast Studio preview are available there. Use `?dev=1&renderer=html` for the maintenance fallback. Existing local-only diagnostics retain their local build requirements.

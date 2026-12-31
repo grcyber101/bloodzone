@@ -37,7 +37,7 @@ async function check(browser, width, height) {
   assert.equal(await page.locator(".study-picture").count(), 2);
   await page.keyboard.press("ArrowRight");
   assert.match(await dialog.innerText(), /Feedback/i);
-  await press(button("Live"));
+  await press(button("Prior"));
   await capture("berserker");
   assert.match(await dialog.innerText(), /raises Attack to seven/i);
   await press(button("Previous Player"));
@@ -46,7 +46,7 @@ async function check(browser, width, height) {
   await dialog.waitFor({ state: "hidden" });
   if (EVIDENCE) await page.screenshot({ path: EVIDENCE + "/" + width + "-study-gallery.png" });
   await press(gallery.first());
-  assert.equal(await page.locator(".study-picture").getAttribute("data-view"), "Proposal");
+  assert.equal(await page.locator(".study-picture").getAttribute("data-view"), "Live");
   if (width === 390) {
     const seen = new Set();
     for (let i = 0; i < 17; i++) {

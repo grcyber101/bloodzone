@@ -85,8 +85,8 @@ describe("Core Special targeting and effects", () => {
       state = next;
     }
     const updated = unitIn(state, berserker);
-    expect(updated).toMatchObject({ defence: 19, maxDefence: 24, attack: 7 });
-    expect(effectiveAttribute(state, updated, "attack")).toBe(11);
+    expect(updated).toMatchObject({ defence: 19, maxDefence: 24, attack: 8 });
+    expect(effectiveAttribute(state, updated, "attack")).toBe(12);
   });
 
   it("grants Shield once, absorbs an entire hit, and can replenish the consumed Shield", () => {
@@ -132,7 +132,7 @@ describe("Core Special targeting and effects", () => {
     const full = resolveAction(healed.state, play(healed.state, "core-024", ally));
     expect(unitIn(full.state, ally)).toMatchObject({ defence: 16, maxDefence: 16 });
     expect(full.events.at(-1)?.feedback).toBe("+2 DEF · ENRAGE OFF");
-    expect(effectiveAttribute(full.state, unitIn(full.state, ally), "attack")).toBe(4);
+    expect(effectiveAttribute(full.state, unitIn(full.state, ally), "attack")).toBe(5);
   });
 
   it("freezes through obstacles and Cover without spending Shield or extending a same-turn expiry", () => {

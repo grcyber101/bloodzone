@@ -91,6 +91,12 @@
 .lab-turn .lab-cycle,.lab-turn .lab-edit {width:24%;background:none;color:ivory;font:400 4cqw/1 Shout,sans-serif;border:0}
 .lab-turn .lab-edit {flex:1; background:#373346;border:1px solid #93869a;font-size:3.4cqw}
 .lab-turn small {display:block;font:400 2.7cqw/1 Shout,sans-serif;color:#ffda37}
+.lab-turn[data-editing=cycle] .lab-actions {width:21%}
+.lab-turn[data-editing=cycle] .lab-cycle {flex:1.3}
+.lab-turn[data-editing] small {font-size:3.5cqw}
+.lab-turn[data-editing=multi] .lab-actions {width:17%;min-width:0}
+.lab-turn[data-editing=multi] .lab-actions span {max-width:85%}
+.lab-turn[data-editing] .primary {margin-left:.8cqw}
 .lab-turn .lab-actions i {flex-shrink:1}
 .lab-actions span {max-width:100%}
 .lab-count[data-wide=true] {font-size:4.75cqw;white-space:nowrap}

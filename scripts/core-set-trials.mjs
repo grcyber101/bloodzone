@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { createServer } from "vite";
 import { scenarios, shapes } from "./core-draft-odds.mjs";
 
-const [mix = "single", roster = "skills", count = "128"] = process.argv.slice(2);
+const [mix = "single", roster = "current", count = "128"] = process.argv.slice(2);
 const individual = { pin: "core-003", counter: "core-004", retreat: "core-026" };
-assert(Object.hasOwn(scenarios, mix) && ["original", "stats", ...Object.keys(individual), "skills", "rook", "feedback", "drummer", "heavy", "duet"].includes(roster));
+assert(Object.hasOwn(scenarios, mix) && ["current", "original", "stats", ...Object.keys(individual), "skills", "rook", "feedback", "drummer", "heavy", "duet"].includes(roster));
 const matches = Number(count);
 assert(Number.isSafeInteger(matches) && matches > 0 && matches % 4 === 0, "Supply matches per skill level in blocks of four");
 
@@ -27,22 +27,22 @@ try {
   const load = name => server.ssrLoadModule("/src/" + name + ".ts");
   const { CORE_SET, RESERVED_ARENA_CARDS, catalogue } = await load("engine/coreSet");
   const { rehearsalEffect } = await load("ui/playtest/coreHistory");
-  const { profiles } = await load("ui/playtest/playerStudy");
+  const { earlier } = await load("ui/playtest/playerStudy");
   assert.equal(CORE_SET.length, 25);
-  if (roster !== "skills") {
+  if (roster !== "current") {
+    for (const [id, old] of Object.entries(earlier)) {
+      if (id === "core-008" && ["rook", "duet"].includes(roster)) continue;
+      if (id === "core-009" && ["heavy", "duet"].includes(roster)) continue;
+      const player = catalogue.get(id);
+      player.cost = old.cost ?? player.cost;
+      Object.assign(player.effect.attributes, old.stats);
+    }
     for (const card of CORE_SET) {
       if (card.category !== "Player") continue;
       const previous = rehearsalEffect(card.id, false);
       const statsOnly = roster === "stats" || (Object.hasOwn(individual, roster) && card.id !== individual[roster]);
       if (roster === "original") card.effect = previous;
       else if (statsOnly) card.effect = { ...card.effect, abilities: previous.abilities };
-    }
-    // Use exactly the Player Lab prints for the two shortlisted changes.
-    for (const [study, id] of [["rook", "core-008"], ["heavy", "core-009"]]) {
-      if (roster !== study && roster !== "duet") continue;
-      const player = catalogue.get(id);
-      player.cost = profiles[id].cost ?? player.cost;
-      Object.assign(player.effect.attributes, profiles[id].stats);
     }
     if (roster === "drummer") catalogue.get("core-009").effect.attributes.movement = 4;
     if (roster === "feedback") {

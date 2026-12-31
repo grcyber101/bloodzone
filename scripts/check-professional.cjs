@@ -142,7 +142,7 @@ async function review(browser) {
     await arena();
     console.log(n,match.mode,match.franchise.name);
     const starters = (await controls()).filter(label=>/ · \d+ Actions?$/.test(label));
-    const first = (!repeat && starters.find(label=>/^(Enforcer|Juggernaut|Berserker|Brawler|Bodyguard|Captain)/i.test(label))) || starters[0];
+    const first = (!repeat && starters.find(label=>/^(Bell-9|Ma Shale|Feedback|Bront|Mr Velvet|Rook Raye)/i.test(label))) || starters[0];
     await press(new RegExp("^"+first.split(" · ")[0]));
     await press(/legal card target/);
     await press(/^Confirm$/);

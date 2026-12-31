@@ -218,7 +218,15 @@ function GameModes({ openFixtures, blockRewardWrites = false, preview }: { previ
       <Performance {...farewell} cue={cue} onExit={returnToMenu} onComplete={returnToMenu} />
     </main>
   </SceneGate>;
-  if (screen === "help" || screen === "settings") return <GameSupport screen={screen} playtest={playtest} onMenu={returnToMenu} />;
+  if (screen === "help" || screen === "settings") return <GameSupport screen={screen} playtest={playtest} onMenu={returnToMenu}
+    onTrain={initial => setFixture({
+      matchId: "training", competition: "Training", playtest, initial, coaching: true,
+      profile: { playingStyle: "Balanced", draftingIntelligence: 10, tacticalIntelligence: 10 },
+      home: { role: "You" }, away: { role: "AI Coach" },
+      // A disposable match. There is no campaign, opponent draw, stake or receipt.
+      checkpoint: () => true, receipt: () => "Training complete",
+      onExit: returnToMenu, resultLabel: "How to Play", onResult: () => setFixture(undefined),
+    })} />;
   if (teams.length + Number(!!coachSave.campaignSlot) > 3 && screen !== "exhibition")
     return <ResolveSlots session={draft} locked={exhibitionSave.match?.teamId} recover={exhibitionSave.notice || exhibitionSave.match ? () => showExhibition() : undefined} openFixtures={openFixtures} />;
   if (screen === "exhibition") return <Exhibition onBack={() => openLocker(matchOwner)} packs={clubs.find(c => c.teamId === matchOwner)?.unopened["core-pack"] ?? 0} session={exhibition} match={exhibitionSave.match} notice={exhibitionSave.notice} teams={teams}

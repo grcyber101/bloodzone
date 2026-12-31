@@ -118,8 +118,8 @@ main.utility {
 .utility .how-to :is(p, ul) { margin: 0 0 14px; color: var(--bz-paper); font: 400 var(--bz-support)/1.52 system-ui, sans-serif; }
 .utility .how-to ul { list-style: none; padding-left: 28px; }
 .utility .how-to li { margin-bottom: 12px; }
-.utility .how-to svg { float: left; margin: 2px 0 0 -28px; color: var(--ca-yellow); }
-.utility .how-to img { vertical-align: middle; margin-right: 3px; }
+.utility .how-to li svg { float: left; margin: 2px 0 0 -28px; color: var(--ca-yellow); }
+.utility .how-to .stat-term svg { vertical-align: middle; margin-right: 3px; }
 .utility .how-to .stat-term { white-space: nowrap; }
 
 /* Keep recovery in its originating scene and preserve each existing confirmation step. */

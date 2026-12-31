@@ -3,6 +3,7 @@ import { runtimeCardDefinition } from "../../engine/cardDefinitions";
 import { label } from "./art";
 import { cardSize, cardTreatment, portraitBounds, statOrder, type CardPresentation } from "./cardPresentation";
 import { traceMechanic } from "./mechanicIcons";
+import { filterIllustration } from "./inkTexture";
 
 type Treatment = ReturnType<typeof cardTreatment>;
 const black = 0x100b14;
@@ -167,7 +168,7 @@ function effectText(parent: Container, card: CardPresentation, tint: number) {
 }
 
 export async function preparePrint() {
-  const screen = await Assets.load<Texture>(import.meta.env.BASE_URL + "assets/ca7/card-ink.svg");
+  const screen = filterIllustration(await Assets.load<Texture>(import.meta.env.BASE_URL + "assets/ca7/card-ink.svg"));
   return (node: Container, card: CardPresentation, shorthand: string) => {
     const type = cardTreatment(card);
     const tint = ink[type];

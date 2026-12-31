@@ -155,7 +155,7 @@ describe("AI Coach drafting", () => {
   it("lets style resolve a close choice without overruling a much stronger option", () => {
     const state: TeamDraftState = {
       rules: "foundations",
-      // With all roles covered, a second Gunner's duplicate penalty brings it close to Brawler.
+      // With all roles covered, the duplicate penalty puts a second Gill Brass close to Bront.
       picks: ["core-001", "core-003", "core-006"],
       offer: ["core-004", "core-003", "core-016", "core-025"],
     };
@@ -166,4 +166,18 @@ describe("AI Coach drafting", () => {
       expect(chooseAIDraftCard(strongerOption, coach(100, style), () => 0)).toBe("core-003");
     }
   });
+
+  it.each([
+    ["Ensnare", "core-004", "core-009", "core-003"],
+    ["Counter", "core-010", "core-002", "core-004"],
+    ["Retreat", "core-004", "core-002", "core-026"],
+  ] as const)("values %s in a close considered pick and preserves a random Coach's choice",
+    (_, anchor, alternative, candidate) => {
+      const state: TeamDraftState = {
+        rules: "foundations", picks: ["core-001", anchor, "core-027"],
+        offer: [alternative, candidate, "core-016", "core-024"],
+      };
+      expect(chooseAIDraftCard(state, coach(100), () => 0)).toBe(candidate);
+      expect(chooseAIDraftCard(state, coach(0), () => 0)).toBe(alternative);
+    });
 });

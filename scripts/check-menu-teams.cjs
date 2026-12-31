@@ -97,6 +97,34 @@ async function check(browser) {
   await tap("Continue playtest"); // A fresh fixture leaves no saved Coach after reload.
   await tap("Match Recovery");
   await page.getByText("Clear unreadable match save").waitFor();
+  await fixture("rewardPending", [1], "Draft New Team");
+  // A separately saved win outlives a lost Coach record. It must not deadlock new competition.
+  const old = "bloodzone.dev.progression.exhibition";
+  const source = await page.evaluate(([key, old]) => {
+    localStorage.removeItem(key);
+    return localStorage.getItem(old);
+  }, [key, old]);
+  assert(JSON.parse(source).rewardEligible);
+  await page.reload();
+  await tap("Continue playtest");
+  await tap("Match Recovery");
+  await tap("Archive result");
+  await tap("Main Menu");
+  assert.equal(await page.evaluate(k => localStorage.getItem(k), old), source);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await tap("Match Recovery");
+  await tap("Archive result");
+  await page.waitForTimeout(450);
+  await tap("Forfeit reward?");
+  if (process.env.EVIDENCE) await page.screenshot({ path: process.env.EVIDENCE + "/orphan-result.png" });
+  await page.waitForTimeout(450);
+  await tap("Confirm archive");
+  await primary.waitFor();
+  assert.equal(await page.getByRole("button", { name: "Match Recovery" }).count(), 0);
+  assert.equal(await page.evaluate(k => localStorage.getItem(k), old), null);
+  assert.deepEqual(await page.evaluate(k => Object.keys(localStorage)
+    .filter(name => name.startsWith(k + ".recovery.")).map(name => localStorage.getItem(name)), old), [source]);
+  assert.equal(await save(), null);
   assert.equal(await page.evaluate(k => localStorage.getItem(k), live), "untouched");
   assert.deepEqual(errors, []);
   console.log("Direct locker access, colours, focus return, save isolation and recovery passed");

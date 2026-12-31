@@ -6,9 +6,9 @@ const path = require("node:path");
 const base = process.env.BASE || "http://127.0.0.1:5173/";
 const out = process.env.EVIDENCE;
 const players = [
-  ["002", "Rogue"], ["003", "Gunner"], ["005", "Sniper"], ["006", "Juggernaut"],
-  ["007", "Bodyguard"], ["008", "Captain"], ["009", "Berserker"], ["026", "Spook"],
-  ["027", "Medic"], ["012", "Showtime"], ["013", "Widowmaker"], ["014", "Deadlock"], ["015", "Overkill"],
+  ["002", "Kip Ransom"], ["003", "Gill Brass"], ["005", "Iris Vane"], ["006", "Ma Shale"],
+  ["007", "Mr Velvet"], ["008", "Rook Raye"], ["009", "Feedback"], ["026", "Luma Lag"],
+  ["027", "Doc Bliss"], ["012", "Showtime"], ["013", "Widowmaker"], ["014", "Deadlock"], ["015", "Overkill"],
 ];
 const paintingPath = number => "cards/players/core-" + number + ".webp";
 const previous = number => number === "003" ? "cards/gunner.webp"

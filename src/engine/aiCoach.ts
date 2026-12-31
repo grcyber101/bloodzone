@@ -35,7 +35,8 @@ export function qualifyingProfile(victories: number, random: Random) {
 const valuation = {
   attributes: { attack: 0.75, movement: 0.45, range: 0.49, defence: 0.14 },
   playerCost: 1.35, supportCost: 0.65,
-  ability: { shield: 2, cover: 0.9, enrage: 0.35, inspire: 0.7, rally: 0.65 },
+  ability: { shield: 2, cover: 0.9, enrage: 0.35, inspire: 0.7, rally: 0.65,
+    ensnare: 0.4, counterPerDamage: 0.2, retreatPerTile: 0.2 },
   support: { arena: 4, heal: 0.65, shield: 4.1, freeze: 4.8, attackBoost: 3.8, defenceBoost: 1.25 },
   synergy: { ranged: 0.4, frontline: 0.3, pressure: 0.25, cap: 2, area: 0.15 },
   roster: { players: 5, cheapPlayers: 2, cheapCost: 2, playerBonus: 1.1, cheapBonus: 0.7, duplicatePenalty: 0.5 },
@@ -107,6 +108,9 @@ function abilityValue(card: CorePlayerCard, roster: Roster): number {
     switch (ability.kind) {
       case "shield": return score + weights.shield;
       case "cover": return score + weights.cover + ranged * Math.min(roles.fireSupport, cap);
+      case "counter": return score + ability.damage * weights.counterPerDamage;
+      case "ensnare": return score + weights.ensnare;
+      case "retreat": return score + ability.movement * weights.retreatPerTile;
       case "enrage": return score + (ability.modifier.type === "attribute" ? ability.modifier.amount * weights.enrage : 0);
       case "inspire": return score + weights.inspire + pressure * Math.min(roles.pressure, cap);
       case "rally": return score + weights.rally + (ability.effect.type === "heal"

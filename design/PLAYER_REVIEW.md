@@ -1,22 +1,22 @@
 # Core Set · the starting line-up
 
-[Browse all 17 Players](https://grcyber101.github.io/bloodzone/?dev=players&review=core) · [Character Bible](CHARACTER_BIBLE.md#core-set-billing-study--provisional) · [Live rules](../docs/CORE_SET.md)
+[Browse all 17 Players](https://grcyber101.github.io/bloodzone/?dev=players&review=core) · [Character Bible](CHARACTER_BIBLE.md#core-set-billing) · [Live rules](../docs/CORE_SET.md)
 
-**Live.** The owner approved the [ability and draft recommendations](CORE_SET_TRIALS.md). Gunner pins, Brawler counters and Spook can withdraw. Each keeps its two-Action cost. New mixed draft offers contain at most one Arena. Keep 12 Standards, five Elites, three Arenas and five Specials.
+**Live.** The owner approved the [ability and draft recommendations](CORE_SET_TRIALS.md). Gill Brass pins, Bront counters and Luma Lag can withdraw. Each keeps its two-Action cost. New mixed draft offers contain at most one Arena. Keep 12 Standards, five Elites, three Arenas and five Specials.
 
-**For review.** Give the Standards sporting names, retain the five established stars and test four stat changes. Keep the approved art, existing IDs, eight innate ability families and five Players whose numbers tell the whole story. Standard repeats stay legal. Choose **Both** to see the live print on the left and the study on the right. The Lab prints isolated copies and never enters a draft or writes a team.
+**In play.** All twelve Standards now have individual identities. Rook, Feedback, VIPER and WIDOWMAKER use the four tested changes. The [release notes](../docs/SINGLE_PLAYER_FINISH.md) cover coaching and the follow-up simulations. Select **Both** in the Lab to compare live and prior prints. The Lab never writes a team.
 
 ## Start with the same five Actions
 
 Take Iris Vane. Two Actions remain. Mr Velvet takes away the opponent’s direct shot. Rook Raye gives Iris the seventh point of damage that drops Luma Lag through a clear lane. Velvet keeps Iris alive. Rook bets on shooting first.
 
-[Play the fork](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=wings) with the **live** Players already in place. Move the Sniper one tile left or right, then shoot D1. The Lab demonstrates the decision after deployment. The **proposed** Rook price is what would make both pairs affordable at setup.
+[Play the fork](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=wings) with the **live** Players already in place. Move Iris one tile left or right, then shoot D1. The Lab demonstrates the decision after deployment. Try either opening yourself in **How to Play → Train now**.
 
 ## The individual decisions
 
-Each number opens that Player. Figures show **proposed Actions · Attack / Movement / Range / Defence**. Only the four bold prices or attributes differ from live play. A dash means the Player has no innate ability.
+Each number opens that Player. Figures show **Actions · Attack / Movement / Range / Defence**. Only the four bold prices or attributes differ from the prior print. A dash means the Player has no innate ability.
 
-| No. | Current → proposed | Actions · stats | Ability | Why take this Player? |
+| No. | Role → live | Actions · stats | Ability | Why take this Player? |
 |---|---|---|---|---|
 | [001](https://grcyber101.github.io/bloodzone/?dev=players&review=core#001) | Runner → Jett Skarr | 1 · 2/4/2/6 | — | Run down a wounded opponent or break a Shield for Iris. Six Defence makes the trip risky. |
 | [002](https://grcyber101.github.io/bloodzone/?dev=players&review=core#002) | Rogue → Kip Ransom | 1 · 4/2/1/8 | — | Twice Jett’s punch for the same price. Use a blind corner to compensate for the short approach. |
@@ -37,6 +37,8 @@ Each number opens that Player. Figures show **proposed Actions · Attack / Movem
 | [015](https://grcyber101.github.io/bloodzone/?dev=players&review=core#015) | OVERKILL | 5 · 8/2/3/20 | Enrage +2 | Bet the whole opening on ten damage once wounded. An early Freeze can strand the solo star. |
 
 ## Evidence and limits
+
+The following tables, recommendations and reproduction commands describe the earlier AI policy and the comparison against `91d9080`. In this section **live** refers to that earlier catalogue. For current AI results see [AI Coaches](../docs/AI_COACHES.md).
 
 **Standards.** Seven runs of 512 AI matches, including the historical control, reused four equal-skill bands and swapped seats and initiative. Each drafted copy got four opportunities to deploy. The fraction counts deployed copies across those opportunities. First KO counts matches with a knockout on the first turn. Changing stats can change draft choices. These are repeated simulations, not independent human games.
 

@@ -89,7 +89,7 @@ export default function ArenaLab(){
             onClick={()=>{setCurrent(value);replay();}}>{value?"Live cards":"Previous cards"}</button>)}
         </div>
         <p aria-live="polite">{current ? coreRehearsals[trial].hint :
-          "Same starting positions and conditions. The Gunner, Brawler and Spook have their previous stats and no innate abilities."}</p>
+          "Same starting positions and conditions. Gill Brass, Bront and Luma Lag have their previous stats and no innate abilities."}</p>
       </>}
       {[home,away].map((value,i)=><label key={i}>{i?"Away":"Home"}<select value={value} onChange={e=>(i?right:left)(+e.target.value)}>
         {sides.map((s,j)=><option key={j} value={j}>{s.name}</option>)}</select></label>)}

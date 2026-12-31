@@ -64,6 +64,24 @@ export function PixiMatch({ home={},away={},preparing, match, development, onExi
     requestAnimationFrame(() => inspectionTrigger.current?.focus({ preventScroll: true }));
   }, []);
 
+  useEffect(() => {
+    // A canvas press can leave focus on the document. Ignore menus, diagnostics
+    // and a held Escape key so dismissing an inspection cannot drop a plan too.
+    function escape(event: KeyboardEvent) {
+      const current = recent.current;
+      if (event.key !== "Escape" || event.repeat || event.defaultPrevented ||
+          current.interactionBlocked || current.resolving || current.handover || current.winner ||
+          (document.activeElement !== document.body && !host.current?.contains(document.activeElement))) return;
+      if (accessiblePeek) closeInspection();
+      else if (press.current) abortPress();
+      else if (current.selectedCardId || current.selectedUnit || current.inspectingUnit) current.onDismiss();
+      else return;
+      event.preventDefault();
+    }
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [abortPress, accessiblePeek, closeInspection]);
+
   useLayoutEffect(() => {
     recent.current = match;
     const blocked = match.interactionBlocked || match.resolving || !!match.handover;

@@ -242,6 +242,14 @@ export function createDraftNightSession(random: () => number, storage?: DraftSer
       const current = storage?.read();
       if (current?.kind === "ready") return receipt(current.save, matchId);
     },
+    missingRewardOwner(teamId: string, matchId: string, verify = false) {
+      // A missing or stale snapshot is never evidence that a team has gone.
+      if (!storage || unsaved || snapshot.notice || snapshot.arenaIssue || snapshot.competition ||
+          snapshot.teams.some(t => t.id === teamId) || receipt(snapshot, matchId)) return false;
+      if (!verify) return true;
+      const current = storage.read();
+      return current.kind === "ready" && current.raw === saved;
+    },
     recordNonVictory(matchId: string) {
       // The one live match must still own this result. Retry before replacing it.
       const checkpoint = storage?.match();

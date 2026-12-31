@@ -5,9 +5,17 @@ import { RULES } from "../engine/config";
 import { CORE_DECK_SIZE } from "../engine/coreSet";
 import { DRAFT_SERIES_TARGET } from "../engine/draftSeries";
 
-function Stat({ name, pixi }: { name: string; pixi: boolean }) {
+// Mirror the four symbols on the Pixi Player print.
+const marks = {
+  Attack: <><path fill="#ff4026" d="M12 0l2 6 6-4-2 7 6 1-5 4 4 6-7-2-1 6-4-5-5 4 1-7-7-1 5-4-4-6 7 2z" /><path fill="#ffd322" d="M12 6l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" /></>,
+  Movement: <path fill="#ffda19" d="M0 4h8l5 8-7 8h-6l6-8zm11 0h8l5 8-7 8h-6l6-8z" />,
+  Range: <g stroke="#30ecec" strokeWidth="2.3" fill="none"><circle cx="12" cy="12" r="8" /><path d="M12 0v8m0 8v8M0 12h8m8 0h8" /></g>,
+  Defence: <><path fill="#60bfff" d="M3 5l9-3 9 3-1 9-8 8-8-8z" /><path fill="#b3eaff" d="M12 4l7 2-1 7-6 6z" /></>,
+};
+
+function Stat({ name, pixi }: { name: keyof typeof marks; pixi: boolean }) {
   return pixi ? <span className="stat-term">
-    <img alt="" width="20" height="30" src={import.meta.env.BASE_URL + "assets/ca7/crest-" + name.toLowerCase() + ".svg"} />{name}
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">{marks[name]}</svg>{name}
   </span> : name;
 }
 
@@ -38,9 +46,9 @@ export function HowToPlay({ pixi = true }: { pixi?: boolean }) {
     <Topic pixi={pixi} title="Core Set abilities">
       <ul>
         <li>{pixi && <Ability id="shield" />}<strong>Shield</strong> absorbs the next positive damage event, then breaks. Ensnare, Counter and Retreat can still trigger.</li>
-        <li>{pixi && <Ability id="ensnare" />}<strong>Ensnare</strong> limits movement and Retreat to one tile through the target’s next turn when Gunner hits.</li>
-        <li>{pixi && <Ability id="counter" />}<strong>Counter</strong> deals 2 damage back to the attacker if Brawler survives the hit.</li>
-        <li>{pixi && <Ability id="retreat" />}<strong>Retreat</strong> lets Spook move up to two tiles after attacking or choose Stay.</li>
+        <li>{pixi && <Ability id="ensnare" />}<strong>Ensnare</strong> limits movement and Retreat to one tile through the target’s next turn when Gill Brass hits.</li>
+        <li>{pixi && <Ability id="counter" />}<strong>Counter</strong> deals 2 damage back to the attacker if Bront survives the hit.</li>
+        <li>{pixi && <Ability id="retreat" />}<strong>Retreat</strong> lets Luma Lag move up to two tiles after attacking or choose Stay.</li>
         <li>{pixi && <Ability id="cover" />}<strong>Cover</strong> blocks direct attacks on adjacent teammates unless they also have Cover. Indirect damage still gets through.</li>
         <li>{pixi && <Ability id="inspire" />}<strong>Inspire</strong> gives adjacent teammates the printed bonus.</li>
         <li>{pixi && <Ability id="enrage" />}<strong>Enrage</strong> gives the printed bonus while Defence is below its maximum.</li>
@@ -49,12 +57,12 @@ export function HowToPlay({ pixi = true }: { pixi?: boolean }) {
       </ul>
     </Topic>
     <Topic pixi={pixi} title="Controls and inspection">
-      <p>{pixi ? "Hold a card or Player to inspect it. Drag a card up from your hand, or tap the card and then its target. Confirm the preview to make the play. Tap a ready Player, then a destination or a highlighted target to plan its activation. Tap the ready count in the action dock to cycle ready Players. For a list of cards, tiles and commands, choose Accessible match controls in the Game Menu or use Tab." :
+      <p>{pixi ? "Hold a card or Player to inspect it. Drag a card up from your hand, or tap the card and then its target. Confirm the preview to make the play. Tap a ready Player, then a destination or a highlighted target to plan its activation. Tap the ready count to cycle Players. Use Cancel or Escape to clear a plan. Undo takes back the last setup card. For a list of cards, tiles and commands, choose Accessible match controls in the Game Menu or use Tab." :
         "Select a card and an eligible target to preview a play. Select a ready Player, then a destination or Hold, followed by an attack or Skip attack. Confirm the preview or cancel it."}</p>
     </Topic>
     <Topic pixi={pixi} title="Qualifying and professional teams">
       <p>Hold to inspect, slide across the hand to compare and tap an offer to keep it. Try to fit two Players into five starting Actions. Mix speed and ranged fire with protection.</p>
-      <p>Choose Draft New Team to start Qualifying. Build a temporary roster of {CORE_DECK_SIZE} cards, one pick from four at a time. New drafts start with three Standard Players, then mix Standard Players, Arena and Special Cards. Review your roster at Draft Complete, then choose Begin Qualifying to see your Qualifying record. Use Continue Draft during recruitment and roster review, then Continue Qualifying for matches and Continue Registration after qualification. Win {DRAFT_SERIES_TARGET.victories} matches before {DRAFT_SERIES_TARGET.defeats} defeats to qualify. Draws count toward neither threshold.</p>
+      <p>Choose Draft New Team to start Qualifying. Build a temporary roster of {CORE_DECK_SIZE} cards, one pick from four at a time. Your first three picks are Standard Players. Later offers mix Standard Players, Arena and Special Cards. Review your roster at Draft Complete, then choose Begin Qualifying to see your Qualifying record. Use Continue Draft during recruitment and roster review, then Continue Qualifying for matches and Continue Registration after qualification. Win {DRAFT_SERIES_TARGET.victories} matches before {DRAFT_SERIES_TARGET.defeats} defeats to qualify. Draws count toward neither threshold.</p>
       <p>You have three team slots and can develop one new team at a time. Register This Team reveals four Elite offers after the studio broadcast, or immediately if broadcasts are off. Make a permanent trade for one of them by giving up one roster card, then create your identity. Choose a name of up to 20 characters, two different colours and a logo. Confirm Registration makes them permanent. Original two-Elite campaigns go straight to identity.</p>
       <p>Choose a registered team on the Main Menu to enter its Locker Room. Choose Trade Packs to change the roster or Compete to start or resume a match. Scrims are free practice and do not affect your record. In Skirmish, risk one to three unopened Trade Packs against stronger tiers. A win pays double, a draw returns your stake and a defeat or abandonment costs the stake.</p>
       <p>Teams start with one Core Trade Pack. Daily Sponsorship checks each team once per UTC day at the Main Menu. A team gets one pack only if it has no unopened packs and no unsettled Skirmish at that check. Finishing a match or spending the last pack later that day does not trigger another check.</p>

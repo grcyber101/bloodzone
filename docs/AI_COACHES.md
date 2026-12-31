@@ -16,7 +16,7 @@ These are RC2 Foundations First Qualifying ranges. Legacy drafts, exhibition and
 
 Call `draftAICoach(victories, { profile, offers, selections })` from [the AI Coach module](../src/engine/aiCoach.ts). Each callback supplies numbers in `[0, 1)`. Use separate seeded streams when reproducing a run. The returned profile and ordered ten-card roster are independent of the UI and match state.
 
-The shared Team Draft engine generates every offer and accepts every pick, including final Core Set deck validation. Profile rolls and selection rolls are separate from offer rolls. New Qualifying opponents use [Foundations First](CORE_SET.md#team-draft-engine) exactly as human Coaches do. Older campaigns and registered-team matches retain the previous two-Elite format.
+The shared Team Draft engine generates every offer and accepts every pick, including final Core Set deck validation. Profile rolls and selection rolls are separate from offer rolls. New Qualifying opponents use [Foundations First](CORE_SET.md#team-draft-engine) exactly as human Coaches do. Legacy Qualifying keeps its two-Elite format. New [professional opponents](PROFESSIONAL_COMPETITION.md) use their own franchise lineups, shuffled once at commitment.
 
 Each pick uses the valuation with probability equal to drafting intelligence divided by 100. Otherwise it selects uniformly from the four cards. On considered picks, ties retain offer order.
 
@@ -25,6 +25,8 @@ Each pick uses the valuation with probability equal to drafting intelligence div
 Weights live together in `valuation` in the AI Coach module. Player scoring combines printed attributes, estimated ability strength and Action cost. Arena and Special scores use their catalogue effects and costs. Roster scoring favours coverage across pressure, frontline durability, range and mobility. It modestly discounts repeat picks and rewards pairings such as Cover or walls with ranged Players, Inspire with attackers, and healing with durable Players.
 
 RC2 prioritises shields, endurance and range while discounting redundant heavy purchases. Below tactical 50, opening assessment uses a shortlist of affordable choices. Below 35 the movement scorer examines the top three candidates. Setup values shielded anchors and staggers fragile shooters on the standard board.
+
+The named Core Set adds modest draft values for Ensnare, Counter damage and Retreat distance. Each current version adds 0.4 points on a considered pick. Random picks, offer probabilities and skill bands stay unchanged.
 
 The heuristic aims for five Players, including two costing at most two Actions. When remaining picks run short, considered choices prioritise filling those gaps when an eligible Player is offered. These are drafting preferences, not additional deck rules or guaranteed outcomes. The maximum style bonus is 0.8 valuation points. Aggressive weights pressure, Defensive favours protection, Tactical favours positioning, and Balanced primarily favours gaps in role coverage.
 
@@ -43,3 +45,24 @@ An activation considers 12–24 shortlisted movement destinations and previews u
 Opponent replies and friendly follow-ups are positional estimates. The AI neither rolls out complete opposing turns nor searches card sequences or a game tree. Shortlists can miss a better route or placement. The weights and caps are provisional pending balance and device performance testing.
 
 See [Headless Simulation](SIMULATION.md) for reproducible match experiments and [AI Calibration](AI_CALIBRATION.md) for comparisons with the previous policy.
+
+## Named Player release checks
+
+The previous opening evaluator missed the benefit of placing a second recruit beside an existing guard. It now values either order, credits a first guard for a potential pairing only when a non-guard fits the remaining budget, and uses actual Cover after deployment. A working screen earns a durability bonus. Enrage gets a discounted estimate of future Attack. Deployment never awards the damage early. No bonuses depend on a particular Player ID.
+
+An isolated comparison used the [Elite study](../scripts/core-elite-trials.mjs) cohorts with the new Player stats, keeping the nine other picks, opponents and their AI fixed at the earlier policy (`91d9080`). Each signing faced eight franchises with four styles, two roster groups and both seats and initiatives. Across 256 games per signing, DEADLOCK opened 0 → 64 times and played 44 → 93 times. OVERKILL opened 0 → 128 times and played 8 → 133 times. The signing teams won 231 → 254 of the combined 512 games, with zero timeouts or draws. Coaches still differ on the risk of a solo opening.
+
+### Campaign and franchise verification
+
+The current catalogue and AI completed **5,162 simulated matches** with no draws or 60-turn timeouts. All 480 campaigns ended by reaching ten wins or three losses in 3,722 matches. No campaign loss occurred within two turns. The [historical RC2 comparison](RC2.md) uses the same seeds. These are AI proxies and repeated pairings.
+
+| Measure | RC2 | Named Players |
+|---|---|---|
+| Qualified at skills 20 / 50 / 75 / 95, each out of 120 | 9 / 19 / 23 / 24 | 10 / 11 / 26 / 30 |
+| Qualified overall | 75/480 (15.6%) | 77/480 (16.0%) |
+| Franchise wins against unsigned squads by tier 1 / 2 / 3, each out of 384 | 150 / 214 / 293 | 132 / 241 / 261 |
+| Franchise wins against registered squads by tier, each out of 96 | 36 / 52 / 67 | 39 / 49 / 58 |
+
+Keep the existing ladder and tiers. Average-skill qualification fell to 9.2% despite a stable overall rate. Test new Coaches and second-seat advantage with people. Across all twelve franchise matchups the tier order holds in both samples, but individual opponents vary. The Congregation opened DEADLOCK and Kip in all 96 unsigned tests and fell from 78 wins to 43. Against registered squads it won 15/24. The Last Colony remains a tough outlier at 86/96 and 20/24. Review both before further balancing.
+
+Run `node scripts/rc2-study.mjs ../named campaign,pro 8`, then `node scripts/rc2-study.mjs ../holdout campaign,registered 2 8` and `node scripts/rc2-report.mjs ../named ../holdout` with empty output directories.
