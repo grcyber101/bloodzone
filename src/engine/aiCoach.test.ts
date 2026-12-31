@@ -154,7 +154,9 @@ describe("AI Coach drafting", () => {
 
   it("lets style resolve a close choice without overruling a much stronger option", () => {
     const state: TeamDraftState = {
-      picks: ["core-013", "core-014", "core-001"],
+      rules: "foundations",
+      // With all roles covered, a second Gunner's duplicate penalty brings it close to Brawler.
+      picks: ["core-001", "core-003", "core-006"],
       offer: ["core-004", "core-003", "core-016", "core-025"],
     };
     expect(chooseAIDraftCard(state, coach(100, "Aggressive"), () => 0)).toBe("core-004");

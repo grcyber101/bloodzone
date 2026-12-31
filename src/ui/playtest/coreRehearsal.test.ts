@@ -17,9 +17,9 @@ const shot = { type: "attack", unitId: "brawler" } as const;
 const f6 = { x: 5, y: 5 };
 
 describe("Core Set rehearsals", () => {
-  it("puts protection and a lethal shot one step apart, and lets the live Spook survive either", () => {
-    for (const trial of [true, false]) {
-      const { battle, draft } = coreRehearsal("wings", trial);
+  it("puts protection and a lethal shot one step apart, and lets the previous Spook survive either", () => {
+    for (const live of [true, false]) {
+      const { battle, draft } = coreRehearsal("wings", live);
       for (const x of [2, 4]) {
         const move = advanceActivation(battle, draft, { type: "move", target: { x, y: 6 } });
         const attack = advanceActivation(battle, move, { type: "attack", unitId: "spook" });
@@ -27,18 +27,18 @@ describe("Core Set rehearsals", () => {
         const shooter = fighterTraits(next, unit(next,"shooter"));
         expect(shooter.protectedBy?.id).toBe(x === 2 ? "shelter" : undefined);
         expect(shooter.attributes.attack).toBe(x === 2 ? 6 : 7);
-        expect(next.units.find(u => u.id === "spook")?.defence).toBe(trial ? (x === 2 ? 1 : undefined) : (x === 2 ? 2 : 1));
+        expect(next.units.find(u => u.id === "spook")?.defence).toBe(live ? (x === 2 ? 1 : undefined) : (x === 2 ? 2 : 1));
         expect(attackTargets(next, unit(next, "sniper")).some(u => u.id === "shooter")).toBe(x === 4);
       }
     }
   });
 
-  it("can replay the same shot with the real live cards, without adding trial rules", () => {
+  it("can replay the same shot with the previous stats and abilities", () => {
     for (const id of ["pin", "retreat"] as const) {
       const {battle, draft} = coreRehearsal(id, false);
-      const trial = coreRehearsal(id);
+      const live = coreRehearsal(id);
       const layout = (b:Battle) => b.units.map(({kind,x,y,statuses})=>({kind,x,y,statuses}));
-      expect(layout(battle)).toEqual(layout(trial.battle));
+      expect(layout(battle)).toEqual(layout(live.battle));
       const next = advanceActivation(battle, draft, shot)!.confirmation!.state;
       expect(unit(next,"shooter").defence).toBe(id==="pin"?9:8);
       expect(unit(next,"brawler").attack).toBe(5);

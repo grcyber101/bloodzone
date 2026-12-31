@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 // Standard, Arena, Special in teamDraft.ts cumulative draw order.
 export const shapes = [[2, 1, 1], [3, 1, 0], [3, 0, 1], [1, 1, 2], [1, 2, 1]];
 export const scenarios = {
-  live:    { weights: [50, 15, 15, 10, 10], arenas: 3 },
+  original:{ weights: [50, 15, 15, 10, 10], arenas: 3 },
   single:  { weights: [50, 15, 15, 20, 0], arenas: 3 },
   lighter: { weights: [50, 5, 25, 20, 0], arenas: 3 },
   station: { weights: [50, 15, 15, 10, 10], arenas: 4 },

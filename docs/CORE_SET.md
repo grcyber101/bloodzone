@@ -11,8 +11,12 @@ The [Core Set catalogue](../src/engine/coreSet.ts) defines 25 active cards: 12 S
 
 A **Player** is an individual combatant in the arena. A **Coach** controls a team. An **AI Coach** is a computer-controlled opponent. Player Card attributes are listed in Attack, Movement, Range, Defence order. Core Set Players have zero or one innate ability. SHOWTIME uses the existing Rally flow to give another friendly deployed Player +1 permanent Attack. In opening setup, it can target a friendly Player already in the same private formation. If there is no eligible Player, SHOWTIME can deploy without a Rally target.
 
-- **Spook** costs 2 Actions and has 3 ATK, 4 MOV, 4 RNG and 8 DEF. An agile professional arena athlete with lightweight armour and a compact ranged weapon.
+- **Gunner** costs 2 Actions and has 4 ATK, 2 MOV, 4 RNG and 8 DEF. Ensnare limits the target's Movement and Retreat to one tile through its next team turn.
+- **Brawler** costs 2 Actions and has 4 ATK, 3 MOV, 1 RNG and 12 DEF. Counter 2 hits back against a positive-power attack if Brawler survives.
+- **Spook** costs 2 Actions and has 3 ATK, 4 MOV, 3 RNG and 7 DEF. Retreat 2 allows an optional move after attacking.
 - **Medic** costs 2 Actions and has 2 ATK, 3 MOV, 2 RNG and 10 DEF. A hardened underground medic with battered white and red sporting armour, industrial medical equipment and a compact sidearm. On deployment, choose another wounded friendly Player to restore up to 4 lost Defence. If none is eligible, Medic deploys without a Rally target. Full recovery ends Enrage.
+
+All three attack interactions can trigger through Shield. See [mechanics](MECHANICS.md) and the [individual Player review](../design/PLAYER_REVIEW.md). Previous combat saves retain each deployed instance's attributes, damage and abilities. Opening plans and new deployments use the current catalogue. Stable card IDs, roster ownership and the save format are unchanged.
 
 ## Deck construction
 
@@ -33,8 +37,9 @@ The [Team Draft engine](../src/engine/teamDraft.ts) builds a Core Set deck in te
 | 50% | 2 | 1 | 1 |
 | 15% | 3 | 1 | 0 |
 | 15% | 3 | 0 | 1 |
-| 10% | 1 | 1 | 2 |
-| 10% | 1 | 2 | 1 |
+| 20% | 1 | 1 | 2 |
+
+Each new offer contains at most one Arena card. A saved offer of one Standard, two Arenas and one Special remains selectable. Subsequent picks use the new weights.
 
 All four choices are distinct. Cards return to their pools between picks, so repeated selections are legal. There are no Elites, rerolls or roster-dependent weights. AI opponents in Qualifying use the campaign's format. Legacy drafts offer four Elites on picks 1 and 2, excluding the first selection from pick 2, then two Standards, one Arena and one Special.
 

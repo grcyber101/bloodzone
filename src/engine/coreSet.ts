@@ -46,8 +46,8 @@ export const CORE_SET = [
   // Player attribute order is Attack, Movement, Range, Defence.
   player("001", "Runner", 1, "Standard", [2, 4, 2, 6]),
   player("002", "Rogue", 1, "Standard", [4, 2, 1, 8]),
-  player("003", "Gunner", 2, "Standard", [4, 2, 4, 9]),
-  player("004", "Brawler", 2, "Standard", [5, 3, 1, 12]),
+  player("003", "Gunner", 2, "Standard", [4, 2, 4, 8], { kind: "ensnare", trigger: "positive-attack" }),
+  player("004", "Brawler", 2, "Standard", [4, 3, 1, 12], { kind: "counter", trigger: "survived-positive-attack", damage: 2 }),
   player("005", "Sniper", 3, "Standard", [6, 1, 6, 8]),
   player("006", "Juggernaut", 4, "Standard", [8, 2, 2, 24]),
   player("007", "Bodyguard", 2, "Standard", [2, 2, 1, 12], cover),
@@ -69,7 +69,7 @@ export const CORE_SET = [
   special("023", "Energy Shield", 1, { type: "status", status: "shield" }),
   special("024", "Medkit", 1, { type: "heal", amount: 6 }),
   special("025", "Cryo Blast", 2, { type: "status", status: "freeze", teamTurns: 1 }, "enemy"),
-  player("026", "Spook", 2, "Standard", [3, 4, 4, 8]),
+  player("026", "Spook", 2, "Standard", [3, 4, 3, 7], { kind: "retreat", activation: "post-attack-move", movement: 2 }),
   player("027", "Medic", 2, "Standard", [2, 3, 2, 10], {
     kind: "rally", trigger: "played-from-hand",
     targeting: { mode: "manual", eligible: "friendly", condition: "damaged", excludeSelf: true },

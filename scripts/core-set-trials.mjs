@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { createServer } from "vite";
 import { scenarios, shapes } from "./core-draft-odds.mjs";
 
-const [mix = "live", roster = "live", count = "128"] = process.argv.slice(2);
+const [mix = "single", roster = "skills", count = "128"] = process.argv.slice(2);
 const individual = { pin: "core-003", counter: "core-004", retreat: "core-026" };
-assert(Object.hasOwn(scenarios, mix) && ["live", "stats", ...Object.keys(individual), "skills", "rook", "feedback"].includes(roster));
+assert(Object.hasOwn(scenarios, mix) && ["original", "stats", ...Object.keys(individual), "skills", "rook", "feedback", "drummer", "heavy", "duet"].includes(roster));
 const matches = Number(count);
 assert(Number.isSafeInteger(matches) && matches > 0 && matches % 4 === 0, "Supply matches per skill level in blocks of four");
 
@@ -26,22 +26,29 @@ const server = await createServer({
 try {
   const load = name => server.ssrLoadModule("/src/" + name + ".ts");
   const { CORE_SET, RESERVED_ARENA_CARDS, catalogue } = await load("engine/coreSet");
-  const { candidateEffect } = await load("ui/playtest/coreCandidates");
+  const { rehearsalEffect } = await load("ui/playtest/coreHistory");
+  const { profiles } = await load("ui/playtest/playerStudy");
   assert.equal(CORE_SET.length, 25);
-  if (roster !== "live") {
+  if (roster !== "skills") {
     for (const card of CORE_SET) {
       if (card.category !== "Player") continue;
-      const candidate = candidateEffect(card.id);
-      // Hold the proposed stats fixed while restoring the live abilities of the other Players.
+      const previous = rehearsalEffect(card.id, false);
       const statsOnly = roster === "stats" || (Object.hasOwn(individual, roster) && card.id !== individual[roster]);
-      card.effect = statsOnly ? { ...candidate, abilities: card.effect.abilities } : candidate;
+      if (roster === "original") card.effect = previous;
+      else if (statsOnly) card.effect = { ...card.effect, abilities: previous.abilities };
     }
-    // Each cost experiment is independent, on the same three-ability baseline.
-    if (roster === "rook" || roster === "feedback") {
-      const rook = roster === "rook";
-      const player = catalogue.get(rook ? "core-008" : "core-009");
+    // Use exactly the Player Lab prints for the two shortlisted changes.
+    for (const [study, id] of [["rook", "core-008"], ["heavy", "core-009"]]) {
+      if (roster !== study && roster !== "duet") continue;
+      const player = catalogue.get(id);
+      player.cost = profiles[id].cost ?? player.cost;
+      Object.assign(player.effect.attributes, profiles[id].stats);
+    }
+    if (roster === "drummer") catalogue.get("core-009").effect.attributes.movement = 4;
+    if (roster === "feedback") {
+      const player = catalogue.get("core-009");
       player.cost = 2;
-      Object.assign(player.effect.attributes, rook ? { attack: 2, range: 2, defence: 10 } : { attack: 3, defence: 14 });
+      Object.assign(player.effect.attributes, { attack: 3, defence: 14 });
     }
   }
   if (mix === "station") {
@@ -53,7 +60,7 @@ try {
   assert.deepEqual(mixed.map(c => [c.standard, c.arena, c.special]), shapes);
   let cumulative = 0;
   for (const [i, option] of mixed.entries()) {
-    assert.equal(option.below, (cumulative += scenarios.live.weights[i]) / 100);
+    assert.equal(option.below, (cumulative += scenarios.single.weights[i]) / 100);
     option.below = scenarios[mix].weights.slice(0, i + 1).reduce((a, b) => a + b) / 100;
   }
   const { scheduledMatches } = await load("simulation/experiments");

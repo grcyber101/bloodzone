@@ -48,7 +48,8 @@ const mixed = [
   { below: .50, standard: 2, arena: 1, special: 1 },
   { below: .65, standard: 3, arena: 1, special: 0 },
   { below: .80, standard: 3, arena: 0, special: 1 },
-  { below: .90, standard: 1, arena: 1, special: 2 },
+  { below: 1, standard: 1, arena: 1, special: 2 },
+  // Zero draw weight. A saved Foundations offer can still contain two Arenas.
   { below: 1, standard: 1, arena: 2, special: 1 },
 ];
 

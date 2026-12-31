@@ -33,11 +33,14 @@ export function HowToPlay({ pixi = true }: { pixi?: boolean }) {
       <p>Each Coach starts with {ACTIONS.starting} Actions. Privately deploy at least one Player before you commit setup. Formations appear together. The first Coach gains {ACTIONS.income} Action on their opening combat turn and the other gains {ACTIONS.secondTeamFirstTurn}. Later turns each grant {ACTIONS.income}. Unspent Actions carry over up to {ACTIONS.cap}.</p>
       <p>On your turn, play affordable cards and activate ready Players in any order. Each Player can activate once per turn. Regular reinforcements wait until your next turn. A ready Player can move or hold, then attack or skip. Diagonal movement costs one tile. Range&nbsp;1 reaches all eight adjacent tiles. Intervening Players and solid obstacles block shots, including when the shot clips a corner of their tile.</p>
       <p>Cyan corners mark ready Players. Select one to see reachable ground. Yellow shows your plan. Red brackets mark enemy targets. Move alongside an enemy to engage in melee, or pick a target in clear range.</p>
-      <p>Check the marked Attack and Defence numbers before confirming. They predict the whole exchange, including retaliation. Cancel to see current values again. A shield marks Shield and an ice crystal marks Freeze. A chain marks Ensnared, which limits movement and retreat to one tile. No current Core Set card applies Ensnared.</p>
+      <p>Check the marked Attack and Defence numbers before confirming. They predict the whole exchange, including retaliation. Cancel to see current values again. A shield marks Shield, an ice crystal marks Freeze and a chain marks Ensnared.</p>
     </Topic>
     <Topic pixi={pixi} title="Core Set abilities">
       <ul>
-        <li>{pixi && <Ability id="shield" />}<strong>Shield</strong> absorbs the next positive damage event, then breaks.</li>
+        <li>{pixi && <Ability id="shield" />}<strong>Shield</strong> absorbs the next positive damage event, then breaks. Ensnare, Counter and Retreat can still trigger.</li>
+        <li>{pixi && <Ability id="ensnare" />}<strong>Ensnare</strong> limits movement and Retreat to one tile through the target’s next turn when Gunner hits.</li>
+        <li>{pixi && <Ability id="counter" />}<strong>Counter</strong> deals 2 damage back to the attacker if Brawler survives the hit.</li>
+        <li>{pixi && <Ability id="retreat" />}<strong>Retreat</strong> lets Spook move up to two tiles after attacking or choose Stay.</li>
         <li>{pixi && <Ability id="cover" />}<strong>Cover</strong> blocks direct attacks on adjacent teammates unless they also have Cover. Indirect damage still gets through.</li>
         <li>{pixi && <Ability id="inspire" />}<strong>Inspire</strong> gives adjacent teammates the printed bonus.</li>
         <li>{pixi && <Ability id="enrage" />}<strong>Enrage</strong> gives the printed bonus while Defence is below its maximum.</li>

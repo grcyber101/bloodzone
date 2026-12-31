@@ -1,6 +1,6 @@
 # Core Set · first team sheet
 
-[Play the six ability comparisons and review the proposed draft distribution](CORE_SET_TRIALS.md). The first prints below remain provisional.
+Historical first study. The owner subsequently adopted the [ability and offer recommendations](CORE_SET_TRIALS.md). See the [current Player review](PLAYER_REVIEW.md) for the individual proposals. The odds, live comparisons and price studies below refer to the earlier catalogue.
 
 **Provisional design study against [a59aea4](https://github.com/grcyber101/bloodzone/commit/a59aea4).** The [live catalogue](../docs/CORE_SET.md) and approved art remain in force. Judge the names, game effects and future illustration briefs separately.
 

@@ -118,3 +118,37 @@
 .study-detail nav button { padding: 2px 0; }
 .study-detail nav button[aria-pressed=true] { background: var(--ca-yellow); border-color: var(--ca-yellow); color: #0c0610; }
 .study-detail nav button[aria-label] { font: bold 26px/1 system-ui; }
+
+.study-intro { text-align: center; font: 600 15px/1.35 system-ui; }
+.study-grid b { font-weight: 400; }
+.study-grid em {
+  display: block;
+  font: 700 clamp(10px, 2.75vw, 13px)/1.25 system-ui;
+  color: #ffca48;
+  margin-top: 4px;
+}
+.player-lab[data-review=true] .study-detail { width: min(100%, 800px); }
+.player-lab[data-review=true] .study-detail[open] { height: min(100dvh, 860px); }
+.player-lab[data-review=true] .study-stage {
+  height: clamp(180px, min(100dvh - 340px, 114vw), 513px);
+  margin: 8px auto 12px;
+}
+.player-lab[data-review=true] .study-stage[data-pair=true] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.study-profile {
+  max-width: 550px;
+  margin: 14px auto 0;
+  text-align: left;
+  padding-inline: 4px;
+}
+.study-profile h3 {
+  margin: 12px 0 4px;
+  color: var(--ca-yellow);
+  font: 400 clamp(19px, 5.7vw, 24px)/1.08 var(--bz-shout);
+}
+.study-profile p { margin: 0; font: 550 clamp(14px, 3.8vw, 16px)/1.35 system-ui; }
+@media (max-height: 750px) {
+  .study-profile, .study-profile h3 { margin-top: 8px; }
+  .study-profile p { font-size: 13px; }
+}

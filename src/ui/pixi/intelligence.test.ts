@@ -35,8 +35,8 @@ describe("battlefield intelligence",()=>{
       expect(preview.get("scout")?.defence).toBe(3);
       expect(preview.get("wing")?.defence).toBe(3);
     } else if(id==="absorption"){
-      expect(preview.get("far")).toMatchObject({defenceChanged:false,conditions:[{kind:"shield",change:"remove"}]});
-      expect(preview.get("gun")?.defence).toBe(7);
+      expect(preview.get("far")).toMatchObject({defenceChanged:false,conditions:[{kind:"shield",change:"remove"},{kind:"ensnared",change:"add"}]});
+      expect(preview.get("gun")?.defence).toBe(6);
     } else expect(preview.get("far")?.defence).toBe(8);
     expect(battle).toEqual(original);
     expect(predictions(battle).size).toBe(0);

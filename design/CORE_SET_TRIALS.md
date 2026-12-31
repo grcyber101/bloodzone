@@ -1,14 +1,14 @@
 # Core Set · abilities and draft review
 
-**For owner playtesting.** Keep the [25 live cards](../docs/CORE_SET.md) for this pass. Give the three proposed abilities a trial and replace the second blocker in an offer with a Special. Separate the Captain and Berserker price decisions. The [first team sheet](CORE_SET_STUDY.md) names and art briefs remain provisional.
+**Owner decision following [a4b3f18](https://github.com/grcyber101/bloodzone/commit/a4b3f18fa60bb34e4ba5f529924c6e5980144ef0).** Keep the [25 cards](../docs/CORE_SET.md), adopt all three abilities at the stat prices below and replace the second blocker in fresh offers with a Special. The study tables retain their historical labels. “Live” in those tables refers to the previous baseline. “Recommended” with all three abilities is now in play. See the [individual proposals](PLAYER_REVIEW.md) for further price and identity decisions.
 
 ## Play the decision
 
-Open a link below. The selected Player is yours. Use **Menu** to reach the Lab controls, then **Live cards**, **Trial cards** or **Reset rehearsal** to replay the same position. On desktop the controls sit beside the pitch. These are combat positions with the original art and role names, no draft charges, career consequences or saves. Switching prints preserves the starting conditions, including deliberately staged effects such as Ensnared.
+Open a link below. Use **Menu** to reach the Lab controls, then **Live cards**, **Previous cards** or **Reset rehearsal** to replay the same position. On desktop the controls sit beside the pitch. No drafts, charges or saves are involved. Switching prints preserves the starting positions and deliberately staged conditions.
 
 | Rehearsal | Decision |
 |---|---|
-| [Cover or Inspire?](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=wings) | Move the Sniper one step left, then shoot the centre opponent on the far row. The target survives on 1 Defence and your Sniper gets Cover. Reset and move right. Inspire turns the shot into a knockout, but the other marksman has a clear reply. Switch to live cards and the target survives either shot. |
+| [Cover or Inspire?](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=wings) | Move the Sniper one step left, then shoot the centre opponent on the far row. The target survives on 1 Defence and your Sniper gets Cover. Reset and move right. Inspire turns the shot into a knockout, but the other marksman has a clear reply. Switch to Previous cards and the target survives either shot. |
 | [Ensnare vs Shield](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=pin) | Shoot the shielded Brawler on D3. Shield absorbs the damage, the Brawler becomes Ensnared and Counter costs the Gunner 2 Defence. |
 | [Beat Counter](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=finish) | Take the same shot against a wounded opponent. A lethal hit prevents retaliation. |
 | [Retreat into Cover](https://grcyber101.github.io/bloodzone/?dev=arena&tactic=retreat) | Shoot D3, then move the Spook two tiles to F6 beside the Bodyguard. Compare with Stay. |
@@ -80,7 +80,7 @@ The previous [mixed-profile study](CORE_SET_STUDY.md) and this equal-skill compa
 
 ### Reproduce
 
-Run with Node 24 from the repository root. The odds calculation counts legal ways to obtain cards on separate picks, allowing a Coach with full foresight. It counts each possible draft once. The match runner uses a disposable in-memory module graph. It never loads a Coach save. The browser Lab shares only the [three ability definitions and stat prices](../src/ui/playtest/coreCandidates.ts) with the simulations. Offer weights, Station and price experiments are headless only.
+Run with Node 24 from the repository root. The odds calculation counts legal ways to obtain cards on separate picks, allowing a Coach with full foresight. It counts each possible draft once. The match runner uses a disposable in-memory module graph. It never loads a Coach save. The Lab and simulations share the live catalogue and the [historical comparison](../src/ui/playtest/coreHistory.ts).
 
 ```sh
 node scripts/core-draft-odds.mjs
@@ -88,4 +88,4 @@ node scripts/core-set-trials.mjs single skills 128
 node scripts/check-core-rehearsals.cjs
 ```
 
-Mix arguments are `live`, `single`, `lighter` and `station`. Player arguments are `live`, `stats`, `pin`, `counter`, `retreat`, `skills`, `rook` and `feedback`. The final number is games per skill band. Browser checks use Playwright Core, `CHROME_PATH`, a running local Vite server or `BASE`, and optional `EVIDENCE`.
+Mix arguments are `original`, `single`, `lighter` and `station`. Player arguments are `original`, `stats`, `pin`, `counter`, `retreat`, `skills`, `rook`, `feedback`, `drummer`, `heavy` and `duet`. Use `original original` for the previous game and `single skills` for the current game. The final number is games per skill band. Browser checks use Playwright Core, `CHROME_PATH`, a running local Vite server or `BASE`, and optional `EVIDENCE`.

@@ -82,8 +82,8 @@ async function run(b,width,height){
   await select("apply");
   assert.match(await inspection("D2"),/proposed add freeze/);
   await select("absorption");
-  assert.match(await inspection("D2"),/proposed remove shield/);
-  assert.match(await inspection("D5"),/proposed Defence 7/);
+  assert.match(await inspection("D2"),/proposed remove shield.*add ensnared/);
+  assert.match(await inspection("D5"),/proposed Defence 6/);
   if(width===390){
     const tap=async pos=>p.locator(".pixi-access button").filter({hasText:new RegExp("^"+pos+",")}).evaluate(el=>el.click());
     await tap("F3");
@@ -93,7 +93,7 @@ async function run(b,width,height){
     await tap("D2");
   }
   await p.locator(".lab-turn .primary").click();
-  await p.waitForFunction(()=>Array.from(document.querySelectorAll(".pixi-access button")).some(btn=>/^Inspect D5,.*Defence 7/.test(btn.textContent)&&!btn.textContent.includes("proposed")));
+  await p.waitForFunction(()=>Array.from(document.querySelectorAll(".pixi-access button")).some(btn=>/^Inspect D5,.*Defence 6/.test(btn.textContent)&&!btn.textContent.includes("proposed")));
   await wait("resolved");
   assert.doesNotMatch(await inspection("D2"),/Shield|proposed/);
   await select("player");

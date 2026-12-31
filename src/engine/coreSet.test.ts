@@ -32,8 +32,8 @@ describe("Core Set catalogue", () => {
       [name, cost, attack, movement, range, defence, abilities[0]?.kind ?? null])).toEqual([
       ["Runner", 1, 2, 4, 2, 6, null],
       ["Rogue", 1, 4, 2, 1, 8, null],
-      ["Gunner", 2, 4, 2, 4, 9, null],
-      ["Brawler", 2, 5, 3, 1, 12, null],
+      ["Gunner", 2, 4, 2, 4, 8, "ensnare"],
+      ["Brawler", 2, 4, 3, 1, 12, "counter"],
       ["Sniper", 3, 6, 1, 6, 8, null],
       ["Juggernaut", 4, 8, 2, 2, 24, null],
       ["Bodyguard", 2, 2, 2, 1, 12, "cover"],
@@ -45,7 +45,7 @@ describe("Core Set catalogue", () => {
       ["WIDOWMAKER", 3, 7, 2, 6, 8, null],
       ["DEADLOCK", 4, 5, 3, 3, 20, "cover"],
       ["OVERKILL", 5, 8, 2, 3, 20, "enrage"],
-      ["Spook", 2, 3, 4, 4, 8, null],
+      ["Spook", 2, 3, 4, 3, 7, "retreat"],
       ["Medic", 2, 2, 3, 2, 10, "rally"],
     ]);
     for (const { effect: { abilities } } of players) {

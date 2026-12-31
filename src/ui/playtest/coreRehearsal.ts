@@ -2,7 +2,7 @@ import { advanceActivation } from "../../engine/activationPlan";
 import { assertValidBattle, createBattle } from "../../engine/battle";
 import type { CorePlayerId } from "../../engine/coreSet";
 import type { Player, Unit } from "../../engine/types";
-import { candidateEffect } from "./coreCandidates";
+import { rehearsalEffect } from "./coreHistory";
 
 export const coreRehearsals = {
   wings: {
@@ -32,10 +32,10 @@ export const coreRehearsals = {
 };
 export type CoreRehearsal = keyof typeof coreRehearsals;
 
-// Only deployed Players use trial abilities. No candidate definition enters a deck or a save.
-export function coreRehearsal(id: CoreRehearsal, useTrial = true) {
+// The historical comparison affects only these in-memory deployments.
+export function coreRehearsal(id: CoreRehearsal, live = true) {
   function fighter(player: Player, id: string, card: CorePlayerId, x: number, y: number): Unit {
-    const { kind, attributes, abilities } = candidateEffect(card, useTrial);
+    const { kind, attributes, abilities } = rehearsalEffect(card, live);
     return {
       player, id, x, y, kind, ...attributes, maxDefence: attributes.defence,
       abilities: abilities.map(definition => ({ definition, origin: "innate" })),

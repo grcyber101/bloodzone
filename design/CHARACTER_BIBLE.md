@@ -63,7 +63,7 @@ The owner approved all thirteen paintings from [7de39c5](https://github.com/grcy
 
 ## Core Set billing study · provisional
 
-These [Core Set proposals](CORE_SET_STUDY.md) build on the approved paintings above. The printed names, shorthand and stories below are open for review. Current in-game names, artwork and IDs remain authoritative. Keep the role in the guide so a Coach can still look up “Gunner”. A Standard can appear more than once in a roster. The billing names identify the cards and confer no new uniqueness rule.
+The [individual Player review](PLAYER_REVIEW.md) pairs these names with the approved paintings, playing styles and a signature moment for every athlete. Compare the [live and proposed prints](https://grcyber101.github.io/bloodzone/?dev=players&review=core). The printed names, shorthand and stories below are open for review. Current in-game names, artwork and IDs remain authoritative. Keep the role in the guide so a Coach can still look up “Gunner”. A Standard can appear more than once in a roster. The billing names identify the cards and confer no new uniqueness rule.
 
 | No. | Live role | Proposed billing | Fan | What the crowd knows |
 |---|---|---|---|---|

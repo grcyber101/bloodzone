@@ -52,10 +52,10 @@ const isCoreTrial = (id:string): id is CoreRehearsal => Object.hasOwn(coreRehear
 export default function ArenaLab(){
   const requested=new URLSearchParams(location.search).get("tactic");
   const [scene,choose]=useState(requested && (Object.hasOwn(demos,requested) || isCoreTrial(requested))?requested:"0");
-  const [proposed, setProposed]=useState(true);
+  const [current, setCurrent]=useState(true);
   const tactic=Object.hasOwn(demos,scene)?scene as Demo:undefined;
   const trial=isCoreTrial(scene)?scene:undefined;
-  const position=trial?coreRehearsal(trial,proposed):tactic?tacticalDemo(tactic):undefined;
+  const position=trial?coreRehearsal(trial,current):tactic?tacticalDemo(tactic):undefined;
   const [home,left]=useState(index("neon-saints")), [away,right]=useState(index("bad-company"));
   const [attempt,reset]=useState(0);
   const [step,advance]=useState(0);
@@ -85,11 +85,11 @@ export default function ArenaLab(){
       </select></label>
       {trial && <>
         <div className="lab-row core-comparison" role="group" aria-label="Compare card rules">
-          {[true,false].map(value=><button key={String(value)} aria-pressed={proposed===value}
-            onClick={()=>{setProposed(value);replay();}}>{value?"Trial cards":"Live cards"}</button>)}
+          {[true,false].map(value=><button key={String(value)} aria-pressed={current===value}
+            onClick={()=>{setCurrent(value);replay();}}>{value?"Live cards":"Previous cards"}</button>)}
         </div>
-        <p aria-live="polite">{proposed ? coreRehearsals[trial].hint :
-          "Same starting positions and conditions. The Gunner, Brawler and Spook have their live stats and no innate abilities."}</p>
+        <p aria-live="polite">{current ? coreRehearsals[trial].hint :
+          "Same starting positions and conditions. The Gunner, Brawler and Spook have their previous stats and no innate abilities."}</p>
       </>}
       {[home,away].map((value,i)=><label key={i}>{i?"Away":"Home"}<select value={value} onChange={e=>(i?right:left)(+e.target.value)}>
         {sides.map((s,j)=><option key={j} value={j}>{s.name}</option>)}</select></label>)}

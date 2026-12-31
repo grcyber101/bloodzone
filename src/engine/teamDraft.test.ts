@@ -16,20 +16,36 @@ function pick(state: TeamDraftState, index: number, random: () => number) {
 }
 
 describe("Team Draft", () => {
-  it("partitions all 100 percentile boundaries into the five approved compositions", () => {
+  it("partitions all 100 percentile boundaries into four mixed offers with at most one Arena", () => {
     const zero = () => 0;
     const third = pick(pick(createTeamDraft(zero), 0, zero), 0, zero);
     const counts: Record<string, number> = {};
     for (let percentile = 0; percentile < 100; percentile++) {
       const rng = vi.fn(zero).mockReturnValueOnce(percentile / 100);
       const offer = pick(third, 0, rng).offer!;
+      expect(rng).toHaveBeenCalledTimes(5);
       expect(new Set(offer).size).toBe(4);
       const key = offer.map(id => coreCardDefinition(id)!.category[0]).join("");
       counts[key] = (counts[key] ?? 0) + 1;
     }
-    expect(counts).toEqual({ PPAS: 50, PPPA: 15, PPPS: 15, PASS: 10, PAAS: 10 });
+    expect(counts).toEqual({ PPAS: 50, PPPA: 15, PPPS: 15, PASS: 20 });
     expect(isTeamDraftState({ ...third, offer: ["core-001","core-002","core-003","core-011"] })).toBe(false);
     expect(isTeamDraftState({ ...third, picks: [...third.picks, "core-001"] })).toBe(false);
+  });
+
+  it("honours the second Arena in a saved offer and draws the new mix on the next pick", () => {
+    const saved = {
+      rules: "foundations", picks: ["core-001", "core-001", "core-003", "core-016"],
+      offer: ["core-004", "core-016", "core-017", "core-021"],
+    };
+    const restored: unknown = JSON.parse(JSON.stringify(saved));
+    if (!isTeamDraftState(restored)) throw new Error("Saved two-Arena offer rejected");
+    const rng = vi.fn(() => 0).mockReturnValueOnce(0.99);
+    const next = pick(restored, 2, rng);
+    expect(restored).toEqual(saved);
+    expect(next.picks).toEqual([...saved.picks, "core-017"]);
+    expect(next.offer).toEqual(["core-001", "core-016", "core-021", "core-022"]);
+    expect(rng).toHaveBeenCalledTimes(5);
   });
 
   it("preserves legacy Elite offers and excludes only the first selected Elite", () => {
@@ -115,6 +131,7 @@ describe("Team Draft", () => {
         });
         expect(categories).not.toContain("Elite");
         if (index < 3) expect(categories).toEqual(Array(4).fill("Standard"));
+        else expect(categories.filter(category => category === "Arena").length).toBeLessThanOrEqual(1);
         expect(isTeamDraftState(state)).toBe(true);
         state = pick(state, (index + seed) % 4, index === CORE_DECK_SIZE - 1 ? unused : random);
       }

@@ -74,13 +74,13 @@ async function check(browser, width, height) {
   await commit();
   assert.match(await inspect("D3"),/Defence 12, Ensnared/);
   await button("Game menu").tap();
-  await button("Live cards").tap();
+  await button("Previous cards").tap();
   await ready();
   await tile(3,2);
   assert.doesNotMatch(await inspect("D3"),/ensnared/i);
   assert.match(await inspect("D5"),/Defence 9/);
   await button("Game menu").tap();
-  await button("Trial cards").tap();
+  await button("Live cards").tap();
   await ready();
   assert.match(await inspect("D5"),/Defence 8/);
   for (const id of ["retreat","snared"]) {
